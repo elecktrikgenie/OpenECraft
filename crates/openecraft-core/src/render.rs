@@ -1151,7 +1151,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     // Connection point designations
     for l in pin_labels::pin_label_places(prj, idx, page_i, def, s) {
-        d.text(l.pos, &s.pins[l.pin], SMALL_SIZE, l.anchor, l.v, text_ink);
+        d.text(l.pos, &l.text, SMALL_SIZE, l.anchor, l.v, text_ink);
     }
 
     // Cross reference of an interruption point, beside it

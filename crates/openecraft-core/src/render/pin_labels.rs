@@ -7,6 +7,7 @@ use crate::geom::{p, P, R};
 use crate::index::Index;
 use crate::model::{LabelSide, Project, SymbolInst, VAnchor};
 use crate::symbols::{Anchor, Prim, SymbolDef};
+use std::collections::HashMap;
 
 /// Clearance kept between a designation and lines around it.
 const CLEARANCE: f32 = 0.15;
@@ -18,6 +19,8 @@ pub struct PinLabelPlace {
     pub pos: P,
     pub anchor: Anchor,
     pub v: VAnchor,
+    /// Text drawn: the designation, or those of all pins on the point, as `1/3/5`.
+    pub text: String,
     /// Side used, in the symbol's own orientation (before rotation and mirroring).
     pub side: LabelSide,
     /// Shift from the usual position of the side, in the symbol's own orientation
@@ -176,10 +179,16 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
     }
     let center = s.bounds(def).center();
     let mut obstacles: Option<Obstacles> = None;
+    // Pins on one point (the poles of a single-line symbol) share one designation.
+    let mut stacked: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
     for (i, text) in s.pins.iter().enumerate().take(def.pins.len()) {
-        if text.is_empty() {
-            continue;
+        if !text.is_empty() {
+            stacked.entry(def.pins[i].pos.key()).or_default().push(i);
         }
+    }
+    for i in 0..def.pins.len().min(s.pins.len()) {
+        let Some(group) = stacked.get(&def.pins[i].pos.key()).filter(|g| g[0] == i) else { continue };
+        let text = &group.iter().map(|&j| s.pins[j].as_str()).collect::<Vec<_>>().join("/");
         let (q, vertical, inward) = lead(def, s, i, center);
         let hand = s.pin_placement(i);
         // Page shift of a place `depth` inside instead of the usual one.
@@ -220,7 +229,7 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
             }
             _ => place(side, shift),
         };
-        out.push(PinLabelPlace { pin: i, pos, anchor, v, side: side.in_symbol(s.rot, s.mirror), shift: shift.untransform(s.rot, s.mirror), bounds });
+        out.push(PinLabelPlace { pin: i, pos, anchor, v, text: text.clone(), side: side.in_symbol(s.rot, s.mirror), shift: shift.untransform(s.rot, s.mirror), bounds });
     }
     out
 }

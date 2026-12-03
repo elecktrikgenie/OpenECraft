@@ -154,3 +154,21 @@ fn designations_of_built_in_symbols_keep_clear_of_their_graphics() {
 {}", crossing.len(), crossing.join("
 "));
 }
+
+#[test]
+fn pins_on_one_point_are_written_as_one_designation() {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut kit = Kit::new();
+    let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
+    kit.prj.symbols.push(UserSymbol {
+        key: "user:poles".into(),
+        prims: vec![Prim::Line { a: top, b: bottom, dashed: false }],
+        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        ..Default::default()
+    });
+    let q = kit.sym("user:poles", 100.0, 100.0, "-Q1", "");
+    let l = places(&kit, q);
+    assert_eq!(l.iter().map(|l| (l.pin, l.text.as_str())).collect::<Vec<_>>(), [(0, "1/3/5"), (1, "2/4/6")]);
+    sym(&mut kit, q).pins[0].clear();
+    assert_eq!(places(&kit, q).iter().map(|l| (l.pin, l.text.as_str())).collect::<Vec<_>>(), [(1, "2/4/6"), (2, "3/5")]);
+}
