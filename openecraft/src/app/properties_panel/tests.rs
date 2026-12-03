@@ -23,3 +23,30 @@ fn device_tag_note_warns_of_an_empty_tag() {
     assert!(tag_note_of("-K1", "-K1", &here, &idx).is_none());
     assert!(tag_note_of("-K9", "-K1", &here, &idx).is_some_and(|(_, error)| !error));
 }
+
+#[test]
+fn connection_point_fields_fit_their_designations() {
+    // One connection point (a device connection point): as wide as the other fields,
+    // wider for a longer designation.
+    assert_eq!(pin_field_width(40.0, true), 120.0);
+    assert_eq!(pin_field_width(150.0, true), 162.0);
+    // Several: short pins keep the narrow fields of the rows of four, longer ones
+    // grow with their text up to the width of the other fields.
+    assert_eq!(pin_field_width(12.0, false), 32.0);
+    assert_eq!(pin_field_width(45.0, false), 57.0);
+    assert_eq!(pin_field_width(300.0, false), 120.0);
+}
+
+#[test]
+fn a_long_designation_gets_a_field_wide_enough() {
+    // `X4.24V` in the editor's body font is wider than the old fixed 32 points.
+    let ctx = egui::Context::default();
+    let mut width = 0.0;
+    ctx.run_ui(egui::RawInput::default(), |ui| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        width = ui.painter().layout_no_wrap("X4.24V".into(), font, egui::Color32::WHITE).size().x;
+    })
+    .drop_without_applying_deltas();
+    assert!(width > 20.0, "{width}");
+    assert!(pin_field_width(width, false) >= width + 12.0 && pin_field_width(width, true) >= 120.0);
+}

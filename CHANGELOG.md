@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Connection point fields wide enough** (#409): the *Connection points* of the
+  Properties pane showed every designation in a field two characters wide, so `X4.24V`
+  or `X2:15` were cut off. A symbol with one connection point (a device connection
+  point) gets a field as wide as the other fields, wider for a longer designation;
+  with several, the fields in their rows of four grow with their designations.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
