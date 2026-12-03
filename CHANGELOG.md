@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Wires between two points of one device** (#404): a wire from one connection point
+  of a device to another of the same device (a link between two auxiliary contacts of a
+  contactor, `-K1:53` – `-K1:83`) was left out of the panel wiring. It is now routed
+  like any other wire, with its length, in the panel wiring report, the wiring
+  checklist and the wire list (once, also where the schematic runs from the one point
+  to the other and back); the 3D views and the 3D routing leave it out. Only the same
+  point drawn twice and points bridged inside the symbol stay without a wire.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

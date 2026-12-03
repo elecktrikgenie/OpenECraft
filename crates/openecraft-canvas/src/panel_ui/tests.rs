@@ -792,7 +792,7 @@ fn wires_go_into_the_openings_of_generated_connection_points() {
     // The generated connection points of the demo lie on the upper and lower edges of
     // their devices: the wire drawn to one starts in its opening and leaves it along its
     // axis, up or down at its height (its first millimetres out of the device), not
-    // straight back to the plate along the device.
+    // straight back to the plate along the device. Links of one device are not drawn.
     use openecraft_core::parts::vec3::{dist, dot, scale, sub};
     let prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);
@@ -801,7 +801,7 @@ fn wires_go_into_the_openings_of_generated_connection_points() {
     let shown = ui.shown_3d(&prj, 0);
     let scene = ui.scene_3d(&egui::Context::default(), &prj, &an, 0, &shown);
     let mut checked = 0;
-    for (wi, w) in an.wiring.iter().enumerate().filter(|(_, w)| w.enclosure == 0 && w.door == (None, None)) {
+    for (wi, w) in an.wiring.iter().enumerate().filter(|(_, w)| w.enclosure == 0 && w.door == (None, None) && !w.links_one_device()) {
         let segs: Vec<([f32; 3], [f32; 3])> = scene.picks.iter().filter(|p| matches!(p.2, routing_ui::RouteRef::Wire(i) if i == wi)).map(|p| (p.0, p.1)).collect();
         for (t, axis, kind) in [(w.terminals.0, w.axes.0, w.ends.0), (w.terminals.1, w.axes.1, w.ends.1)] {
             let Some(t) = t.filter(|_| kind == panel::EndKind::Generated) else { continue };
