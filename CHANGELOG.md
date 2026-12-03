@@ -5,6 +5,16 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Copper bars with hole patterns and slots** (#421): a hole of a copper bar has a place
+  across the bar as well as along its segment, and may be a slot, so bolted joints with
+  two or four holes across a wide bar and slots for adjustment can be entered
+  (`add_copper_bar --holes "0:40:13.5 a-25; 0:40:13.5 a25; 1:200:11 s30"`: `a` the
+  distance from the middle across the bar, `s` the length of the slot). The checks keep
+  a web of 1 mm to the edges and keep slots out of the bending zones over their whole
+  length; `copper_bars` lists `across` and `slot`; the busbar machine program punches
+  each hole where it is across the bar (new last column `Across`) and a slot with a
+  punch of its size, otherwise with hits of the round punch of its width at most half
+  of it apart.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -87,6 +87,14 @@ pub struct BarHole {
     /// Distance from the start of the segment (outer dimension), mm.
     pub at: f32,
     pub diameter: f32,
+    /// Distance of the centre from the middle of the bar across its width, mm: positive
+    /// towards the upper edge of the flat bar drawn from its start to the right.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub across: f32,
+    /// Length of a slot along the bar (end to end; its width is the diameter), mm; 0 for
+    /// a round hole.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub slot: f32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

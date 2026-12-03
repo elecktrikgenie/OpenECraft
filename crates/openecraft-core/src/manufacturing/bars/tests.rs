@@ -39,13 +39,13 @@ fn developed_length_after_din_6935() {
 fn holes_flanges_and_radii_are_checked() {
     let mut b = l_bar();
     b.end_holes = 9.0;
-    b.holes.push(BarHole { segment: 1, at: 50.0, diameter: 9.0 });
+    b.holes.push(BarHole { segment: 1, at: 50.0, diameter: 9.0, ..Default::default() });
     let f = b.flat(&BarRules::default());
     assert_eq!(f.holes.len(), 3);
-    assert_eq!(f.holes[0], (20.0, 9.0));
+    assert_eq!(f.holes[0], FlatHole { at: 20.0, diameter: 9.0, ..Default::default() });
     assert!(f.problems.is_empty(), "{:?}", f.problems);
-    b.holes.push(BarHole { segment: 1, at: 12.0, diameter: 9.0 });
-    b.holes.push(BarHole { segment: 0, at: 40.0, diameter: 25.0 });
+    b.holes.push(BarHole { segment: 1, at: 12.0, diameter: 9.0, ..Default::default() });
+    b.holes.push(BarHole { segment: 0, at: 40.0, diameter: 25.0, ..Default::default() });
     b.segments = vec![100.0, 30.0];
     b.bends[0].radius = 2.0;
     let f = b.flat(&BarRules::default());
@@ -56,6 +56,47 @@ fn holes_flanges_and_radii_are_checked() {
     assert!(text.contains("radius"), "{text}");
     b.bends.clear();
     assert!(b.flat(&BarRules::default()).problems.iter().any(|p| p.contains("segments")));
+}
+
+#[test]
+fn holes_across_the_bar_and_slots() {
+    // A joint of 2 × 2 holes on a 100 mm wide bar, 50 mm apart, and a slot for
+    // adjustment in the second segment.
+    let mut b = CopperBar { width: 100.0, thickness: 10.0, segments: vec![300.0, 400.0], ..l_bar() };
+    for (at, across) in [(40.0, -25.0), (40.0, 25.0), (90.0, -25.0), (90.0, 25.0)] {
+        b.holes.push(BarHole { segment: 0, at, diameter: 13.5, across, ..Default::default() });
+    }
+    b.holes.push(BarHole { segment: 1, at: 200.0, diameter: 11.0, slot: 30.0, ..Default::default() });
+    let f = b.flat(&BarRules::default());
+    assert!(f.problems.is_empty(), "{:?}", f.problems);
+    let across: Vec<(f32, f32)> = f.holes.iter().take(4).map(|h| (h.at, h.across)).collect();
+    assert_eq!(across, [(40.0, -25.0), (40.0, 25.0), (90.0, -25.0), (90.0, 25.0)]);
+    assert_eq!((f.holes[4].slot, f.holes[4].length()), (30.0, 30.0));
+    // Too near the edge, and a slot reaching into the bending zone.
+    b.holes[1].across = 45.0;
+    b.holes[4].at = 30.0;
+    let text = b.flat(&BarRules::default()).problems.join("\n");
+    assert!(text.contains("45 mm off the middle, is too close to the edge"), "{text}");
+    assert!(text.contains("hole Ø11") && text.contains("too close to bend 1"), "{text}");
+    // The machine punches the holes where they are across the bar and the slot with
+    // hits of the round punch, or with a punch of its size.
+    b.holes[1].across = 25.0;
+    b.holes[4].at = 200.0;
+    let mut prj = Project::default();
+    prj.layout.manufacturing.bars.push(b);
+    let mut m = crate::manufacturing::machines::find(&prj, crate::manufacturing::machines::DEFAULT_BAR).unwrap();
+    let (text, found) = program(&prj, &m, None);
+    assert!(found.is_empty(), "{found:?}");
+    assert!(text.starts_with("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise;Across\n"));
+    assert!(text.contains(";punch;40;13.5;T4;;-25\n") && text.contains(";punch;40;13.5;T4;;25\n"), "{text}");
+    let hits: Vec<&str> = text.lines().filter(|l| l.contains(";11;T3;")).collect();
+    assert_eq!(hits.len(), 5, "{text}");
+    assert!(hits.iter().all(|l| l.contains(";punch;")), "{text}");
+    m.tools = crate::manufacturing::machines::parse_tools("R13.5 T4; Q11x30 T6").unwrap();
+    let (text, found) = program(&prj, &m, None);
+    assert!(found.is_empty() && text.lines().filter(|l| l.contains(";11x30;T6;")).count() == 1, "{text} {found:?}");
+    m.tools.pop();
+    assert!(program(&prj, &m, None).1.iter().any(|p| p.contains("no punch for the slot 11 x 30 mm")));
 }
 
 #[test]
@@ -111,6 +152,9 @@ fn parsing() {
     assert_eq!(b[1], Bend { angle: -90.0, edgewise: true, radius: 0.0 });
     assert_eq!(b[2].radius, 10.0);
     assert!(parse_bends("180").is_err() && parse_bends("90 q").is_err());
-    assert_eq!(parse_holes("0:20:9; 2:30:11").unwrap()[1], BarHole { segment: 2, at: 30.0, diameter: 11.0 });
+    assert_eq!(parse_holes("0:20:9; 2:30:11").unwrap()[1], BarHole { segment: 2, at: 30.0, diameter: 11.0, ..Default::default() });
     assert!(parse_holes("0:20").is_err());
+    assert_eq!(parse_holes("1:40:13 a-25 S30").unwrap(), [BarHole { segment: 1, at: 40.0, diameter: 13.0, across: -25.0, slot: 30.0 }]);
+    assert!(parse_holes("0:20:9 s5").is_err(), "a slot longer than it is wide");
+    assert!(parse_holes("0:20:9 x3").is_err() && parse_holes("0:20:9 a").is_err());
 }

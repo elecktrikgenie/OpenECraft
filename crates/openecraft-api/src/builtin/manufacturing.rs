@@ -97,7 +97,7 @@ impl Plugin for PanelManufacturing {
                     optional("width", Kind::Num, tr_const!("Bar width, mm (default 20)")),
                     optional("thickness", Kind::Num, tr_const!("Bar thickness, mm (default 5)")),
                     optional("count", Kind::Int, tr_const!("Number of equal bars")),
-                    optional("holes", Kind::Str, tr_const!("Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11")),
+                    optional("holes", Kind::Str, tr_const!("Holes: segment:distance:diameter, a<mm> off the middle across the bar, s<mm> the length of a slot, e.g. 0:20:9; 2:30:13 a-25; 1:50:11 s30")),
                     optional("end_holes", Kind::Num, tr_const!("Diameter of a hole at both ends (0: none)")),
                 ],
                 add_bar,
@@ -457,7 +457,7 @@ fn bar_json(b: &CopperBar, rules: &BarRules) -> Value {
             let x = &f.bends[i];
             json!({ "bend": x.index + 1, "at": r1(x.at), "angle": x.angle, "set_angle": r1(x.set_angle), "radius": r1(x.radius), "edgewise": x.edgewise })
         }).collect::<Vec<_>>(),
-        "holes": f.holes.iter().map(|(x, d)| json!({ "at": r1(*x), "diameter": d })).collect::<Vec<_>>(),
+        "holes": f.holes.iter().map(|h| json!({ "at": r1(h.at), "across": r1(h.across), "diameter": h.diameter, "slot": r1(h.slot) })).collect::<Vec<_>>(),
         "problems": f.problems,
     })
 }
