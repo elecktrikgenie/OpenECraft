@@ -130,6 +130,7 @@ Auxiliary function: main contact	Hilfsfunktion: Hauptkontakt	Fonction auxiliaire
 Auxiliary relay coil R (JIS)	Spule Hilfsrelais R (JIS)	Bobine de relais auxiliaire R (JIS)	Bobina de relé auxiliar R (JIS)
 B10d	B10d	B10d	B10d
 Ball valve	Kugelhahn	Vanne à boisseau sphérique	Válvula de bola
+Bar	Schiene	Barre	Pletina
 Bare conductor	Blanker Leiter	Conducteur dénudé	Conductor desnudo
 Bars needed	Benötigte Stangen	Barres nécessaires	Barras necesarias
 Basis	Grundlage	Base	Base
@@ -142,6 +143,7 @@ Baying kit	Anreihverbinder	Kit de juxtaposition	Kit de ensamblaje
 Beacon, rotating	Rundumleuchte	Gyrophare	Baliza giratoria
 Bell	Klingel	Sonnerie	Timbre
 Belongs to	Gehört zu	Appartient à	Pertenece a
+Bending order: {}	Biegereihenfolge: {}	Ordre de pliage : {}	Orden de plegado: {}
 Bends	Biegungen	Coudes	Curvas
 Bimetal switch NC	Bimetallschalter Öffner	Interrupteur bilame NF	Interruptor bimetálico NC
 Bimetal switch NO	Bimetallschalter Schließer	Interrupteur bilame NO	Interruptor bimetálico NA
@@ -197,6 +199,10 @@ By cross-section (thickest first)	Nach Querschnitt (dickste zuerst)	Par section 
 By device	Nach Betriebsmittel	Par appareil	Por equipo
 By position (top left first)	Nach Position (oben links zuerst)	Par position (en haut à gauche d'abord)	Por posición (arriba a la izquierda primero)
 By wire number	Nach Drahtnummer	Par numéro de fil	Por número de cable
+B{}: {}° down, R {} mm, at {} mm	B{}: {}° nach unten, R {} mm, bei {} mm	B{} : {}° vers le bas, R {} mm, à {} mm	B{}: {}° hacia abajo, R {} mm, a {} mm
+B{}: {}° edgewise to the lower edge, R {} mm, at {} mm	B{}: {}° hochkant zur unteren Kante, R {} mm, bei {} mm	B{} : {}° sur chant vers le bord inférieur, R {} mm, à {} mm	B{}: {}° de canto hacia el borde inferior, R {} mm, a {} mm
+B{}: {}° edgewise to the upper edge, R {} mm, at {} mm	B{}: {}° hochkant zur oberen Kante, R {} mm, bei {} mm	B{} : {}° sur chant vers le bord supérieur, R {} mm, à {} mm	B{}: {}° de canto hacia el borde superior, R {} mm, a {} mm
+B{}: {}° up, R {} mm, at {} mm	B{}: {}° nach oben, R {} mm, bei {} mm	B{} : {}° vers le haut, R {} mm, à {} mm	B{}: {}° hacia arriba, R {} mm, a {} mm
 CEE socket outlet, three-phase	CEE-Steckdose, Drehstrom	Prise CEE triphasée	Toma CEE trifásica
 CPU	CPU	CPU	CPU
 Cable bridge	Kabelbrücke	Passerelle de câbles	Puente de cables
@@ -457,6 +463,7 @@ Description of the page's document kind (structure management)	Beschreibung der 
 Description of the page's function (structure management)	Beschreibung der Funktion der Seite (Strukturkennzeichenverwaltung)	Description de la fonction de la page (gestion de structure)	Descripción de la función de la página (gestión de estructura)
 Description of the page's location (structure management)	Beschreibung des Orts der Seite (Strukturkennzeichenverwaltung)	Description de l'emplacement de la page (gestion de structure)	Descripción de la ubicación de la página (gestión de estructura)
 Designer	Konstrukteur	Concepteur	Proyectista
+Developed length (mm)	Gestreckte Länge (mm)	Longueur développée (mm)	Longitud desarrollada (mm)
 Device connection box	Geräteanschlussdose	Boîte de raccordement d'appareil	Caja de conexión de aparato
 Device connection diagram	Geräteanschlussplan	Plan de raccordement des appareils	Esquema de conexión de equipos
 Device connection outlet	Geräteanschlussdose	Boîte de raccordement d'appareil	Caja de conexión de aparato
@@ -819,6 +826,7 @@ Hinged right, opens outwards	Anschlag rechts, öffnet nach außen	Paumelles à d
 Hip roof	Walmdach	Toit à quatre pans	Cubierta a cuatro aguas
 Hold-up time	Netzausfallüberbrückung	Temps de maintien	Tiempo de mantenimiento
 Holding power	Halteleistung	Puissance de maintien	Potencia de mantenimiento
+Holes	Bohrungen	Trous	Taladros
 Holes and cutouts {}	Bohrungen und Ausschnitte {}	Perçages et découpes {}	Taladros y recortes {}
 Horizontal, above the floor	Waagerecht, über dem Fußboden	Horizontale, au-dessus du sol	Horizontal, sobre el suelo
 Horizontal, below the ceiling	Waagerecht, unter der Decke	Horizontale, sous le plafond	Horizontal, bajo el techo
@@ -1547,6 +1555,7 @@ Procurement order list (CSV)	Einkaufs-Bestellliste (CSV)	Liste de commande achat
 Production line 1	Produktionslinie 1	Ligne de production 1	Línea de producción 1
 Production of {}{} failed: {}	Fertigung von {}{} fehlgeschlagen: {}	La production de {}{} a échoué : {}	La producción de {}{} ha fallado: {}
 Production wire list (CSV)	Produktions-Leitungsliste (CSV)	Liste de fils pour la production (CSV)	Lista de hilos para producción (CSV)
+Profile (mm)	Profil (mm)	Profil (mm)	Perfil (mm)
 Project description	Projektbeschreibung	Description du projet	Descripción del proyecto
 Project number	Projektnummer	Numéro de projet	Número de proyecto
 Project property of the property database (by key)	Projekteigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de projet de la base de propriétés (par clé)	Propiedad de proyecto de la base de propiedades (por clave)
@@ -1818,6 +1827,7 @@ Size (mm)	Größe (mm)	Taille (mm)	Tamaño (mm)
 Skipped	Übersprungen	Ignoré	Omitido
 Sliding to the left	Schiebend nach links	Coulissant vers la gauche	Corredera hacia la izquierda
 Sliding to the right	Schiebend nach rechts	Coulissant vers la droite	Corredera hacia la derecha
+Slotted holes	Langlöcher	Trous oblongs	Agujeros rasgados
 Smoke alarm	Rauchwarnmelder	Détecteur de fumée	Detector de humo
 Smoke detector	Rauchmelder	Détecteur de fumée	Detector de humo
 Socket outlet	Steckdose	Prise de courant	Toma de corriente
@@ -2415,6 +2425,7 @@ yellow	gelb	jaune	amarillo
 {} (routed)	{} (verlegt)	{} (routé)	{} (tendido)
 {} (set on another wire of this connection)	{} (an einem anderen Draht dieser Verbindung gesetzt)	{} (défini sur un autre fil de cette liaison)	{} (definido en otro hilo de esta conexión)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ist nicht an den Potentialausgleich angeschlossen	{} ({}) n'est pas relié à la liaison équipotentielle	{} ({}) no está conectado a la conexión equipotencial
+{} ({}): Cu {} x {} mm, {} pieces, developed length {} mm	{} ({}): Cu {} x {} mm, {} Stück, gestreckte Länge {} mm	{} ({}) : Cu {} x {} mm, {} pièces, longueur développée {} mm	{} ({}): Cu {} x {} mm, {} piezas, longitud desarrollada {} mm
 {} A of the commercial unit are above the {} A of direct metering: transformer-rated metering	{} A der Gewerbeeinheit liegen über den {} A der direkten Messung: Wandlermessung	Les {} A du local commercial dépassent les {} A du comptage direct : comptage sur transformateurs	Los {} A del local comercial superan los {} A de la medida directa: medida indirecta
 {} A, 30 mA, type {}	{} A, 30 mA, Typ {}	{} A, 30 mA, type {}	{} A, 30 mA, tipo {}
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos

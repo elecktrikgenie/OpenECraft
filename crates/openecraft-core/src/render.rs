@@ -107,6 +107,7 @@ mod interruption;
 pub mod jumps;
 mod part_picture;
 mod pin_labels;
+mod bar_drawing;
 mod report_graphics;
 
 pub use interruption::{interruption_places, interruption_text_bounds, interruption_xref, is_vertical_point, side_places, turned_places, IntrText};
@@ -151,7 +152,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
             Some(t) => {
                 if let Some(layout) = &t.layout {
                     crate::forms::draw_layout(d, layout, &t, prj, page_i, frame.area().min);
-                } else if !(t.graphic && report_graphics::draw(d, kind, &t, &frame)) {
+                } else if !(t.graphic && report_graphics::draw(d, prj, kind, &t, &frame)) {
                     draw_report(d, &t, &frame);
                 }
             }

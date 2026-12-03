@@ -42,6 +42,18 @@ también los sistemas de pletinas. Los formularios de informe los filtran por
 cualquier columna, p. ej. un aspecto (`report --kind structure_overview`, `cable_totals`,
 `ducts_rails_totals` en la línea de comandos).
 
+**Pletinas de cobre**: el informe *Pletinas de cobre* (`copper_bars`) lista las pletinas
+de cobre dobladas y taladradas de la distribución (`add_copper_bar`) con su perfil, su
+número, su longitud desarrollada, el número de pliegues, taladros y agujeros rasgados, y
+sus problemas. En una página de informe es un dibujo para el taller, dos pletinas por
+página: de cada pletina su desarrollo con el contorno, las líneas de pliegue, los
+taladros y agujeros rasgados con sus tamaños, acotados desde el inicio de la pletina y
+desde su borde inferior, la forma doblada, y los pliegues con su ángulo, su sentido
+(hacia arriba o abajo, de canto hacia el borde superior o inferior), su radio y su
+posición en el orden en que se hacen; un formulario de informe sin *graphic* muestra la
+lista en su lugar. La página figura en las exportaciones PDF y DXF como toda página de
+informe.
+
 El cable vendido por metros necesita una longitud positiva para su cantidad de material.
 Una longitud que falta se muestra como `?`; si otros cables de ese artículo tienen
 longitudes, la fila muestra la cantidad conocida más `?`. Los precios y la suma del

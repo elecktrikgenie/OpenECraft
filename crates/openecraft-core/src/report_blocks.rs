@@ -69,7 +69,9 @@ pub fn group_column(table: &Table, form: Option<&ReportForm>) -> usize {
 
 pub fn rows_per_page(kind: impl Into<ReportId>, form: Option<&ReportForm>) -> usize {
     let kind = kind.into();
-    let default = if is_graphic(kind, form) {
+    let default = if is_graphic(kind, form) && kind == ReportId::from(ReportKind::CopperBars) {
+        BAR_DRAWINGS_PER_PAGE
+    } else if is_graphic(kind, form) {
         GRAPHIC_ROWS_PER_PAGE
     } else if kind == ReportId::from(ReportKind::TerminalLineup) {
         LINEUP_ROWS_PER_PAGE
@@ -81,16 +83,21 @@ pub fn rows_per_page(kind: impl Into<ReportId>, form: Option<&ReportForm>) -> us
 
 /// Rows per page of graphical report pages.
 pub const GRAPHIC_ROWS_PER_PAGE: usize = 26;
+/// Bars per page of the drawing of the copper bars.
+pub const BAR_DRAWINGS_PER_PAGE: usize = 2;
 
-/// The report has a graphical form (terminal, cable and plug diagrams, PLC assignment).
+/// The report has a graphical form (terminal, cable and plug diagrams, PLC assignment,
+/// the drawing of the copper bars).
 pub fn has_graphic(kind: impl Into<ReportId>) -> bool {
     let kind = kind.into();
-    [ReportKind::TerminalDiagram, ReportKind::CableDiagram, ReportKind::PlugDiagram, ReportKind::PlcAssignment].into_iter().any(|k| kind == ReportId::from(k))
+    [ReportKind::TerminalDiagram, ReportKind::CableDiagram, ReportKind::PlugDiagram, ReportKind::PlcAssignment, ReportKind::CopperBars].into_iter().any(|k| kind == ReportId::from(k))
 }
 
-/// The form asks for the graphical form and the report has one.
+/// The form asks for the graphical form and the report has one; the copper bars are
+/// drawn without a form too.
 pub fn is_graphic(kind: impl Into<ReportId>, form: Option<&ReportForm>) -> bool {
-    form.is_some_and(|f| f.graphic) && has_graphic(kind)
+    let kind = kind.into();
+    form.map_or(kind == ReportId::from(ReportKind::CopperBars), |f| f.graphic) && has_graphic(kind)
 }
 
 /// Values of the group column in order of appearance.

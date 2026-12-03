@@ -42,6 +42,17 @@ formulaires de rapport les filtrent selon n'importe quelle colonne, p. ex. un as
 (`report --kind structure_overview`, `cable_totals`, `ducts_rails_totals` sur la ligne
 de commande).
 
+**Barres de cuivre** : le rapport *Barres de cuivre* (`copper_bars`) liste les barres de
+cuivre pliées et percées de l'implantation (`add_copper_bar`) avec leur profil, leur
+nombre, leur longueur développée, le nombre de pliages, de trous et de trous oblongs, et
+leurs problèmes. Sur une page de rapport, c'est un dessin pour l'atelier, deux barres par
+page : pour chaque barre son développé avec le contour, les lignes de pliage, les trous
+et trous oblongs avec leurs tailles, cotés depuis le début de la barre et depuis son bord
+inférieur, la forme pliée, et les pliages avec leur angle, leur sens (vers le haut ou le
+bas, sur chant vers le bord supérieur ou inférieur), leur rayon et leur position dans
+l'ordre où ils sont faits ; un formulaire de rapport sans *graphic* montre la liste à la
+place. La page figure dans les exports PDF et DXF comme toute page de rapport.
+
 Un câble vendu au mètre a besoin d'une longueur positive pour sa quantité de matériel.
 Une longueur manquante est montrée par `?` ; si d'autres câbles de cet article ont des
 longueurs, la ligne montre la quantité connue plus `?`. Les prix et la somme du rapport

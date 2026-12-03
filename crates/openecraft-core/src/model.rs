@@ -460,10 +460,12 @@ pub enum ReportKind {
     CableTotals,
     /// Wiring ducts and mounting rails summed per part, with the stock bars needed.
     DuctsRailsTotals,
+    /// The copper bars developed flat; its graphical form draws each bar.
+    CopperBars,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 51] = [
+    pub const ALL: [ReportKind; 52] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -488,6 +490,7 @@ impl ReportKind {
         ReportKind::HarnessData,
         ReportKind::DuctFill,
         ReportKind::DuctsRailsTotals,
+        ReportKind::CopperBars,
         ReportKind::PanelLegend,
         ReportKind::DrillingPattern,
         ReportKind::Climate,
@@ -571,6 +574,7 @@ impl ReportKind {
             ReportKind::StructureOverview => tr_const!("Structure overview"),
             ReportKind::CableTotals => tr_const!("Cable totals per type"),
             ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
+            ReportKind::CopperBars => tr_const!("Copper bars"),
         }
     }
 
@@ -633,6 +637,7 @@ impl ReportKind {
             ReportKind::StructureOverview => "structure_overview",
             ReportKind::CableTotals => "cable_totals",
             ReportKind::DuctsRailsTotals => "ducts_rails_totals",
+            ReportKind::CopperBars => "copper_bars",
         }
     }
 

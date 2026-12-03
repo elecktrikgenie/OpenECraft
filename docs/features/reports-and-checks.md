@@ -38,6 +38,16 @@ with the panel rule *Busbar systems in the duct and rail totals*
 column, e.g. one aspect (`report --kind structure_overview`, `cable_totals`,
 `ducts_rails_totals` on the command line).
 
+**Copper bars**: the report *Copper bars* (`copper_bars`) lists the bent and drilled
+copper bars of the layout (`add_copper_bar`) with profile, count, developed length, the
+number of bends, holes and slotted holes, and their problems. On a report page it is a
+drawing for the workshop, two bars a page: per bar its flat pattern with the outline,
+the bend lines, the holes and slots with their sizes, dimensioned from the start of the
+bar and from its lower edge, the bent shape, and the bends with angle, direction (up or
+down, edgewise to the upper or lower edge), radius and place in the order they are made;
+a report form without *graphic* shows the list instead. The page is in the PDF and DXF
+exports like every report page.
+
 Cable sold by metre needs a positive length for its material quantity. A missing
 length is shown as `?`; if other cables of that article have lengths, the row
 shows the known quantity plus `?`. Prices and the report sum also indicate the
