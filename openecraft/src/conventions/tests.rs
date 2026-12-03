@@ -292,6 +292,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),
     ("aml", &["devdesc", "model", "netlist", "parts", "plc", "plc_hw", "xml"]),
     ("kicad", &["analysis", "device_boxes", "frame", "geom", "model", "netlist", "ops", "parts", "sexpr", "symbols", "symlib"]),
+    ("symbol_image", &["geom", "graphics", "model", "symbols", "symlib"]),
     ("freecad", &["export3d", "model", "panel", "xml", "zip"]),
     ("solidcraft", &["zip"]),
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),

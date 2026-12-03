@@ -110,6 +110,8 @@ enum Action {
     Delete(usize),
     /// Choose the fallback image of the selected part picture.
     FallbackImage,
+    /// Choose a picture or SVG drawing to make a new symbol of.
+    FromImage,
 }
 
 impl App {
@@ -157,6 +159,9 @@ impl App {
                                 }
                             });
                         });
+                        if icons::text_button(ui, Icon::Image, tr("From image…")).on_hover_text(tr("New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards")).clicked() {
+                            action = Some(Action::FromImage);
+                        }
                     });
                     ui.horizontal(|ui| {
                         if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
@@ -279,6 +284,7 @@ impl App {
                 self.symed.hit = None;
             }
             Some(Action::FallbackImage) => self.io.open(ctx, Purpose::SymbolPicture),
+            Some(Action::FromImage) => self.io.open(ctx, Purpose::SymbolImage),
             None => {}
         }
     }
@@ -291,6 +297,19 @@ impl App {
         if let Some(Prim::PartPicture { name, data, .. }) = se.selected(u).and_then(|i| u.prims.get_mut(i)) {
             *name = file.name;
             *data = file.data;
+        }
+    }
+
+    /// Adds a symbol showing the picture or SVG drawing `file`, named after it, and
+    /// selects it; its connection points are added in the symbol editor.
+    pub(super) fn symbol_image_loaded(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
+        let name = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
+        match openecraft_core::symbol_image::symbol(&self.session.prj.symbols, name, file, bytes, openecraft_core::symbol_image::WIDTH, None, Vec::new()) {
+            Ok(u) => {
+                self.symed.sel = Some(u.key.clone());
+                self.session.prj.symbols.push(u);
+            }
+            Err(e) => self.notify_error(ctx, e),
         }
     }
 }
