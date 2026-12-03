@@ -5,6 +5,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **EPLAN symbol definitions from a project export** (#398): `import_eplan_symbol_definitions
+  --path <export.epj>` reads the symbols of the symbol libraries an EPLAN project
+  export (PXF) carries and adds them as the definitions
+  `user:eplan-lib:LIBRARY:NUMBER:VARIANT` that give the placements of window macros
+  their connection points: the connection points with their directions and the graphics
+  of each variant, Y down. `--symbols` names the symbols (`IEC_symbol/20/0`,
+  `SPECIAL/70` for all variants); without it the tool reads those the project has
+  definitions of and the masters its parts' macros could not map. A definition of the
+  same key is replaced, so a changed library symbol is refreshed (the command
+  `merge_symbol_definitions` adds it under a new key instead). Only the symbols asked
+  for are parsed: a project export of 400 MB is read without a tree of the whole file.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -23,6 +23,16 @@ pub static TOOLS: &[Tool] = &[
         run: import_eplan_symbols,
     },
     Tool {
+        name: "import_eplan_symbol_definitions",
+        help: tr_const!("Reads the symbol definitions of an EPLAN project export into the symbol library, replacing those of the same key, so that window macros get their connection points"),
+        params: &[
+            param("path", Kind::Str, tr_const!("EPLAN project export (PXF)")),
+            optional("symbols", Kind::Str, tr_const!("Symbols to read, separated by commas: library/number/variant, or library/number for all its variants; without it those of the project's definitions and of the placements its parts' macros could not map")),
+        ],
+        needs_project: true,
+        run: import_eplan_symbol_definitions,
+    },
+    Tool {
         name: "parts_connect",
         help: tr_const!("Sets the parts server (URL and access token, or user and password) and shows its state"),
         params: &[
@@ -700,6 +710,27 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({"added":added,"parts":numbers,"variants":report,"diagnostics":diagnostics}))
+}
+
+/// The definitions `user:eplan-lib:<library>:<number>:<variant>` of an EPLAN project
+/// export; a definition of the same key is replaced, so a changed symbol is refreshed.
+fn import_eplan_symbol_definitions(s: &mut Session, a: &Args) -> Result<Value, String> {
+    use openecraft_core::symlib::{self, ema::definitions};
+    let project = s.project_mut()?;
+    let path = a.req("path");
+    let wanted = match a.str("symbols").filter(|s| !s.trim().is_empty()) {
+        Some(list) => definitions::wanted(list).map_err(|symbol| tr_fmt!("Not a symbol: {}", symbol))?,
+        None => definitions::needed(project),
+    };
+    if wanted.is_empty() {
+        return Err(tr("The project names no EPLAN symbols: give the symbols to read").into());
+    }
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let text = String::from_utf8(bytes).unwrap_or_else(|e| openecraft_edz::decode_text(e.as_bytes()));
+    let (read, not_found) = definitions::read(&text, &wanted)?;
+    let keys: Vec<String> = read.iter().map(|d| d.key.clone()).collect();
+    let (added, replaced) = symlib::merge(&mut project.symbols, symlib::SymbolLibrary { symbols: read });
+    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "not_found": not_found }))
 }
 
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {

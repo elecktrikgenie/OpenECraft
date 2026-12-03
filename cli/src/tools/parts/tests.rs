@@ -1,7 +1,7 @@
 use super::*;
 use crate::parts_server::Server;
 use openecraft_client::{ehttp, Endpoint, PortalKind};
-use crate::testing::{part, run, session_with, temp_dir, FakeServer, URL};
+use crate::testing::{new_session, part, run, session_with, temp_dir, FakeServer, URL};
 use openecraft_parts::to_csv;
 
 fn server() -> FakeServer {
@@ -352,4 +352,35 @@ fn eplan_uses_shared_pat_without_caching_it_or_requiring_a_token_argument() {
     assert!(run(&mut s, "parts_connect", json!({})).is_err());
     run(&mut s, "parts_connect", json!({ "token": "secret" })).unwrap();
     assert!(saved.lock().unwrap().is_empty(), "MCP does not persist explicit session credentials");
+}
+
+#[test]
+fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
+    let dir = temp_dir("eplan-definitions");
+    let export = |y: &str| {
+        format!(
+            r#"<EplanPxfRoot Name="Plant" Type="Project"><ESymLib Name="LAMPS" ID="0"/>
+<O46 A1="46/1"><O20 A1="20/1" A241="LMP" A242="5"><O45 A1="45/1"><S48x823 A861="0" A862="0/{y}" A863="1"/><S48x823 A861="1" A862="0/-4" A863="4"/></O45></O20></O46></EplanPxfRoot>"#
+        )
+    };
+    let file = dir.join("plant.epj");
+    std::fs::write(&file, export("4")).unwrap();
+    let mut s = new_session();
+    let path = file.to_str().unwrap();
+    // Without a list: the symbols the project names, here none.
+    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path })).is_err());
+    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path, "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(1), json!(0)));
+    assert_eq!(r["keys"], json!(["user:eplan-lib:LAMPS:5:0"]));
+    assert_eq!(r["not_found"], json!(["LAMPS/9"]));
+    // A changed definition replaces the one of its key: the definitions of the project
+    // are read again.
+    std::fs::write(&file, export("6")).unwrap();
+    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path })).unwrap();
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(1)));
+    let symbols = &s.project_mut().unwrap().symbols;
+    let lamp: Vec<_> = symbols.iter().filter(|d| d.key == "user:eplan-lib:LAMPS:5:0").collect();
+    assert_eq!(lamp.len(), 1);
+    assert_eq!(lamp[0].pins[0].pos, openecraft_core::geom::p(0.0, -6.0));
+    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path, "symbols": "LAMPS" })).is_err());
 }
