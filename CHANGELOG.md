@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **A folder of EPLAN macros into the symbol library** (#398): `import_eplan_symbols
+  --path <folder>` without `--part` imports every window macro (`.ema`) below the folder
+  into the project's symbol library, with one report per file (symbols added, the
+  report of each representation, or why the file was not read). The symbol library holds
+  no 3D models: a 3D window macro imported on its own gives its model to the project
+  part named with `--part` (`import_eplan_symbols --path relay_3D.ema --part ACME.RELAY`);
+  without one its size and triangles are reported.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
