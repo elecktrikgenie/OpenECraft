@@ -38,7 +38,10 @@ Schalter).
   `Breaking capacity`, `Making capacity`, `Instantaneous trip`, `Let-through energy`,
   `Pre-arcing energy`), ersetzt durch die Kennlinien des Herstellers, wo sie angegeben
   sind (`Trip curve min` / `Trip curve max`: `1.5: 600; 3: 20; 10: 0.01` in Vielfachen
-  von In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Geprüft werden:
+  von In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Die Bänder der Sicherungen
+  enden bei 4 ms, eine Herstellerkurve bei ihrer letzten Zeit: ein Fehlerstrom
+  jenseits davon schaltet schneller ab (`< 0.004` s), die Durchlassenergie wird bei
+  dieser Zeit angesetzt. Geprüft werden:
   Ausschaltvermögen gegen den Kurzschlussstrom und Einschaltvermögen gegen dessen
   Stoßwert (κ aus R/X), Abschaltung beim kleinsten Fehlerstrom am Ende jedes
   Stromkreises innerhalb der Zeiten der Tabelle 41.1 nach U0 (TN 0,8 / 0,4 / 0,2 /

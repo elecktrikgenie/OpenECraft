@@ -331,3 +331,22 @@ fn the_currents_behind_a_cable_are_those_of_a_circuit() {
     assert!((end.ik_min - f.ik_min_end).abs() < 1.0, "{} / {}", end.ik_min, f.ik_min_end);
     assert!(end.ik_max < at_supply.ik_max && end.ik_min < end.ik_max && end.ip > end.ik_max);
 }
+
+#[test]
+fn fuses_beyond_their_curve_disconnect_faster_than_its_shortest_time() {
+    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "16 mm²", 2.0);
+    let f = &faults_of(&k)[0];
+    assert!(f.ik_min_end > 2000.0, "{}", f.ik_min_end);
+    assert_eq!((f.time, f.beyond_curve), (crate::protection::FUSE_MIN_TIME, true));
+    // The checks compare the shortest time: within the limit, the energy at 4 ms.
+    assert!(f.disconnects() && f.withstands());
+    let (e, _) = f.energy.unwrap();
+    assert!((e - f.ik_max_end * f.ik_max_end * crate::protection::FUSE_MIN_TIME).abs() < 1e-3 * e);
+    let an = Analysis::checked(&k.prj);
+    let row = &an.report(&k.prj, ReportKind::ShortCircuit).unwrap().rows[0];
+    assert!(row.contains(&"< 0.004".to_string()), "{row:?}");
+    // Within the curve the time is shown as before.
+    let k = feeder((FnKind::Fuse, "10 A", "Utilisation category: gG\nBreaking capacity: 100 kA"), "1.5 mm²", 60.0);
+    let f = &faults_of(&k)[0];
+    assert!(!f.beyond_curve && f.time > crate::protection::FUSE_MIN_TIME, "{}", f.time);
+}

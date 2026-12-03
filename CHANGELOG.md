@@ -5,6 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Fuse disconnection times within their curves** (#400): far beyond its band a gG
+  or aM fuse got an extrapolated disconnection time of nanoseconds (2.7e-9 s for a
+  10 A gG fuse at 4 kA). The bands of the fuses now end at 4 ms, the time the
+  let-through energy already took there, and a manufacturer's curve at its last time:
+  a fault current beyond them is shown as `< 0.004` in *Short circuit and
+  disconnection* and as `disconnection_below_curve` by `short_circuit`, and the
+  disconnection and withstand checks compare that shortest time. Selectivity by the
+  time-current bands no longer counts on times below it.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -34,7 +34,13 @@ pub(super) fn short_circuit(prj: &Project, nl: &Netlist, conns: &[Connection]) -
     ]);
     for f in crate::shortcircuit::faults(prj, nl, conns) {
         let p = &f.protection;
-        let disconnection = if f.residual.is_some() { tr_fmt!("RCD {} mA", f.residual.unwrap_or(0.0)) } else { num(f.time, 2) };
+        let disconnection = if f.residual.is_some() {
+            tr_fmt!("RCD {} mA", f.residual.unwrap_or(0.0))
+        } else if f.beyond_curve {
+            format!("< {}", f.time)
+        } else {
+            num(f.time, 2)
+        };
         let breaking = match (&f.backup, p.breaking) {
             (Some(up), _) => tr_fmt!("back-up {}", up),
             (None, Some(b)) => num(b, 1),

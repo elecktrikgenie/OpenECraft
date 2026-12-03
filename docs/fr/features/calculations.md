@@ -41,7 +41,10 @@ disjoncteur).
   capacity`, `Making capacity`, `Instantaneous trip`, `Let-through energy`,
   `Pre-arcing energy`), remplacées par les courbes du fabricant lorsqu'elles sont
   données (`Trip curve min` / `Trip curve max` : `1.5: 600; 3: 20; 10: 0.01` en
-  multiples de In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Sont vérifiés : le
+  multiples de In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Les bandes des
+  fusibles s'arrêtent à 4 ms, une courbe du fabricant à son dernier temps : un courant
+  de défaut au-delà coupe plus vite (`< 0.004` s), l'énergie traversante est prise à ce
+  temps. Sont vérifiés : le
   pouvoir de coupure par rapport au courant de court-circuit et le pouvoir de fermeture
   par rapport à sa valeur de crête (κ d'après R/X), la coupure au courant de défaut
   minimal à l'extrémité de chaque circuit dans les temps du tableau 41.1 selon U0

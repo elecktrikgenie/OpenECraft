@@ -39,7 +39,10 @@ interruptor automático, no el interruptor).
   `Breaking capacity`, `Making capacity`, `Instantaneous trip`, `Let-through energy`,
   `Pre-arcing energy`), sustituidas por las curvas del fabricante cuando se indican
   (`Trip curve min` / `Trip curve max`: `1.5: 600; 3: 20; 10: 0.01` en múltiplos de In,
-  `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Se comprueba: el poder de corte frente
+  `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Las bandas de los fusibles terminan en
+  4 ms, una curva del fabricante en su último tiempo: una corriente de defecto más allá
+  desconecta más rápido (`< 0.004` s), la energía de paso se toma en ese tiempo. Se
+  comprueba: el poder de corte frente
   a la corriente de cortocircuito y el poder de cierre frente a su valor de cresta (κ a
   partir de R/X), la desconexión con la corriente de defecto mínima al final de cada
   circuito dentro de los tiempos de la tabla 41.1 según U0 (TN 0,8 / 0,4 / 0,2 / 0,1 s,

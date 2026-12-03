@@ -35,7 +35,10 @@ circuit breaker, not the breaker).
   tech data `Characteristic`, `Breaking capacity`, `Making capacity`, `Instantaneous
   trip`, `Let-through energy`, `Pre-arcing energy`), replaced by the manufacturer's
   curves where given (`Trip curve min` / `Trip curve max`: `1.5: 600; 3: 20; 10: 0.01`
-  in multiples of In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). Checked: breaking
+  in multiples of In, `Let-through energy: 1 kA: 8000; 6 kA: 25000`). The bands of the
+  fuses end at 4 ms, a manufacturer's curve at its last time: a fault current beyond
+  them disconnects faster (`< 0.004` s), the let-through energy is taken at that time.
+  Checked: breaking
   capacity against the short-circuit current and making capacity against its peak
   (κ from R/X), disconnection at the lowest fault current at the end of each circuit
   within the times of table 41.1 by U0 (TN 0.8 / 0.4 / 0.2 / 0.1 s, TT 0.3 / 0.2 /
