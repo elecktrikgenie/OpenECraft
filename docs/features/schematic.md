@@ -353,7 +353,8 @@ other side, above or below, whichever is first clear of symbols and wires with a
 lines, the cross references included. The tag of
 a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
-of a row of terminals. A tag block placed by hand stays where it is.
+of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
+placed by hand stays where it is.
 
 ## Find
 

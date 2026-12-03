@@ -402,7 +402,8 @@ einschließlich der Querverweise, frei von Symbolen und Leitungen ist. Das Kennz
 einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (wie
 Überspannungsableiter, die Pol für Pol gezeichnet sind) wird einmal gezeigt, an der
 ersten von ihnen, wie das Leistenkennzeichen
-einer Reihe von Klemmen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
+einer Reihe von Klemmen und das Steckerkennzeichen einer Reihe von Steckerstiften und
+-buchsen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
 
 ## Suchen
 

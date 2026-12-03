@@ -1235,11 +1235,11 @@ pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) 
     continues_strip(prj, page_i, def, s) || (def.func == Func::Connection && crate::device_boxes::on_own_box(prj, &prj.pages[page_i], s))
 }
 
-/// A terminal right beside the one before it of the same strip (same row, at most
-/// 20 mm apart): the strip tag is shown once, at the first terminal of the row, or it
-/// would run into the terminal numbers.
+/// A terminal or plug pin right beside the one before it of the same strip or plug
+/// (same row, at most 20 mm apart): the tag is shown once, at the first of the row, or
+/// it would run into the terminal and pin numbers.
 pub fn continues_strip(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
-    let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
+    let is_terminal = |d: &SymbolDef| d.func.is_feedthrough();
     is_terminal(def)
         && s.tag_offset.is_none()
         && s.rot.is_multiple_of(2)

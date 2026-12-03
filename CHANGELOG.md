@@ -5,6 +5,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Plug tag once per row** (#410): plug pins and sockets of one plug placed side by
+  side in a row (same tag, at most 20 mm apart) show the plug tag only at the first of
+  them, like the terminals of a strip; before, every pin and socket wrote it and the tags
+  ran into each other.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
