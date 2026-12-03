@@ -262,7 +262,8 @@ potencial.
 
 Seleccionar / seleccionar por ventana / mover con hilos que siguen y se mantienen
 ortogonales, girar, reflejar, copiar / cortar / pegar (a través del portapapeles, los
-dispositivos reciben identificadores nuevos), deshacer / rehacer, textos, ajuste a la
+dispositivos reciben identificadores nuevos; en otra página en las coordenadas de donde
+se copiaron, en su propia página en el puntero), deshacer / rehacer, textos, ajuste a la
 rejilla, desplazamiento y zoom. Un hilo unido a algo que se mueve conserva su dirección:
 una esquina o una derivación en su extremo lejano se desliza allí a lo largo del hilo
 (una derivación sobre una barra se queda en la barra); en otro caso el hilo recibe un

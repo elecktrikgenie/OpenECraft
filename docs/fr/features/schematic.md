@@ -260,7 +260,8 @@ potentiel.
 
 Sélectionner / sélectionner par fenêtre / déplacer avec des fils qui suivent et restent
 orthogonaux, pivoter, refléter, copier / couper / coller (par le presse-papiers, les
-appareils reçoivent de nouveaux repères), annuler / rétablir, textes, accrochage à la
+appareils reçoivent de nouveaux repères ; sur une autre page aux coordonnées d'où ils ont
+été copiés, sur leur propre page au pointeur), annuler / rétablir, textes, accrochage à la
 grille, déplacement de la vue et zoom. Un fil attaché à quelque chose qui se déplace
 garde sa direction : un coin ou une jonction à son extrémité éloignée y glisse le long du
 fil (une jonction sur un rail de potentiel reste sur le rail), sinon le fil reçoit un

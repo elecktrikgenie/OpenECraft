@@ -1656,3 +1656,31 @@ fn devices_and_walls_are_dragged_on_an_installation_plan_page() {
     drag(&mut ed, &ctx, &mut prj, page, a, b);
     assert_eq!(socket_at(&prj), at);
 }
+
+#[test]
+fn paste_on_another_page_keeps_the_coordinates() {
+    let mut prj = Project::default();
+    let other = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    prj.pages[0].wires.push(Wire { id: 500, a: p(100.0, 100.0), b: p(100.0, 140.0), ..Default::default() });
+    prj.fix_next_id();
+    let (first, second) = (prj.pages[0].id, prj.pages[other].id);
+    let mut ed = Editor::default();
+    let clip = ops::copy(&prj.pages[0], &BTreeSet::from([500]));
+    (ed.clip, ed.clip_page) = (Some(clip.clone()), Some(first));
+    ed.hover = Some(p(200.0, 200.0));
+    // On its own page at the pointer, as before.
+    assert_eq!(ed.paste_at(&clip, first), p(200.0, 200.0));
+    // On another page where it was on its own.
+    let ids = ed.paste(&mut prj, other, &clip);
+    let w = prj.pages[other].wires.iter().find(|w| ids.contains(&w.id)).unwrap();
+    assert_eq!((w.a, w.b), (p(100.0, 100.0), p(100.0, 140.0)));
+    // Pasted there once, the next paste goes to the pointer.
+    assert_eq!(ed.clip_page, Some(second));
+    assert_eq!(ed.paste_at(&clip, second), p(200.0, 200.0));
+    // A clip of another program keeps its coordinates too, but not beyond the drawing area.
+    ed.clip = None;
+    assert_eq!(ed.paste_at(&clip, second), p(100.0, 100.0));
+    let mut far = clip.clone();
+    far.wires[0].b = p(100.0, 900.0);
+    assert_eq!(ed.paste_at(&far, second), p(200.0, 200.0));
+}

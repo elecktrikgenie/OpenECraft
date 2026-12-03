@@ -306,7 +306,7 @@ impl App {
                 let mut clip = ops::copy(&self.session.prj.pages[page], &items);
                 clip.include_project_data(&self.session.prj);
                 ctx.copy_text(clip.to_text());
-                self.editor.clip = Some(clip);
+                (self.editor.clip, self.editor.clip_page) = (Some(clip), Some(self.session.prj.pages[page].id));
                 if cmd == Cmd::Cut {
                     ops::delete(&mut self.session.prj.pages[page], &items);
                     self.editor.selection.clear();
@@ -314,8 +314,7 @@ impl App {
             }
             Cmd::Paste => {
                 if let Some(clip) = self.editor.clip.clone() {
-                    let at = self.editor.paste_point();
-                    self.editor.selection = ops::paste(&mut self.session.prj, page, &clip, at);
+                    self.editor.selection = self.editor.paste(&mut self.session.prj, page, &clip);
                     self.editor.set_tool(Tool::Select);
                     let n = self.editor.selection.len();
                     self.notify(ctx, super::counted(n, tr("1 object pasted"), tr_fmt!("{} objects pasted", n)));

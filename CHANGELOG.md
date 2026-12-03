@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Paste on another page at the same place** (#413): elements copied or cut on one
+  page and pasted on another went to the pointer or the last point clicked, so a
+  circuit moved to another page lost its place in the columns and rows. On another
+  page Paste now puts them at the coordinates they had, as long as they lie in the
+  drawing area of the page; on their own page, when pasted there again, or when they
+  do not fit, they go to the pointer as before.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
