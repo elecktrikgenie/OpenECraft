@@ -12,6 +12,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   for many minutes.
   Imports get faster for the same reason: a change of many parts with attachments
   makes one pass instead of one per file.
+- **3D macros of current EPLAN versions** (#398): the meshes of EPLAN 3D macros with
+  normals, as most macros saved by EPLAN 2026 and 2027 have, are read. Their parts got
+  no 3D model before, and the import said their bodies had no mesh this version reads.
 - **SolidCraft designs** (#387): the native files of the parametric CAD SolidCraft
   (`.sc`) are read and written wherever 3D files are. A part takes a design as its 3D
   model (part editor, parts manager, Autodesk Vault): the bodies of the model SolidCraft
