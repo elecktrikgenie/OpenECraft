@@ -268,7 +268,8 @@ oblongs d'un rail perforé, la vue 3D y montre les têtes des vis ou des rivets 
 nomenclature les vis, écrous ou rivets aveugles. Le rapport *Plan de perçage* liste
 chaque trou et chaque découpe de chaque face avec sa lettre, ses cotes depuis le coin
 inférieur gauche de la face (comme les données CN), sa taille, son filetage et son
-opération. Une page *Plan de perçage* d'une armoire (*Nouvelle page de plan de
+opération ; un trou d'un diamètre lisse (`Mounting holes: Ø6: …`) là où la plaque
+reçoit des trous taraudés est un *Trou de passage*. Une page *Plan de perçage* d'une armoire (*Nouvelle page de plan de
 perçage*, `add_page kind=drilling enclosure=+CAB1`) dessine ses faces avec leurs trous
 et découpes à une même échelle, cotées depuis ce coin, avec à côté les types de trous et
 de découpes et leur nombre.

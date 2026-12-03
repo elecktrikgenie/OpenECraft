@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Plain holes are through holes in the drilling pattern** (#417): a hole of a plain
+  diameter (`Mounting holes: Ø6: …`, an EPLAN drilling position of type 1) where the
+  plate takes tapped holes was listed as *Tapped hole* with an empty thread, and as
+  `Drill + tap` in the NC data (CSV), although it is only drilled. The drilling pattern
+  report and page now call it *Through hole*, the NC data `Drill`.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

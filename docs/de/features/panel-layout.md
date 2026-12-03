@@ -271,7 +271,9 @@ den Langlöchern einer gelochten Schiene, die 3D-Ansicht zeigt die Schrauben- od
 Nietköpfe darin und die Stückliste die Schrauben, Muttern oder Blindniete. Die
 Auswertung *Bohrbild* listet jede Bohrung und jeden Ausschnitt jeder Fläche mit seinem
 Buchstaben, seinen Maßen von der linken unteren Ecke der Fläche (wie die NC-Daten),
-Größe, Gewinde und Bearbeitung. Eine Seite *Bohrbild* eines Gehäuses (*Neue
+Größe, Gewinde und Bearbeitung; eine Bohrung mit glattem Durchmesser
+(`Mounting holes: Ø6: …`), wo die Platte Gewindebohrungen bekommt, ist eine
+*Durchgangsbohrung*. Eine Seite *Bohrbild* eines Gehäuses (*Neue
 Bohrbild-Seite*, `add_page kind=drilling enclosure=+CAB1`) zeichnet seine Flächen mit
 ihren Bohrungen und Ausschnitten in einem Maßstab, bemaßt von dieser Ecke, daneben die
 Arten der Bohrungen und Ausschnitte mit ihrer Anzahl.

@@ -232,7 +232,8 @@ hole, through hole with nut, rivet nut, blind rivet or weld stud;
 rail, the 3D view shows the screw or rivet heads in them and the bill of materials the
 screws, nuts or blind rivets. The report *Drilling pattern* lists every hole and cutout
 of every face with its letter, its dimensions from the bottom left corner of the face
-(as the NC data), size, thread and operation. A page *Drilling pattern* of an enclosure
+(as the NC data), size, thread and operation; a hole of a plain diameter
+(`Mounting holes: Ø6: …`) where the plate takes tapped holes is a *Through hole*. A page *Drilling pattern* of an enclosure
 (*New drilling pattern page*, `add_page kind=drilling enclosure=+CAB1`) draws its faces
 with their holes and cutouts at one scale, dimensioned from that corner, with the kinds
 of holes and cutouts and their counts beside them.

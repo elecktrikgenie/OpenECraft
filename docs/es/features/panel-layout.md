@@ -265,7 +265,9 @@ agujeros alargados de un carril perforado, la vista 3D muestra en ellos las cabe
 los tornillos o remaches y la lista de materiales los tornillos, tuercas o remaches
 ciegos. El informe *Patrón de taladrado* lista cada taladro y cada recorte de cada cara
 con su letra, sus cotas desde la esquina inferior izquierda de la cara (como los datos
-NC), su tamaño, su rosca y su operación. Una página *Patrón de taladrado* de una
+NC), su tamaño, su rosca y su operación; un taladro de diámetro liso
+(`Mounting holes: Ø6: …`) donde la placa lleva agujeros roscados es un *Agujero
+pasante*. Una página *Patrón de taladrado* de una
 envolvente (*Nueva página de patrón de taladrado*,
 `add_page kind=drilling enclosure=+CAB1`) dibuja sus caras con sus taladros y recortes a
 una misma escala, acotados desde esa esquina, y al lado los tipos de taladros y recortes
