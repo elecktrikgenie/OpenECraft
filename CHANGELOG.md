@@ -5,6 +5,16 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **DXF / DWG import keeps curves and layers** (#399): circles, arcs and ellipses of
+  an imported drawing became runs of short lines, a polyline separate lines, and the
+  drawing's layers were dropped. Circles, arcs and full ellipses now stay such shapes
+  (also in blocks turned, mirrored or scaled alike in x and y), a polyline one
+  polyline with its bulges as arcs, a spline a polyline along its curve (from its
+  control points, knots and weights) and a part of an ellipse a polyline along it. The
+  layers of the drawing become layers of the project with their state (off or frozen:
+  hidden, locked, not plotted); layer 0 is the page's default layer. The import tells
+  the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
+  `import_dwg`).
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -702,11 +702,11 @@ DC leads	DC-Leitungen	Câbles DC	Cables CC
 DRAFT	ENTWURF	BROUILLON	BORRADOR
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ENTWURF, ZUR FREIGABE und FREIGEGEBEN in der aktuellen Sprache; nichts nach der Freigabe	BROUILLON, POUR APPROBATION et APPROUVÉ dans la langue actuelle ; rien une fois publié	BORRADOR, PARA APROBACIÓN y APROBADO en el idioma actual; nada una vez publicado
 DWG import failed: {}	DWG-Import fehlgeschlagen: {}	Échec de l'import DWG : {}	Error al importar el DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG als Seite {} importiert: {} Linien, {} Texte	DWG importé comme page {} : {} lignes, {} textes	DWG importado como página {}: {} líneas, {} textos
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG als Seite {} importiert: {} Linien, {} Texte (nicht importiert: {})	DWG importé comme page {} : {} lignes, {} textes (non importé : {})	DWG importado como página {}: {} líneas, {} textos (no importado: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG als Seite {} importiert: {} Zeichenelemente, {} Texte	DWG importé comme page {} : {} éléments de dessin, {} textes	DWG importado como página {}: {} elementos de dibujo, {} textos
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG als Seite {} importiert: {} Zeichenelemente, {} Texte (nicht importiert: {})	DWG importé comme page {} : {} éléments de dessin, {} textes (non importé : {})	DWG importado como página {}: {} elementos de dibujo, {} textos (no importado: {})
 DXF import failed: {}	DXF-Import fehlgeschlagen: {}	Échec de l'import DXF : {}	Error al importar el DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF als Seite {} importiert: {} Linien, {} Texte	DXF importé comme page {} : {} lignes, {} textes	DXF importado como página {}: {} líneas, {} textos
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF als Seite {} importiert: {} Linien, {} Texte (nicht importiert: {})	DXF importé comme page {} : {} lignes, {} textes (non importé : {})	DXF importado como página {}: {} líneas, {} textos (no importado: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF als Seite {} importiert: {} Zeichenelemente, {} Texte	DXF importé comme page {} : {} éléments de dessin, {} textes	DXF importado como página {}: {} elementos de dibujo, {} textos
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF als Seite {} importiert: {} Zeichenelemente, {} Texte (nicht importiert: {})	DXF importé comme page {} : {} éléments de dessin, {} textes (non importé : {})	DXF importado como página {}: {} elementos de dibujo, {} textos (no importado: {})
 Dash-dot	Strichpunkt	Trait mixte	Trazo y punto
 Dashed	Gestrichelt	Pointillé	Discontinuo
 Decimals	Nachkommastellen	Décimales	Decimales
