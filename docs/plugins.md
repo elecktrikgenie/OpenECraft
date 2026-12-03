@@ -232,7 +232,9 @@ without overwriting local catalog records. `Part.symbol` follows renamed definit
 Macro previews resolve bundled definitions before consulting the destination project.
 The
 `insert_macro` command accepts a native macro as a JSON string plus `page`, `x`
-and `y`. The editor, CLI and MCP expose the same command. Large CLI parameter
+and `y`. A macro with `autoconnect` (an EPLAN window macro, which holds no wires)
+draws the automatic connections of its items; the result counts them in `wires`.
+The editor, CLI and MCP expose the same command. Large CLI parameter
 objects can be supplied as `--json @parameters.json` to avoid shell argument limits.
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire

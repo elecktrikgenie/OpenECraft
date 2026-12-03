@@ -5,6 +5,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **EPLAN connection symbols in window macros** (#419): T-nodes, angles and double
+  junctions of an EPLAN window macro become T-junctions, corners and crossings of the
+  page, interruption points the interruption point symbol with their name (turned
+  towards the connection point in line with them), connection definition points without
+  graphic connection definition points and structure boxes structure boxes with their
+  aspects, instead of unresolved placements. The arms of a connection symbol come from
+  the connection points of its definition `user:eplan-lib:SPECIAL:NUMBER:VARIANT` and the
+  placement's rotation, the source and targets of a T-junction from their order; without
+  the definition it stays unresolved. A macro with such objects is a window macro also
+  with a single device, and inserting it (`insert_macro`, `place_part`, the editor) draws
+  the automatic connections, so its wires appear.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

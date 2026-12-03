@@ -2312,6 +2312,9 @@ impl Editor {
                     let ids = ops::paste(prj, page_i, &clip, sn);
                     if let Some((m, values)) = self.insert_macro.take() {
                         openecraft_core::macro_boxes::record(prj, page_i, &m, &values, &ids);
+                        if m.autoconnect {
+                            routing::apply_autoconnect(prj, page_i, &ids);
+                        }
                     }
                     self.set_tool(Tool::Select);
                     self.selection = ids;

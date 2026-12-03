@@ -854,7 +854,8 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let page = editable(prj, a.req("page"))?;
     let ids = ops::paste(prj, page, &m.resolve(&values), p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default()));
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions }))
+    let wires = if m.autoconnect { routing::apply_autoconnect(prj, page, &ids) } else { 0 };
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions, "wires": wires }))
 }
 
 fn make_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -903,7 +904,8 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
             }
             openecraft_core::symlib::ema::install(&mut prj.symbols, &[variant]);
             let ids = openecraft_core::macro_boxes::place(prj, i, &m, &Default::default(), pos);
-            return Ok(json!({"part":number,"ids":ids,"macro":m.name}));
+            let wires = if m.autoconnect { routing::apply_autoconnect(prj, i, &ids) } else { 0 };
+            return Ok(json!({"part":number,"ids":ids,"macro":m.name,"wires":wires}));
         }
     }
     let choice = openecraft_core::symlib::ema::part_symbol_for_card(prj, &part, key, tag);
