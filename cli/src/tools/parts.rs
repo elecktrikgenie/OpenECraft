@@ -267,9 +267,14 @@ fn connect(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(kind) = optional_choice(a, "kind", &PortalKind::ALL)?.filter(|k| *k != s.server.kind) {
         s.server.kind = kind;
         s.server.endpoint = Endpoint { url: kind.default_url(), token: String::new() };
+        s.server.chosen = false;
     }
     if let Some(url) = a.str("url") {
         s.server.endpoint.url = url.into();
+        s.server.chosen = true;
+    }
+    if a.str("token").is_some() || a.str("user").is_some() {
+        s.server.may_sign_in()?;
     }
     if let Some(token) = a.str("token") {
         s.server.endpoint.token = token.into();
@@ -703,6 +708,7 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
+    s.server.writable()?;
     let path = a.req("path");
     if std::path::Path::new(path).is_dir() {
         let number = a.str("part").filter(|n| !n.is_empty()).ok_or_else(|| tr("Select a part number for folder import").to_string())?;

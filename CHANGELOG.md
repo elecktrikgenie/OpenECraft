@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Parts files stay off the public parts server** (#402): the command line and the MCP
+  server read the public parts server when no server is given, but no longer send
+  changes there. `parts_import`, `parts_save`, `parts_attach`, the catalog, user and
+  access tools and the other writing parts tools need a server named with `--server`,
+  `OPENECRAFT_SERVER` or `parts_connect --url`; without one they stop before anything
+  is sent and say so. Sign-in data (`--token`, `parts_connect` with a user and password
+  or a token) are not sent to the preset server either.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -52,8 +52,36 @@ fn changes_need_the_token() {
 }
 
 #[test]
+fn changes_go_only_to_a_server_the_user_chose() {
+    let dir = temp_dir("parts-chosen");
+    let srv = server();
+    let mut s = session_with(&srv);
+    s.server.chosen = false;
+    let file = dir.join("company.csv");
+    std::fs::write(&file, to_csv(&[part("ACME.N1", "New")])).unwrap();
+    let path = file.to_str().unwrap();
+    let err = run(&mut s, "parts_import", json!({ "path": path })).unwrap_err();
+    assert!(err.starts_with("No parts server chosen") && err.contains(URL), "{err}");
+    assert!(run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X1" } })).unwrap_err().starts_with("No parts server chosen"));
+    assert!(run(&mut s, "parts_delete", json!({ "number": "ACME.K1" })).unwrap_err().starts_with("No parts server chosen"));
+    assert!(run(&mut s, "parts_catalog_save", json!({ "catalog": { "name": "ACME 2026" } })).unwrap_err().starts_with("No parts server chosen"));
+    assert_eq!(srv.parts.borrow().len(), 3, "nothing was sent");
+    assert!(srv.catalogs.borrow().is_empty());
+    // Reading keeps the preset server; neither a password nor a token is sent to it.
+    assert_eq!(run(&mut s, "parts_search", json!({ "group": "Fuses" })).unwrap()["source"], "server");
+    let token = s.server.endpoint.token.clone();
+    let err = run(&mut s, "parts_connect", json!({ "user": "admin", "password": "secret" })).unwrap_err();
+    assert!(err.starts_with("No parts server chosen: sign-in data") && err.contains(URL), "{err}");
+    assert!(run(&mut s, "parts_connect", json!({ "token": "other" })).unwrap_err().starts_with("No parts server chosen: sign-in data"));
+    assert_eq!(s.server.endpoint.token, token);
+    run(&mut s, "parts_connect", json!({ "url": URL })).unwrap();
+    assert_eq!(run(&mut s, "parts_import", json!({ "path": path })).unwrap()["imported"], 1);
+    assert_eq!(srv.parts.borrow().len(), 4);
+}
+
+#[test]
 fn unreachable_server() {
-    let mut s = Session::new(Server { endpoint: Endpoint { url: "http://elsewhere".into(), token: String::new() }, kind: PortalKind::OpenECraft, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(server()) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: "http://elsewhere".into(), token: String::new() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(server()) });
     // Without the server the parts of the project and the built-in catalog are searched.
     let hits = run(&mut s, "parts_search", json!({ "query": "CBL 4G1.5" })).unwrap();
     assert_eq!(hits["source"], "local");
@@ -280,7 +308,7 @@ impl crate::parts_server::Transport for Portal {
 
 #[test]
 fn eplan_data_portal() {
-    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "admin".into() }, kind: PortalKind::OpenECraft, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(Portal) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "admin".into() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(Portal) });
     assert!(run(&mut s, "parts_connect", json!({ "kind": "Eplan" })).is_err(), "no token");
     let v = run(&mut s, "parts_connect", json!({ "kind": "eplan", "token": "secret" })).unwrap();
     assert_eq!((v["kind"].as_str(), v["url"].as_str(), v["info"]["parts"].as_u64()), (Some("Eplan"), Some("https://dataportal.eplan.com/api"), Some(1)));
@@ -341,7 +369,7 @@ fn eplan_uses_shared_pat_without_caching_it_or_requiring_a_token_argument() {
         fn forget(&self, _: &str) -> Result<bool, openecraft_client::credentials::CredentialError> { panic!("MCP must not delete credentials") }
     }
     let saved = std::sync::Arc::new(std::sync::Mutex::new("secret".to_string()));
-    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: String::new() }, kind: PortalKind::OpenECraft, transport: Box::new(Portal), credentials: Box::new(SharedCredentials(saved.clone())) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: String::new() }, kind: PortalKind::OpenECraft, chosen: true, transport: Box::new(Portal), credentials: Box::new(SharedCredentials(saved.clone())) });
     run(&mut s, "parts_connect", json!({ "kind": "Eplan" })).unwrap();
     assert!(s.server.endpoint.token.is_empty(), "the shared PAT is not cached as an explicit override");
     *saved.lock().unwrap() = "rotated-invalid-pat".into();

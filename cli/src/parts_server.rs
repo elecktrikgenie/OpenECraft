@@ -5,6 +5,7 @@
 use crate::args::Options;
 use openecraft_client::{check, decode, decode_found, ehttp, text, Call, Connection, Endpoint, PortalKind};
 use openecraft_client::credentials::{CredentialStore, SystemCredentialStore};
+use openecraft_i18n::tr_fmt;
 use openecraft_parts::access::{Policy, Settings};
 use openecraft_parts::api::{ImportResult, PartQuery, Registration, ServerInfo, Session, UserUpdate};
 use openecraft_parts::portal::{AttachmentKind, Catalog, HistoryEntry, PartsRight, SearchResult, User};
@@ -26,21 +27,29 @@ pub struct Server {
     /// Address and token; for the EPLAN Data Portal its address and personal access token.
     pub endpoint: Endpoint,
     pub kind: PortalKind,
+    /// The user named the server (`--server`, `OPENECRAFT_SERVER`, `parts_connect` with
+    /// its `url`): only then are changes sent to it.
+    pub chosen: bool,
     pub transport: Box<dyn Transport>,
     pub credentials: Box<dyn CredentialStore>,
 }
 
 impl Server {
     /// Server from `--server` / `--token`, otherwise from the environment
-    /// (`OPENECRAFT_SERVER`, `OPENECRAFT_TOKEN`), otherwise the public parts server.
+    /// (`OPENECRAFT_SERVER`, `OPENECRAFT_TOKEN`), otherwise the public parts server
+    /// (for reading only, without a token).
     pub fn from_options(o: &Options) -> Server {
-        let env = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
-        let default = Endpoint::default();
-        let endpoint = Endpoint {
-            url: o.server.clone().or_else(|| env("OPENECRAFT_SERVER")).unwrap_or(default.url),
-            token: o.token.clone().or_else(|| env("OPENECRAFT_TOKEN")).unwrap_or_default(),
-        };
-        Server { endpoint, kind: PortalKind::OpenECraft, transport: Box::new(Http), credentials: Box::new(SystemCredentialStore) }
+        Server::from_settings(o, |k| std::env::var(k).ok())
+    }
+
+    /// [`Server::from_options`] with the environment variables of `env`.
+    pub fn from_settings(o: &Options, env: impl Fn(&str) -> Option<String>) -> Server {
+        let env = |k: &str| env(k).filter(|v| !v.trim().is_empty());
+        let url = o.server.clone().filter(|v| !v.trim().is_empty()).or_else(|| env("OPENECRAFT_SERVER"));
+        // A token is only sent to a server the user named.
+        let token = o.token.clone().or_else(|| env("OPENECRAFT_TOKEN")).filter(|_| url.is_some());
+        let endpoint = Endpoint { url: url.clone().unwrap_or(Endpoint::default().url), token: token.unwrap_or_default() };
+        Server { endpoint, kind: PortalKind::OpenECraft, chosen: url.is_some(), transport: Box::new(Http), credentials: Box::new(SystemCredentialStore) }
     }
 
     fn fetch(&self, request: ehttp::Request) -> ehttp::Result<ehttp::Response> {
@@ -61,6 +70,37 @@ impl Server {
         Ok(&self.endpoint)
     }
 
+    /// Refuses changes unless the user named the server: without one the preset is the
+    /// public parts server, and a company's parts file must not go there unasked.
+    pub fn writable(&self) -> Result<(), String> {
+        self.full()?;
+        if !self.chosen {
+            return Err(tr_fmt!(
+                "No parts server chosen: changes are only sent to a server named with --server, OPENECRAFT_SERVER or parts_connect --url (nothing was sent to {})",
+                self.endpoint.url
+            ));
+        }
+        Ok(())
+    }
+
+    /// Refuses sign-in data (a password or a token) for the preset public parts server:
+    /// they are only sent to a server the user named.
+    pub fn may_sign_in(&self) -> Result<(), String> {
+        if self.kind == PortalKind::OpenECraft && !self.chosen {
+            return Err(tr_fmt!(
+                "No parts server chosen: sign-in data are only sent to a server named with --server, OPENECRAFT_SERVER or parts_connect --url (nothing was sent to {})",
+                self.endpoint.url
+            ));
+        }
+        Ok(())
+    }
+
+    /// The parts server for changes ([`Server::writable`]).
+    fn write(&self) -> Result<&Endpoint, String> {
+        self.writable()?;
+        Ok(&self.endpoint)
+    }
+
     pub fn info(&self) -> Result<ServerInfo, String> {
         self.call(self.connection()?.info())
     }
@@ -71,16 +111,16 @@ impl Server {
     }
 
     pub fn put(&self, part: &Part) -> Result<(), String> {
-        check(self.fetch(self.full()?.save(part))).map(|_| ())
+        check(self.fetch(self.write()?.save(part))).map(|_| ())
     }
 
     pub fn delete(&self, number: &str) -> Result<(), String> {
-        check(self.fetch(self.full()?.delete(number))).map(|_| ())
+        check(self.fetch(self.write()?.delete(number))).map(|_| ())
     }
 
     /// Uploads the content of a parts file (CSV, JSON, BMEcat, EPLAN XML).
     pub fn import(&self, content: Vec<u8>) -> Result<ImportResult, String> {
-        decode(self.fetch(self.full()?.import(content, "text/plain; charset=utf-8")))
+        decode(self.fetch(self.write()?.import(content, "text/plain; charset=utf-8")))
     }
 
     /// All parts as CSV.
@@ -113,11 +153,11 @@ impl Server {
     }
 
     pub fn attach(&self, number: &str, name: &str, kind: Option<AttachmentKind>, data: Vec<u8>) -> Result<Part, String> {
-        decode(self.fetch(self.full()?.attach(number, name, kind, data)))
+        decode(self.fetch(self.write()?.attach(number, name, kind, data)))
     }
 
     pub fn detach(&self, number: &str, id: &str) -> Result<Part, String> {
-        decode(self.fetch(self.full()?.detach(number, id)))
+        decode(self.fetch(self.write()?.detach(number, id)))
     }
 
     pub fn file(&self, id: &str) -> Result<Vec<u8>, String> {
@@ -129,15 +169,17 @@ impl Server {
     }
 
     pub fn save_catalog(&self, catalog: &Catalog) -> Result<Catalog, String> {
-        decode(self.fetch(self.full()?.save_catalog(catalog)))
+        decode(self.fetch(self.write()?.save_catalog(catalog)))
     }
 
     pub fn delete_catalog(&self, id: &str) -> Result<(), String> {
-        check(self.fetch(self.full()?.delete_catalog(id))).map(|_| ())
+        check(self.fetch(self.write()?.delete_catalog(id))).map(|_| ())
     }
 
-    /// Signs in and uses the session's token from now on.
+    /// Signs in and uses the session's token from now on (only on a server the user
+    /// named: [`Server::may_sign_in`]).
     pub fn login(&mut self, name: &str, password: &str) -> Result<Session, String> {
+        self.may_sign_in()?;
         let session: Session = decode(self.fetch(self.full()?.login(name, password)))?;
         self.endpoint.token = session.token.clone();
         Ok(session)
@@ -150,7 +192,7 @@ impl Server {
     }
 
     pub fn save_library(&self, name: &str, json: &str) -> Result<(), String> {
-        check(self.fetch(self.full()?.save_library(name, json))).map(|_| ())
+        check(self.fetch(self.write()?.save_library(name, json))).map(|_| ())
     }
 
     pub fn favorites(&self) -> Result<Vec<String>, String> {
@@ -158,7 +200,7 @@ impl Server {
     }
 
     pub fn set_favorites(&self, numbers: &[String]) -> Result<Vec<String>, String> {
-        decode(self.fetch(self.full()?.set_favorites(numbers)))
+        decode(self.fetch(self.write()?.set_favorites(numbers)))
     }
 
     pub fn users(&self) -> Result<Vec<User>, String> {
@@ -166,11 +208,11 @@ impl Server {
     }
 
     pub fn save_user(&self, name: &str, update: &UserUpdate) -> Result<User, String> {
-        decode(self.fetch(self.full()?.save_user(name, update)))
+        decode(self.fetch(self.write()?.save_user(name, update)))
     }
 
     pub fn delete_user(&self, name: &str) -> Result<(), String> {
-        check(self.fetch(self.full()?.delete_user(name))).map(|_| ())
+        check(self.fetch(self.write()?.delete_user(name))).map(|_| ())
     }
 
     pub fn access(&self) -> Result<Settings<PartsRight>, String> {
@@ -178,7 +220,7 @@ impl Server {
     }
 
     pub fn save_access(&self, policy: &Policy<PartsRight>) -> Result<Settings<PartsRight>, String> {
-        decode(self.fetch(self.full()?.save_access(policy)))
+        decode(self.fetch(self.write()?.save_access(policy)))
     }
 
     pub fn registration(&self) -> Result<Registration, String> {
@@ -186,10 +228,13 @@ impl Server {
     }
 
     pub fn save_registration(&self, registration: &Registration) -> Result<Registration, String> {
-        decode(self.fetch(self.full()?.save_registration(registration)))
+        decode(self.fetch(self.write()?.save_registration(registration)))
     }
 
     pub fn approve_user(&self, name: &str) -> Result<User, String> {
-        decode(self.fetch(self.full()?.approve_user(name)))
+        decode(self.fetch(self.write()?.approve_user(name)))
     }
 }
+
+#[cfg(test)]
+mod tests;
