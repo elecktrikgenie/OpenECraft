@@ -167,7 +167,7 @@ dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden ein
   sein 3D-Modell, wenn er keines hat, auch für das Artikel-XML einer entpackten EDZ-Datei
   oder eines
   Herstellerordners; ein Makro, dessen Körper in einer Form vorliegen, die diese Version
-  nicht liest, wird
+  nicht liest, oder eines, das nicht gefunden wird, wird
   in der EPLAN-Diagnose des Artikels gemeldet.
   Parts Manager und `parts_import` speichern auch die Originaldateien als Anhänge. Die
   Artikeldatensätze des Projekts und des Servers tragen die umgewandelten Definitionen

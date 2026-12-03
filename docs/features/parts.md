@@ -141,8 +141,8 @@ the device. Floor-standing parts stand upright on the floor of a room.
   (mounting, holes, cutout, clearances) and the wires its connection points take.
   A 3D macro of the part (EPLAN Pro Panel, `…_3D.ema`, `P_ARTICLE_MACRO`) gives it
   its 3D model when it has none, also for the parts XML of an unpacked EDZ file or a
-  vendor folder; a macro whose bodies are in a form this version does not read is
-  reported in the part's EPLAN diagnostics.
+  vendor folder; a macro whose bodies are in a form this version does not read, or
+  one that is not found, is reported in the part's EPLAN diagnostics.
   Parts Manager and `parts_import` also store the original files as attachments. The
   project and server part records carry the converted definitions and diagnostics.
   The part XML of an unpacked EDZ file (`items/partxml/…part.xml`) is read the same

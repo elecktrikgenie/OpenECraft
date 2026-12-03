@@ -174,7 +174,7 @@ pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::
         // The 3D macros of the parts give their models.
         for (number, reference) in &models {
             let Some(part) = parts.iter_mut().find(|p| &p.number == number && p.model_3d.is_none()) else { continue };
-            let Ok(file) = catalog.resolve(reference, path) else { continue };
+            let Some(file) = catalog.model(reference, path, part) else { continue };
             match crate::layout::model(&text(&bytes(file)?)) {
                 Ok(Some(mesh)) => part.model_3d = Some(mesh.into()),
                 Ok(None) => {}
@@ -199,7 +199,8 @@ pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::
                 cache.insert(source, (data, converted));
             }
             let (data, variants) = &cache[source];
-            part.eplan_variants.clone_from(variants);
+            // Notes on the 3D macro stay after the representations of the 2D one.
+            part.eplan_variants = variants.iter().chain(&part.eplan_variants).cloned().collect();
             part.mounting_data.rail = part.effective_rail_mount();
             files.push(EdzFile {
                 part: part.number.clone(),
@@ -215,6 +216,12 @@ pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::
 impl Folder {
     fn resolve(&self, reference: &str, article: &Path) -> Result<&Path, String> {
         Self::pick(&self.macros, reference, "$(md_macros)/", article).map_err(|missing| if missing { format!("Missing EMA {reference}") } else { format!("Ambiguous EMA {reference}") })
+    }
+
+    /// The 3D macro a part names (`P_ARTICLE_MACRO`); one that is not found is noted on
+    /// the part like a missing macro.
+    fn model(&self, reference: &str, article: &Path, part: &mut openecraft_parts::Part) -> Option<&Path> {
+        self.resolve(reference, article).map_err(|error| part.eplan_variants.push(serde_json::json!({"source": reference, "error": error}).into())).ok()
     }
 
     /// The file of `files` a reference (`$(MD_MACROS)\Siemens\x.ema`) names: by its
@@ -293,7 +300,7 @@ impl Folder {
             }
         }
         if let Some((_, reference)) = article_refs(&article, "P_ARTICLE_MACRO").into_iter().find(|(n, _)| n == number).filter(|_| part.model_3d.is_none()) {
-            if let Ok(file) = self.resolve(&reference, source) {
+            if let Some(file) = self.model(&reference, source, &mut part) {
                 match crate::layout::model(&text(&bytes(file)?)) {
                     Ok(Some(mesh)) => part.model_3d = Some(mesh.into()),
                     Ok(None) => {}

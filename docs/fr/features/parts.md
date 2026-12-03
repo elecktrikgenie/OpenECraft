@@ -169,7 +169,8 @@ pièce.
   Une macro 3D de l'article (EPLAN Pro Panel, `…_3D.ema`, `P_ARTICLE_MACRO`) lui donne
   son modèle 3D quand il n'en a pas, aussi pour le XML d'articles d'un fichier EDZ
   décompressé ou d'un dossier de fabricant ; une macro dont les corps sont dans une forme
-  que cette version ne lit pas est signalée dans les diagnostics EPLAN de l'article.
+  que cette version ne lit pas, ou une macro introuvable, est signalée dans les
+  diagnostics EPLAN de l'article.
   Le gestionnaire d'articles et `parts_import` enregistrent aussi les fichiers d'origine
   comme pièces jointes. Les enregistrements d'article du projet et du serveur portent les
   définitions converties et les diagnostics.
