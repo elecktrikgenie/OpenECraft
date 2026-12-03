@@ -205,6 +205,7 @@ Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cu
 Colour as #RRGGBB	Farbe als #RRGGBB	Couleur au format #RRGGBB	Color como #RRGGBB
 Colour code of the ferrules: din (DIN 46228-4, UL 486F), french (NF C 63-023) or special (special colour series)	Farbcode der Aderendhülsen: din (DIN 46228-4, UL 486F), french (NF C 63-023) oder special (Sonderfarbreihe)	Code couleur des embouts : din (DIN 46228-4, UL 486F), french (NF C 63-023) ou special (série de couleurs spéciale)	Código de colores de las punteras: din (DIN 46228-4, UL 486F), french (NF C 63-023) o special (serie de colores especial)
 Column and row strips	Spalten- und Zeilenleisten	Bandes de colonnes et de lignes	Bandas de columnas y filas
+Column labels also below the drawing area	Spaltenbeschriftung auch unter der Zeichenfläche	Repères de colonnes aussi sous la zone de dessin	Rótulos de columnas también debajo del área de dibujo
 Column mapping {field code: column name}	Spaltenzuordnung {Feldcode: Spaltenname}	Affectation des colonnes {code du champ: nom de colonne}	Asignación de columnas {código de campo: nombre de columna}
 Column name, e.g. Description	Spaltenname, z. B. Description	Nom de colonne, p. ex. Description	Nombre de columna, p. ej. Description
 Columns of the pattern	Spalten des Musters	Colonnes du motif	Columnas del patrón
@@ -361,6 +362,7 @@ Distance in Y (mm)	Abstand in Y (mm)	Distance en Y (mm)	Distancia en Y (mm)
 Distance of devices to cable ducts	Abstand der Geräte zu Kabelkanälen	Distance des appareils aux goulottes	Distancia de los aparatos a las canaletas
 Distance of devices to the plate edge	Abstand der Geräte zum Plattenrand	Distance des appareils au bord de la plaque	Distancia de los aparatos al borde de la placa
 Distance of the border from the paper edge in mm	Abstand des Rahmens vom Papierrand in mm	Distance du cadre au bord du papier en mm	Distancia del marco al borde del papel en mm
+Distance of the border from the top and bottom paper edges in mm (default: margin)	Abstand des Rahmens vom oberen und unteren Papierrand in mm (Vorgabe: margin)	Distance du cadre aux bords supérieur et inférieur du papier en mm (par défaut : margin)	Distancia del marco a los bordes superior e inferior del papel en mm (por defecto: margin)
 Distance to move it towards side A in mm	Strecke in mm, um die sie zur Seite A rückt	Distance de déplacement vers la face A en mm	Distancia en mm que se desplaza hacia la cara A
 Distance to move the wall outwards in mm	Strecke in mm, um die die Wand nach außen rückt	Distance de déplacement du mur vers l'extérieur en mm	Distancia en mm que la pared se desplaza hacia fuera
 Distance to the next point in x, mm (default: 8 along a horizontal edge)	Abstand zum nächsten Punkt in x, mm (Standard: 8 entlang einer waagerechten Kante)	Distance au point suivant en x, mm (par défaut : 8 le long d'un bord horizontal)	Distancia al punto siguiente en x, mm (por defecto: 8 a lo largo de un borde horizontal)
@@ -1261,6 +1263,7 @@ Route the connections of moved items anew: shortest way with the fewest bends an
 Route the wires in 3D as well (otherwise through the cable ducts)	Auch die Drähte in 3D verlegen (sonst durch die Kabelkanäle)	Router aussi les fils en 3D (sinon dans les goulottes)	Tender también los cables en 3D (si no, por las canaletas)
 Routing rules, paths, reservations, frozen routes and cable shields	Verlegeregeln, Verlegewege, Reservierungen, eingefrorene Verlegungen und Kabelschirme	Règles de routage, chemins, réservations, routes figées et blindages de câbles	Reglas de enrutamiento, trayectos, reservas, rutas congeladas y pantallas de cable
 Row key (from table_get)	Zeilenschlüssel (aus table_get)	Clé de ligne (de table_get)	Clave de fila (de table_get)
+Row labels also on the right of the drawing area	Zeilenbeschriftung auch rechts der Zeichenfläche	Repères de lignes aussi à droite de la zone de dessin	Rótulos de filas también a la derecha del área de dibujo
 Rows of the pattern	Zeilen des Musters	Lignes du motif	Filas del patrón
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	Regelbibliotheken von Normen und Kundenregelwerke mit den geltenden Grenzwerten; aktiviert, deaktiviert, fügt hinzu oder entfernt sie	Bibliothèques de règles des normes et jeux de règles client avec les limites en vigueur ; les active, désactive, ajoute ou supprime	Bibliotecas de reglas de normas y conjuntos de reglas de cliente con los límites vigentes; los activa, desactiva, añade o elimina
 Rule number, from 1	Regelnummer, ab 1	Numéro de règle, à partir de 1	Número de regla, desde 1

@@ -575,6 +575,7 @@ Colour the cable ducts by their fill level	Kabelkanäle nach Füllgrad einfärbe
 Column	Spalte	Colonne	Columna
 Column / row strips	Spalten- / Zeilenleisten	Bandes de colonnes / lignes	Bandas de columnas / filas
 Column labels	Spaltenbeschriftung	Repères de colonnes	Rótulos de columnas
+Column labels also at the bottom	Spaltenbeschriftung auch unten	Repères de colonnes aussi en bas	Rótulos de columnas también abajo
 Column {}  Row {}	Spalte {}  Zeile {}	Colonne {}  Ligne {}	Columna {}  Fila {}
 Columns	Spalten	Colonnes	Columnas
 Columns / rows	Spalten / Zeilen	Colonnes / lignes	Columnas / filas
@@ -1430,6 +1431,7 @@ Leave out the modules of the PV arrays in the 3D view: their rails, roof hooks, 
 Leave out the walls between the eye and the inside of the room or enclosure in the 3D view	In der 3D-Ansicht die Wände zwischen Betrachter und dem Inneren des Raums oder Gehäuses weglassen	Dans la vue 3D, omettre les murs entre l'œil et l'intérieur de la salle ou de l'armoire	En la vista 3D, omitir las paredes entre el ojo y el interior de la sala o del armario
 Leave repeated values of the first column blank	Wiederholte Werte der ersten Spalte leer lassen	Laisser vides les valeurs répétées de la première colonne	Dejar en blanco los valores repetidos de la primera columna
 Left / top edge	Linke / obere Kante	Bord gauche / supérieur	Borde izquierdo / superior
+Left and right	Links und rechts	À gauche et à droite	Izquierda y derecha
 Left button	Linke Taste	Bouton gauche	Botón izquierdo
 Left edges	Linke Kanten	Bords gauches	Bordes izquierdos
 Left leaf	Linker Flügel	Vantail gauche	Hoja izquierda
@@ -2386,6 +2388,7 @@ Row	Zeile	Ligne	Fila
 Row distance	Reihenabstand	Distance entre rangées	Distancia entre filas
 Row drawing	Zeilenzeichnung	Dessin de ligne	Dibujo de fila
 Row labels	Zeilenbeschriftung	Repères de lignes	Rótulos de filas
+Row labels also on the right	Zeilenbeschriftung auch rechts	Repères de lignes aussi à droite	Rótulos de filas también a la derecha
 Row step	Zeilenabstand	Pas des lignes	Paso de filas
 Rows	Reihen	Rangées	Filas
 Rows of tables behind each other	Reihen von Modultischen hintereinander	Rangées de tables les unes derrière les autres	Filas de mesas una detrás de otra
@@ -2947,6 +2950,7 @@ Title or standard, e.g. VDE 0100-600	Titel oder Norm, z. B. VDE 0100-600	Titre o
 To do	Offen	À faire	Pendiente
 Toggle corner direction while drawing wires	Eckrichtung beim Zeichnen von Leitungen umschalten	Changer le sens du coin pendant le tracé des fils	Cambiar la dirección de la esquina al dibujar hilos
 Toggle routing around symbols (wire tool)	Führung um Symbole ein / aus (Verbindungswerkzeug)	Activer / désactiver le contournement des symboles (outil fil)	Activar / desactivar el trazado alrededor de símbolos (herramienta de cable)
+Top and bottom	Oben und unten	En haut et en bas	Arriba y abajo
 Top edges	Obere Kanten	Bords supérieurs	Bordes superiores
 Top left	Oben links	En haut à gauche	Arriba a la izquierda
 Top left corner	Linke obere Ecke	Coin supérieur gauche	Esquina superior izquierda

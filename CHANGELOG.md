@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Plot frames with strips on all sides** (#420): a plot frame can repeat its row
+  labels right of the drawing area and its column labels below it, above the title
+  block (*Row labels also on the right*, *Column labels also at the bottom*), and keep
+  its own distance of the border from the top and bottom paper edges (a 400 x 280 mm
+  border on A3: 10 mm left and right, 8.5 mm top and bottom). Columns and rows, and with
+  them the cross references, divide the drawing area between the strips; older frames
+  stay as they were. `set_frame` takes `margin_y`, `right_strip` and `bottom_strip`.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

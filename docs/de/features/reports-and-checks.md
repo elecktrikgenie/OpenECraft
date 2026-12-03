@@ -96,6 +96,11 @@ eigenes, sonst das ihres Seitentyps (*Schriftfeld nach Seitentyp*), ihres Plotra
 (z. B. ein schmaleres für A4 hoch), die Projektvorgabe. `{rev.status}`,
 `{rev.approved_by}` und `{rev.approved_date}` zeigen den Stand des Revisionsablaufs
 und wer die letzte Revision genehmigt hat.
+**Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
+bei Bedarf oben und unten eigens), die Spalten und Zeilen der Querverweise und ihre
+Leisten fest, auch rechts der Zeichenfläche und darunter wiederholt (*Zeilenbeschriftung
+auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
+`right_strip`, `bottom_strip`).
 **Stempel**: ein großer Text quer über jede Seite, der dem Revisionsablauf folgt, z. B.
 ENTWURF, während eine Revision vorbereitet wird, ZUR FREIGABE in der Prüfung, nichts
 (oder WIE GEBAUT) nach der

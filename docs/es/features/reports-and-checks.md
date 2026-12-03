@@ -89,6 +89,11 @@ propio, si no el de su tipo de página (*Cajetín por tipo de página*), el de s
 (p. ej. uno más estrecho para A4 vertical) o el predeterminado del proyecto.
 `{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
 de trabajo de revisiones y quién aprobó la última revisión.
+**Marcos de impresión**: fijan el papel, la distancia del marco al borde del papel
+(izquierda y derecha, arriba y abajo por separado si hace falta), las columnas y filas de
+las referencias cruzadas y sus bandas, también repetidas a la derecha del área de dibujo
+y debajo de ella (*Rótulos de filas también a la derecha*, *Rótulos de columnas también
+abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`).
 **Sello**: un texto grande que cruza cada página y sigue el flujo de trabajo de
 revisiones, p. ej. BORRADOR mientras se prepara una revisión, PARA APROBACIÓN en
 revisión, nada (o SEGÚN CONSTRUCCIÓN) cuando está liberada (*Formularios › Cajetines ›

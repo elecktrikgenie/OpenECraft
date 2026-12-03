@@ -425,3 +425,18 @@ fn the_fuse_overview_lists_the_protective_devices() {
     assert!(prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| s.tag.contains("-M")));
     assert!(!table.rows.iter().any(|r| r[0].contains("-M")));
 }
+
+#[test]
+fn frames_take_strips_on_all_sides_and_margins_of_their_own() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::model::Project::default();
+    let mut run = |name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj, args.as_object().unwrap());
+    let f = run("set_frame", serde_json::json!({ "name": "Company", "margin": 10.0, "margin_y": 8.5, "right_strip": true, "bottom_strip": true })).unwrap();
+    assert_eq!((f["margin"].as_f64(), f["margin_y"].as_f64()), (Some(10.0), Some(8.5)));
+    assert_eq!((f["right_strip"].as_bool(), f["bottom_strip"].as_bool()), (Some(true), Some(true)));
+    let f = run("set_frame", serde_json::json!({ "name": "Plain" })).unwrap();
+    assert_eq!((f["margin_y"].as_f64(), f["right_strip"].as_bool()), (Some(10.0), Some(false)));
+    assert!(run("set_frame", serde_json::json!({ "name": "Plain", "margin_y": 80.0 })).is_err());
+    let frame = prj.forms.frames.iter().find(|f| f.name == "Company").unwrap();
+    assert_eq!((frame.border().min.y, frame.area().max.x), (8.5, 405.0));
+}

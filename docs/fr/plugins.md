@@ -778,6 +778,10 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   `forms.frames[].title_height` est la hauteur que le cadre réserve à son cartouche, en
   mm pour un cadre de 400 mm de large (absente ou 0 : 32 mm), p. ex. 16 pour un
   cartouche d'une seule ligne.
+  `forms.frames[].margin_y` est la distance du cadre aux bords supérieur et inférieur du
+  papier (absente : `margin`, alors la distance de tous les côtés) ; `right_strip` et
+  `bottom_strip` répètent les repères de lignes à droite de la zone de dessin et les
+  repères de colonnes en dessous (absents : false).
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   est un texte dessiné en travers de chaque page selon l'état du flux de révision ; les
   espaces réservés `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` et
@@ -787,7 +791,7 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   rapport figées les gardent dans `totals`, `shade_rows` et `align` de leur tableau.
 
 Commandes : `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
 formulaires (fichier et bibliothèque `forms` du serveur d'articles, `GET` /
 `PUT /api/v1/libraries/forms`) porte aussi `frames` ; la ligne de commande la charge et la
 publie avec `parts_company_forms` (avec `publish`).

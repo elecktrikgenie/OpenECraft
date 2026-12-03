@@ -92,6 +92,11 @@ page*), de son cadre (par exemple un plus étroit pour l'A4 portrait), celui par
 projet. `{rev.status}`,
 `{rev.approved_by}` et `{rev.approved_date}` montrent l'état du circuit d'approbation des
 révisions et qui a approuvé la dernière révision.
+**Cadres de traçage** : ils fixent le papier, la distance du cadre au bord du papier (à
+gauche et à droite, en haut et en bas séparément si besoin), les colonnes et les lignes
+des renvois et leurs bandes, aussi répétées à droite de la zone de dessin et en dessous
+(*Repères de lignes aussi à droite*, *Repères de colonnes aussi en bas* ; `set_frame` avec
+`margin_y`, `right_strip`, `bottom_strip`).
 **Tampon** : un grand texte en travers de chaque page qui suit le circuit d'approbation
 des révisions, par exemple BROUILLON pendant qu'une révision est préparée, POUR
 APPROBATION en relecture, rien (ou TEL QUE CONSTRUIT) une fois validée (*Formulaires ›
