@@ -151,7 +151,12 @@ dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden ein
   Drehung (`197 x 141` eines HMI-Panels, 6,5 mm über der Mitte seiner Front); die
   Bohrdatensätze werden unverändert mit dem Artikel aufbewahrt (ihr Untertyp und ihre
   dritte Dimension werden noch nicht
-  ausgewertet). Die Schienendaten von EPLAN (Rasthöhe, Mittenversatz) oder ein Text, der
+  ausgewertet). Von den weiteren Bohrbildern, die ein Artikel aufführt (jedes mit seinem
+  eigenen Versatz), ist das erste nur aus Ausschnitten der **Frontausschnitt** des
+  Artikels, die Öffnung in der Tür vor ihm auf der Montageplatte (die Front eines
+  Leistungsschalters); die anderen (Anschluss von hinten, um 90° gedreht, weitere
+  Ausschnitte) werden als seine weiteren Bohrbilder in seinen Montagedaten aufbewahrt.
+  Die Schienendaten von EPLAN (Rasthöhe, Mittenversatz) oder ein Text, der
   die Schiene nennt
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*), machen den Artikel zu
   einem für

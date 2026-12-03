@@ -199,6 +199,15 @@ la placa de montaje; sus hilos se tienden por encima de la bisagra; la página d
 distribución de montaje muestra la placa y cada cara con elementos (puerta, paredes
 laterales, pared trasera, techo, fondo) una junto a otra.
 
+Un dispositivo en la placa de montaje cuyo artículo tiene un recorte frontal (datos de
+artículo `Front cutout`, el primer patrón de taladrado adicional solo de recortes de un
+artículo de EPLAN) lo recibe en la puerta delante de él, donde el artículo lo tiene y
+girado con el dispositivo: el frente de un interruptor automático, un contador o un
+guardamotor que atraviesa la puerta. Figura en los patrones de taladrado, los planes de
+mecanizado y los datos CN de la puerta como los recortes de los dispositivos de puerta.
+El recorte de puerta de un artículo (`Door cutout`) es su recorte cuando se monta en la
+puerta, no delante de él en la placa.
+
 La puerta lleva las bisagras a la izquierda o a la derecha (*Bisagras de la puerta* en
 las propiedades de la envolvente, `door_hinge` de `add_enclosure` / `set_enclosure`, dato
 de artículo `Door hinge: right` del artículo de envolvente de un fabricante): la vista de

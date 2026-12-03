@@ -5,6 +5,16 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Every drilling pattern of an EPLAN part, front cutouts of plate devices** (#417):
+  the EPLAN parts reader took only the part's own drilling pattern. It now reads every
+  `constructionPosition` with its offset: the first further pattern of cutouts only is
+  the part's front cutout (`front_cutouts`, part data `Front cutout`), the others (rear
+  connection, turned by 90°, further cutouts) are kept in its mounting data
+  (`patterns`), also when their definitions are in files of their own beside the parts
+  XML. A device on the mounting plate whose part has a front cutout gets it in the door
+  in front of it, so `drilling_pattern`, `machining_plan --face door` and `cnc_program`
+  of the door include the front of a circuit breaker on the plate; a part's door cutout
+  stays its cutout when it is mounted in the door.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

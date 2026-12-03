@@ -204,6 +204,15 @@ Montageplatte; ihre Drähte werden über das Scharnier geführt; die Montageplan
 zeigt die Platte und jede Fläche mit Elementen (Tür, Seitenwände, Rückwand, Dach,
 Boden) nebeneinander.
 
+Ein Betriebsmittel auf der Montageplatte, dessen Artikel einen Frontausschnitt hat
+(Artikeldaten `Front cutout`, das erste weitere Bohrbild nur aus Ausschnitten eines
+EPLAN-Artikels), erhält ihn in der Tür vor sich, dort, wo der Artikel ihn hat, und mit
+dem Betriebsmittel gedreht: die Front eines Leistungsschalters, eines Zählers oder eines
+Motorschutzschalters, die durch die Tür reicht. Er steht in den Bohrbildern, den
+Bearbeitungsplänen und den NC-Daten der Tür wie die Ausschnitte der Türgeräte. Der
+Türausschnitt eines Artikels (`Door cutout`) ist sein Ausschnitt, wenn er in die Tür
+eingebaut wird, nicht vor ihm auf der Platte.
+
 Die Tür ist links oder rechts angeschlagen (*Türanschlag* in den Eigenschaften des
 Gehäuses, `door_hinge` von `add_enclosure` / `set_enclosure`, Artikeldaten
 `Door hinge: right` eines Hersteller-Gehäuseartikels): Die Türansicht zeigt die

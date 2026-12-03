@@ -296,6 +296,7 @@ fn mounting_data(ui: &mut egui::Ui, part: &mut Part) {
         num_row(ui, tr("Power loss"), &mut m.power_loss, " W");
         typed_text_row(ui, &number, tr("Mounting holes"), m, "Mounting holes", HOLES_HINT);
         typed_text_row(ui, &number, tr("Door cutout"), m, "Door cutout", CUTOUT_HINT);
+        typed_text_row(ui, &number, tr("Front cutout"), m, "Front cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Cutout"), m, "Cutout", CUTOUT_HINT);
         text_row(ui, tr("Fastening"), &mut m.fastening);
         text_row(ui, tr("Faces"), &mut m.faces);
@@ -1560,6 +1561,7 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
             (tr("Mounting holes"), p.data_value("Mounting holes").unwrap_or_default()),
             (tr("Cutout"), p.data_value("Cutout").unwrap_or_default()),
             (tr("Door cutout"), p.data_value("Door cutout").unwrap_or_default()),
+            (tr("Front cutout"), p.data_value("Front cutout").unwrap_or_default()),
             (tr("Clearances"), clearance_summary(&p.mounting_data)),
             (tr("Wire connection"), wire_summary(p)),
         ] {

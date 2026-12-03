@@ -154,7 +154,12 @@ una sala.
   que un tornillo es un recorte del artículo, con su lugar y su giro (el `197 x 141` de
   un panel HMI, 6,5 mm por encima del medio de su frente); los registros de taladrado se
   conservan con el artículo tal como son (su subtipo y su tercera dimensión aún no se
-  interpretan). Los datos de carril de EPLAN (altura de encaje, desplazamiento del
+  interpretan). De los demás patrones de taladrado que enumera un artículo (cada uno con
+  su propio desplazamiento), el primero solo de recortes es el **recorte frontal** del
+  artículo, la abertura en la puerta delante de él en la placa de montaje (el frente de
+  un interruptor automático); los demás (conexión trasera, girado 90°, otros recortes) se
+  conservan en sus datos de montaje como sus otros patrones de taladrado.
+  Los datos de carril de EPLAN (altura de encaje, desplazamiento del
   centro) o un texto que nombre el carril (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*,
   *35 x 15*, *G 32*) hacen del artículo uno para un carril de montaje de ese tamaño
   (*Carril de montaje 35 mm*).

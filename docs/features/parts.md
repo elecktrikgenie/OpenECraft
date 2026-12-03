@@ -131,7 +131,12 @@ the device. Floor-standing parts stand upright on the floor of a room.
   position or a hole larger than a screw is a cutout of the part, with its place and
   turn (an HMI panel's `197 x 141`, 6.5 mm above the middle of its front); the drilling
   records are kept with the part as they are (their subtype and third dimension are not
-  interpreted yet). EPLAN's rail data (snap height, centre offset) or a text naming the rail
+  interpreted yet). Of the further drilling patterns a part lists (each with its own
+  offset), the first of cutouts only is the part's **front cutout**, the opening in the
+  door in front of it on the mounting plate (the front of a circuit breaker); the others
+  (rear connection, turned by 90°, further cutouts) are kept with the part's mounting
+  data as its other drilling patterns.
+  EPLAN's rail data (snap height, centre offset) or a text naming the rail
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*) make the part one for
   a mounting rail of that size (*Mounting rail 35 mm*).
 - **EDZ** (EPLAN Data Portal archives, 7-Zip or ZIP as ABB publishes them): the parts XML inside is read as above,

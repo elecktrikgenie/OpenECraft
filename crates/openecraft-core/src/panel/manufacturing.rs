@@ -153,10 +153,11 @@ pub(super) fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKin
                     tr_fmt!("{}: cutout of {} on the {} is {} mm from the edge, at least {} mm required", e.name, name(o.item), title, mm(d.max(0.0)), mm(edge_web)),
                 );
             }
-            // The front of a device or accessory covers its cutout.
+            // The front of a device or accessory covers its cutout (seen in the door, one on the plate).
             if let Some(it) = e.item(o.item).filter(|it| matches!(it.kind, ItemKind::Device | ItemKind::Accessory)) {
                 let b = o.bounds();
-                let beyond = (it.x - b.min.x).max(it.y - b.min.y).max(b.max.x - (it.x + it.w)).max(b.max.y - (it.y + it.h));
+                let (x, y) = if face == Face::Door && it.face == Face::Plate { (it.x + e.face_offset(Face::Plate).x - e.face_offset(Face::Door).x, it.y + e.face_offset(Face::Plate).y - e.face_offset(Face::Door).y) } else { (it.x, it.y) };
+                let beyond = (x - b.min.x).max(y - b.min.y).max(b.max.x - (x + it.w)).max(b.max.y - (y + it.h));
                 if beyond > 0.05 {
                     push(
                         m,
