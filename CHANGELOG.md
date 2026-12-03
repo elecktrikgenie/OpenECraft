@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Maker's enclosure models with fixing lugs** (#405): the 3D model of a maker's
+  enclosure part was used only when it had the enclosure's size within 2 %, so a
+  wall-mounted enclosure whose model includes its fixing lugs, hinges or lock showed
+  plain walls. A model larger than the enclosure is now used when its body (found by its
+  outer walls) has the enclosure's size: moved so that the body lines up with the
+  enclosure, never scaled. A model of another size is still not used, and the answer of
+  `add_enclosure` / `set_enclosure` says so (`model_not_used`: both sizes).
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
