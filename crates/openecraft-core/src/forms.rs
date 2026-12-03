@@ -415,7 +415,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let rev = crate::revision::last_released(prj);
     let v = match name {
         "project" => info.name.clone(),
-        "project.description" => info.description.lines().collect::<Vec<_>>().join(" "),
+        "project.description" => info.description.clone(),
         "company" => info.company.clone(),
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),

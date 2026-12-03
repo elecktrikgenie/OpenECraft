@@ -559,3 +559,28 @@ fn the_cover_logo_goes_where_the_project_puts_it() {
     let back: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
     assert_eq!(back.info.cover_logo, prj.info.cover_logo);
 }
+
+#[test]
+fn the_project_description_keeps_its_lines() {
+    let mut prj = demo_project();
+    prj.info.description = "Plant room
+Main switchboard
+-Q1".into();
+    prj.pages[0].description = "Feeders
+Pumps".into();
+    // Like the page description and the property of the project.
+    assert_eq!(fill("{project.description}", &prj, 0), "Plant room
+Main switchboard
+-Q1");
+    assert_eq!(fill("{page.description}", &prj, 0), "Feeders
+Pumps");
+    assert_eq!(fill("{project.description}", &prj, 0), fill("{prop:project.description}", &prj, 0));
+    // A title block draws its lines below each other.
+    let mut d = Record::default();
+    let mut item = FormItem::text(p(10.0, 5.0), "{project.description}", 2.0, Anchor::Left);
+    if let FormItem::Text { bold, .. } = &mut item {
+        *bold = true;
+    }
+    draw_at(&mut d, &Form { name: "x".into(), items: vec![item] }, &prj, 0, p(0.0, 0.0), 1.0);
+    assert_eq!(d.styled.iter().map(|(t, _)| t.as_str()).collect::<Vec<_>>(), ["Plant room", "Main switchboard", "-Q1"]);
+}

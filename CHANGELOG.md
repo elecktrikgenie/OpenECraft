@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Project description on several lines** (#420): `{project.description}` joined the
+  lines of the project description into one, while `{page.description}` and
+  `{prop:project.description}` kept them. It now keeps them too, so a job title of
+  site, board and tag stands on three lines in a title block, a drawn form or a
+  special text.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
