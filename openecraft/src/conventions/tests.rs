@@ -286,7 +286,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
-    ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
+    ("dwg", &["analysis", "dxf", "dxf_import", "frame", "model", "panel", "production", "structure"]),
     ("export3d", &["document", "model", "panel", "parts", "solidcraft"]),
     ("kbl", &["analysis", "harness", "model", "netlist", "parts", "plugs", "production", "routing3d", "xml", "zip"]),
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),

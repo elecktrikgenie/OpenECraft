@@ -9,6 +9,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
   the drawing's code page, were read as UTF-8. They are now read in the code page the
   drawing names (`$DWGCODEPAGE`), characters beyond it included.
+- **DXF and DWG sheets** (#401): the DXF and DWG exports take the option *Sheets*
+  (`sheets`): every page becomes a paper space layout of its own, named after the
+  page, with its paper size and on the layers of the export, in a DXF or DWG of
+  AutoCAD 2004 (AC1018); model space stays empty. Without it the pages stand side by
+  side in model space as before (DXF R12).
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

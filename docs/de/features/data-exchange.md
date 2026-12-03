@@ -10,7 +10,9 @@ Seite im Browser mit dessen Druckdialog) mit Lesezeichen je Seite, anklickbaren
 Querverweisen und Auswertungszeilen (Links auf ausgelassene Seiten entfallen); Texte jenseits von Latin-1 wie Polnisch, Tschechisch, Türkisch,
 Griechisch oder Kyrillisch werden mit einer eingebetteten Teilmenge der Schrift Ubuntu
 geschrieben, durchsuchbar und kopierbar, **DXF** (R12, Layer nach Art) und **DWG**
-(AutoCAD 2004, dieselbe Zeichnung) je Seite oder alle Seiten nebeneinander, SVG je Seite, druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
+(AutoCAD 2004, dieselbe Zeichnung) je Seite oder alle Seiten nebeneinander, oder als
+Blätter (Exportoption *Sheets*, `sheets`): ein Papierbereichs-Layout je Seite, nach der
+Seite benannt, mit ihrem Papierformat, in einer DXF oder DWG von AutoCAD 2004, SVG je Seite, druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
 Enden, Farbe, Querschnitt, verlegter Länge, Abisolierlänge und Anschlussart beider
 Enden (Aderendhülse nach DIN 46228-4, Zwillingsaderendhülse, Ring-, Gabel-,
 Stiftkabelschuh, Flachstecker oder Flachsteckhülse) mit ihren Artikeln, eine

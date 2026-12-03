@@ -11,8 +11,10 @@ referencias cruzadas y filas de informes en las que se puede hacer clic (los enl
 páginas omitidas se descartan); los textos más allá de Latin-1, como el polaco, el checo,
 el turco, el griego o el cirílico, se escriben con un subconjunto incrustado de la fuente
 Ubuntu, de modo que se pueden buscar y copiar, **DXF** (R12, capas por tipo) y **DWG**
-(AutoCAD 2004, el mismo dibujo) por página o todas las páginas una junto a otra, SVG por
-página, HTML imprimible, lista de hilos para producción (CSV con números de hilo,
+(AutoCAD 2004, el mismo dibujo) por página o todas las páginas una junto a otra, o como
+hojas (opción de exportación *Sheets*, `sheets`): una presentación del espacio papel por
+página, con el nombre de la página y su formato de papel, en un DXF o DWG de AutoCAD 2004,
+SVG por página, HTML imprimible, lista de hilos para producción (CSV con números de hilo,
 extremos, color, sección, longitud tendida, longitud de pelado y terminación de
 ambos extremos (puntera según DIN 46228-4, puntera doble, terminal de anillo, de
 horquilla, de punta, faston macho o faston hembra) con sus artículos, una puntera doble

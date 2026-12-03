@@ -10,7 +10,9 @@ browser with its print dialog) with bookmarks per page, clickable cross
 references and report rows (links to pages left out are dropped); texts beyond Latin-1 such as Polish, Czech, Turkish,
 Greek or Cyrillic are written with an embedded subset of the Ubuntu font, searchable
 and copyable, **DXF** (R12, layers by kind) and **DWG** (AutoCAD 2004,
-the same drawing) per page or all pages side by side, SVG per page, printable HTML, production wire list (CSV with wire numbers,
+the same drawing) per page or all pages side by side, or as sheets (export option
+*Sheets*, `sheets`): a paper space layout per page, named after the page, with its
+paper size, in a DXF or DWG of AutoCAD 2004, SVG per page, printable HTML, production wire list (CSV with wire numbers,
 ends, colour, cross-section, routed length, stripping length and termination of
 both ends (ferrule per DIN 46228-4, twin ferrule, ring, fork, pin, flat plug or
 receptacle terminal) with their parts, a twin ferrule named with the other wire and

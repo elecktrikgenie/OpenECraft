@@ -1,4 +1,5 @@
 use super::*;
+use acadrust::objects::ObjectType;
 use crate::panel::Face;
 use crate::sample::demo_project;
 
@@ -79,4 +80,72 @@ fn texts_of_a_dwg_keep_their_characters() {
     let dwg = dwg_with_text(r"\U+041A\U+043B\U+0435\U+043C\U+043C\U+0430", "ANSI_1251");
     let dxf = to_dxf(&dwg).unwrap();
     assert!(dxf.contains("\nКлемма\n") && !dxf.contains('\u{FFFD}'), "{dxf}");
+}
+
+/// The layouts of a drawing besides model space with the number of their entities.
+fn layouts(doc: &CadDocument) -> Vec<(String, usize, f64, f64)> {
+    let mut out: Vec<(i16, String, usize, f64, f64)> = doc
+        .objects
+        .values()
+        .filter_map(|o| match o {
+            ObjectType::Layout(l) if l.name != "Model" => {
+                let n = doc.block_records.iter().find(|b| b.handle == l.block_record).map_or(0, |b| b.entity_handles.len());
+                Some((l.tab_order, l.name.clone(), n, l.paper_width, l.paper_height))
+            }
+            _ => None,
+        })
+        .collect();
+    out.sort_by_key(|l| l.0);
+    out.into_iter().map(|(_, name, n, w, h)| (name, n, w, h)).collect()
+}
+
+#[test]
+fn pages_as_sheets() {
+    let demo = demo_project();
+    let an = crate::analysis::Analysis::with_builtin(&demo);
+    let pages = [0, k1_page(&demo)];
+    let doc = sheets(&demo, &an, &pages).unwrap();
+    // A layout per page with its paper and the entities of the page; model space empty.
+    let names: Vec<String> = pages.iter().map(|i| layout_name(&crate::structure::page_full_name(&demo.pages[*i]), &[])).collect();
+    let got = layouts(&doc);
+    assert_eq!(got.iter().map(|l| l.0.clone()).collect::<Vec<_>>(), names);
+    let page = |i: usize| DxfReader::from_reader(Cursor::new(crate::dxf::pages_dxf(&demo, &[i]).into_bytes())).unwrap().read().unwrap().model_space_entities().count();
+    for (l, i) in got.iter().zip(pages) {
+        let (w, h) = crate::frame::of_page(&demo, i).size();
+        assert_eq!((l.2, l.3), (f64::from(w), f64::from(h)));
+        assert!(l.1 >= page(i) && page(i) > 20, "{l:?}");
+    }
+    assert_eq!(doc.model_space_entities().count(), 0);
+    assert!(doc.layers.contains("OEC_WIRES") && doc.layers.contains("OEC_FRAME"));
+    // Written as DXF and DWG of AutoCAD 2004, the layouts come back.
+    let dxf = sheets_dxf(&demo, &an, &pages).unwrap();
+    assert!(dxf.contains("AC1018") && dxf.contains("AcDbLayout"));
+    let back = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).unwrap().read().unwrap();
+    assert_eq!(layouts(&back).iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>(), got.iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>());
+    let dwg = sheets_dwg(&demo, &an, &pages).unwrap();
+    assert!(dwg.starts_with(b"AC1018"));
+    let back = DwgReader::from_stream(Cursor::new(dwg)).read().unwrap();
+    assert_eq!(layouts(&back).iter().map(|l| l.0.clone()).collect::<Vec<_>>(), names);
+}
+
+#[test]
+fn the_exports_write_sheets_on_request() {
+    let demo = demo_project();
+    let an = crate::analysis::Analysis::with_builtin(&demo);
+    let export = |name: &str, sheets: bool| {
+        let e = crate::exporters::builtin().into_iter().find(|e| e.name == name).unwrap();
+        let args = serde_json::json!({ "sheets": sheets });
+        (e.run)(&demo, &an, &crate::params::Args(args.as_object().unwrap())).unwrap()
+    };
+    let (crate::ext::Export::Text(sheets), crate::ext::Export::Text(side_by_side)) = (export("dxf", true), export("dxf", false)) else { panic!() };
+    assert!(sheets.contains("AC1018") && side_by_side.contains("AC1009"));
+    assert!(matches!(export("dwg", true), crate::ext::Export::Binary(b) if b.starts_with(b"AC1018")));
+}
+
+#[test]
+fn layout_names_are_valid_and_unique() {
+    assert_eq!(layout_name("=A1+CAB1/3", &[]), "_A1+CAB1_3");
+    assert_eq!(layout_name("Model", &[]), "Model (2)");
+    assert_eq!(layout_name("1", &["1".to_string()]), "1 (2)");
+    assert_eq!(layout_name(" ", &[]), "Page");
 }

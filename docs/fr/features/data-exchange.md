@@ -12,7 +12,9 @@ avec des signets par page, des références croisées et des lignes de rapport c
 tels que le polonais, le tchèque, le turc, le grec ou le cyrillique sont écrits avec
 un sous-ensemble incorporé de la police Ubuntu, avec recherche et copie possibles,
 **DXF** (R12, calques par type) et **DWG** (AutoCAD 2004, le même dessin) par page ou
-toutes les pages côte à côte, SVG par page, HTML imprimable, liste de fils pour la
+toutes les pages côte à côte, ou en feuilles (option d'export *Sheets*, `sheets`) : une
+présentation de l'espace papier par page, nommée d'après la page, avec son format de
+papier, dans un DXF ou un DWG d'AutoCAD 2004, SVG par page, HTML imprimable, liste de fils pour la
 production (CSV avec numéros de fil, extrémités, couleur, section, longueur routée,
 longueur de dénudage et terminaison des deux extrémités (embout selon DIN 46228-4,
 embout double, cosse à oeil, à fourche, à broche, languette mâle ou clip femelle)
