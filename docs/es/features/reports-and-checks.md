@@ -69,7 +69,12 @@ archivos; uno por proyecto con una sustitución por página (integrados: Standar
 Compact, None). Los textos pueden estar en negrita, en cursiva y girados (p. ej. 90°
 para textos que van hacia arriba) y tener un factor de anchura (0,8: la letra estrecha de
 los cajetines de CAD); una anchura máxima reduce los valores más largos, medidos con las
-anchuras de las letras tal como las dibujan las exportaciones PDF y SVG. Un elemento de
+anchuras de las letras tal como las dibujan las exportaciones PDF y SVG. Un cajetín
+puede leerse de un dibujo DXF o DWG (`title_block_from_dxf`): las líneas, polilíneas y
+textos (alineación, altura, factor de anchura) de un bloque o del dibujo dentro de un
+rectángulo, los atributos como los marcadores de posición dados para sus etiquetas
+(`DRAWINGTITLE1={page.description}`), los bloques anidados descompuestos y las capas que
+no se trazan omitidas. Un elemento de
 imagen conserva su propia imagen
 (PNG, JPEG, p. ej. el logotipo de la empresa, que viaja con el archivo de cajetines) o
 muestra el logotipo del proyecto de *Propiedades del proyecto › Logotipo* (p. ej. el del

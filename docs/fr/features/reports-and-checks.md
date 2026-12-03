@@ -72,7 +72,11 @@ partagées sous forme de fichiers ; un par projet avec un remplacement par page
 pivotés (par exemple de 90° pour des textes allant vers le haut) et avoir un facteur de
 largeur (0,8 : l'écriture étroite des cartouches de CAO) ; une largeur maximale réduit les
 valeurs plus longues, mesurées avec les largeurs des lettres telles que les exports PDF et
-SVG les dessinent. Un élément image garde
+SVG les dessinent. Un cartouche peut être lu dans un dessin DXF ou DWG
+(`title_block_from_dxf`) : les lignes, polylignes et textes (alignement, hauteur, facteur
+de largeur) d'un bloc ou du dessin dans un rectangle, les attributs comme les espaces
+réservés donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs
+imbriqués décomposés, les calques non tracés omis. Un élément image garde
 sa propre image (PNG, JPEG, par exemple le logo de l'entreprise, qui voyage avec le
 fichier de cartouche) ou montre le logo du projet de *Propriétés du projet › Logo* (par
 exemple celui du client, différent dans chaque projet), ajusté dans son rectangle avec

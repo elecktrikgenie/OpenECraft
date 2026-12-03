@@ -99,3 +99,35 @@ fn logos_are_added_to_title_blocks_and_the_project() {
     assert_eq!(svg.matches("data:image/png;base64,").count(), 2);
     assert!(run(&mut s, "set_project_info", json!({ "logo": "" })).unwrap()["logo"].is_null());
 }
+
+#[test]
+fn title_blocks_come_from_dxf_blocks() {
+    let mut s = new_session();
+    let dir = temp_dir("title-block-dxf");
+    let path = dir.join("strip.dxf");
+    let pairs = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nSTRIP\n10\n0\n20\n0\n\
+        0\nLINE\n10\n0\n20\n16\n11\n400\n21\n16\n\
+        0\nTEXT\n10\n5\n20\n4\n40\n2\n41\n0.8\n1\nDRAWING NO\n\
+        0\nATTDEF\n10\n50\n20\n4\n40\n3\n1\n-\n2\nJOBNO\n\
+        0\nATTDEF\n10\n150\n20\n4\n40\n3\n1\n-\n2\nOTHER\n\
+        0\nENDBLK\n0\nENDSEC\n0\nEOF\n";
+    std::fs::write(&path, pairs).unwrap();
+    let args = json!({ "name": "Company", "path": path.to_str().unwrap(), "block": "STRIP", "map": "JOBNO={project}", "area": "0,0,400,16" });
+    let v = run(&mut s, "title_block_from_dxf", args.clone()).unwrap();
+    assert_eq!((v["width"].as_f64(), v["height"].as_f64()), (Some(400.0), Some(16.0)));
+    assert_eq!(v["unmapped"], json!(["OTHER"]));
+    let prj = s.project().unwrap();
+    let tb = prj.forms.title_blocks.iter().find(|t| t.name == "Company").unwrap();
+    assert_eq!(tb.items.len(), 3);
+    assert!(tb.items.iter().any(|i| matches!(i, FormItem::Text { text, width_factor, .. } if text == "DRAWING NO" && *width_factor == 0.8)));
+    assert!(tb.items.iter().any(|i| matches!(i, FormItem::Text { text, .. } if text == "{project}")));
+    // Through set_title_block: again it replaces the project's own, a built-in name is refused.
+    run(&mut s, "title_block_from_dxf", args.clone()).unwrap();
+    assert_eq!(s.project().unwrap().forms.title_blocks.iter().filter(|t| t.name == "Company").count(), 1);
+    let mut standard = args.clone();
+    standard["name"] = json!("Standard");
+    assert!(run(&mut s, "title_block_from_dxf", standard).unwrap_err().contains("built-in"));
+    let mut missing = args;
+    missing["block"] = json!("NONE");
+    assert!(run(&mut s, "title_block_from_dxf", missing).unwrap_err().contains("NONE"));
+}

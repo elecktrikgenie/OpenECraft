@@ -3,7 +3,7 @@
 use super::common::*;
 use super::{optional, param, Args, Kind, Tool};
 use crate::session::Session;
-use openecraft_core::document;
+use openecraft_core::{document, dwg, dxf_import};
 use openecraft_core::forms::{self, FormItem, Picture};
 use openecraft_core::geom::p;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -42,6 +42,19 @@ pub static TOOLS: &[Tool] = &[
         needs_project: true,
         run: add_title_block_image,
     },
+    Tool {
+        name: "title_block_from_dxf",
+        help: tr_const!("Makes a title block of the project from a DXF or DWG drawing: the lines and texts of a block (or of the drawing) inside a rectangle, attributes as placeholders, layers not plotted left out"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the title block (one of the project's own is replaced)")),
+            param("path", Kind::Str, tr_const!("DXF or DWG file")),
+            optional("block", Kind::Str, tr_const!("Block of the drawing that holds the title block (default: the drawing itself)")),
+            optional("map", Kind::Str, tr_const!("Attribute tags or texts with their placeholders: TAG={placeholder};… (attributes without one are left out)")),
+            optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
+        ],
+        needs_project: true,
+        run: title_block_from_dxf,
+    },
 ];
 
 /// A PNG or JPEG file as a picture of a title block or the project logo.
@@ -66,6 +79,28 @@ fn add_title_block_image(s: &mut Session, a: &Args) -> Result<Value, String> {
     let file = picture.as_ref().map(|p| p.file.name.clone());
     f.items.push(FormItem::image(p(x, y), p(x + w, y + h), picture));
     Ok(json!({ "title_block": name, "items": f.items.len(), "file": file }))
+}
+
+/// The title block goes in through `set_title_block`, which checks its name.
+fn title_block_from_dxf(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let path = a.req("path");
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let text = if dwg::is_dwg(&bytes) { dwg::to_dxf(&bytes)? } else { String::from_utf8_lossy(&bytes).into_owned() };
+    let area = a.str("area").filter(|x| !x.trim().is_empty()).map(dxf_import::title_block::area).transpose()?;
+    let block = a.str("block").filter(|b| !b.trim().is_empty());
+    let tb = dxf_import::title_block::read(&text, block, &dxf_import::title_block::mapping(a.str("map").unwrap_or_default()), area)?;
+    let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
+    s.project()?;
+    let (plugins, prj) = s.plugins_and_project();
+    let (Some(prj), Some(command), Some(args)) = (prj, plugins.command("set_title_block"), args.as_object()) else {
+        return Err(tr("No project is open: use open_project or new_project first").into());
+    };
+    let mut v = plugins.run(command, prj, args)?;
+    v["width"] = json!(tb.width);
+    v["height"] = json!(tb.height);
+    v["unmapped"] = json!(tb.unmapped);
+    v["not_imported"] = json!(tb.skipped);
+    Ok(v)
 }
 
 fn add_document_page(s: &mut Session, a: &Args) -> Result<Value, String> {

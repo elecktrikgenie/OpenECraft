@@ -759,7 +759,8 @@ facultatifs. Les espaces réservés
 comme les autres. Les commandes communes `list_title_blocks`, `set_title_block` (éléments
 sous la forme `items: {"items": [...]}`), `delete_title_block`, `set_default_title_block` et
 `set_page` (`title_block`) les modifient ; la ligne de commande ajoute
-`add_title_block_image` et `set_project_info` (`logo`) pour les fichiers d'image.
+`add_title_block_image` et `set_project_info` (`logo`) pour les fichiers d'image et
+`title_block_from_dxf` pour un cartouche lu dans un dessin DXF ou DWG.
 
 ### Conditions, styles, codes QR et tampons des formulaires
 

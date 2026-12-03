@@ -17,6 +17,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   project of the same name in another case takes the elements of a drawing's layer. The import tells
   the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
   `import_dwg`).
+- **Title blocks from DXF and DWG drawings** (#420): `title_block_from_dxf` makes a
+  title block of the project from a block of a DXF or DWG drawing (or the drawing
+  itself) inside a rectangle (`area`, else its extents): lines, polylines (their bulges
+  as arcs of lines), circles and arcs as lines, texts with their alignment, height and
+  width factor (also that of their text style), attributes as the placeholders given
+  for their tags or texts (`map`: `DRAWINGTITLE1={page.description};JOBNO={project}`),
+  aligned and fitted texts fitted into their length, nested blocks exploded (on layer 0
+  their elements take the layer of the block reference), layers that are not plotted
+  (off, frozen, not to plot, `Defpoints`) and invisible attributes left out. It goes
+  in through `set_title_block` and answers its size and the attributes without a
+  placeholder.
 - **Narrow lettering in title blocks** (#420): texts of title blocks and drawn report
   forms have a width factor like the texts of the pages (0.8: the narrow lettering of
   CAD title blocks), drawn so on screen and in the SVG, PDF and DXF / DWG exports, in

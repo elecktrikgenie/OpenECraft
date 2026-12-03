@@ -73,6 +73,11 @@ Abweichung je Seite (mitgeliefert: Standard, Compact, None). Texte können fett,
 gedreht sein (z. B. 90° für aufwärts laufende Texte) und einen Breitenfaktor haben (0,8:
 die schmale Schrift von CAD-Schriftfeldern); eine größte Breite verkleinert längere Werte,
 gemessen mit den Breiten der Buchstaben, wie die PDF- und SVG-Exporte sie zeichnen. Ein
+Schriftfeld kann aus einer DXF- oder DWG-Zeichnung gelesen werden
+(`title_block_from_dxf`): die Linien, Polylinien und Texte (Ausrichtung, Höhe,
+Breitenfaktor) eines Blocks oder der Zeichnung in einem Rechteck, Attribute als die zu
+ihren Namen angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte
+Blöcke aufgelöst, nicht geplottete Layer ausgelassen. Ein
 Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das

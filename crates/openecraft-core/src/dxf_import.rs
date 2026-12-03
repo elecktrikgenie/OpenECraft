@@ -10,6 +10,8 @@ use crate::model::*;
 use crate::symbols::Anchor;
 use std::collections::{BTreeSet, HashMap};
 
+pub mod title_block;
+
 /// Drawing elements in DXF coordinates (y up).
 #[derive(Clone, Debug, PartialEq)]
 enum Geo {

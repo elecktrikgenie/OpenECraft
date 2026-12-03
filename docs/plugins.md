@@ -675,7 +675,8 @@ drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `
 others. The shared commands `list_title_blocks`, `set_title_block` (elements as
 `items: {"items": [...]}`), `delete_title_block`, `set_default_title_block` and
 `set_page` (`title_block`) edit them; the command line adds `add_title_block_image`
-and `set_project_info` (`logo`) for image files.
+and `set_project_info` (`logo`) for image files and `title_block_from_dxf` for a title
+block read from a DXF or DWG drawing.
 
 ### Form conditions, styles, QR codes and stamps
 

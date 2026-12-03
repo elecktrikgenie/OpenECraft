@@ -756,7 +756,8 @@ anderen gefüllt. Die gemeinsamen Befehle `list_title_blocks`, `set_title_block`
 (Elemente als `items: {"items": [...]}`), `delete_title_block`,
 `set_default_title_block` und `set_page` (`title_block`) bearbeiten sie; die
 Kommandozeile fügt `add_title_block_image` und `set_project_info` (`logo`) für
-Bilddateien hinzu.
+Bilddateien und `title_block_from_dxf` für ein aus einer DXF- oder DWG-Zeichnung
+gelesenes Schriftfeld hinzu.
 
 ### Formularbedingungen, Stile, QR-Codes und Stempel
 
