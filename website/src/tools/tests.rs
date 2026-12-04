@@ -61,7 +61,9 @@ fn a_drawing_is_shown_and_converted() {
         assert!(answer["error"].is_null(), "{answer}");
         assert!(answer["svg"].as_str().unwrap().starts_with("<svg "));
         assert_eq!(answer["facts"][0], json!(["Format", "DXF"]));
-        assert!(answer["facts"][1][1].as_u64().unwrap() > 10, "lines of the page");
+        // The straight lines and all drawing elements (also polylines, circles, arcs).
+        assert_eq!((&answer["facts"][1][0], &answer["facts"][2][0]), (&json!("Lines"), &json!("Drawing elements")));
+        assert!(answer["facts"][2][1].as_u64().unwrap() > 10 && answer["facts"][2][1].as_u64() >= answer["facts"][1][1].as_u64(), "{answer}");
         assert_eq!(answer["files"], json!(["drawing_svg", "drawing_pdf", "drawing_dwg"]));
         assert!(file("drawing_svg", dxf.as_bytes()).unwrap().starts_with(b"<svg "));
         assert!(file("drawing_pdf", dxf.as_bytes()).unwrap().starts_with(b"%PDF"));

@@ -40,7 +40,9 @@ Zeichenfläche verkleinert, wenn sie größer sind. Kreise, Bögen und ganze Ell
 bleiben solche Formen, eine Polylinie eine Polylinie (ihre Ausbuchtungen Bögen), Splines
 und Teile von Ellipsen werden Polylinien entlang der Kurve; die Layer der Zeichnung
 werden Layer des Projekts mit ihrem Zustand (aus oder gefroren: verborgen, gesperrt,
-nicht geplottet), Layer 0 der Standardlayer. DWG-Dateien von AutoCAD R12 … 2018
+nicht geplottet) und ihrer Farbe, Layer 0 der Standardlayer; Elemente auf Layer 0 eines
+Blocks kommen auf den Layer der Blockreferenz, und ein Layer des Projekts mit demselben
+Namen in anderer Schreibung nimmt seine Elemente auf. DWG-Dateien von AutoCAD R12 … 2018
 werden mit dem reinen Rust-Crate [acadrust](https://crates.io/crates/acadrust) gelesen
 (und geschrieben), auch im Browser. EDZ-Dateien des EPLAN Data Portal werden als Artikel gelesen (siehe [Artikelverwaltung](parts.md)); ihre 2D-Fenstermakros werden zu Symbolen und ihre 3D-Makros zu den
 3D-Modellen der Artikel.

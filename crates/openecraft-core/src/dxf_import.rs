@@ -30,6 +30,7 @@ struct DxfLayer {
     visible: bool,
     locked: bool,
     print: bool,
+    color: Option<[u8; 3]>,
 }
 
 type Entity = Vec<(i32, String)>;
@@ -102,6 +103,7 @@ fn parse(text: &str) -> Result<Drawing, String> {
                 visible: num(&ent, 62, 7.0) >= 0.0 && num(&ent, 70, 0.0) as i32 & 1 == 0,
                 locked: num(&ent, 70, 0.0) as i32 & 4 != 0,
                 print: get(&ent, 290) != Some("0"),
+                color: layer_color(&ent),
             }),
             "BLOCK" if section == "BLOCKS" => block = Some((get(&ent, 2).unwrap_or_default().to_string(), point(&ent, 10), Vec::new())),
             "ENDBLK" => {
@@ -198,6 +200,30 @@ fn clean_text(s: &str) -> String {
         }
     }
     out.trim().to_string()
+}
+
+/// The colour of a layer: its true colour (420), else the colours of the AutoCAD colour
+/// index 1 to 6, 8 and 9 and the greys 250 to 255; 7 (black or white on the screen)
+/// and the other indices keep the default colour.
+fn layer_color(e: &Entity) -> Option<[u8; 3]> {
+    if let Some(rgb) = get(e, 420).and_then(|v| v.trim().parse::<u32>().ok()) {
+        return Some([(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8]);
+    }
+    match (num(e, 62, 7.0) as i32).abs() {
+        1 => Some([255, 0, 0]),
+        2 => Some([255, 255, 0]),
+        3 => Some([0, 255, 0]),
+        4 => Some([0, 255, 255]),
+        5 => Some([0, 0, 255]),
+        6 => Some([255, 0, 255]),
+        8 => Some([128, 128, 128]),
+        9 => Some([192, 192, 192]),
+        n @ 250..=255 => {
+            let g = [51, 91, 132, 173, 214, 255][(n - 250) as usize];
+            Some([g, g, g])
+        }
+        _ => None,
+    }
 }
 
 /// Polyline through points.
@@ -424,12 +450,17 @@ impl Tf {
     }
 }
 
-/// The elements of `ents` with their layers.
-fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
+/// The elements of `ents` with their layers; those on layer 0 take `layer0`, the layer
+/// of the block reference around them (0 at the top).
+fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
     let mut k = 0;
     while k < ents.len() {
         let e = &ents[k];
         let kind = e[0].1.as_str();
+        let layer = match get(e, 8).unwrap_or("0") {
+            "0" => layer0,
+            own => own,
+        };
         let dash = dashed(e);
         let mut geo = Vec::new();
         match kind {
@@ -513,7 +544,7 @@ fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, out: &mut Vec<(S
                     // The block's base point lies at the insertion point.
                     let shift = Tf { at: p(-base.x, -base.y), ..Tf::ID };
                     let inner = shift.then(&local).then(&tf);
-                    entities(d, block, inner, depth + 1, out, skipped);
+                    entities(d, block, inner, depth + 1, layer, out, skipped);
                 }
             }
             "VERTEX" | "SEQEND" | "ATTDEF" | "POINT" | "VIEWPORT" => {}
@@ -521,7 +552,6 @@ fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, out: &mut Vec<(S
                 skipped.insert(other.to_string());
             }
         }
-        let layer = get(e, 8).unwrap_or("0");
         for g in geo {
             out.push((layer.to_string(), tf.geo(g)));
         }
@@ -571,7 +601,7 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
     let mut geo = Vec::new();
     let mut skipped = BTreeSet::new();
     let unit = Tf::new(d.unit, d.unit, 0.0, p(0.0, 0.0));
-    entities(&d, &d.entities, unit, 0, &mut geo, &mut skipped);
+    entities(&d, &d.entities, unit, 0, "0", &mut geo, &mut skipped);
     if geo.is_empty() {
         return Err(tr("The DXF file contains nothing that can be imported").into());
     }
@@ -602,21 +632,30 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
     // DXF y up → page y down; the drawing's top left corner at the area's.
     let to_page = |q: P| p(area.0 + (q.x - min.x) * scale, area.1 + (max.y - q.y) * scale);
     // The layers of the drawing, with the state the drawing gives them; layer 0 is the
-    // page's default layer.
-    let used: BTreeSet<String> = geo.iter().map(|(l, _)| l.clone()).filter(|l| !l.is_empty() && l != "0").collect();
-    for name in &used {
-        if !prj.layers.iter().any(|l| &l.name == name) {
-            let own = d.layers.iter().find(|l| l.name.eq_ignore_ascii_case(name));
-            let (visible, locked, print) = own.map_or((true, false, true), |l| (l.visible, l.locked, l.print));
-            prj.layers.push(crate::model::graphics::Layer { name: name.clone(), visible, locked, print, color: None });
+    // page's default layer. Layer names are the same in any case, as in CAD programs:
+    // a layer the project has already takes the elements.
+    let mut names: HashMap<String, String> = HashMap::new();
+    for (name, _) in &geo {
+        let key = name.to_lowercase();
+        if name.is_empty() || name == "0" || names.contains_key(&key) {
+            continue;
         }
+        let known = prj.layers.iter().find(|l| l.name.to_lowercase() == key).map(|l| l.name.clone());
+        let name = known.unwrap_or_else(|| {
+            let own = d.layers.iter().find(|l| l.name.to_lowercase() == key);
+            let (visible, locked, print, color) = own.map_or((true, false, true, None), |l| (l.visible, l.locked, l.print, l.color));
+            prj.layers.push(crate::model::graphics::Layer { name: name.clone(), visible, locked, print, color });
+            name.clone()
+        });
+        names.insert(key, name);
     }
+    let used: BTreeSet<String> = names.values().cloned().collect();
     let at = crate::ops::add_page(prj, PageKind::Schematic, after + 1);
     prj.pages[at].description = description.to_string();
     let (mut lines, mut shapes, mut texts) = (0, 0, 0);
     for (layer, g) in geo {
         let id = prj.new_id();
-        let layer = if layer == "0" { String::new() } else { layer };
+        let layer = if layer == "0" { String::new() } else { names.get(&layer.to_lowercase()).cloned().unwrap_or(layer) };
         let shape = |kind, a, b, dashed| Shape { id, kind, a, b, dashed, layer: layer.clone(), ..Default::default() };
         let s = match g {
             Geo::Line(a, b, dashed) => {

@@ -151,7 +151,7 @@ fn blocks_in_a_mirrored_block_turn_the_other_way() {
                   0 BLOCK\n2 OUT\n10 0\n20 0\n0 INSERT\n2 IN\n10 0\n20 0\n50 90\n0 ENDBLK";
     let d = parse(&dxf("", blocks, "0 INSERT\n2 OUT\n10 0\n20 0\n41 -1\n42 1")).unwrap();
     let mut geo = Vec::new();
-    entities(&d, &d.entities, Tf::ID, 0, &mut geo, &mut BTreeSet::new());
+    entities(&d, &d.entities, Tf::ID, 0, "0", &mut geo, &mut BTreeSet::new());
     // Turned up to (0, 10); mirroring in x leaves it there.
     let Geo::Line(a, b, _) = &geo[0].1 else { panic!("{geo:?}") };
     assert!(a.x.abs() < 0.01 && a.y.abs() < 0.01 && b.x.abs() < 0.01 && (b.y - 10.0).abs() < 0.01, "{a:?} {b:?}");
@@ -213,6 +213,9 @@ fn curves_stay_curves_on_the_layers_of_the_drawing() {
     assert_eq!(r.layers, ["HIDDEN", "NOPLOT", "WIRES"]);
     let layer = |name: &str| prj.layers.iter().find(|l| l.name == name).map(|l| (l.visible, l.locked, l.print));
     assert_eq!((layer("WIRES"), layer("HIDDEN"), layer("NOPLOT")), (Some((true, false, true)), Some((false, false, true)), Some((true, true, false))));
+    // Their colours: blue (5), 7 (black or white) the default, red (1).
+    let color = |name: &str| prj.layers.iter().find(|l| l.name == name).and_then(|l| l.color);
+    assert_eq!((color("WIRES"), color("HIDDEN"), color("NOPLOT")), (Some([0, 0, 255]), None, Some([255, 0, 0])));
     assert_eq!(circle.layer, "");
     assert_eq!(page.texts[0].layer, "NOPLOT");
     // A second import uses the layers the project has.
@@ -227,7 +230,7 @@ fn curves_follow_their_block() {
     let curves = |insert: &str| {
         let d = parse(&dxf("", blocks, insert)).unwrap();
         let mut geo = Vec::new();
-        entities(&d, &d.entities, Tf::ID, 0, &mut geo, &mut BTreeSet::new());
+        entities(&d, &d.entities, Tf::ID, 0, "0", &mut geo, &mut BTreeSet::new());
         geo.into_iter().map(|g| g.1).collect::<Vec<_>>()
     };
     // Scaled 2 and turned 90°: from (0, 20) to (-20, 0).
@@ -251,7 +254,7 @@ fn polylines_with_bulges_and_parts_of_ellipses() {
     let slot = "0 LWPOLYLINE\n90 4\n70 1\n10 0\n20 0\n10 20\n20 0\n42 1\n10 20\n20 10\n10 0\n20 10\n42 1";
     let d = parse(&dxf("", "", slot)).unwrap();
     let mut geo = Vec::new();
-    entities(&d, &d.entities, Tf::ID, 0, &mut geo, &mut BTreeSet::new());
+    entities(&d, &d.entities, Tf::ID, 0, "0", &mut geo, &mut BTreeSet::new());
     let g: Vec<&Geo> = geo.iter().map(|g| &g.1).collect();
     assert_eq!(g.len(), 4, "{g:?}");
     let Geo::Arc(c, r, start, sweep, _) = g[1] else { panic!("{g:?}") };
@@ -261,7 +264,29 @@ fn polylines_with_bulges_and_parts_of_ellipses() {
     let quarter = "0 ELLIPSE\n10 0\n20 0\n11 20\n21 0\n40 0.5\n41 0\n42 1.5707963";
     let d = parse(&dxf("", "", quarter)).unwrap();
     let mut geo = Vec::new();
-    entities(&d, &d.entities, Tf::ID, 0, &mut geo, &mut BTreeSet::new());
+    entities(&d, &d.entities, Tf::ID, 0, "0", &mut geo, &mut BTreeSet::new());
     let Geo::Poly(pts, false, _) = &geo[0].1 else { panic!("{geo:?}") };
     assert!(near(pts[0], p(20.0, 0.0)) && near(*pts.last().unwrap(), p(0.0, 10.0)));
+}
+
+#[test]
+fn elements_on_layer_0_of_a_block_take_the_layer_of_its_reference() {
+    let blocks = "0 BLOCK\n2 INNER\n10 0\n20 0\n0 LINE\n8 0\n10 0\n20 0\n11 1\n21 0\n0 ENDBLK
+        0 BLOCK\n2 OUTER\n10 0\n20 0\n0 LINE\n8 0\n10 0\n20 10\n11 1\n21 10\n0 LINE\n8 OWN\n10 0\n20 20\n11 1\n21 20\n0 INSERT\n8 0\n2 INNER\n10 0\n20 30\n0 ENDBLK";
+    let d = parse(&dxf("", blocks, "0 INSERT\n8 SYMBOLS\n2 OUTER\n10 0\n20 0\n0 INSERT\n2 OUTER\n10 50\n20 0")).unwrap();
+    let mut geo = Vec::new();
+    entities(&d, &d.entities, Tf::ID, 0, "0", &mut geo, &mut BTreeSet::new());
+    let layers: Vec<&str> = geo.iter().map(|g| g.0.as_str()).collect();
+    // On layer 0 the reference's layer, also through a block inside on layer 0; a layer
+    // of its own stays; a reference on layer 0 leaves them on 0.
+    assert_eq!(layers, ["SYMBOLS", "OWN", "SYMBOLS", "0", "OWN", "0"]);
+}
+
+#[test]
+fn layers_are_matched_in_any_case() {
+    let mut prj = Project::default();
+    prj.layers.push(crate::model::graphics::Layer { name: "Wires".into(), visible: true, locked: false, print: true, color: None });
+    let r = import_page(&mut prj, &dxf("", "", "0 LINE\n8 WIRES\n10 0\n20 0\n11 100\n21 0\n0 LINE\n8 wires\n10 0\n20 10\n11 100\n21 10"), "x", 0, DxfOptions::default()).unwrap();
+    assert_eq!((prj.layers.len(), r.layers.clone()), (1, vec!["Wires".to_string()]));
+    assert!(prj.pages[r.page].shapes.iter().all(|s| s.layer == "Wires"));
 }

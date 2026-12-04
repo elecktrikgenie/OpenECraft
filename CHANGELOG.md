@@ -12,7 +12,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   polyline with its bulges as arcs, a spline a polyline along its curve (from its
   control points, knots and weights) and a part of an ellipse a polyline along it. The
   layers of the drawing become layers of the project with their state (off or frozen:
-  hidden, locked, not plotted); layer 0 is the page's default layer. The import tells
+  hidden, locked, not plotted) and colour; layer 0 is the page's default layer, and
+  elements on layer 0 of a block take the layer of the block reference. A layer of the
+  project of the same name in another case takes the elements of a drawing's layer. The import tells
   the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
   `import_dwg`).
 - **Faster start of the parts server**: on start the server deletes files no part
