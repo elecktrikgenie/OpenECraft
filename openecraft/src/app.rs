@@ -93,6 +93,7 @@ mod preplanning_ui;
 mod workspaces_ui;
 mod window_frame_ui;
 mod process_ui;
+mod simulation_ui;
 mod singleline_ui;
 mod remote_ui;
 mod requests_ui;
@@ -393,6 +394,8 @@ pub struct App {
     panel_ui: PanelUi,
     wiring_ui: WiringUi,
     mounting_ui: MountingUi,
+    /// The running simulation and the form of its pane.
+    simulation: simulation_ui::SimulationUi,
     show_help: bool,
     show_shortcuts: bool,
     /// Saved workspaces (View › Workspaces) and the name typed for a new one.
@@ -736,6 +739,7 @@ impl App {
             workspace,
             panel_ui: PanelUi::default(),
             wiring_ui: WiringUi::default(),
+            simulation: Default::default(),
             mounting_ui: MountingUi::default(),
             show_help: false,
             show_shortcuts: false,
@@ -1090,6 +1094,7 @@ impl App {
         self.editor.fit_pending = true;
         self.page_tabs.clear();
         self.backstage = None;
+        self.simulation_follows_project();
     }
 
     /// In the browser the 3D routing of a project being opened, edited or shown in
@@ -1251,7 +1256,9 @@ impl App {
             _ => {}
         }
         if w != self.workspace {
+            let from = self.workspace;
             self.swap_workspace(w);
+            self.simulation_follows_workspace(from, w);
         }
         // The workspace is chosen for its main document (the panel layout, the
         // workbench, …), even where another tab was left in front of it.
@@ -1505,6 +1512,7 @@ impl eframe::App for App {
         let editing = ctx.input(|i| i.pointer.any_down()) || ctx.memory(|m| m.focused().is_some()) || self.editor.busy() || self.panel_ui.busy() || self.symed.busy() || self.forms_ui.busy();
         self.route_elsewhere();
         self.session.refresh(&self.plugins, editing);
+        self.simulation_frame(&ctx);
         // The routes searched in the background show as soon as they are ready.
         if self.session.routing() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
