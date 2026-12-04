@@ -10,6 +10,90 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   or `X2:15` were cut off. A symbol with one connection point (a device connection
   point) gets a field as wide as the other fields, wider for a longer designation;
   with several, the fields in their rows of four grow with their designations.
+- **Circuit simulation** (#263): the circuits of a project are simulated. Push buttons,
+  switches and protective devices are operated, relays pick up and drop out after their
+  times, on- and off-delay contacts follow, lamps light, motors run, power supplies and
+  transformers feed their circuits; every potential has its voltage and every device its
+  current and power (direct, single- and three-phase circuits). Values the project has no
+  data for are assumed and listed (report *Simulation: assumed values*). A project keeps
+  **scenarios**: steps that operate devices, let time pass and say what is expected
+  (`press -S1; wait 0.2; release -S1; expect -K1 on; expect -P1 current > 0.05`); the
+  check *Simulation scenarios* plays them and reports what they did not expect, the
+  reports *Simulation: voltages and currents* and *Simulation: scenarios* list the
+  results. Command line and MCP: `simulate`, `list_simulation_devices`,
+  `set_simulation_scenario`, `list_simulation_scenarios`, `delete_simulation_scenario`
+  and, step by step, `simulation_step`, `get_simulation_state`, `stop_simulation`.
+  Plugins add **device models** that tell the simulation what a symbol is in the circuit
+  (`Registry::device_model`, `device_models` of external plugins). The editor has a
+  **Simulation workspace** (Tools › Simulation, F5 runs and ends it): the page shows the
+  running simulation, live wires red, the return path blue, dead wires grey, working
+  loads orange and actuated contacts green with the paths they close. A click on a push
+  button presses it for a moment (Shift+click keeps it pressed), a click on a switch, a
+  protective device or a sensor changes it over. The time can be paused, stepped by
+  10 ms, reset and slowed down to 1/100; the pane *Simulation control* lists the devices
+  with their state, voltage and current and the scenarios of the project, which are
+  written, played and checked there. While the simulation runs the pages cannot be
+  edited; a changed project starts at rest again. The pointer over a wire or a symbol
+  reads **voltage, current and power** there, beads run along the wires in the
+  direction of the current, and the pane *Timing diagram* shows the states of the
+  devices over the time; Alt+click on a wire or a symbol adds its voltage or current as
+  a probe. Export saves the page or all pages in the simulated state (SVG, PDF), the
+  timing diagram (SVG) and the recorded values (CSV); the same are the exports
+  `simulation_svg`, `simulation_pdf`, `simulation_timing` and `simulation_traces` of
+  the command line, after a scenario or steps. The **PLC runs a program in Structured
+  Text** (IEC 61131-3: assignments, IF, CASE, FOR, WHILE, REPEAT, the timers TON, TOF
+  and TP, the counters CTU and CTD, the edges R_TRIG and F_TRIG, SR and RS) cycle by
+  cycle: its inputs read the voltages of the circuit, its outputs feed it. The pane
+  *PLC program* holds the program and its cycle time and lists the inputs, outputs and
+  variables to watch and to set by hand; a click on an input or output on the page
+  sets it too. Scenarios set and expect variables of the PLC (`set Reset on`,
+  `expect Count = 3`), the project check reports a program that cannot be read, and
+  the commands `get_plc_program` and `set_plc_program` read and write it from the
+  command line and for AI agents. **Protective devices trip**: a circuit breaker, a
+  fuse or a motor protection switch with a part carries an overload for the time of
+  its characteristic and opens a short circuit at once; the short-circuit current of
+  the supply point limits what the mains deliver. **Faults** are put into a device
+  with the right mouse button in the pane *Simulation control* or by the steps of a
+  scenario (`fault -M1 short`, `fault -K1 open`, `fault -P1 earth`, `repair -M1`): a
+  short circuit, an interruption or an earth fault. **Diodes and LEDs** conduct in one
+  direction only, and a motor that runs shows whether it turns forward or in reverse
+  (`expect -M1 forward`). **Motions**: what the circuit moves takes its time and
+  actuates its position switches. A cylinder of the fluid plan extends while the coil
+  of its valve is on and goes back by its spring or by the second coil; the position
+  switches linked to it are actuated at the ends of its way. A project adds motions of
+  its own (a slide, a part on a conveyor, a level: pane *Simulation control* ›
+  *Motions*, commands `set_simulation_motion`, `list_simulation_motions`,
+  `delete_simulation_motion`) with the devices that move them, the time for the way
+  and the part of the way each position switch is actuated on. The pane shows where a
+  motion is and puts it there by hand, the timing diagram draws its way, and scenarios
+  put and expect it (`set -MM1 100`, `expect -MM1 on`, `expect Slide > 50`). A position
+  switch put by hand stays until its motion passes it.
+  **Cables lose voltage**: a core of a cable with a length and a cross-section has the
+  resistance of its conductor, what it feeds gets less voltage and a relay behind too
+  long a cable does not pick up; the pointer reads the loss in volts and percent, and
+  the report *Simulation: voltage drop of the cables* lists it. **Motors start**: a
+  motor takes its starting current (property *Starting current ratio* or `Locked rotor
+  current` of its part, otherwise 5 times the rated one) until it has come to its speed
+  in its *Run-up time*, and a motor that is **blocked** (`fault -M1 blocked`) keeps it
+  until its protective device trips. **Contacts bounce** with the option *Contacts
+  bounce when they close* (pane *Simulation control*, command `set_simulation_options`):
+  a contact that closes opens and closes twice more within the *Bounce time* of its
+  device. **Pressures and flows**: the fluid power plans are calculated with the
+  circuit. Sources, pumps and compressors feed their lines, 3/2, 4/2 and 5/2 valves
+  follow their coils, non-return valves, flow control valves and pressure regulators do
+  their work, and a cylinder moves by the pressures on its piston as fast as its valves
+  and hoses let it (properties *Piston diameter*, *Piston rod diameter*, *Stroke*, *Flow
+  rate*, *Operating pressure*). Hoses under pressure are red and vented ones blue, the
+  pointer reads pressure, flow and the speed of a piston, Alt+click records the pressure
+  of a hose, and the report *Simulation: pressures and flows* lists them. The symbol of
+  the 5/2 directional valve shows its positions by its port numbers (1 to 2 at rest).
+  The **demo project** (example
+  *4 · Conveyor with PLC and control cabinet*) has a PLC program, a part that travels
+  on the conveyor past the proximity switch and four scenarios; the **website** runs
+  the simulation live (*Simulate* in the schematic demo: click the push buttons on the
+  page, read voltages and currents under the pointer, play the scenarios). The
+  documentation has a chapter [Circuit simulation](docs/features/simulation.md), and
+  the texts of the simulation are translated into all 20 languages.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot
@@ -47,6 +131,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   for many minutes.
   Imports get faster for the same reason: a change of many parts with attachments
   makes one pass instead of one per file.
+- **3D macros of current EPLAN versions** (#398): the meshes of EPLAN 3D macros with
+  normals, as most macros saved by EPLAN 2026 and 2027 have, are read. Their parts got
+  no 3D model before, and the import said their bodies had no mesh this version reads.
 - **History retention of the parts server**: how much history each part keeps is a
   setting now, `--history-keep` (default 20, as before) and `--history-max-age-days`
   (no limit by default), also as `OPENECRAFT_HISTORY_KEEP` /
