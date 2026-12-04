@@ -158,8 +158,8 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   service space of the devices. A joined end is not checked against what it is joined
   to over its joint (to the far edge of its end holes and of the holes of its segment
   within three widths of the end, at least the bar's width), nor is the bar checked
-  against the clearances of a device it is joined to; the equal bars of a count are not
-  checked against each other.
+  against the clearances and the class distances of what it is joined to; the equal
+  bars of a count are not checked against each other.
 - Mounting layout pages (scaled 2D model view with dimensions) for printing / SVG;
   cable ducts, mounting rails and busbar systems carry a label with their
   cross-section and cut length (*60 × 100 mm, L = 940 mm*) on the longest stretch no

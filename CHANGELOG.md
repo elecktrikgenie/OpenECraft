@@ -19,8 +19,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   devices that have one) and with the other bars, the distances of the class rules, and
   the ventilation clearances and the service space of the devices; a joined end is not
   checked against what it is joined to over its joint (as far as its end holes reach),
-  nor the bar against the clearances of a device it is joined to. `copper_bars` lists
-  the place of each bar.
+  nor the bar against the clearances and the class distances of what it is joined to.
+  `copper_bars` lists the place of each bar.
 - **Drawing of the copper bars** (#421): the new report *Copper bars* (`copper_bars`)
   lists the copper bars with profile, count, developed length, bends, holes, slotted
   holes and problems. On a report page it is drawn for the workshop, two bars a page:

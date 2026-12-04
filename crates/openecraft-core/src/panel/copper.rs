@@ -297,8 +297,9 @@ impl Checked<'_> {
 /// the items and to each other, and the ventilation clearances and the service space of
 /// the devices. An end joined to a device or a bar ([`BarPlace::start_joint`],
 /// [`BarPlace::end_joint`]) is not checked against it over its joint
-/// ([`joint_length`]), nor is the bar checked against the clearances of a device it is
-/// joined to; the equal bars of a count are not checked against each other.
+/// ([`joint_length`]), nor is the bar checked against the clearances and the class
+/// distances of what it is joined to; the equal bars of a count are not checked against
+/// each other.
 pub fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKind, Severity, Vec<u64>, String)) {
     let rules = &prj.layout.manufacturing.bar_rules;
     let bars: Vec<Checked> = prj
@@ -330,7 +331,7 @@ pub fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKind, Seve
                 push(CheckKind::Collision, Severity::Warning, vec![a.bar.id, b.bar.id], tr_fmt!("{}: copper bar {} collides with copper bar {}", e.name, names.0, names.1));
                 continue;
             }
-            if let Some(r) = rule.filter(|r| !r.ignore && r.distance > 0.0) {
+            if let Some(r) = rule.filter(|r| !r.ignore && r.distance > 0.0 && !a.joined(names.1) && !b.joined(names.0)) {
                 distance(e, (a.bar.id, names.0, CLASS), (b.bar.id, names.1, CLASS), gap(&ba, &bb), r.distance, push);
             }
         }
@@ -363,7 +364,8 @@ fn item_checks(prj: &Project, e: &Enclosure, c: &Checked, it: &PanelItem, class:
         push(CheckKind::Collision, Severity::Warning, vec![c.bar.id, it.id], tr_fmt!("{}: copper bar {} collides with {}", e.name, c.bar.name, name));
         return;
     }
-    if let Some(r) = rule.filter(|r| !r.ignore && r.distance > 0.0) {
+    // Joined to it, the bar is as close as its joint.
+    if let Some(r) = rule.filter(|r| !r.ignore && r.distance > 0.0 && !c.joined(it.tag.trim())) {
         distance(e, (c.bar.id, &c.bar.name, CLASS), (it.id, &name, class), gap(&seen, &[b]), r.distance, push);
     }
     // The bar joined to a device runs through its clearances to reach it.

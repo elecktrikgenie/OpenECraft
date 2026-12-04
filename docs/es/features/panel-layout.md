@@ -181,8 +181,8 @@ los muestran.
   y el espacio de servicio de los dispositivos. Un extremo unido no se comprueba frente
   a aquello a lo que está unido en la longitud de su unión (hasta el borde lejano de sus
   agujeros de extremo y de los agujeros de su tramo a menos de tres anchuras del
-  extremo, como mínimo la anchura de la pletina), ni la pletina frente a las distancias
-  de un aparato al que está unida; las pletinas iguales de una cantidad no se comprueban
+  extremo, como mínimo la anchura de la pletina), ni la pletina frente a las holguras
+  y las distancias de clases de aquello a lo que está unida; las pletinas iguales de una cantidad no se comprueban
   entre sí.
 - Páginas de distribución de montaje (vista de modelo 2D a escala con cotas) para
   impresión / SVG; las canaletas, los carriles de montaje y los sistemas de barras llevan

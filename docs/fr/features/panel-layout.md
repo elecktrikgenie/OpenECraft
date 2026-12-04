@@ -184,7 +184,8 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   n'est pas contrôlée par rapport à ce à quoi elle est raccordée sur la longueur de sa
   jonction (jusqu'au bord éloigné de ses trous d'extrémité et des trous de son segment
   à moins de trois largeurs de l'extrémité, au moins la largeur de la barre), ni la
-  barre par rapport aux distances d'un appareil auquel elle est raccordée ; les barres
+  barre par rapport aux dégagements et aux distances de classes de ce à quoi elle est
+  raccordée ; les barres
   égales d'un nombre ne sont pas contrôlées entre elles.
 - Pages d'implantation (vue de modèle 2D à l'échelle avec cotes) pour l'impression /
   SVG ; les goulottes, rails de montage et jeux de barres portent une étiquette avec

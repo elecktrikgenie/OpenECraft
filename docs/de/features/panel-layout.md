@@ -185,8 +185,8 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Serviceraum der Geräte. Ein verbundenes Ende wird über seine Verbindungsstelle (bis
   zum fernen Rand seiner Endbohrungen und der Bohrungen seines Abschnitts innerhalb von
   drei Breiten vom Ende, mindestens die Breite der Schiene) nicht gegen das geprüft,
-  womit es verbunden ist, und die Schiene nicht gegen die Abstände eines Geräts, mit
-  dem sie verbunden ist; die gleichen Schienen einer Anzahl werden nicht gegeneinander
+  womit es verbunden ist, und die Schiene nicht gegen die Freiräume und die
+  Klassenabstände dessen, womit sie verbunden ist; die gleichen Schienen einer Anzahl werden nicht gegeneinander
   geprüft.
 - Montageplan-Seiten (maßstäbliche 2D-Modellansicht mit Bemaßungen) zum Drucken / für
   SVG; Kabelkanäle, Tragschienen und Sammelschienensysteme tragen eine Beschriftung mit
