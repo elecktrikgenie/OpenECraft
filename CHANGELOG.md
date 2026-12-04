@@ -5,6 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Wires into the cable ducts in the 3D view**: where wires laid side by side along
+  the mounting plate ran higher than routed (several from one row of connection points,
+  or two on one terminal) while the way down to a cable duct moved nearer to it, a
+  wire came down through the edge of the duct's cover instead of through its slots.
+  Each lane is now checked as far as it runs with the lanes before and after it, and
+  the cover of a duct is in the way like what is above it. A duct too full for its
+  wires draws their rows closer together inside it instead of stacking them out through
+  the cover; its fill tells that it is over-full.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot
