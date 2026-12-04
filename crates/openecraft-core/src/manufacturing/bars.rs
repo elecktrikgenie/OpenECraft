@@ -14,7 +14,7 @@ pub use crate::model::manufacturing::{BarHole, BarRules, Bend, CopperBar};
 
 impl Default for BarRules {
     fn default() -> Self {
-        BarRules { k_factor: 0.0, radius: 1.0, min_radius: 1.0, min_flange: 25.0, springback: 2.0, stock_length: 4000.0, kerf: 3.0, end_distance: 1.0 }
+        BarRules { k_factor: 0.0, radius: 1.0, min_radius: 1.0, min_flange: 25.0, springback: 2.0, stock_length: 4000.0, kerf: 3.0, end_distance: 1.0, min_web: 0.5 }
     }
 }
 
@@ -151,8 +151,8 @@ impl CopperBar {
             holes.push(FlatHole { at: length - d, diameter: self.end_holes, ..Default::default() });
         }
         holes.sort_by(|a, b| a.at.total_cmp(&b.at).then(a.across.total_cmp(&b.across)));
-        // A web of the thickness, at least 1 mm, to the edges and between the holes.
-        let web = self.thickness.max(1.0);
+        // The web to the edges and between the holes ([`BarRules::min_web`]).
+        let web = (rules.min_web * self.thickness).max(1.0);
         for h in &holes {
             let (x, d, half) = (h.at, h.diameter, h.length() / 2.0);
             if x - half < 0.0 || x + half > length {

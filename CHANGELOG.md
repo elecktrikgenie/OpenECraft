@@ -10,8 +10,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   two or four holes across a wide bar and slots for adjustment can be entered
   (`add_copper_bar --holes "0:40:13.5 a-25; 0:40:13.5 a25; 1:200:11 s30"`: `a` the
   distance from the middle across the bar, `s` the length of the slot). The checks keep
-  a web of the bar's thickness (at least 1 mm) to the edges and between the holes and
-  slots, and keep slots out of the bending zones over their whole length;
+  a web to the edges and between the holes and slots (the new rule `min_web` of
+  `copper_bar_rules`, a multiple of the thickness: 0.5, at least 1 mm), and keep slots
+  out of the bending zones over their whole length;
   `copper_bars` lists `across` and `slot`; the busbar machine program punches each hole
   where it is across the bar (new last column `Across`, mm from the middle of the bar)
   and a slot with a

@@ -122,6 +122,7 @@ impl Plugin for PanelManufacturing {
                     optional("stock_length", Kind::Num, tr_const!("Stock length of the bars")),
                     optional("kerf", Kind::Num, tr_const!("Saw cut")),
                     optional("end_distance", Kind::Num, tr_const!("End holes from the bar end as a multiple of the width")),
+                    optional("min_web", Kind::Num, tr_const!("Smallest web from a hole to the edges and between holes as a multiple of the thickness (at least 1 mm)")),
                     optional("reset", Kind::Bool, tr_const!("Back to the default rules first")),
                 ],
                 bar_rules,
@@ -490,6 +491,7 @@ fn bar_rules(prj: &mut Project, a: &Args) -> Result<Value, String> {
         ("stock_length", &mut r.stock_length),
         ("kerf", &mut r.kerf),
         ("end_distance", &mut r.end_distance),
+        ("min_web", &mut r.min_web),
     ] {
         if let Some(v) = num_in(a, name, 0.0, NO_MAX)? {
             *field = v;
@@ -498,7 +500,7 @@ fn bar_rules(prj: &mut Project, a: &Args) -> Result<Value, String> {
     r.k_factor = r.k_factor.min(1.0);
     Ok(json!({
         "k_factor": r.k_factor, "radius": r.radius, "min_radius": r.min_radius, "min_flange": r.min_flange,
-        "springback": r.springback, "stock_length": r.stock_length, "kerf": r.kerf, "end_distance": r.end_distance,
+        "springback": r.springback, "stock_length": r.stock_length, "kerf": r.kerf, "end_distance": r.end_distance, "min_web": r.min_web,
     }))
 }
 

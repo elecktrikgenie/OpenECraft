@@ -263,6 +263,9 @@ pub struct BarRules {
     pub kerf: f32,
     /// Centre of the end holes from the bar end, multiple of the width (0.5 … 2).
     pub end_distance: f32,
+    /// Smallest web from a hole to the edges of the bar and between two holes, multiple
+    /// of the thickness (at least 1 mm).
+    pub min_web: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

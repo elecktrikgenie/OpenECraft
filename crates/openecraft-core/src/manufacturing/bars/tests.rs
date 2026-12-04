@@ -79,19 +79,21 @@ fn holes_across_the_bar_and_slots() {
     assert!(text.contains("45 mm off the middle, is too close to the edge"), "{text}");
     assert!(text.contains("hole Ø11") && text.contains("too close to bend 1"), "{text}");
     // Holes of a joint too close together, and a hole too close to the end of a slot:
-    // the web is the thickness, 10 mm.
+    // the web is half the thickness, 5 mm.
     let mut close = CopperBar { holes: Vec::new(), ..b.clone() };
-    close.holes = vec![BarHole { segment: 0, at: 40.0, diameter: 13.5, across: -10.0, ..Default::default() }, BarHole { segment: 0, at: 40.0, diameter: 13.5, across: 10.0, ..Default::default() }];
+    close.holes = vec![BarHole { segment: 0, at: 40.0, diameter: 13.5, across: -8.0, ..Default::default() }, BarHole { segment: 0, at: 40.0, diameter: 13.5, across: 8.0, ..Default::default() }];
     close.holes.push(BarHole { segment: 1, at: 200.0, diameter: 11.0, slot: 30.0, ..Default::default() });
-    close.holes.push(BarHole { segment: 1, at: 230.0, diameter: 11.0, ..Default::default() });
+    close.holes.push(BarHole { segment: 1, at: 224.0, diameter: 11.0, ..Default::default() });
     let text = close.flat(&BarRules::default()).problems.join("\n");
-    assert_eq!(text.matches("are less than 10 mm apart").count(), 2, "{text}");
+    assert_eq!(text.matches("are less than 5 mm apart").count(), 2, "{text}");
     close.holes[1].across = 25.0;
     close.holes[3].at = 236.0;
-    assert!(close.flat(&BarRules::default()).problems.is_empty(), "web of 10 mm and more");
-    // The web to the edge is the thickness too.
-    close.holes[1].across = 37.0;
+    assert!(close.flat(&BarRules::default()).problems.is_empty(), "webs of 5 mm and more");
+    // The web to the edge too, and a rule of a larger web.
+    close.holes[1].across = 40.0;
     assert!(close.flat(&BarRules::default()).problems.join("\n").contains("too close to the edge"));
+    close.holes[1].across = 25.0;
+    assert!(!close.flat(&BarRules { min_web: 2.5, ..BarRules::default() }).problems.is_empty());
     // The machine punches the holes where they are across the bar and the slot with
     // hits of the round punch, or with a punch of its size.
     b.holes[1].across = 25.0;
@@ -142,7 +144,7 @@ fn busbar_systems_and_programs() {
     prj.layout.enclosures.push(e);
     let mut b = l_bar();
     b.count = 3;
-    b.end_holes = 9.0;
+    b.end_holes = 11.0;
     prj.layout.manufacturing.bars.push(b);
     let ps = pieces(&prj);
     assert_eq!(ps.len(), 6);
@@ -156,6 +158,34 @@ fn busbar_systems_and_programs() {
     assert_eq!(program(&prj, &m, Some("+X")).0.lines().count(), 1);
     assert!(problems(&prj).is_empty());
     assert_eq!(bar_profile(None), (12.0, 5.0));
+}
+
+#[test]
+fn standard_hole_patterns_keep_their_webs() {
+    // Bars with the holes of the usual bolted joints (as in DIN 43673): no problems.
+    let bar = |width: f32, thickness: f32, holes: &[(f32, f32, f32)]| CopperBar {
+        width,
+        thickness,
+        segments: vec![300.0],
+        bends: Vec::new(),
+        holes: holes.iter().map(|&(at, across, diameter)| BarHole { segment: 0, at, across, diameter, ..Default::default() }).collect(),
+        ..l_bar()
+    };
+    let rules = BarRules::default();
+    for (b, name) in [
+        (bar(30.0, 10.0, &[(20.0, 0.0, 11.0)]), "30 x 10, Ø11"),
+        (bar(40.0, 10.0, &[(20.0, 0.0, 13.5)]), "40 x 10, Ø13.5"),
+        (bar(60.0, 10.0, &[(20.0, -15.0, 13.5), (20.0, 15.0, 13.5)]), "60 x 10, 2 x Ø13.5"),
+        (bar(100.0, 10.0, &[(40.0, -25.0, 13.5), (40.0, 25.0, 13.5), (90.0, -25.0, 13.5), (90.0, 25.0, 13.5)]), "100 x 10, 2 x 2 Ø13.5"),
+        (bar(20.0, 5.0, &[(20.0, 0.0, 6.6)]), "20 x 5, Ø6.6"),
+    ] {
+        assert!(b.flat(&rules).problems.is_empty(), "{name}: {:?}", b.flat(&rules).problems);
+    }
+    // Holes as wide as nearly the whole bar, and two holes of a joint run into each other.
+    let text = bar(20.0, 5.0, &[(20.0, 0.0, 16.0)]).flat(&rules).problems.join("\n");
+    assert!(text.contains("too large"), "{text}");
+    let text = bar(60.0, 10.0, &[(20.0, -6.0, 13.5), (20.0, 6.0, 13.5)]).flat(&rules).problems.join("\n");
+    assert!(text.contains("are less than 5 mm apart"), "{text}");
 }
 
 #[test]
