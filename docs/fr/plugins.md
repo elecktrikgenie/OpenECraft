@@ -752,7 +752,8 @@ proportions. Sans `picture`, l'élément montre `info.logo` (même forme que `pi
 logo du projet que la page de garde montre aussi : au-dessus du nom du projet, ou ajusté
 dans `info.cover_logo` (`x`, `y`, `width`, `height` en mm depuis le coin supérieur gauche
 de la zone de dessin ; commande `set_cover_logo`). Les éléments `Text` prennent `bold`,
-`italic` et `angle` facultatifs (degrés, dans le sens antihoraire). Les espaces réservés
+`italic`, `angle` (degrés, dans le sens antihoraire) et `width_factor` (0,1 … 10, omis : 1)
+facultatifs. Les espaces réservés
 `{page.previous}`, `{page.next}` et
 `{rev.N.name|date|author|description}` (N-ième dernière révision diffusée) sont remplis
 comme les autres. Les commandes communes `list_title_blocks`, `set_title_block` (éléments

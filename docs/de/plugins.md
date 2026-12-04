@@ -749,8 +749,8 @@ Seitenverhältnisses in das Rechteck `a`..`b` eingepasst wird. Ohne `picture` ze
 Element `info.logo` (gleiche Form wie `picture`), das Projektlogo, das auch das
 Deckblatt zeigt: über dem Projektnamen oder eingepasst in `info.cover_logo` (`x`, `y`,
 `width`, `height` in mm von der oberen linken Ecke der Zeichenfläche; Befehl
-`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic` und `angle` an
-(Grad, gegen den Uhrzeigersinn). Die Platzhalter `{page.previous}`, `{page.next}` und
+`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic`, `angle` (Grad,
+gegen den Uhrzeigersinn) und `width_factor` an (0,1 … 10, weggelassen: 1). Die Platzhalter `{page.previous}`, `{page.next}` und
 `{rev.N.name|date|author|description}` (N-letzte freigegebene Revision) werden wie die
 anderen gefüllt. Die gemeinsamen Befehle `list_title_blocks`, `set_title_block`
 (Elemente als `items: {"items": [...]}`), `delete_title_block`,

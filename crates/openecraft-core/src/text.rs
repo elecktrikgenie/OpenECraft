@@ -23,6 +23,17 @@ pub(crate) const HELVETICA: [u16; 95] = [
     556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
 ];
 
+/// Width of a text as the PDF and SVG exports draw it: Helvetica at 1.25 times the
+/// size, letters beyond ASCII as wide as the PDF export reckons them (the bundled
+/// fonts of other scripts one em).
+pub fn drawn_width(text: &str, size: f32) -> f32 {
+    text.chars().map(|c| match c {
+        ' '..='~' => HELVETICA[c as usize - 32] as f32,
+        c if (c as u32) < 0x2E80 => 556.,
+        _ => 1000.,
+    }).sum::<f32>() * size * 1.25 / 1000.
+}
+
 /// Conservative annotation width at the 1.25 rendering scale. Wide ASCII glyphs
 /// use the PDF metrics; narrow glyphs retain the canvas estimate and other scripts
 /// reserve one em per character.

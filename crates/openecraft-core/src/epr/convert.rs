@@ -657,6 +657,7 @@ impl<'a> Converter<'a> {
                         anchor,
                         label: false,
                         max_width: ((b.x - a.x).abs() - 2.0 * pad).max(0.0) * TITLE_WIDTH,
+                        width_factor: 1.0,
                         bold: false,
                         italic: false,
                         angle: 0.0,
