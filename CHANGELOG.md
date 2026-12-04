@@ -5,6 +5,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
+  lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
+  the drawing's code page, were read as UTF-8. They are now read in the code page the
+  drawing names (`$DWGCODEPAGE`), characters beyond it included.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -5,7 +5,8 @@
 use crate::dxf_import::{self, DxfImport, DxfOptions};
 use crate::model::Project;
 use acadrust::types::DxfVersion;
-use acadrust::{DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter};
+use acadrust::io::dxf::code_page;
+use acadrust::{CadDocument, DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter};
 use openecraft_i18n::{tr, tr_fmt};
 use std::io::Cursor;
 
@@ -37,8 +38,19 @@ pub fn to_dxf(dwg: &[u8]) -> Result<String, String> {
             _ => return Err(tr_fmt!("Cannot read the DWG file: {}", e)),
         },
     };
-    let dxf = DxfWriter::new(&doc).write_to_vec().map_err(|e| tr_fmt!("Cannot read the DWG file: {}", e))?;
-    Ok(String::from_utf8_lossy(&dxf).replace("\r\n", "\n"))
+    written_dxf(&doc).map_err(|e| tr_fmt!("Cannot read the DWG file: {}", e))
+}
+
+/// A drawing as ASCII DXF text. Before AutoCAD 2007 the writer encodes the texts in the
+/// drawing's code page (`$DWGCODEPAGE`, characters it lacks as `\U+XXXX`), so they are
+/// decoded with it; later versions are UTF-8.
+fn written_dxf(doc: &CadDocument) -> Result<String, acadrust::DxfError> {
+    let bytes = DxfWriter::new(doc).write_to_vec()?;
+    let text = match code_page::encoding_from_code_page(&doc.header.code_page).filter(|_| doc.version < DxfVersion::AC1021) {
+        Some(encoding) => encoding.decode(&bytes).0.into_owned(),
+        None => String::from_utf8_lossy(&bytes).into_owned(),
+    };
+    Ok(text.replace("\r\n", "\n"))
 }
 
 /// Pages as one DWG drawing, side by side like [`crate::dxf::pages_dxf`].
