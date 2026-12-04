@@ -368,14 +368,17 @@ fn a_folder_of_eplan_macros_is_imported_file_by_file() {
     let box_3d = format!(r#"<EplanPxfRoot Name="Box_3D" Type="WindowMacro"><MacroVariant MacroFuncType="10" VariantId="0" ReferencePoint="0/0/0"><O161 A1="161/1"><Stream Id="62491">{stream}</Stream></O161><O180 A1="180/2" R9="161/1" A2482="0/0/0" A2483="1/0/0" A2484="0/1/0"/></MacroVariant></EplanPxfRoot>"#);
     write("b/box_3D.ema", &box_3d);
     write("bad.ema", "not a macro");
+    // Above 64 MiB a file is not read (a sparse file: nothing is written).
+    std::fs::File::create(dir.join("big.ema")).unwrap().set_len(65 << 20).unwrap();
     let mut s = new_session();
     let r = run(&mut s, "import_eplan_symbols", json!({ "path": dir.to_str().unwrap() })).unwrap();
     assert_eq!(r["added"], 1);
     let files = r["files"].as_array().unwrap();
-    assert_eq!(files.iter().map(|f| f["file"].as_str().unwrap()).collect::<Vec<_>>(), ["a/coil.ema", "b/box_3D.ema", "bad.ema"]);
+    assert_eq!(files.iter().map(|f| f["file"].as_str().unwrap()).collect::<Vec<_>>(), ["a/coil.ema", "b/box_3D.ema", "bad.ema", "big.ema"]);
     assert_eq!((files[0]["added"].clone(), files[0]["variants"][0]["graphics"].clone()), (json!(1), json!(1)));
     assert_eq!(files[1]["model_3d"]["size"], json!([214.0, 158.0, 40.0]));
     assert!(files[2]["error"].is_string());
+    assert!(files[3]["error"].as_str().unwrap().contains("64 MiB"));
     assert!(s.project_mut().unwrap().symbols.iter().any(|sym| sym.name.starts_with("Coil")));
     // On its own with a part of the project, the 3D macro gives the part its model.
     s.project_mut().unwrap().parts.push(part("ACME.BOX", "Enclosures"));
@@ -385,4 +388,8 @@ fn a_folder_of_eplan_macros_is_imported_file_by_file() {
     let model = s.project_mut().unwrap().parts[0].model_3d.clone().expect("the part has the model");
     assert_eq!(model.size(), [214.0, 158.0, 40.0]);
     assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path.to_str().unwrap(), "part": "ACME.OTHER" })).is_err());
+    // A folder without window macros says so.
+    let empty = temp_dir("eplan-no-macros");
+    let error = run(&mut s, "import_eplan_symbols", json!({ "path": empty.to_str().unwrap() })).unwrap_err();
+    assert_eq!(error, "The folder has no EPLAN window macros");
 }

@@ -742,16 +742,16 @@ fn import_macro_folder(project: &mut openecraft_core::model::Project, dir: &std:
     use openecraft_core::symlib::ema;
     let macros = openecraft_edz::folder::index(dir)?.macros;
     if macros.is_empty() {
-        return Err(tr("Select a part number for folder import").to_string());
+        return Err(tr("The folder has no EPLAN window macros").to_string());
     }
     let mut added = 0;
     let mut files = Vec::new();
     for file in &macros {
         let name = file.strip_prefix(dir).unwrap_or(file).to_string_lossy().replace('\\', "/");
-        let text = match std::fs::read(file) {
+        let text = match openecraft_edz::folder::bytes(file) {
             Ok(bytes) => openecraft_edz::decode_text(&bytes),
             Err(error) => {
-                files.push(json!({ "file": name, "error": openecraft_i18n::io_error(&error) }));
+                files.push(json!({ "file": name, "error": error }));
                 continue;
             }
         };

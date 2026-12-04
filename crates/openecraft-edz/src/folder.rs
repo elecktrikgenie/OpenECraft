@@ -109,7 +109,8 @@ fn article_refs(text: &str, attribute: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-fn bytes(path: &Path) -> Result<Vec<u8>, String> {
+/// The content of a file of at most 64 MiB.
+pub fn bytes(path: &Path) -> Result<Vec<u8>, String> {
     if path.metadata().map_err(|e| e.to_string())?.len() > 64 << 20 {
         return Err(format!("{} exceeds 64 MiB", path.display()));
     }

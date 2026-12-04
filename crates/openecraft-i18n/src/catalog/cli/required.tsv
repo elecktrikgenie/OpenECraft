@@ -278,6 +278,7 @@ Text to replace	Zu ersetzender Text	Texte à remplacer	Texto a reemplazar
 Text to search for	Zu suchender Text	Texte à rechercher	Texto a buscar
 The catalog needs a name	Der Katalog braucht einen Namen	Le catalogue doit avoir un nom	El catálogo necesita un nombre
 The file has {} pages	Die Datei hat {} Seiten	Le fichier a {} pages	El archivo tiene {} páginas
+The folder has no EPLAN window macros	Der Ordner enthält keine EPLAN-Fenstermakros	Le dossier ne contient aucune macro de fenêtre EPLAN	La carpeta no contiene macros de ventana EPLAN
 The open project has unsaved changes: save it first or pass discard	Das offene Projekt hat ungespeicherte Änderungen: zuerst speichern oder discard angeben	Le projet ouvert a des modifications non enregistrées : enregistrez-le d'abord ou indiquez discard	El proyecto abierto tiene cambios sin guardar: guárdelo primero o indique discard
 The part number must not be empty	Die Artikelnummer darf nicht leer sein	Le numéro d'article ne doit pas être vide	El número de artículo no puede estar vacío
 The parts server has no form library yet	Der Artikelserver hat noch keine Formularbibliothek	Le serveur d'articles n'a pas encore de bibliothèque de formulaires	El servidor de artículos aún no tiene biblioteca de formularios
