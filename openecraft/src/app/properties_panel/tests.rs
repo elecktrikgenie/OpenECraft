@@ -28,13 +28,14 @@ fn device_tag_note_warns_of_an_empty_tag() {
 fn connection_point_fields_fit_their_designations() {
     // One connection point (a device connection point): as wide as the other fields,
     // wider for a longer designation.
-    assert_eq!(pin_field_width(40.0, true), 120.0);
-    assert_eq!(pin_field_width(150.0, true), 162.0);
+    assert_eq!(pin_field_width(40.0, true, 60.0), 120.0);
+    assert_eq!(pin_field_width(150.0, true, 60.0), 162.0);
     // Several: short pins keep the narrow fields of the rows of four, longer ones
-    // grow with their text up to the width of the other fields.
-    assert_eq!(pin_field_width(12.0, false), 32.0);
-    assert_eq!(pin_field_width(45.0, false), 57.0);
-    assert_eq!(pin_field_width(300.0, false), 120.0);
+    // grow with their text up to a quarter of the row, never below two characters.
+    assert_eq!(pin_field_width(12.0, false, 100.0), 32.0);
+    assert_eq!(pin_field_width(45.0, false, 100.0), 57.0);
+    assert_eq!(pin_field_width(300.0, false, 100.0), 100.0);
+    assert_eq!(pin_field_width(45.0, false, 20.0), 32.0);
 }
 
 #[test]
@@ -48,5 +49,5 @@ fn a_long_designation_gets_a_field_wide_enough() {
     })
     .drop_without_applying_deltas();
     assert!(width > 20.0, "{width}");
-    assert!(pin_field_width(width, false) >= width + 12.0 && pin_field_width(width, true) >= 120.0);
+    assert!(pin_field_width(width, false, 100.0) >= width + 12.0 && pin_field_width(width, true, 100.0) >= 120.0);
 }

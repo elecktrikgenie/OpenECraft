@@ -811,12 +811,14 @@ impl App {
                 // row below it. The fields grow with their designations.
                 let alone = edited.pins.len() == 1;
                 let font = egui::TextStyle::Body.resolve(ui.style());
+                // Four fields side by side in the width there is.
+                let cap = (ui.available_width() - 3.0 * ui.spacing().item_spacing.x) / 4.0;
                 ui.vertical(|ui| {
                     for row in edited.pins.chunks_mut(4) {
                         ui.horizontal(|ui| {
                             for pin in row {
                                 let text = ui.painter().layout_no_wrap(pin.clone(), font.clone(), ui.visuals().text_color()).size().x;
-                                ui.add(egui::TextEdit::singleline(pin).desired_width(pin_field_width(text, alone)));
+                                ui.add(egui::TextEdit::singleline(pin).desired_width(pin_field_width(text, alone, cap)));
                             }
                         });
                     }
@@ -1113,10 +1115,11 @@ impl App {
 
 /// Width of a connection point field whose designation is `text` points wide: that of
 /// the other fields for a symbol with one connection point, otherwise as wide as the
-/// designation, from two characters up to the width of the other fields.
-fn pin_field_width(text: f32, alone: bool) -> f32 {
+/// designation, from two characters up to `cap`, the width four fields of a row may
+/// each take.
+fn pin_field_width(text: f32, alone: bool, cap: f32) -> f32 {
     let fitted = text + 12.0;
-    if alone { fitted.max(120.0) } else { fitted.clamp(32.0, 120.0) }
+    if alone { fitted.max(120.0) } else { fitted.clamp(32.0, cap.max(32.0)) }
 }
 
 #[cfg(test)]
