@@ -254,8 +254,10 @@ violations. Do not weaken or delete that test to make a change pass.
   and a row in the README table.
 - **Rendering:** draw through the `render::Draw` trait so the canvas and SVG / print
   export stay identical.
-- **Undo:** edits are captured by snapshot comparison (`history.rs`); just mutate the
-  `Project`, no explicit undo bookkeeping is needed.
+- **Undo:** today edits are captured by snapshot comparison (`history.rs`). This is being
+  replaced by typed operations ([ADR 0002](docs/adr/0002-operations-write-path.md), roadmap item
+  2.3): new code changes the project through an operation or `Ctx::edit`, never through a
+  new `&mut Project` outside an engine step (`legacy_writes.txt` takes no new entries).
 - **Platform code:** keep `#[cfg(target_arch = "wasm32")]` branches confined to
   `crates/openecraft-ui/src/io.rs` and the `main.rs` files.
 - **Command line / MCP:** every operation on the project is a command of a built-in
