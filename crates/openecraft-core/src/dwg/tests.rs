@@ -122,10 +122,13 @@ fn pages_as_sheets() {
     assert!(dxf.contains("AC1018") && dxf.contains("AcDbLayout"));
     let back = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).unwrap().read().unwrap();
     assert_eq!(layouts(&back).iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>(), got.iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>());
+    // Millimetres, metric, opened on the first layout.
+    assert_eq!((back.header.insertion_units, back.header.measurement, back.header.show_model_space), (4, 1, false));
     let dwg = sheets_dwg(&demo, &an, &pages).unwrap();
     assert!(dwg.starts_with(b"AC1018"));
     let back = DwgReader::from_stream(Cursor::new(dwg)).read().unwrap();
     assert_eq!(layouts(&back).iter().map(|l| l.0.clone()).collect::<Vec<_>>(), names);
+    assert_eq!((back.header.insertion_units, back.header.measurement, back.header.show_model_space), (4, 1, false));
 }
 
 #[test]
@@ -148,4 +151,16 @@ fn layout_names_are_valid_and_unique() {
     assert_eq!(layout_name("Model", &[]), "Model (2)");
     assert_eq!(layout_name("1", &["1".to_string()]), "1 (2)");
     assert_eq!(layout_name(" ", &[]), "Page");
+}
+
+#[test]
+fn sheets_keep_characters_beyond_ascii() {
+    let demo = demo_project();
+    let an = crate::analysis::Analysis::with_builtin(&demo);
+    let page = (0..demo.pages.len()).find(|&i| crate::dxf::pages_dxf(&demo, &[i]).contains(r"mm\U+00B2")).expect("a page with mm²");
+    // In the DXF as \U+XXXX, which means the same in any code page.
+    let dxf = sheets_dxf(&demo, &an, &[page]).unwrap();
+    assert!(dxf.is_ascii() && dxf.contains(r"mm\U+00B2") && !dxf.contains("U+FFFD"));
+    // In the DWG in its code page: read back, the characters are there.
+    assert!(to_dxf(&sheets_dwg(&demo, &an, &[page]).unwrap()).unwrap().contains("mm²"));
 }

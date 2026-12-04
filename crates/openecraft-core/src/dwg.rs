@@ -84,6 +84,8 @@ fn layout_name(name: &str, taken: &[String]) -> String {
 pub fn sheets(prj: &Project, an: &crate::analysis::Analysis, pages: &[usize]) -> Result<CadDocument, String> {
     let failed = |e: acadrust::DxfError| tr_fmt!("DXF export failed: {}", e);
     let mut doc = CadDocument::with_version(VERSION);
+    // Millimetres, metric; opened on the first layout.
+    (doc.header.insertion_units, doc.header.measurement, doc.header.show_model_space) = (4, 1, false);
     let mut names: Vec<String> = Vec::new();
     for &i in pages {
         let page = DxfReader::from_reader(Cursor::new(crate::dxf::pages_dxf_with(prj, an, &[i]).into_bytes())).and_then(|r| r.read()).map_err(failed)?;
@@ -143,10 +145,21 @@ fn rename_layout(doc: &mut CadDocument, old: &str, new: &str) {
     }
 }
 
-/// [`sheets`] as an ASCII DXF drawing.
+/// [`sheets`] as an ASCII DXF drawing: characters beyond ASCII as `\U+XXXX`, so the
+/// text means the same in the code page the drawing names.
 pub fn sheets_dxf(prj: &Project, an: &crate::analysis::Analysis, pages: &[usize]) -> Result<String, String> {
-    let dxf = DxfWriter::new(&sheets(prj, an, pages)?).write_to_vec().map_err(|e| tr_fmt!("DXF export failed: {}", e))?;
-    Ok(String::from_utf8_lossy(&dxf).into_owned())
+    let dxf = written_dxf(&sheets(prj, an, pages)?).map_err(|e| tr_fmt!("DXF export failed: {}", e))?;
+    let mut out = String::with_capacity(dxf.len());
+    for c in dxf.chars() {
+        if c.is_ascii() {
+            out.push(c);
+        } else {
+            for unit in c.encode_utf16(&mut [0; 2]) {
+                out.push_str(&format!("\\U+{unit:04X}"));
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// [`sheets`] as a DWG drawing.
