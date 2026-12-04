@@ -1142,5 +1142,7 @@ fn a_symbol_made_from_a_picture_can_be_placed_and_wired() {
     // An SVG drawing as its text; a file that is no picture is refused.
     let svg = r#"<svg viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10" fill="none" stroke="black"/></svg>"#;
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": svg, "width": 20})).is_ok());
+    let marked = format!("\u{feff}{svg}");
+    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": marked, "width": 20})).is_ok());
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Notes", "file": "notes.txt", "data": "bm90ZXM=", "width": 20})).is_err());
 }

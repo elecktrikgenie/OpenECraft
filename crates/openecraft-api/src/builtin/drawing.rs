@@ -847,7 +847,8 @@ fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
 
 fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (file, data) = (a.req("file"), a.req("data"));
-    let bytes = if data.trim_start().starts_with('<') {
+    // An SVG drawing as its text (perhaps after a byte order mark), else base64.
+    let bytes = if data.trim_start_matches(|c: char| c == '\u{feff}' || c.is_whitespace()).starts_with('<') {
         data.as_bytes().to_vec()
     } else {
         openecraft_core::document::Document { name: file.into(), data: data.trim().to_string().into() }.bytes()?

@@ -38,6 +38,8 @@ fn an_svg_drawing_becomes_the_elements_of_the_symbol() {
     assert!(u.prims.iter().any(|g| matches!(g, Prim::Poly { closed: true, pts, .. } if pts.contains(&p(0., 0.)) && pts.contains(&p(40., 20.)))), "{:?}", u.prims);
     assert!(u.prims.iter().any(|g| matches!(g, Prim::Circle { c, r, .. } if *c == p(10., 10.) && *r == 4.)), "{:?}", u.prims);
     assert!(u.prims.contains(&Prim::Line { a: p(20., 0.), b: p(20., 20.), dashed: false }), "{:?}", u.prims);
+    // A byte order mark before the drawing is no part of it.
+    assert_eq!(symbol(&[], "", "module.svg", format!("\u{feff}{svg}").as_bytes(), 40.0, None, Vec::new()).unwrap().prims, u.prims);
 }
 
 #[test]
@@ -45,6 +47,9 @@ fn other_files_sizes_and_points_are_refused() {
     assert!(symbol(&[], "x", "notes.txt", b"plain text", 40.0, None, Vec::new()).unwrap_err().contains("notes.txt"));
     assert!(symbol(&[], "x", "board.png", &png(2, 1), 0.0, None, Vec::new()).is_err());
     assert!(symbol(&[], "x", "board.png", &png(2, 1), 10.0, Some(-1.0), Vec::new()).is_err());
+    let mut big = png(2, 1);
+    big.resize(MAX_BYTES + 1, 0);
+    assert!(symbol(&[], "x", "board.png", &big, 10.0, None, Vec::new()).unwrap_err().contains("4 MiB"));
     assert!(parse_pins("1:0,4;2:0").is_err());
     assert!(parse_pins("1:x,4").is_err());
     assert!(parse_pins("0,4").is_err());

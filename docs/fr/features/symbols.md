@@ -67,7 +67,7 @@ un dessin SVG ses lignes, formes et textes ; le coin supérieur gauche est le po
 d'insertion, et les points de connexion se placent ensuite dessus. La commande
 `create_symbol_from_image` fait de même avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
-vers le bas).
+vers le bas). Un fichier d'image peut peser jusqu'à 4 Mio.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
 conservé), les extrémités et sommets des lignes et polylignes, quatre points d'un cercle

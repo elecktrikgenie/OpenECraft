@@ -12,6 +12,10 @@ use openecraft_parts::{parse_svg, Prim2d};
 /// Width of a symbol made from a picture in the symbol editor, in mm.
 pub const WIDTH: f32 = 40.0;
 
+/// The largest picture file a symbol is made of (4 MiB): its picture is kept in the
+/// project.
+pub const MAX_BYTES: usize = 4 << 20;
+
 /// Connection points written as `name:x,y`, separated by semicolons (mm from the top
 /// left corner of the picture, y downwards).
 pub fn parse_pins(text: &str) -> Result<Vec<UserPin>, String> {
@@ -35,6 +39,9 @@ pub fn symbol(symbols: &[UserSymbol], name: &str, file: &str, bytes: &[u8], widt
     if !(width > 0.0 && height.is_none_or(|h| h > 0.0)) {
         return Err(tr("Width and height must be greater than 0").into());
     }
+    if bytes.len() > MAX_BYTES {
+        return Err(tr_fmt!("{} is larger than {} MiB", file, MAX_BYTES >> 20));
+    }
     let not_a_picture = || tr_fmt!("{} is not a PNG, JPEG or SVG image", file);
     let prims = match crate::graphics::image_pixels(bytes) {
         Some([w, h]) if w > 0 && h > 0 => {
@@ -44,7 +51,7 @@ pub fn symbol(symbols: &[UserSymbol], name: &str, file: &str, bytes: &[u8], widt
         }
         _ => {
             let text = std::str::from_utf8(bytes).map_err(|_| not_a_picture())?;
-            let drawing = parse_svg(text).map_err(|_| not_a_picture())?;
+            let drawing = parse_svg(text.trim_start_matches('\u{feff}')).map_err(|_| not_a_picture())?;
             if drawing.width <= 0.0 || drawing.height <= 0.0 {
                 return Err(not_a_picture());
             }
