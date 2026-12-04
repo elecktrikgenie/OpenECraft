@@ -3,7 +3,7 @@
 The notable changes of each OpenECraft release. The section of a version is the text of
 its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
-## [0.1.5] - 2026-12-04
+## [0.1.6] - unreleased
 
 - **Fuse disconnection times within their curves** (#400): far beyond its band a gG
   or aM fuse got an extrapolated disconnection time of nanoseconds (2.7e-9 s for a
@@ -13,6 +13,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   disconnection* and as `disconnection_below_curve` by `short_circuit`, and the
   disconnection and withstand checks compare that shortest time. Selectivity by the
   time-current bands no longer counts on times below it.
+
+## [0.1.5] - 2026-12-04
+
 - **Circuit simulation** (#263): the circuits of a project are simulated. Push buttons,
   switches and protective devices are operated, relays pick up and drop out after their
   times, on- and off-delay contacts follow, lamps light, motors run, power supplies and
