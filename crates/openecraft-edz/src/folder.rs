@@ -7,6 +7,7 @@ use crate::{Edz, EdzFile};
 use openecraft_core::symlib::ema;
 use openecraft_parts::portal::AttachmentKind;
 use openecraft_parts::Part;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 #[derive(Default)]
@@ -94,11 +95,41 @@ fn plain(name: &str) -> bool {
     matches!(Path::new(name).components().collect::<Vec<_>>().as_slice(), [std::path::Component::Normal(c)] if *c == name)
 }
 
+/// The names in the folders [`below`] looks through, each folder listed once: the
+/// references of a catalog lead through the same folders again and again, and on a slow
+/// file system (a network share, a mounted folder) every listing takes long.
+#[derive(Default)]
+struct Listings {
+    /// The names in a folder; `None` for one that cannot be listed.
+    names: HashMap<PathBuf, Option<Vec<String>>>,
+    /// How many folders were listed.
+    listed: usize,
+}
+
+impl Listings {
+    /// The entry of `dir` named `name`: of that very name, otherwise the first whose name
+    /// differs only in case. In a folder that cannot be listed, only that very name.
+    fn child(&mut self, dir: &Path, name: &str) -> Option<PathBuf> {
+        if !self.names.contains_key(dir) {
+            self.listed += 1;
+            let names = std::fs::read_dir(dir).ok().map(|d| d.flatten().filter_map(|e| e.file_name().into_string().ok()).collect());
+            self.names.insert(dir.to_path_buf(), names);
+        }
+        let Some(names) = &self.names[dir] else {
+            let exact = dir.join(name);
+            return exact.exists().then_some(exact);
+        };
+        let found = names.iter().find(|n| *n == name).or_else(|| names.iter().find(|n| n.eq_ignore_ascii_case(name)))?;
+        Some(dir.join(found))
+    }
+}
+
 /// The file a reference (`$(MD_MACROS)\Vendor\Group\x.ema`) names below `dir`, its path
 /// compared without case; only files with one of the `extensions`. The folders that end
 /// `dir` and begin the reference are skipped (`Vendor/Group` for a catalog in
-/// `…/Vendor/Group`), so the file found is always below `dir`.
-fn below(dir: &Path, reference: &str, prefix: &str, extensions: &[&str]) -> Option<PathBuf> {
+/// `…/Vendor/Group`), so the file found is always below `dir`. The folders are listed
+/// through `listings`.
+fn below(dir: &Path, reference: &str, prefix: &str, extensions: &[&str], listings: &mut Listings) -> Option<PathBuf> {
     let normalized = reference.replace('\\', "/");
     let relative = normalized.get(..prefix.len()).filter(|p| p.eq_ignore_ascii_case(prefix)).map_or(normalized.as_str(), |_| &normalized[prefix.len()..]);
     let names: Vec<&str> = relative.split('/').collect();
@@ -109,13 +140,6 @@ fn below(dir: &Path, reference: &str, prefix: &str, extensions: &[&str]) -> Opti
     if !extensions.iter().any(|e| e.eq_ignore_ascii_case(extension)) {
         return None;
     }
-    let child = |dir: &Path, name: &str| {
-        let exact = dir.join(name);
-        if exact.exists() {
-            return Some(exact);
-        }
-        std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case(name)))
-    };
     let folders: Vec<&str> = dir
         .components()
         .filter_map(|c| match c {
@@ -126,7 +150,7 @@ fn below(dir: &Path, reference: &str, prefix: &str, extensions: &[&str]) -> Opti
     (0..names.len().min(folders.len() + 1))
         .rev()
         .filter(|&skip| folders[folders.len() - skip..].iter().zip(&names[..skip]).all(|(f, n)| f.eq_ignore_ascii_case(n)))
-        .find_map(|skip| names[skip..].iter().try_fold(dir.to_path_buf(), |at, name| child(&at, name)).filter(|p| p.is_file()))
+        .find_map(|skip| names[skip..].iter().try_fold(dir.to_path_buf(), |at, name| listings.child(&at, name)).filter(|p| p.is_file()))
 }
 
 /// Whether `path` ends with the lowercase path `relative`.
@@ -137,13 +161,13 @@ fn ends_with(path: &Path, relative: &str) -> bool {
 /// Adds the file a reference names [`below`] `dir` to `files`, unless one of them has its
 /// path already. A file of the same name elsewhere doesn't count: `A\x.ema` and
 /// `B\x.ema` are different macros.
-fn add_below(files: &mut Vec<PathBuf>, dir: &Path, reference: &str, prefix: &str, extensions: &[&str]) {
+fn add_below(files: &mut Vec<PathBuf>, dir: &Path, reference: &str, prefix: &str, extensions: &[&str], listings: &mut Listings) {
     let normalized = reference.replace('\\', "/").to_lowercase();
     let relative = normalized.strip_prefix(prefix).unwrap_or(&normalized);
     if files.iter().any(|p| ends_with(p, relative)) {
         return;
     }
-    if let Some(file) = below(dir, reference, prefix, extensions).filter(|f| !files.contains(f)) {
+    if let Some(file) = below(dir, reference, prefix, extensions, listings).filter(|f| !files.contains(f)) {
         files.push(file);
     }
 }
@@ -262,13 +286,19 @@ impl Article {
                         }
                     }
                 }
-                // A catalog of several folders names files in the folders below it.
+                // A catalog of several folders names files in the folders below it: each
+                // folder is listed once, each reference looked for once (the parts of a
+                // family share theirs).
+                let mut listings = Listings::default();
+                let key = |r: &str| r.replace('\\', "/").to_ascii_lowercase();
+                let mut seen = HashSet::new();
                 let macros = parts.iter().map(|p| p.eplan_macro.as_str()).chain(models.iter().map(|(_, r)| r.as_str()));
-                for reference in macros.filter(|r| !r.is_empty()) {
-                    add_below(&mut catalog.macros, parent, reference, "$(md_macros)/", &["ema"]);
+                for reference in macros.filter(|r| !r.is_empty() && seen.insert(key(r))) {
+                    add_below(&mut catalog.macros, parent, reference, "$(md_macros)/", &["ema"], &mut listings);
                 }
-                for (_, reference) in &pictures {
-                    add_below(&mut catalog.pictures, parent, reference, "$(md_img)/", &["png", "jpg", "jpeg"]);
+                let mut seen = HashSet::new();
+                for (_, reference) in pictures.iter().filter(|(_, r)| seen.insert(key(r))) {
+                    add_below(&mut catalog.pictures, parent, reference, "$(md_img)/", &["png", "jpg", "jpeg"], &mut listings);
                 }
             }
         }
