@@ -28,6 +28,7 @@ A plot boundary has at least three corners	Граница участка име�
 A port cannot be connected to itself	Порт нельзя соединить с самим собой
 A room goes before or after another room	Помещение перемещается только до или после другого помещения
 A room needs at least four walls	Помещению нужны минимум четыре стены
+A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Сохранение этого проекта было прервано до завершения. Откройте проект один раз в настольной программе, которая завершит сохранение, а затем снова откройте его здесь.
 A section number consists of letters and digits and does not start with 0	Номер раздела состоит из букв и цифр и не начинается с 0
 A section number must not be empty or contain a dot	Номер раздела не может быть пустым или содержать точку
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Трёхфазный двигатель с вращением в обе стороны и взаимно заблокированными контакторами: силовая цепь и цепь управления, рассчитанные по мощности двигателя, по выбору листы отчётов
@@ -1041,7 +1042,6 @@ No option {}	Нет опции {}
 No page or page item with id {}	Нет листа или элемента листа с идентификатором {}
 No page with id {}	Нет листа с идентификатором {}
 No plugs	Нет разъёмов
-No report block {}	Нет блока отчёта {}
 No routed wire, cable or tube {}	Нет проложенного провода, кабеля или трубки {}
 No segment template named {}	Нет шаблона сегмента с именем {}
 No subproject {}	Нет подпроекта {}
@@ -1716,6 +1716,7 @@ Tap	Метчик
 Tapped hole	Резьбовое отверстие
 Tapping	Нарезание резьбы
 Target	Цель
+Technical characteristics	Технические характеристики
 Temperature	Температура
 Temperature controller	Регулятор температуры
 Temperature range	Диапазон температур
