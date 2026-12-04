@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Replacing a placed symbol** (#424): `update_symbol` with `symbol` draws a placed
+  symbol with another symbol of the library, for example a PLC input of the library
+  with one of your own. Its device tag, designation (PLC address, terminal number),
+  function text, connection point designations, placed properties and parts stay, and
+  the wires at its connection points follow those of the new symbol in their order;
+  connection points it does not have leave their wires open. Device boxes are not
+  exchanged. In the editor the command is in the *Plugin commands* pane.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot

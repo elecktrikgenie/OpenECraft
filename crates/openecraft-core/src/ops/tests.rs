@@ -1001,3 +1001,46 @@ fn a_pasted_plug_keeps_its_pin_order_and_gets_a_new_tag_where_the_plug_exists() 
     assert_eq!(prj.plugs["-X11"].order, ["3", "1", "2"]);
     assert_eq!(prj.devices["-X11"].description, "Motor connector");
 }
+
+#[test]
+fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_points() {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    prj.symbols.push(UserSymbol { key: "user:di".into(), func: Func::Plc, plc_point: Some(crate::symbols::PlcPoint::DigitalInput),
+        pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false }], ..Default::default() });
+    let mut s = SymbolInst { id: 1, sym: "plc_in".into(), pos: p(60., 180.), tag: "-A1".into(), label: "I0.0".into(),
+        function_text: "Start button".into(), pins: vec!["DI0".into()], ..Default::default() };
+    s.values.insert("plc.symbolic".into(), "Start".into());
+    s.props.push(PlacedProp { key: "plc.symbolic".into(), offset: p(8., 0.), ..Default::default() });
+    prj.pages[0].symbols.push(s.clone());
+    prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "coil".into(), pos: p(120., 100.), tag: "-K1".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    let coil = prj.symbol("coil").unwrap();
+    let (a1, a2) = (coil.pin_world(0, p(120., 100.), 0, false), coil.pin_world(1, p(120., 100.), 0, false));
+    prj.pages[0].wires = vec![Wire { id: 3, a: p(60., 120.), b: p(60., 176.), ..Default::default() },
+        Wire { id: 4, a: a1 - p(0., 20.), b: a1, ..Default::default() }, Wire { id: 5, a: a2, b: a2 + p(0., 20.), ..Default::default() }];
+    prj.devices.insert("-A1".into(), DeviceData { parts: vec![PartRef { number: "DI-CARD".into(), ..Default::default() }], ..Default::default() });
+    prj.fix_next_id();
+
+    replace_symbol(&mut prj, 0, 1, "user:di").unwrap();
+    let now = &prj.pages[0].symbols[0];
+    assert_eq!(now.sym, "user:di");
+    assert_eq!((&now.tag, &now.label, &now.function_text, &now.pins, &now.values, &now.props), (&s.tag, &s.label, &s.function_text, &s.pins, &s.values, &s.props));
+    assert_eq!(prj.pages[0].wires[0].b, p(60., 172.), "the wire end follows the connection point");
+    assert_eq!(prj.devices["-A1"].parts[0].number, "DI-CARD");
+    replace_symbol(&mut prj, 0, 1, "plc_in").unwrap();
+    assert_eq!(prj.pages[0].wires[0].b, p(60., 176.));
+    assert_eq!(prj.pages[0].symbols[0].pins, ["DI0"]);
+
+    // A symbol with fewer connection points: the wire of the one it lacks stays open.
+    replace_symbol(&mut prj, 0, 2, "plc_in").unwrap();
+    assert_eq!((prj.pages[0].wires[1].b, prj.pages[0].wires[2].a), (a1, a2));
+    assert_eq!(prj.pages[0].symbols[1].pins, ["A1"]);
+    // And one with more gets the designations of its new points.
+    prj.pages[0].symbols[1].pins[0] = "X1".into();
+    replace_symbol(&mut prj, 0, 2, "coil").unwrap();
+    assert_eq!(prj.pages[0].symbols[1].pins, ["X1", "A2"]);
+
+    assert!(replace_symbol(&mut prj, 0, 1, "nothing").is_err());
+    assert!(replace_symbol(&mut prj, 0, 1, crate::symbols::DEVICE_BOX).is_err());
+    assert_eq!(prj.pages[0].symbols[0].sym, "plc_in");
+}

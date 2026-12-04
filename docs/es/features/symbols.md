@@ -82,3 +82,10 @@ puede dibujar más grande o más pequeño: **Escala** en sus propiedades (o `upd
 con `scale`, de 0,1 a 10) escala sus gráficos y sus puntos de conexión, mientras que sus
 textos conservan su tamaño, para que los símbolos importados encajen en el dibujo; los
 hilos de sus puntos de conexión siguen.
+Un símbolo colocado se puede **sustituir** por otro símbolo de la biblioteca
+(`update_symbol` con `symbol`; en el editor desde el panel *Comandos de plugin*): su
+identificador del equipo, su designación (dirección de PLC, número de borne), su texto
+de función, las designaciones de sus puntos de conexión, las propiedades colocadas y los
+artículos se mantienen, y los hilos de sus puntos de conexión siguen a los del nuevo
+símbolo en su orden. Los puntos de conexión que el nuevo símbolo no tiene dejan sus
+hilos abiertos; las cajas de dispositivo no se intercambian.

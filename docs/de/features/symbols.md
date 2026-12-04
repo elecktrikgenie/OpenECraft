@@ -78,3 +78,10 @@ lässt sich größer oder kleiner zeichnen: **Maßstab** in seinen Eigenschaften
 skaliert seine Grafik und seine Anschlusspunkte, während seine Texte ihre Größe behalten,
 sodass importierte Symbole zur Zeichnung passen; die Leitungen an seinen Anschlusspunkten
 folgen.
+Ein platziertes Symbol lässt sich durch ein anderes Symbol der Bibliothek **ersetzen**
+(`update_symbol` mit `symbol`; im Editor über den Bereich *Plugin-Befehle*): sein
+Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
+Funktionstext, seine Anschlussbezeichnungen, die platzierten Eigenschaften und die
+Artikel bleiben, und die Leitungen an seinen Anschlusspunkten folgen denen des neuen
+Symbols in ihrer Reihenfolge. Anschlusspunkte, die das neue Symbol nicht hat, lassen
+ihre Leitungen offen; Geräteboxen werden nicht getauscht.

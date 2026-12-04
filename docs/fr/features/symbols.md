@@ -82,3 +82,10 @@ peut être dessiné plus grand ou plus petit : **Échelle** dans ses propriété
 `update_symbol` avec `scale`, 0,1 à 10) met à l'échelle ses graphiques et ses points de
 connexion, tandis que ses textes gardent leur taille, afin que les symboles importés
 s'accordent au dessin ; les fils à ses points de connexion suivent.
+Un symbole placé peut être **remplacé** par un autre symbole de la bibliothèque
+(`update_symbol` avec `symbol` ; dans l'éditeur depuis le volet *Commandes de plugin*) :
+son repère d'appareil, sa désignation (adresse API, numéro de borne), son texte de
+fonction, les désignations de ses points de connexion, les propriétés placées et les
+articles restent, et les fils à ses points de connexion suivent ceux du nouveau symbole
+dans leur ordre. Les points de connexion que le nouveau symbole n'a pas laissent leurs
+fils ouverts ; les boîtes d'appareil ne sont pas échangées.

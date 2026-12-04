@@ -68,3 +68,9 @@ A placed symbol of the library (an own or an imported EPLAN symbol) can be drawn
 or smaller: **Scale** in its properties (or `update_symbol` with `scale`, 0.1 to 10)
 scales its graphics and connection points, while its texts keep their size, so that
 imported symbols fit the drawing; the wires at its connection points follow.
+A placed symbol can be **replaced** by another symbol of the library (`update_symbol`
+with `symbol`; in the editor from the *Plugin commands* pane): its device tag,
+designation (PLC address, terminal number), function text, connection point
+designations, placed properties and parts stay, and the wires at its connection points
+follow those of the new symbol in their order. Connection points the new symbol does
+not have leave their wires open; device boxes are not exchanged.
