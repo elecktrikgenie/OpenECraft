@@ -1447,11 +1447,17 @@ pub struct ContactRow {
 /// Rows of a contact image are this far apart.
 pub const CONTACT_ROW: f32 = 3.0;
 
+/// A contact cross reaches this far above the crossing of its lines.
+const CROSS_TOP: f32 = 4.0;
+/// The cross references of a contact cross are this far from its vertical line.
+const CROSS_GAP: f32 = 1.0;
+
 /// The contact image of a coil or another main function: the middle of the contact of
-/// its first row and its rows.
+/// its first row (of a cross: where its lines cross), its rows and how it is drawn.
 pub struct ContactImage {
     pub origin: P,
     pub rows: Vec<ContactRow>,
+    pub style: ContactImageStyle,
 }
 
 impl ContactImage {
@@ -1468,6 +1474,11 @@ impl ContactImage {
 
     /// Area of the contact image (to pick and drag it).
     pub fn bounds(&self) -> R {
+        if self.style == ContactImageStyle::Cross {
+            let (half, n) = cross_size(&self.rows);
+            let c = self.origin;
+            return R::from_points(p(c.x - half, c.y - CROSS_TOP), p(c.x + half, c.y + cross_depth(n)));
+        }
         let mut r = R::nothing();
         for (i, row) in self.rows.iter().enumerate() {
             let q = self.row_at(i);
@@ -1481,6 +1492,38 @@ impl ContactImage {
 
 fn row_text_width(t: &str) -> f32 {
     t.chars().count() as f32 * SMALL_SIZE * 0.6
+}
+
+/// The cross references in the columns of a contact cross: those of the normally open
+/// contacts (left) and of the normally closed ones (right); a changeover contact is in
+/// both, a reserve contact in none.
+fn cross_columns(rows: &[ContactRow]) -> [Vec<(&str, usize)>; 2] {
+    let mut columns = [Vec::new(), Vec::new()];
+    for row in rows {
+        let Some((text, page)) = &row.reference else { continue };
+        let kind = row.kind.base();
+        if kind != ContactKind::Nc {
+            columns[0].push((text.as_str(), *page));
+        }
+        if matches!(kind, ContactKind::Nc | ContactKind::Changeover) {
+            columns[1].push((text.as_str(), *page));
+        }
+    }
+    columns
+}
+
+/// Half the width of a contact cross (room for the contact symbol above its horizontal
+/// line and the widest cross reference below it) and its number of rows.
+fn cross_size(rows: &[ContactRow]) -> (f32, usize) {
+    let columns = cross_columns(rows);
+    let widest = columns.iter().flatten().map(|(t, _)| row_text_width(t)).fold(0.0, f32::max);
+    ((widest + CROSS_GAP + 0.5).max(7.0), columns[0].len().max(columns[1].len()).max(1))
+}
+
+/// How far the vertical line of a contact cross with `rows` rows reaches below its
+/// horizontal one.
+fn cross_depth(rows: usize) -> f32 {
+    1.0 + rows as f32 * CONTACT_ROW
 }
 
 /// Does the symbol draw a contact image: coils and overload relays (symbols with a
@@ -1508,24 +1551,39 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
         Some(o) => s.pos + o,
         None => contact_image_origin(prj, page_i, def, s, &rows),
     };
-    Some(ContactImage { origin, rows })
+    Some(ContactImage { origin, rows, style: prj.xref.contact_image_style })
 }
 
 /// Where the first row of the contact image of a symbol is drawn when it is not placed
 /// by hand. Right of the connection points of an upright symbol, so that neither the
 /// contacts nor the widest left designation ("1 3 5") overlap its wires or the
 /// conductors of the other poles; below a turned one, clear of its wires and connection
-/// point designations on both sides.
+/// point designations on both sides. A cross goes there too, its left column clear of
+/// the connection points; at the bottom of the page it lies in the path of the symbol.
 pub fn contact_image_origin(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst, rows: &[ContactRow]) -> P {
     let bounds = s.bounds(def);
+    let right = (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror).x).fold(bounds.center().x, f32::max);
+    let place = s.contact_image_place.unwrap_or(prj.xref.contact_image_place);
+    if prj.xref.contact_image_style == ContactImageStyle::Cross {
+        let (half, n) = cross_size(rows);
+        return match place {
+            ContactImagePlace::Symbol => {
+                let x = if s.rot.is_multiple_of(2) { right + 1.5 + half } else { bounds.center().x };
+                p(x, bounds.max.y + 1.0 + CROSS_TOP)
+            }
+            ContactImagePlace::PageBottom => {
+                let bottom = crate::frame::of_page(prj, page_i).area().max.y;
+                p(bounds.center().x, bottom - 1.0 - cross_depth(n))
+            }
+        };
+    }
     let x = if s.rot.is_multiple_of(2) {
-        let right = (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror).x).fold(bounds.center().x, f32::max);
         let widest_left = rows.iter().map(|r| row_text_width(&r.left)).fold(0.0, f32::max);
         right + 7.5_f32.max(3.6 + widest_left + 0.6)
     } else {
         bounds.center().x
     };
-    match s.contact_image_place.unwrap_or(prj.xref.contact_image_place) {
+    match place {
         ContactImagePlace::Symbol => p(x, bounds.max.y + 3.0),
         ContactImagePlace::PageBottom => {
             let bottom = crate::frame::of_page(prj, page_i).area().max.y;
@@ -1580,6 +1638,10 @@ fn contact_row(kind: ContactKind, pins: &[String], reference: Option<(String, us
 }
 
 fn draw_contact_image(d: &mut dyn Draw, image: &ContactImage, ink: Ink) {
+    if image.style == ContactImageStyle::Cross {
+        draw_contact_cross(d, image, ink);
+        return;
+    }
     for (i, row) in image.rows.iter().enumerate() {
         let c = image.row_at(i);
         let (text_ink, line_ink) = match (&row.reference, ink) {
@@ -1597,6 +1659,26 @@ fn draw_contact_image(d: &mut dyn Draw, image: &ContactImage, ink: Ink) {
                 link_text(d, p(rx, c.y), r, SMALL_SIZE, Anchor::Left, *page);
             }
             None => d.text(p(rx, c.y), "reserve", SMALL_SIZE * 0.9, Anchor::Left, VAnchor::Middle, Ink::FrameText),
+        }
+    }
+}
+
+/// A contact image drawn as a cross: a vertical line, a horizontal one with a normally
+/// open contact above its left half and a normally closed one above its right half, and
+/// the cross references of the contacts of both kinds below them.
+fn draw_contact_cross(d: &mut dyn Draw, image: &ContactImage, ink: Ink) {
+    let line_ink = if matches!(ink, Ink::Text) { Ink::Line } else { ink };
+    let c = image.origin;
+    let (half, n) = cross_size(&image.rows);
+    d.line(c + p(0.0, -CROSS_TOP), c + p(0.0, cross_depth(n)), 0.18, line_ink, false);
+    d.line(c + p(-half, 0.0), c + p(half, 0.0), 0.18, line_ink, false);
+    mirror_glyph(d, c + p(-half / 2.0, -2.0), ContactKind::No, line_ink);
+    mirror_glyph(d, c + p(half / 2.0, -2.0), ContactKind::Nc, line_ink);
+    for (column, (x, anchor)) in cross_columns(&image.rows).iter().zip([(c.x - CROSS_GAP, Anchor::Right), (c.x + CROSS_GAP, Anchor::Left)]) {
+        for (i, (text, page)) in column.iter().enumerate() {
+            let q = p(x, c.y + 2.0 + i as f32 * CONTACT_ROW);
+            d.text(q, text, SMALL_SIZE, anchor, VAnchor::Middle, Ink::CrossRef);
+            link_text(d, q, text, SMALL_SIZE, anchor, *page);
         }
     }
 }

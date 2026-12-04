@@ -1088,8 +1088,8 @@ pub struct SymbolInst {
     /// of the project ([`CrossRefs::contact_image_place`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contact_image_place: Option<ContactImagePlace>,
-    /// Contact image placed by hand: middle of the contact of its first row relative
-    /// to `pos`.
+    /// Contact image placed by hand: middle of the contact of its first row (of a cross:
+    /// where its lines cross) relative to `pos`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contact_image_offset: Option<P>,
     /// Connection point designations placed by hand, one per symbol pin (missing or
@@ -1931,6 +1931,9 @@ pub struct CrossRefs {
     /// Where contact images are drawn unless a symbol has its own place.
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_place: ContactImagePlace,
+    /// How contact images are drawn: as a mirror or as a cross.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub contact_image_style: ContactImageStyle,
 }
 
 impl Default for CrossRefs {
@@ -1946,6 +1949,7 @@ impl Default for CrossRefs {
             hide_contact_image: false,
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
+            contact_image_style: ContactImageStyle::Mirror,
         }
     }
 }
@@ -1974,6 +1978,37 @@ impl ContactImagePlace {
 
     pub fn from_code(code: &str) -> Option<ContactImagePlace> {
         Self::ALL.into_iter().find(|p| p.code() == code)
+    }
+}
+
+/// How the contact image of a coil or another main function is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ContactImageStyle {
+    /// A row per contact: its symbol, its connection point designations and its cross
+    /// reference.
+    #[default]
+    Mirror,
+    /// A cross: a vertical line with a horizontal one marked with a normally open contact
+    /// on the left and a normally closed one on the right, the cross references of the
+    /// normally open contacts below it on the left, those of the normally closed ones on
+    /// the right (a changeover contact on both sides).
+    Cross,
+}
+
+impl ContactImageStyle {
+    pub const ALL: [ContactImageStyle; 2] = [ContactImageStyle::Mirror, ContactImageStyle::Cross];
+
+    /// Name in the command line and MCP.
+    pub fn code(self) -> &'static str {
+        match self {
+            ContactImageStyle::Mirror => "mirror",
+            ContactImageStyle::Cross => "cross",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<ContactImageStyle> {
+        Self::ALL.into_iter().find(|s| s.code() == code)
     }
 }
 

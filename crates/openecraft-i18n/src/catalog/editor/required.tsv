@@ -689,6 +689,7 @@ Cross references…	Querverweise…	Renvois…	Referencias cruzadas…
 Cross-select mode	Querauswahl-Modus	Mode de sélection croisée	Modo de selección cruzada
 Cross-select mode off	Querauswahl-Modus aus	Mode de sélection croisée désactivé	Modo de selección cruzada desactivado
 Cross-select mode on: the schematic and the panel layout select the same	Querauswahl-Modus an: Schaltplan und Schaltschrankaufbau markieren dasselbe	Mode de sélection croisée activé : le schéma et l'implantation d'armoire sélectionnent la même chose	Modo de selección cruzada activado: el esquema y el diseño del armario seleccionan lo mismo
+Cross: normally open contacts left, normally closed contacts right	Kreuz: Schließer links, Öffner rechts	Croix : contacts NO à gauche, contacts NF à droite	Cruz: contactos NA a la izquierda, contactos NC a la derecha
 Crossed wires	Gekreuzte Verbindungen	Fils croisés	Cables cruzados
 Ctrl + click on the text opens it as well	Strg + Klick auf den Text öffnet ihn ebenfalls	Ctrl + clic sur le texte l'ouvre aussi	Ctrl + clic en el texto también lo abre
 Ctrl+A	Ctrl+A	Ctrl+A	Ctrl+A
@@ -1585,6 +1586,7 @@ Minimize	Minimieren	Réduire	Minimizar
 Minimize the ribbon	Menüband minimieren	Réduire le ruban	Minimizar la cinta de opciones
 Mirror	Spiegeln	Miroir	Reflejar
 Mirror (selection or symbol being placed)	Spiegeln (Auswahl oder zu platzierendes Symbol)	Miroir (sélection ou symbole en cours de placement)	Reflejar (selección o símbolo que se coloca)
+Mirror: a row per contact with its connection points	Spiegel: eine Zeile je Kontakt mit seinen Anschlusspunkten	Miroir : une ligne par contact avec ses points de connexion	Espejo: una fila por contacto con sus puntos de conexión
 Mixed	Gemischt	Mixte	Mixto
 Mode	Modus	Mode	Modo
 Model	Modell	Modèle	Modelo

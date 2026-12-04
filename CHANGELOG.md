@@ -86,6 +86,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   auxiliary contacts* gives motor protection switches, circuit breakers and the other
   main functions a contact image of their contacts too. Commands `place_contact_image`,
   `set_cross_references --contact_image_place --contact_image_devices`.
+- **Contact images as a cross** (#426): *Connections › Cross references…* draws contact
+  images as a *Mirror* (as before, the default) or as a *Cross*: a vertical line and a
+  horizontal one marked with a normally open contact on the left and a normally closed
+  one on the right, with the cross references of the normally open contacts below it on
+  the left and those of the normally closed contacts on the right (a changeover contact
+  on both sides). At the bottom of the page the cross lies in the path of the coil,
+  below the symbol right of its connection points; it can be placed by hand like the
+  mirror. Command `set_cross_references --contact_image_style cross`.
 - **Order data in the device list** (#363): the device list and the panel legend show
   the manufacturer, type number and order number of a device's parts (columns
   *Manufacturer*, *Type number*, *Order number*, shown when a listed part has a value;

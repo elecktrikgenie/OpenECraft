@@ -67,6 +67,18 @@ fn project_file_round_trip() {
 }
 
 #[test]
+fn the_contact_image_style_is_saved_with_the_project() {
+    let mut prj = Project::new_default();
+    assert!(serde_json::to_value(&prj.xref).unwrap().get("contact_image_style").is_none(), "the mirror is not written");
+    prj.xref.contact_image_style = ContactImageStyle::Cross;
+    assert_eq!(serde_json::to_value(&prj.xref).unwrap()["contact_image_style"], "cross");
+    let back = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(back.xref.contact_image_style, ContactImageStyle::Cross);
+    assert_eq!(ContactImageStyle::from_code("cross"), Some(ContactImageStyle::Cross));
+    assert_eq!(ContactImageStyle::from_code("table"), None);
+}
+
+#[test]
 fn project_file_errors_name_the_place() {
     let mut v = serde_json::to_value(Project::new_default()).unwrap();
     v["pages"][0]["kind"] = "Report".into();

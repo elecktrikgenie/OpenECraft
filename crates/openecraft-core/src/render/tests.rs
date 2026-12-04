@@ -872,6 +872,86 @@ fn the_contact_image_of_a_coil_keeps_wide_designations_clear_of_its_outgoing_wir
     }
 }
 
+/// A relay -K1 drawing its contact image as a cross: the coil at (200, 100), a normally
+/// open, a normally closed and a changeover contact in other columns of the page.
+fn relay_with_cross() -> Project {
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst { id, sym: key.into(), pos, tag: "-K1".into(), pins: pins.iter().map(|s| s.to_string()).collect(), ..Default::default() };
+    prj.pages[0].symbols.push(sym(1, "coil", p(200.0, 100.0), &["A1", "A2"]));
+    prj.pages[0].symbols.push(sym(2, "no", p(40.0, 60.0), &["13", "14"]));
+    prj.pages[0].symbols.push(sym(3, "nc", p(120.0, 60.0), &["21", "22"]));
+    prj.pages[0].symbols.push(sym(4, "co", p(300.0, 60.0), &["11", "12", "14"]));
+    prj.xref.contact_image_style = ContactImageStyle::Cross;
+    prj
+}
+
+#[test]
+fn a_contact_cross_lists_normally_open_contacts_left_and_normally_closed_ones_right() {
+    let prj = relay_with_cross();
+    let image = image_of(&prj, 1).unwrap();
+    let (c, area) = (image.origin, image.bounds());
+    let reference = |i: usize| image.rows[i].reference.as_ref().unwrap().0.clone();
+    let (no, nc, co) = (reference(0), reference(1), reference(2));
+    assert!(no != nc && nc != co && no != co, "{no} {nc} {co}");
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let at = |text: &str| -> Vec<(P, Anchor)> { d.texts.iter().filter(|t| t.1 == text && area.contains(t.0)).map(|t| (t.0, t.3)).collect() };
+    let (left, right) = (|row: f32| (p(c.x - 1.0, c.y + 2.0 + row * CONTACT_ROW), Anchor::Right), |row: f32| (p(c.x + 1.0, c.y + 2.0 + row * CONTACT_ROW), Anchor::Left));
+    assert_eq!(at(&no), [left(0.0)], "{:?}", d.texts);
+    assert_eq!(at(&nc), [right(0.0)]);
+    assert_eq!(at(&co), [left(1.0), right(1.0)], "a changeover contact is in both columns");
+    // No connection point designations as in the mirror.
+    assert!(at("13").is_empty() && at("21").is_empty());
+    // The vertical line runs through the crossing from above the contact symbols to below
+    // the last reference, the horizontal one across both columns.
+    let lines: Vec<(P, P)> = d.line_positions.iter().copied().filter(|(a, b)| area.expand(0.01).contains(*a) && area.expand(0.01).contains(*b)).collect();
+    assert!(lines.contains(&(p(c.x, area.min.y), p(c.x, area.max.y))), "{lines:?}");
+    assert!(area.max.y > c.y + 2.0 + CONTACT_ROW);
+    assert!(lines.contains(&(p(area.min.x, c.y), p(area.max.x, c.y))), "{lines:?}");
+    // The normally open contact above the left half, the normally closed one above the right.
+    let above = |left: bool| {
+        let side = |q: &P| if left { q.x < c.x } else { q.x > c.x };
+        lines.iter().filter(|(a, b)| a.y < c.y && b.y < c.y && side(a) && side(b)).count()
+    };
+    assert_eq!((above(true), above(false)), (3, 4));
+}
+
+#[test]
+fn a_contact_cross_is_placed_like_the_mirror() {
+    let mut prj = relay_with_cross();
+    let coil = prj.symbol("coil").unwrap().world_bounds(p(200.0, 100.0), 0, false);
+    // Below the coil, its left column clear of the wire leaving A2.
+    let area = image_of(&prj, 1).unwrap().bounds();
+    assert!(area.min.x > 200.0 && area.min.y > coil.max.y, "{area:?} {coil:?}");
+    // At the bottom of the page in the path of the coil.
+    prj.xref.contact_image_place = ContactImagePlace::PageBottom;
+    let bottom = crate::frame::of_page(&prj, 0).area().max.y;
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.origin.x, coil.center().x);
+    assert!(image.bounds().max.y < bottom && image.bounds().max.y > bottom - 2.0, "{:?} {bottom}", image.bounds());
+    // A symbol keeps its own place, and one placed by hand is drawn there.
+    prj.pages[0].symbols[0].contact_image_place = Some(ContactImagePlace::Symbol);
+    assert_eq!(image_of(&prj, 1).unwrap().bounds(), area);
+    prj.pages[0].symbols[0].contact_image_offset = Some(p(-30.0, 60.0));
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.origin, p(170.0, 160.0));
+    assert!(image.bounds().contains(p(170.0, 160.0)));
+}
+
+#[test]
+fn contact_images_stay_mirrors_unless_the_project_draws_crosses() {
+    let mut prj = relay_with_cross();
+    prj.xref = CrossRefs::default();
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!((image.style, image.rows.len()), (ContactImageStyle::Mirror, 3));
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let row = image.row_at(0);
+    assert!(d.texts.iter().any(|t| t.1 == "13" && t.0 == p(row.x - 3.6, row.y)), "{:?}", d.texts);
+}
+
 #[test]
 fn black_wires_are_drawn_black_not_in_the_wire_ink() {
     let mut prj = Project { wire_colors: true, ..Default::default() };

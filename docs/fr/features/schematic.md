@@ -190,8 +190,14 @@ disjoncteurs-moteurs, aux disjoncteurs et aux autres fonctions principales, qui 
 leurs contacts. *Sous le symbole* ou *En bas de la page* règle où elle se trouve ; un
 symbole peut avoir son propre emplacement dans *Placement des propriétés*, et faire
 glisser l'image de contacts d'un symbole sélectionné la place manuellement
-(*Réinitialiser* la remet en place). Commandes :
-`set_cross_references --contact_image_place`, `place_contact_image`.
+(*Réinitialiser* la remet en place). *Miroir* (par défaut) dessine une ligne par contact
+avec son symbole, ses points de connexion et son renvoi. *Croix* dessine une ligne
+verticale et une ligne horizontale marquée d'un contact NO à gauche et d'un contact NF à
+droite ; en dessous, les renvois des contacts NO sont listés à gauche, ceux des
+contacts NF à droite (un contact inverseur des deux côtés, les contacts de réserve
+nulle part). Sous le symbole, la croix reste à droite de ses points de connexion ; en
+bas de la page, elle se trouve dans le trajet du symbole. Commandes :
+`set_cross_references --contact_image_place --contact_image_style`, `place_contact_image`.
 
 En chaîne, un point d'interruption sortant (sa flèche pointe à droite ou vers le bas) ne
 renvoie qu'aux points entrants de la page suivante portant le même nom, un point entrant

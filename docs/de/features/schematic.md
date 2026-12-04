@@ -190,8 +190,14 @@ Hilfskontakten* gibt Motorschutzschaltern, Leistungsschaltern und den anderen
 Hauptfunktionen auch einen, der ihre Kontakte auflistet. *Unter dem Symbol* oder *Unten
 auf der Seite* legt fest, wo er steht; ein Symbol kann in der *Eigenschaftsplatzierung*
 einen eigenen Platz haben, und Ziehen am Kontaktspiegel eines markierten Symbols
-platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). Befehle:
-`set_cross_references --contact_image_place`, `place_contact_image`.
+platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). *Spiegel* (Standard) zeichnet
+eine Zeile je Kontakt mit seinem Symbol, seinen Anschlusspunkten und seinem Querverweis.
+*Kreuz* zeichnet eine senkrechte Linie und eine waagerechte, über der links ein Schließer
+und rechts ein Öffner stehen; darunter stehen links die Querverweise der Schließer,
+rechts die der Öffner (ein Wechsler auf beiden Seiten, Reservekontakte gar nicht). Unter
+dem Symbol bleibt das Kreuz rechts seiner Anschlusspunkte, unten auf der Seite steht es
+im Pfad des Symbols. Befehle:
+`set_cross_references --contact_image_place --contact_image_style`, `place_contact_image`.
 
 In einer Kette verweist ein abgehender Unterbrechungspunkt (sein Pfeil zeigt nach rechts
 oder unten) nur auf die ankommenden Punkte der nächsten Seite mit demselben Namen, ein

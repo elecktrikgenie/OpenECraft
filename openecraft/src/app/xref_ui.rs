@@ -2,7 +2,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
-use openecraft_core::model::{ContactImagePlace, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT};
+use openecraft_core::model::{ContactImagePlace, ContactImageStyle, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT};
 use openecraft_core::references;
 use egui::RichText;
 
@@ -34,6 +34,13 @@ pub fn contact_image_place_title(p: ContactImagePlace) -> &'static str {
     match p {
         ContactImagePlace::Symbol => tr("Below the symbol"),
         ContactImagePlace::PageBottom => tr("At the bottom of the page"),
+    }
+}
+
+fn contact_image_style_title(s: ContactImageStyle) -> &'static str {
+    match s {
+        ContactImageStyle::Mirror => tr("Mirror: a row per contact with its connection points"),
+        ContactImageStyle::Cross => tr("Cross: normally open contacts left, normally closed contacts right"),
     }
 }
 
@@ -106,6 +113,9 @@ impl App {
             ui.add_enabled_ui(image, |ui| {
                 ui.checkbox(&mut x.contact_image_devices, tr("Also for other devices with auxiliary contacts"))
                     .on_hover_text(tr("Motor protection switches, circuit breakers and other main functions list their auxiliary contacts"));
+                for st in ContactImageStyle::ALL {
+                    ui.radio_value(&mut x.contact_image_style, st, contact_image_style_title(st));
+                }
                 ui.horizontal(|ui| {
                     for p in ContactImagePlace::ALL {
                         ui.radio_value(&mut x.contact_image_place, p, contact_image_place_title(p));
