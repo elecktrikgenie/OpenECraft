@@ -37,7 +37,7 @@ pub(super) fn short_circuit(prj: &Project, nl: &Netlist, conns: &[Connection]) -
         let disconnection = if f.residual.is_some() {
             tr_fmt!("RCD {} mA", f.residual.unwrap_or(0.0))
         } else if f.beyond_curve {
-            format!("< {}", f.time)
+            format!("< {}", num(f.time, 3))
         } else {
             num(f.time, 2)
         };
