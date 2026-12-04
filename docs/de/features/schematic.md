@@ -404,6 +404,11 @@ einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (
 ersten von ihnen, wie das Leistenkennzeichen
 einer Reihe von Klemmen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
 
+SPS-Ein- und -Ausgänge schreiben ihr Kartenkennzeichen und ihre Adresse in eigene
+Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der anderen
+Symbole platziert, gezogen und in *Eigenschaftsplatzierung* (*Darstellung* in den
+Eigenschaften) eingestellt.
+
 ## Suchen
 
 **Suchen** (*Start › Suchen…*, `Strg+F`): durchsucht das ganze Projekt (Seitennamen und

@@ -403,6 +403,11 @@ côté d'une fonction du même appareil dans la même rangée (comme des parafou
 pôle par pôle) est montré une seule fois, à la première d'entre elles, comme le repère de
 bornier d'une rangée de bornes. Un bloc de repère placé à la main reste où il est.
 
+Les entrées et sorties API écrivent leur repère de carte et leur adresse dans des champs
+à elles ; leur bloc de repère contient leur texte de fonction et se place, se déplace et
+se règle dans *Placement des propriétés* (*Affichage* dans les propriétés) comme celui
+des autres symboles.
+
 ## Rechercher
 
 **Rechercher** (*Accueil › Rechercher…*, `Ctrl+F`) : cherche dans tout le projet (noms et

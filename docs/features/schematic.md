@@ -355,6 +355,10 @@ a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
 of a row of terminals. A tag block placed by hand stays where it is.
 
+PLC inputs and outputs write their card tag and their address in fields of their own;
+their tag block holds their function text and is placed, dragged and set in *Property
+placement* (*Display* in the properties) like that of the other symbols.
+
 ## Find
 
 **Find** (*Home › Find…*, `Ctrl+F`): searches the whole project (page names and

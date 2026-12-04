@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Function texts of PLC inputs and outputs** (#424): the PLC inputs and outputs of the
+  library show their function text, which they did not draw before. It is in their tag
+  block, left of an upright point, placed like that of the other symbols: clear of the
+  neighbouring symbols, dragged by hand, and with *Property placement* in the properties
+  for further texts such as the symbolic address. The card tag and the address stay in
+  their fields where they were. A symbol that writes the device tag in a field of its
+  own no longer repeats it in its tag block.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot
