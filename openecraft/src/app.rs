@@ -93,6 +93,7 @@ mod preplanning_ui;
 mod workspaces_ui;
 mod window_frame_ui;
 mod process_ui;
+mod simulation_ui;
 mod singleline_ui;
 mod remote_ui;
 mod requests_ui;
@@ -129,6 +130,9 @@ struct ShellState {
     dirty: bool,
     /// No project was open (File › Close project) when the app was closed.
     closed: bool,
+    /// The unsaved changes were discarded when the app was closed: the autosaved
+    /// project is not kept open behind File › Start at the next start.
+    discarded: bool,
     /// The editor was started once.
     started: bool,
     workspace: String,
@@ -197,6 +201,7 @@ impl Default for ShellState {
             tablet_once: false,
             dirty: false,
             closed: false,
+            discarded: false,
             started: false,
             workspace: "schematic".into(),
             docks: Vec::new(),
@@ -393,6 +398,8 @@ pub struct App {
     panel_ui: PanelUi,
     wiring_ui: WiringUi,
     mounting_ui: MountingUi,
+    /// The running simulation and the form of its pane.
+    simulation: simulation_ui::SimulationUi,
     show_help: bool,
     show_shortcuts: bool,
     /// Saved workspaces (View › Workspaces) and the name typed for a new one.
@@ -736,6 +743,7 @@ impl App {
             workspace,
             panel_ui: PanelUi::default(),
             wiring_ui: WiringUi::default(),
+            simulation: Default::default(),
             mounting_ui: MountingUi::default(),
             show_help: false,
             show_shortcuts: false,
@@ -897,23 +905,26 @@ impl App {
         if system_title_bar {
             self.keep_system_title_bar();
         }
+        // Changes discarded when the app was closed are not unsaved work to keep.
+        let discarded = std::mem::take(&mut self.shell.discarded);
         match (file, self.link.take()) {
             (Some(path), _) => self.open_at_start(crate::startup::Target::File(path)),
             (None, Some(project)) => self.open_at_start(crate::startup::Target::Server(project)),
-            (None, None) => self.apply_startup(),
+            (None, None) => self.apply_startup(discarded),
         }
         self.remote.restore_sign_in();
         self
     }
 
-    fn apply_startup(&mut self) {
+    fn apply_startup(&mut self, discarded: bool) {
         use crate::startup::Action;
+        let unsaved = self.session.dirty() && !discarded;
         match crate::startup::plan(&self.shell.startup, self.session.file_name.as_deref(), self.recovery.as_ref()) {
             Action::Keep => {}
             Action::ShowStart => {
                 // Unsaved work of the last session stays open behind File › Start;
                 // otherwise no project is open until one is chosen there.
-                if self.session.dirty() {
+                if unsaved {
                     self.backstage = Some(crate::ribbon::Page::Start);
                     self.remote.list();
                 } else {
@@ -922,7 +933,7 @@ impl App {
             }
             Action::ShowServer => {
                 // Unsaved work of the last session stays; otherwise no project of it is open.
-                if !self.session.dirty() {
+                if !unsaved {
                     self.replace_project(self.new_project(), None);
                 }
                 self.show_pane(Pane::Tool(ToolPane::ProjectServer));
@@ -1035,6 +1046,8 @@ impl App {
             Replace::Close { restart } => {
                 self.updater.restart = restart;
                 if self.shutdown.is_none() {
+                    // Unsaved changes here were discarded in the dialog.
+                    self.shell.discarded = self.session.dirty();
                     self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &self.parts_db, &self.macro_lib, ctx));
                 }
             }
@@ -1090,6 +1103,7 @@ impl App {
         self.editor.fit_pending = true;
         self.page_tabs.clear();
         self.backstage = None;
+        self.simulation_follows_project();
     }
 
     /// In the browser the 3D routing of a project being opened, edited or shown in
@@ -1251,7 +1265,9 @@ impl App {
             _ => {}
         }
         if w != self.workspace {
+            let from = self.workspace;
             self.swap_workspace(w);
+            self.simulation_follows_workspace(from, w);
         }
         // The workspace is chosen for its main document (the panel layout, the
         // workbench, …), even where another tab was left in front of it.
@@ -1505,6 +1521,7 @@ impl eframe::App for App {
         let editing = ctx.input(|i| i.pointer.any_down()) || ctx.memory(|m| m.focused().is_some()) || self.editor.busy() || self.panel_ui.busy() || self.symed.busy() || self.forms_ui.busy();
         self.route_elsewhere();
         self.session.refresh(&self.plugins, editing);
+        self.simulation_frame(&ctx);
         // The routes searched in the background show as soon as they are ready.
         if self.session.routing() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
