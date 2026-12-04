@@ -60,7 +60,9 @@ fn text_encoding_and_metrics() {
     assert_eq!(pdf_string("a(b)\\"), "a\\(b\\)\\\\");
     assert_eq!(pdf_string("1.5 mm² – x"), "1.5 mm\\262 \\226 x");
     assert_eq!(pdf_string("Ω"), "?");
-    assert!((text_width("A", 10.0) - 6.67).abs() < 0.01);
+    // Helvetica at 1.25 times the size, other WinAnsi letters as wide as a digit.
+    assert!((crate::text::drawn_width("A", 8.0) - 6.67).abs() < 0.01);
+    assert!((crate::text::drawn_width("1.5 mm² – x", 8.0) - crate::text::drawn_width("1.5 mm0 0 x", 8.0)).abs() < 1e-4);
     // Text strings (bookmarks, title, file names): literals for ASCII, else UTF-16BE.
     assert_eq!(text_string("=A1/1 (Main)"), "(=A1/1 \\(Main\\))");
     assert_eq!(text_string("Łódź – Ω"), "<FEFF014100F30064017A00202013002003A9>");

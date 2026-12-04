@@ -17,6 +17,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   project of the same name in another case takes the elements of a drawing's layer. The import tells
   the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
   `import_dwg`).
+- **Narrow lettering in title blocks** (#420): texts of title blocks and drawn report
+  forms have a width factor like the texts of the pages (0.8: the narrow lettering of
+  CAD title blocks), drawn so on screen and in the SVG, PDF and DXF / DWG exports, in
+  the form editor's *Width factor* and as `width_factor` of `set_title_block`. The
+  maximum width of a text measured its value with an estimate narrower than the
+  letters the exports draw (`DRAWING SCALE` at 1.5 mm: 12.1 mm estimated, 15.7 mm
+  drawn), so capitals ran over their field; it now takes the widths of the letters as
+  the PDF and SVG exports draw them, with the width factor.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

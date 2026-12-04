@@ -669,8 +669,8 @@ with a base64 PNG or JPEG fitted into the rectangle `a`..`b` keeping its aspect 
 Without `picture` the element shows `info.logo` (same shape as `picture`), the project
 logo that the cover page also shows: above the project name, or fitted into
 `info.cover_logo` (`x`, `y`, `width`, `height` in mm from the top left corner of the
-drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic` and
-`angle` (degrees, counter-clockwise). Placeholders `{page.previous}`, `{page.next}` and
+drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic`,
+`angle` (degrees, counter-clockwise) and `width_factor` (0.1 … 10, left out: 1). Placeholders `{page.previous}`, `{page.next}` and
 `{rev.N.name|date|author|description}` (N-th last released revision) are filled like the
 others. The shared commands `list_title_blocks`, `set_title_block` (elements as
 `items: {"items": [...]}`), `delete_title_block`, `set_default_title_block` and

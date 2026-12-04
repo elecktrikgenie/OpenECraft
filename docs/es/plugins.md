@@ -767,7 +767,8 @@ Sin `picture` el elemento muestra `info.logo` (la misma forma que `picture`), el
 del proyecto que también muestra la portada: encima del nombre del proyecto, o ajustado a
 `info.cover_logo` (`x`, `y`, `width`, `height` en mm desde la esquina superior izquierda
 del área de dibujo; comando `set_cover_logo`). Los elementos `Text` admiten `bold`,
-`italic` y `angle` opcionales (grados, en sentido antihorario). Los marcadores de posición
+`italic`, `angle` (grados, en sentido antihorario) y `width_factor` (0,1 … 10, omitido: 1)
+opcionales. Los marcadores de posición
 `{page.previous}`, `{page.next}` y
 `{rev.N.name|date|author|description}` (la N-ésima última revisión liberada) se rellenan
 como los demás. Los comandos compartidos `list_title_blocks`, `set_title_block` (elementos
