@@ -384,6 +384,7 @@ No plug {}	Ei pistoliitintä {}
 No project is open: use open_project or new_project first	Projektia ei ole avattu: käytä ensin komentoa open_project tai new_project
 No protective measure of its own	Ei omaa suojausta
 No report block named {}	Ei raporttilohkoa nimeltä {}
+No report block {}	Ei raporttilohkoa {}
 No segment {}	Segmenttiä {} ei ole
 No station {}	Ei asemaa {}
 No such PV array	Ei tällaista aurinkopaneelikenttää
@@ -654,7 +655,7 @@ State	Tila
 Status	Tila
 Stop	Seis
 String	Merkkijono
-Strip	Kuorinta
+Strip	Riviliitin
 Structure	Rakenne
 Subproject name	Aliprojektin nimi
 Subsystem	Osajärjestelmä
@@ -673,7 +674,6 @@ T-junction	T-haara
 Table of contents	Sisällysluettelo
 Tables	Taulukot
 Tag	Tunnus
-Technical characteristics	Tekniset ominaisuudet
 Technical data	Tekniset tiedot
 Terminal	Riviliitin
 Terminal diagram	Riviliitinkaavio
