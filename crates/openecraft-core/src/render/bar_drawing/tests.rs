@@ -35,7 +35,8 @@ fn copper_bars_are_listed_and_drawn_flat_and_bent() {
         ..Default::default()
     };
     let edge = CopperBar { id: 2, enclosure: e.clone(), name: "N".into(), width: 50.0, thickness: 10.0, count: 1, segments: vec![200.0, 250.0], bends: vec![Bend { angle: 90.0, edgewise: true, radius: 50.0 }], ..Default::default() };
-    let length = num(joggle.flat(&prj.layout.manufacturing.bar_rules).length);
+    let flat = joggle.flat(&prj.layout.manufacturing.bar_rules);
+    let (length, first_bend) = (num(flat.length), num(flat.bends[0].at));
     prj.layout.manufacturing.bars = vec![joggle, edge];
     let page = crate::sample::add_page(&mut prj, "90", "Copper bars", PageKind::Report(ReportKind::CopperBars.into()));
     let an = Analysis::with_builtin(&prj);
@@ -56,5 +57,7 @@ fn copper_bars_are_listed_and_drawn_flat_and_bent() {
     assert!(text.contains("B1: 90° edgewise to the upper edge, R 50 mm, at "), "{text}");
     assert!(has("Bending order: B1, B2"), "{text}");
     assert!(has("Ø13.5") && has("11 x 30"), "{text}");
-    assert!(["0", "40", "90", "25", "75", "100", &length].iter().all(|v| has(v)), "{text}");
+    assert!(["0", "40", "90", "25", "75", "100", &length, &first_bend].iter().all(|v| has(v)), "{text}");
+    // The bent shape with the outer length of each segment.
+    assert!(["300", "80", "400"].iter().all(|v| has(v)), "{text}");
 }

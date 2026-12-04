@@ -48,7 +48,7 @@ número, su longitud desarrollada, el número de pliegues, taladros y agujeros r
 sus problemas. En una página de informe es un dibujo para el taller, dos pletinas por
 página: de cada pletina su desarrollo con el contorno, las líneas de pliegue, los
 taladros y agujeros rasgados con sus tamaños, acotados desde el inicio de la pletina y
-desde su borde inferior, la forma doblada, y los pliegues con su ángulo, su sentido
+desde su borde inferior, la forma doblada con la longitud exterior de cada tramo, y los pliegues con su ángulo, su sentido
 (hacia arriba o abajo, de canto hacia el borde superior o inferior), su radio y su
 posición en el orden en que se hacen; un formulario de informe sin *graphic* muestra la
 lista en su lugar. La página figura en las exportaciones PDF y DXF como toda página de

@@ -135,8 +135,8 @@ fn draw_bar(d: &mut dyn Draw, b: &CopperBar, f: &Flat, r: R) {
 }
 
 /// The bent bar's middle line in an oblique view (along the start of the bar to the
-/// right, up out of its flat drawing upwards, across it to the back), fitted into `r`;
-/// a dot marks its start.
+/// right, up out of its flat drawing upwards, across it to the back), fitted into `r`,
+/// with the outer length of each segment; a dot marks its start.
 fn shape(d: &mut dyn Draw, b: &CopperBar, r: R) {
     let (mut at, mut along, mut across, mut up): (V3, V3, V3, V3) = ([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
     let mut pts = vec![at];
@@ -157,6 +157,11 @@ fn shape(d: &mut dyn Draw, b: &CopperBar, r: R) {
     let page: Vec<P> = view.iter().map(|q| p(r.min.x + (q.0 - lo.0) * k, r.max.y - (q.1 - lo.1) * k)).collect();
     d.poly(&page, false, 0.7, Ink::Line, false);
     d.circle(page[0], 0.8, 0.25, Ink::Line, true);
+    // The outer length of each segment at its middle.
+    for (w, len) in page.windows(2).zip(&b.segments) {
+        let mid = p((w[0].x + w[1].x) / 2.0, (w[0].y + w[1].y) / 2.0 - 1.0);
+        d.text(mid, &num(*len), TEXT, Anchor::Center, VAnchor::Bottom, Ink::Text);
+    }
 }
 
 #[cfg(test)]

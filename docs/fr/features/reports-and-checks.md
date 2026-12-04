@@ -48,7 +48,7 @@ nombre, leur longueur développée, le nombre de pliages, de trous et de trous o
 leurs problèmes. Sur une page de rapport, c'est un dessin pour l'atelier, deux barres par
 page : pour chaque barre son développé avec le contour, les lignes de pliage, les trous
 et trous oblongs avec leurs tailles, cotés depuis le début de la barre et depuis son bord
-inférieur, la forme pliée, et les pliages avec leur angle, leur sens (vers le haut ou le
+inférieur, la forme pliée avec la longueur extérieure de chaque segment, et les pliages avec leur angle, leur sens (vers le haut ou le
 bas, sur chant vers le bord supérieur ou inférieur), leur rayon et leur position dans
 l'ordre où ils sont faits ; un formulaire de rapport sans *graphic* montre la liste à la
 place. La page figure dans les exports PDF et DXF comme toute page de rapport.

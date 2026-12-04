@@ -43,7 +43,7 @@ copper bars of the layout (`add_copper_bar`) with profile, count, developed leng
 number of bends, holes and slotted holes, and their problems. On a report page it is a
 drawing for the workshop, two bars a page: per bar its flat pattern with the outline,
 the bend lines, the holes and slots with their sizes, dimensioned from the start of the
-bar and from its lower edge, the bent shape, and the bends with angle, direction (up or
+bar and from its lower edge, the bent shape with the outer length of each segment, and the bends with angle, direction (up or
 down, edgewise to the upper or lower edge), radius and place in the order they are made;
 a report form without *graphic* shows the list instead. The page is in the PDF and DXF
 exports like every report page.

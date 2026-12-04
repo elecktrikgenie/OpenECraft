@@ -48,7 +48,7 @@ gestreckter Länge, der Zahl der Biegungen, Bohrungen und Langlöcher und ihren 
 Auf einer Auswertungsseite ist sie eine Zeichnung für die Werkstatt, zwei Schienen je
 Seite: je Schiene ihre Abwicklung mit dem Umriss, den Biegelinien, den Bohrungen und
 Langlöchern mit ihren Größen, bemaßt vom Anfang der Schiene und von ihrer unteren Kante,
-die gebogene Form und die Biegungen mit Winkel, Richtung (nach oben oder unten, hochkant
+die gebogene Form mit der Außenlänge jedes Abschnitts und die Biegungen mit Winkel, Richtung (nach oben oder unten, hochkant
 zur oberen oder unteren Kante), Radius und Lage in der Reihenfolge, in der sie gebogen
 werden; ein Auswertungsformular ohne *graphic* zeigt stattdessen die Liste. Die Seite
 steht wie jede Auswertungsseite im PDF- und DXF-Export.
