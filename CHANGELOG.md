@@ -3,7 +3,7 @@
 The notable changes of each OpenECraft release. The section of a version is the text of
 its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
-## [0.1.5] - unreleased
+## [0.1.6] - unreleased
 
 - **Narrow lettering in title blocks** (#420): texts of title blocks and drawn report
   forms have a width factor like the texts of the pages (0.8: the narrow lettering of
@@ -13,6 +13,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   letters the exports draw (`DRAWING SCALE` at 1.5 mm: 12.1 mm estimated, 15.7 mm
   drawn), so capitals ran over their field; it now takes the widths of the letters as
   the PDF and SVG exports draw them, with the width factor.
+
+## [0.1.5] - 2026-12-04
+
 - **Circuit simulation** (#263): the circuits of a project are simulated. Push buttons,
   switches and protective devices are operated, relays pick up and drop out after their
   times, on- and off-delay contacts follow, lamps light, motors run, power supplies and
@@ -97,6 +100,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   page, read voltages and currents under the pointer, play the scenarios). The
   documentation has a chapter [Circuit simulation](docs/features/simulation.md), and
   the texts of the simulation are translated into all 20 languages.
+- **AI subscriptions in the assistant**: the AI assistant of the desktop editor also
+  works with a Claude, ChatGPT or Gemini subscription instead of an API key. *Settings ›
+  AI assistant › Add an AI service* offers *Claude subscription (Claude Code)*,
+  *ChatGPT subscription (Codex)* and *Gemini subscription (Gemini CLI)*: the editor runs
+  the agent program installed and signed in on this computer for each request, so it
+  never sees the account. The program reaches the open project only through the tools of
+  the editor (an MCP endpoint of its own), its changes wait for approval like those of
+  the assistant, each request stays one undo step, and a chat goes on with the session
+  of the program.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot
@@ -566,6 +578,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   own; a page after the first is named after it (`S3`, `S3.1`, `S3.2` …). Report blocks can follow the project the same way (*Follows the project*): they
   are generated again after every change that changes their pages, in the undo step of
   that change, and their pages stay where the user moved them.
+- **The start page after discarded changes:** with *Settings › On startup › Show the start
+  page* the editor no longer opens the project of the last session behind File › Start
+  when its changes were discarded on closing. Unsaved work the editor kept (the window
+  was not closed through the dialog) still stays behind it.
 
 ## [0.1.4] - 2026-11-29
 
