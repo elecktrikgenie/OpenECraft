@@ -5,14 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
-- **The parts server's answer instead of "Broken pipe"**: when the parts server refused
+- **The server's answer instead of "Broken pipe"**: when the parts server refused
   a large upload (a wrong or missing access token, or a body larger than it takes),
   the command line and the editor reported "connection failed: Broken pipe" instead of
   the server's message, because the server answered before the body was sent and the
   client went on writing it. Requests with a body of 64 KB and more now wait for the
-  server's go-ahead (`Expect: 100-continue`), and the parts server refuses a body that
-  is announced too large before reading it, so the user sees "missing or wrong access
-  token" or the size limit.
+  server's go-ahead (`Expect: 100-continue`), and the parts server and the project
+  server refuse a body that is announced too large before reading it, so the user sees
+  "missing or wrong access token" or the size limit.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot

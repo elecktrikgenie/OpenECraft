@@ -262,7 +262,8 @@ pub fn router(state: AppState) -> Router {
             .route(&format!("{project}/view"), get(view))
             .route(&format!("{project}/pages/{{id}}/svg"), get(page_svg));
     }
-    app.layer(DefaultBodyLimit::max(256 * 1024 * 1024))
+    app.layer(DefaultBodyLimit::max(MAX_BODY))
+        .layer(axum::middleware::from_fn(announced_size))
         .layer(axum::middleware::from_fn_with_state(state.clone(), known_callers))
         .layer(axum::middleware::from_fn_with_state(state.cloudflare.clone(), openecraft_auth::cloudflare::check_token))
         // Outside the check of Access, which needs it for X-Forwarded-Host.
@@ -272,6 +273,9 @@ pub fn router(state: AppState) -> Router {
         .layer(cors())
         .with_state(state)
 }
+
+/// Largest body of a request (a project saved or created whole).
+const MAX_BODY: usize = 256 * 1024 * 1024;
 
 /// Largest body of a sign-in.
 const SMALL_BODY: usize = 64 * 1024;
@@ -285,6 +289,17 @@ async fn known_callers(State(state): State<AppState>, req: Request, next: Next) 
         if let Err(e) = server(&state, req.headers()) {
             return e.into_response();
         }
+    }
+    next.run(req).await
+}
+
+/// Refuses a body larger than the server takes by its announced length, before it is
+/// read: a client that waits for `100 Continue` gets the answer instead of failing to
+/// write the body ("Broken pipe").
+async fn announced_size(req: Request, next: Next) -> Response {
+    let length = req.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<u64>().ok());
+    if length.is_some_and(|n| n > MAX_BODY as u64) {
+        return AppError(StatusCode::PAYLOAD_TOO_LARGE, format!("the request is larger than {} MB, the most the server takes", MAX_BODY >> 20)).into_response();
     }
     next.run(req).await
 }
