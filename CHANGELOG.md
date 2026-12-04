@@ -5,17 +5,18 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
-- **EPLAN symbol definitions from a project export** (#398): `import_eplan_symbol_definitions
-  --path <export.epj>` reads the symbols of the symbol libraries an EPLAN project
-  export (PXF) carries and adds them as the definitions
-  `user:eplan-lib:LIBRARY:NUMBER:VARIANT` that give the placements of window macros
-  their connection points: the connection points with their directions and the graphics
-  of each variant, Y down. `--symbols` names the symbols (`IEC_symbol/20/0`,
-  `SPECIAL/70` for all variants); without it the tool reads those the project has
-  definitions of and the masters its parts' macros could not map. A definition of the
-  same key is replaced, so a changed library symbol is refreshed (the command
-  `merge_symbol_definitions` adds it under a new key instead). Only the symbols asked
-  for are parsed: a project export of 400 MB is read without a tree of the whole file.
+- **EPLAN symbol definitions from a project export** (#398): given an EPLAN project
+  export (PXF, known by its content whatever its extension), `import_eplan_symbols
+  --path <export.epj>` reads the symbols of the symbol libraries it carries and adds
+  them as the definitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` that give the
+  placements of window macros their connection points: the connection points with
+  their directions and the graphics of each variant, Y down. `--symbols` names the
+  symbols (`IEC_symbol/20/0`, `SPECIAL/70` for all variants); without it the tool reads
+  those the project has definitions of and the masters its parts' macros could not
+  map. A definition of the same key is replaced, so a changed library symbol is
+  refreshed (the command `merge_symbol_definitions` adds it under a new key instead).
+  Only the symbols asked for are parsed: a project export of 400 MB is read without a
+  tree of the whole file.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot

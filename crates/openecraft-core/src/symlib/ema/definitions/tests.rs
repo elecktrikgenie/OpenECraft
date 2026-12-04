@@ -29,6 +29,14 @@ const EXPORT: &str = r#"<?xml version="1.0" encoding="utf-8" ?>
 </EplanPxfRoot>"#;
 
 #[test]
+fn a_project_export_is_known_by_its_root() {
+    assert!(is_project_export(EXPORT));
+    assert!(is_project_export("<EplanPxfRoot\n  Name=\"Plant\"\n  Type=\"Project\">"));
+    assert!(!is_project_export(r#"<?xml version="1.0"?><EplanPxfRoot Name="Lamp" Type="WindowMacro"><O17/></EplanPxfRoot>"#));
+    assert!(!is_project_export("<Article><Type>Project</Type></Article>"));
+}
+
+#[test]
 fn the_libraries_are_the_blocks_in_the_order_of_the_table() {
     let (defs, missing) = read(EXPORT, &[]).unwrap();
     assert!(missing.is_empty());

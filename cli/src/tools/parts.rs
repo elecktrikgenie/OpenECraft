@@ -17,20 +17,14 @@ const NUMBER: super::Param = param("number", Kind::Str, tr_const!("Part number")
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "import_eplan_symbols",
-        help: tr_const!("Imports EPLAN symbols from a file or a selected article in a folder"),
-        params: &[param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML or vendor folder")), optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder"))],
-        needs_project: true,
-        run: import_eplan_symbols,
-    },
-    Tool {
-        name: "import_eplan_symbol_definitions",
-        help: tr_const!("Reads the symbol definitions of an EPLAN project export into the symbol library, replacing those of the same key, so that window macros get their connection points"),
+        help: tr_const!("Imports EPLAN symbols from a file or a selected article in a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library, replacing those of the same key, so that window macros get their connection points"),
         params: &[
-            param("path", Kind::Str, tr_const!("EPLAN project export (PXF)")),
-            optional("symbols", Kind::Str, tr_const!("Symbols to read, separated by commas: library/number/variant, or library/number for all its variants; without it those of the project's definitions and of the placements its parts' macros could not map")),
+            param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML, vendor folder or project export (PXF)")),
+            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder")),
+            optional("symbols", Kind::Str, tr_const!("Symbols to read from a project export, separated by commas: library/number/variant, or library/number for all its variants; without it those of the project's definitions and of the placements its parts' macros could not map")),
         ],
         needs_project: true,
-        run: import_eplan_symbol_definitions,
+        run: import_eplan_symbols,
     },
     Tool {
         name: "parts_connect",
@@ -726,6 +720,9 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     use openecraft_core::symlib::ema;
     let path = std::path::absolute(a.req("path")).map_err(|e| e.to_string())?;
     let project = s.project_mut()?;
+    if path.is_file() && is_project_export(&path) {
+        return symbol_definitions(project, &path, a);
+    }
     let (parts, variants) = if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("ema")) && path.is_file() {
         let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
         let text = openecraft_edz::decode_text(&bytes);
@@ -779,12 +776,19 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({"added":added,"parts":numbers,"variants":report,"diagnostics":diagnostics}))
 }
 
+/// The file is an EPLAN project export (`EplanPxfRoot` of the type `Project`), whatever
+/// its extension: by the root at its start.
+fn is_project_export(path: &std::path::Path) -> bool {
+    use std::io::Read;
+    let mut head = Vec::new();
+    let read = std::fs::File::open(path).and_then(|f| f.take(64 * 1024).read_to_end(&mut head));
+    read.is_ok() && openecraft_core::symlib::ema::definitions::is_project_export(&openecraft_edz::decode_text(&head))
+}
+
 /// The definitions `user:eplan-lib:<library>:<number>:<variant>` of an EPLAN project
 /// export; a definition of the same key is replaced, so a changed symbol is refreshed.
-fn import_eplan_symbol_definitions(s: &mut Session, a: &Args) -> Result<Value, String> {
+fn symbol_definitions(project: &mut openecraft_core::model::Project, path: &std::path::Path, a: &Args) -> Result<Value, String> {
     use openecraft_core::symlib::{self, ema::definitions};
-    let project = s.project_mut()?;
-    let path = a.req("path");
     let wanted = match a.str("symbols").filter(|s| !s.trim().is_empty()) {
         Some(list) => definitions::wanted(list).map_err(|symbol| tr_fmt!("Not a symbol: {}", symbol))?,
         None => definitions::needed(project),
@@ -792,7 +796,7 @@ fn import_eplan_symbol_definitions(s: &mut Session, a: &Args) -> Result<Value, S
     if wanted.is_empty() {
         return Err(tr("The project names no EPLAN symbols: give the symbols to read").into());
     }
-    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     let text = String::from_utf8(bytes).unwrap_or_else(|e| openecraft_edz::decode_text(e.as_bytes()));
     let (read, not_found) = definitions::read(&text, &wanted)?;
     let keys: Vec<String> = read.iter().map(|d| d.key.clone()).collect();

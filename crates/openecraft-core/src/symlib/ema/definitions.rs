@@ -16,6 +16,13 @@ use std::collections::BTreeSet;
 /// A symbol to read: library, number and variant (none: all variants).
 pub type Wanted = (String, String, Option<usize>);
 
+/// The text is an EPLAN project export: its root `EplanPxfRoot` is of the type `Project`
+/// (a window macro's is `WindowMacro`).
+pub fn is_project_export(text: &str) -> bool {
+    let root = text.find("<EplanPxfRoot").and_then(|at| text[at..].split('>').next());
+    root.and_then(|tag| xml::parse(&format!("{}/>", tag.trim_end_matches('/'))).ok()).is_some_and(|e| e.attribute("Type") == Some("Project"))
+}
+
 /// The wanted symbols from a list such as `IEC_symbol/20/0,SPECIAL/70`.
 pub fn wanted(list: &str) -> Result<Vec<Wanted>, String> {
     list.split(',')

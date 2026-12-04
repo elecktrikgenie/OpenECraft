@@ -371,21 +371,27 @@ fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
     let mut s = new_session();
     let path = file.to_str().unwrap();
     // Without a list: the symbols the project names, here none.
-    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path })).is_err());
-    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path, "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
     assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(1), json!(0)));
     assert_eq!(r["keys"], json!(["user:eplan-lib:LAMPS:5:0"]));
     assert_eq!(r["not_found"], json!(["LAMPS/9"]));
     // A changed definition replaces the one of its key: the definitions of the project
     // are read again.
     std::fs::write(&file, export("6")).unwrap();
-    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path })).unwrap();
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path })).unwrap();
     assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(1)));
     let symbols = &s.project_mut().unwrap().symbols;
     let lamp: Vec<_> = symbols.iter().filter(|d| d.key == "user:eplan-lib:LAMPS:5:0").collect();
     assert_eq!(lamp.len(), 1);
     assert_eq!(lamp[0].pins[0].pos, openecraft_core::geom::p(0.0, -6.0));
-    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "path": path, "symbols": "LAMPS" })).is_err());
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path, "symbols": "LAMPS" })).is_err());
+    // Known by its content: the same export saved as XML, in UTF-16 as EPLAN writes it.
+    let xml = dir.join("plant.xml");
+    let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain(export("4").encode_utf16().flat_map(u16::to_le_bytes)).collect();
+    std::fs::write(&xml, utf16).unwrap();
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": xml.to_str().unwrap(), "symbols": "LAMPS/5" })).unwrap();
+    assert_eq!((r["replaced"].clone(), r["keys"].clone()), (json!(1), json!(["user:eplan-lib:LAMPS:5:0"])));
 }
 
 #[test]
