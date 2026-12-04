@@ -267,6 +267,17 @@ de artículo (`Mounting holes: M5: 9,12; 69,72`) o dos taladros predeterminados;
 de taladro, recortes, los girados o redondeados como su contorno) o CSV (con el giro y el
 radio de esquina de cada recorte).
 
+Un dispositivo cuyo artículo tiene otros patrones de taladrado (artículos de EPLAN:
+conexión trasera, girado 90°) se taladra con su propio patrón o con el elegido para él
+(*Patrón de taladrado* en sus propiedades: *Propio (posición 1)* o un patrón del
+artículo por su nombre; `set_panel_item drilling_pattern=...`, vacío para el propio):
+los taladros de ese patrón son sus agujeros de fijación y sus recortes se hacen en la
+cara en la que está montado (en la puerta, un patrón sin recortes deja el recorte de
+puerta del dispositivo), en el patrón de taladrado, los planes de mecanizado y los datos
+NC. La elección se guarda con el proyecto. El comando rechaza un nombre que el artículo
+no tiene; cuando los datos del artículo ya no tienen el patrón elegido (importado de
+nuevo), se taladra su propio patrón y la comprobación avisa.
+
 Un carril de montaje siempre se atornilla o se remacha (*Fijación* en sus propiedades:
 agujero roscado, agujero pasante con tuerca, tuerca remachable, remache ciego o
 espárrago soldado; `set_panel_item fastening=rivet`): sus puntos de fijación están en los

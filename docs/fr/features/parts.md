@@ -160,7 +160,8 @@ pièce.
   **découpe frontale** de l'article, l'ouverture dans la porte devant lui sur la plaque
   de montage (la face avant d'un disjoncteur) ; les autres (raccordement arrière, tourné
   de 90°, autres découpes) sont conservés dans ses données de montage comme ses autres
-  plans de perçage.
+  plans de perçage ; un appareil placé peut être percé avec l'un d'eux (*Plan de perçage*
+  dans ses propriétés dans l'implantation d'armoire).
   Les données de rail d'EPLAN (hauteur d'encliquetage, décalage
   du centre) ou un texte nommant le rail
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*) font de l'article un

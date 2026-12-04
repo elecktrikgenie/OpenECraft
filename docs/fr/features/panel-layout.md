@@ -270,6 +270,17 @@ par armoire et par face en DXF ou DWG (contour, un calque par diamètre de trou,
 découpes, celles qui sont tournées ou arrondies par leur contour) ou CSV (avec la
 rotation et le rayon d'angle de chaque découpe).
 
+Un appareil dont l'article a d'autres plans de perçage (articles EPLAN : raccordement
+arrière, tourné de 90°) est percé avec son propre plan ou avec celui choisi pour lui
+(*Plan de perçage* dans ses propriétés : *Propre (position 1)* ou un plan de l'article
+par son nom ; `set_panel_item drilling_pattern=...`, vide pour le sien) : les trous de
+ce plan sont ses trous de fixation et ses découpes sont faites dans la face sur laquelle
+il est monté (dans la porte, un plan sans découpes laisse la découpe de porte de
+l'appareil), dans le plan de perçage, les plans d'usinage et les données CN. Le choix
+est enregistré avec le projet. La commande refuse un nom que l'article n'a pas ; quand
+les données de l'article n'ont plus le plan choisi (importé à nouveau), son propre plan
+est percé et le contrôle avertit.
+
 Un rail de montage est toujours vissé ou riveté (*Fixation* dans ses propriétés : trou
 taraudé, trou de passage avec écrou, écrou à sertir, rivet aveugle ou goujon soudé ;
 `set_panel_item fastening=rivet`) : ses points de fixation se trouvent dans les trous

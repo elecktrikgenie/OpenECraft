@@ -5,6 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Choose the drilling pattern of a placed device** (#417): a device whose part has
+  further drilling patterns (EPLAN parts: rear connection, turned by 90°) is drilled with
+  the one chosen in its properties (*Drilling pattern*) or by `set_panel_item
+  drilling_pattern=<name>` instead of its own (position 1, empty): its holes and cutouts
+  are in the drilling pattern, the machining plans and the NC data of the face it is
+  mounted on. The choice is saved with the project. The command refuses a name the part
+  does not have; a chosen pattern the part's data no longer has (imported again) drills
+  the part's own, and the check warns.
 - **Every drilling pattern of an EPLAN part, front cutouts of plate devices** (#417):
   the EPLAN parts reader took only the part's own drilling pattern. It now reads every
   `constructionPosition` with its offset: the first further pattern of cutouts only is

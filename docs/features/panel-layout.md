@@ -234,6 +234,16 @@ default holes; **NC export** per enclosure and face as DXF or DWG (outline, one 
 per hole diameter, cutouts, turned or rounded ones as their outline) or CSV (with the
 turn and corner radius of each cutout).
 
+A device whose part has further drilling patterns (EPLAN parts: rear connection, turned
+by 90°) is drilled with its own pattern or with the one chosen for it (*Drilling
+pattern* in its properties: *Own (position 1)* or a pattern of the part by its name;
+`set_panel_item drilling_pattern=...`, empty for its own): the holes of that pattern are
+its mounting holes and its cutouts are cut into the face it is mounted on (in the door a
+pattern without cutouts leaves the door cutout of the device), in the drilling pattern,
+the machining plans and the NC data. The choice is saved with the project. The command
+refuses a name the part does not have; when the part's data no longer has the chosen
+pattern (imported again), its own pattern is drilled and the check warns.
+
 A mounting rail is always screwed or riveted (*Fastening* in its properties: tapped
 hole, through hole with nut, rivet nut, blind rivet or weld stud;
 `set_panel_item fastening=rivet`): its fixing points lie in the slots of a perforated

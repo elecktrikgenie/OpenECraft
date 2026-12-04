@@ -155,7 +155,9 @@ dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden ein
   eigenen Versatz), ist das erste nur aus Ausschnitten der **Frontausschnitt** des
   Artikels, die Öffnung in der Tür vor ihm auf der Montageplatte (die Front eines
   Leistungsschalters); die anderen (Anschluss von hinten, um 90° gedreht, weitere
-  Ausschnitte) werden als seine weiteren Bohrbilder in seinen Montagedaten aufbewahrt.
+  Ausschnitte) werden als seine weiteren Bohrbilder in seinen Montagedaten aufbewahrt;
+  ein platziertes Betriebsmittel kann mit einem von ihnen gebohrt werden (*Bohrbild* in
+  seinen Eigenschaften im Schaltschrankaufbau).
   Die Schienendaten von EPLAN (Rasthöhe, Mittenversatz) oder ein Text, der
   die Schiene nennt
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*), machen den Artikel zu

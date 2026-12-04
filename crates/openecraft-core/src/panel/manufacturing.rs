@@ -1,7 +1,8 @@
 //! Manufacturability of the panel layout: holes and cutouts too close to the sheet
 //! edge or to each other, rails, ducts and busbars too short to cut or longer than
 //! the stock, devices overhanging the end of their rail or rail devices without a
-//! rail, and the load on the mounting plate and the door.
+//! rail, the load on the mounting plate and the door, and drilling patterns chosen for
+//! devices that their parts do not have.
 
 use super::checks::{data_number, item_name, CheckKind};
 use super::{part_by_number, Enclosure, Face, ItemKind};
@@ -69,6 +70,16 @@ fn restricted_cutouts(prj: &Project, e: &Enclosure, face: Face, opens: &[Opening
         let r = R::from_points(h.pos, h.pos).expand(h.diameter / 2.0);
         if areas.iter().any(|a| a.overlaps(&r)) && reported.insert(h.item) {
             push(CheckKind::Manufacturing, Severity::Warning, vec![h.item], tr_fmt!("{}: hole of {} on the {} lies in a restricted cut-out area", e.name, name(h.item), face.title()));
+        }
+    }
+}
+
+/// Drilling patterns chosen for items that their parts do not have (any more): the
+/// part's own is drilled.
+pub(super) fn unknown_patterns(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKind, Severity, Vec<u64>, String)) {
+    for it in e.items.iter().filter(|i| !i.drilling_pattern.is_empty()) {
+        if crate::production::chosen_pattern(it, part_by_number(prj, &it.part)).is_none() {
+            push(CheckKind::Manufacturing, Severity::Warning, vec![it.id], tr_fmt!("{}: the part of {} has no drilling pattern {}, its own pattern is drilled", e.name, item_name(e, it.id), it.drilling_pattern));
         }
     }
 }

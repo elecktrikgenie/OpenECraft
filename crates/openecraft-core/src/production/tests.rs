@@ -286,6 +286,59 @@ fn door_cutouts_and_nc_data() {
 }
 
 #[test]
+fn a_device_is_drilled_with_the_pattern_chosen_for_it() {
+    // A part with its own pattern (two M5 holes) and two further ones: rear connection
+    // (three M6 holes and a cutout for the studs) and turned (holes without a size).
+    let mut prj = demo_project();
+    let mut part = Part { number: "X.PATTERNS".into(), width: 100.0, height: 150.0, depth: 80.0, tech_data: "Mounting holes: M5: 10,10; 90,140".into(), ..Default::default() };
+    let cutout = PlacedCutout { shape: Cutout::Rect { w: 40.0, h: 20.0 }, offset: [0.0, 10.0], angle: 0.0, radius: 0.0 };
+    part.mounting_data.patterns = vec![
+        DrillingPattern { name: "Rear connection".into(), hole_thread: "M6".into(), holes: vec![[20.0, 30.0], [80.0, 30.0], [50.0, 120.0]], cutouts: vec![cutout] },
+        DrillingPattern { name: "Turned".into(), holes: vec![[30.0, 75.0]], ..Default::default() },
+    ];
+    prj.parts.push(part);
+    let id = 9101;
+    prj.layout.enclosures[0].items.push(PanelItem { part: "X.PATTERNS".into(), tag: "-Q7".into(), ..item(id, ItemKind::Device, 100.0, 200.0, 100.0, 150.0) });
+    let drilled = |prj: &Project| {
+        let e = &prj.layout.enclosures[0];
+        let holes: Vec<(P, String)> = holes(e, &prj.parts).into_iter().filter(|h| h.item == id).map(|h| (h.pos, h.thread)).collect();
+        let cuts: Vec<(P, f32, f32)> = openings(e, &prj.parts, Face::Plate).into_iter().filter(|o| o.item == id).map(|o| (o.center, o.w, o.h)).collect();
+        (holes, cuts, nc_csv(prj, 0, Face::Plate).lines().count())
+    };
+    // The threads of its rows of the drilling pattern (report and page), a cutout none.
+    let listed = |prj: &Project| {
+        let mut v: Vec<String> = drilling(&prj.layout.enclosures[0], &prj.parts).iter().flat_map(|f| f.features.iter().filter(|x| x.item == id).map(|x| f.kinds[x.kind].thread())).collect();
+        v.sort();
+        v
+    };
+    let set = |prj: &mut Project, name: &str| prj.layout.enclosures[0].items.last_mut().unwrap().drilling_pattern = name.into();
+    // Its own pattern (position 1).
+    let (own, cuts, lines) = drilled(&prj);
+    assert_eq!(own, [(p(110.0, 210.0), "M5".to_string()), (p(190.0, 340.0), "M5".to_string())]);
+    assert!(cuts.is_empty());
+    assert_eq!(listed(&prj), ["M5", "M5"]);
+    // Rear connection: its holes and its cutout, in the NC data too.
+    set(&mut prj, "Rear connection");
+    let (rear, cuts, rear_lines) = drilled(&prj);
+    assert_eq!(rear, [(p(120.0, 230.0), "M6".to_string()), (p(180.0, 230.0), "M6".to_string()), (p(150.0, 320.0), "M6".to_string())]);
+    assert_eq!(cuts, [(p(150.0, 285.0), 40.0, 20.0)]);
+    assert_eq!(rear_lines, lines + 2);
+    assert_eq!(listed(&prj), ["", "M6", "M6", "M6"]);
+    // Turned: a pattern without a hole size takes the part's.
+    set(&mut prj, "Turned");
+    assert_eq!(drilled(&prj).0, [(p(130.0, 275.0), "M5".to_string())]);
+    // Saved with the project.
+    let saved: PanelItem = serde_json::from_str(&serde_json::to_string(prj.layout.enclosures[0].items.last().unwrap()).unwrap()).unwrap();
+    assert_eq!(saved.drilling_pattern, "Turned");
+    // A name the part does not have (its data changed): its own pattern, and a warning.
+    let warned = |prj: &Project| crate::panel::validate(prj, &prj.layout.enclosures[0]).into_iter().any(|f| f.items.contains(&id) && f.message.contains("no drilling pattern Gone"));
+    assert!(!warned(&prj));
+    set(&mut prj, "Gone");
+    assert_eq!(drilled(&prj), (own, Vec::new(), lines));
+    assert!(warned(&prj));
+}
+
+#[test]
 fn devices_on_the_plate_get_their_front_cutouts_in_the_door() {
     // A circuit breaker on the mounting plate whose part has a front cutout 10 mm above
     // its middle: the door in front of it gets the cutout, the plate does not.

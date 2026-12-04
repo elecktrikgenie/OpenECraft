@@ -2062,6 +2062,22 @@ impl PanelUi {
                     });
                     ui.end_row();
                 }
+                let patterns = part.as_ref().map(|p| p.mounting_data.patterns.as_slice()).unwrap_or_default();
+                if !patterns.is_empty() || !it.drilling_pattern.is_empty() {
+                    ui.label(tr("Drilling pattern"));
+                    let shown = if it.drilling_pattern.is_empty() { tr("Own (position 1)").to_string() } else { it.drilling_pattern.clone() };
+                    egui::ComboBox::from_id_salt("drillingpattern")
+                        .selected_text(shown)
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut it.drilling_pattern, String::new(), tr("Own (position 1)"));
+                            for dp in patterns {
+                                ui.selectable_value(&mut it.drilling_pattern, dp.name.clone(), dp.name.as_str());
+                            }
+                        })
+                        .response
+                        .on_hover_text(tr("The drilling pattern of the part this item is drilled with: its own or one of its further patterns (rear connection, turned by 90°)"));
+                    ui.end_row();
+                }
                 if !opening {
                     ui.label(tr("Horizontal position"));
                     align_editor(ui, "anchorx", &mut it.anchor.x);

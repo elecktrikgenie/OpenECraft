@@ -7,7 +7,7 @@ use crate::geom::{p, P, R};
 use crate::model::{natural_cmp, Project};
 use crate::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
-use crate::parts::{Cutout, Part, PlacedCutout};
+use crate::parts::{Cutout, DrillingPattern, Part, PlacedCutout};
 pub use crate::model::panel::{FerruleCode, Termination, WireTermination};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{HashMap, HashSet};
@@ -105,6 +105,16 @@ pub fn part_holes(part: &Part) -> Option<(String, Vec<P>)> {
     (!pts.is_empty()).then(|| (thread.trim().to_string(), pts))
 }
 
+/// The further drilling pattern of its part an item is drilled with (`drilling_pattern`
+/// naming one of the part's [`DrillingPattern`]s); `None` for the part's own pattern,
+/// also when the part has no pattern of that name.
+pub fn chosen_pattern<'a>(it: &PanelItem, part: Option<&'a Part>) -> Option<&'a DrillingPattern> {
+    if it.drilling_pattern.is_empty() {
+        return None;
+    }
+    part?.mounting_data.patterns.iter().find(|dp| dp.name == it.drilling_pattern)
+}
+
 fn hole_with(item: u64, pos: P, thread: &str, fastening: Fastening) -> Hole {
     let size = crate::parts::mechanics::thread(thread).unwrap_or("").to_string();
     let diameter = fastening.hole_diameter(thread).or_else(|| drill_diameter(thread)).unwrap_or(4.2);
@@ -161,7 +171,13 @@ fn pattern_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
         }
         ItemKind::Device | ItemKind::Accessory | ItemKind::MountingPlate => {
             let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part));
-            match part.and_then(part_holes) {
+            // The chosen drilling pattern of the part (its holes, with the part's hole
+            // size if it names none), otherwise the part's own.
+            let chosen = chosen_pattern(it, part).map(|dp| {
+                let size = if dp.hole_thread.is_empty() { part.and_then(part_holes).map(|(size, _)| size).unwrap_or_default() } else { dp.hole_thread.clone() };
+                (size, dp.holes.iter().map(|[x, y]| p(*x, *y)).collect())
+            });
+            match chosen.or_else(|| part.and_then(part_holes)) {
                 Some((thread, pts)) => {
                     // Turned devices (width and height swapped) turn their pattern.
                     let pd = part.unwrap();
@@ -377,8 +393,8 @@ fn front_cutouts(part: &Part) -> Vec<PlacedCutout> {
 
 /// Openings of a face: cutout items, one per door device on the door, the cutouts of
 /// accessories and devices whose parts have one (`Cutout: 177 x 177`, fans, cable
-/// glands), and in the door those of the devices on the mounting plate behind it whose
-/// parts have a front cutout.
+/// glands) or those of the drilling pattern chosen for them, and in the door those of
+/// the devices on the mounting plate behind it whose parts have a front cutout.
 pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
     let mut v = Vec::new();
     // The sheet of a mounting plane: also what is cut into it from its other side.
@@ -394,7 +410,13 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
             continue;
         }
         let part = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
-        let cutouts = if it.kind == ItemKind::Device && face == Face::Door { door_cutouts(part, it) } else { part.map(|p| p.cutouts(false)).unwrap_or_default() };
+        // A chosen drilling pattern: its cutouts (in the door those it has, otherwise the
+        // door cutout of the device).
+        let cutouts = match chosen_pattern(it, part) {
+            Some(dp) if !dp.cutouts.is_empty() || face != Face::Door => dp.cutouts.clone(),
+            _ if it.kind == ItemKind::Device && face == Face::Door => door_cutouts(part, it),
+            _ => part.map(|p| p.cutouts(false)).unwrap_or_default(),
+        };
         v.extend(cutouts.iter().map(|c| place_cutout(it, part, c)));
     }
     if face == Face::Door {

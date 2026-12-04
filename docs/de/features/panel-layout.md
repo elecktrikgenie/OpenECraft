@@ -273,6 +273,18 @@ Artikeldaten (`Mounting holes: M5: 9,12; 69,72`) oder zwei Standardbohrungen;
 Bohrungsdurchmesser, Ausschnitte, gedrehte oder gerundete als ihre Kontur) oder CSV
 (mit der Drehung und dem Eckenradius jedes Ausschnitts).
 
+Ein Betriebsmittel, dessen Artikel weitere Bohrbilder hat (EPLAN-Artikel: Anschluss von
+hinten, um 90° gedreht), wird mit seinem eigenen Bohrbild gebohrt oder mit dem für es
+gewählten (*Bohrbild* in seinen Eigenschaften: *Eigenes (Position 1)* oder ein Bohrbild
+des Artikels nach seinem Namen; `set_panel_item drilling_pattern=...`, leer für das
+eigene): Die Bohrungen dieses Bohrbilds sind seine Befestigungsbohrungen, und seine
+Ausschnitte werden in die Fläche geschnitten, auf der es montiert ist (in der Tür lässt
+ein Bohrbild ohne Ausschnitte den Türausschnitt des Betriebsmittels), im Bohrbild, in den
+Bearbeitungsplänen und in den NC-Daten. Die Wahl wird mit dem Projekt gespeichert. Der
+Befehl lehnt einen Namen ab, den der Artikel nicht hat; hat der Artikel das gewählte
+Bohrbild nicht mehr (erneut importiert), wird sein eigenes gebohrt, und die Prüfung
+warnt.
+
 Eine Tragschiene wird immer geschraubt oder genietet (*Befestigung* in ihren
 Eigenschaften: Gewindebohrung, Durchgangsbohrung mit Mutter, Einnietmutter, Blindniet
 oder Schweißbolzen; `set_panel_item fastening=rivet`): ihre Befestigungspunkte liegen in

@@ -503,6 +503,7 @@ pub fn validate(prj: &Project, e: &Enclosure) -> Vec<Finding> {
         );
     }
     super::manufacturing::check(prj, e, &mut push);
+    super::manufacturing::unknown_patterns(prj, e, &mut push);
     // Pairs that need a mounting clearance from each other are reported once.
     let mut seen = BTreeSet::new();
     out.retain(|f| {

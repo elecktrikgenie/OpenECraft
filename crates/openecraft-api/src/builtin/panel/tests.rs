@@ -315,3 +315,37 @@ fn mounting_planes_are_added_changed_listed_and_removed() {
     run(&mut s, "add_room", json!({ "name": "+R1", "width": 4000, "depth": 3000 })).unwrap();
     assert!(run(&mut s, "add_mounting_plane", json!({ "enclosure": "+R1" })).is_err());
 }
+
+#[test]
+fn the_drilling_pattern_of_a_device_is_chosen_by_name_and_unknown_names_are_refused() {
+    let mut s = demo();
+    let (enclosure, id) = {
+        let prj = s.project_mut().unwrap();
+        let mut part = openecraft_core::parts::Part { number: "X.REAR".into(), width: 100.0, height: 150.0, ..Default::default() };
+        part.mounting_data.patterns = vec![openecraft_core::parts::DrillingPattern { name: "Rear connection".into(), hole_thread: "M6".into(), holes: vec![[20.0, 30.0]], ..Default::default() }];
+        prj.parts.push(part);
+        prj.parts.push(openecraft_core::parts::Part { number: "X.PLAIN".into(), width: 100.0, height: 150.0, ..Default::default() });
+        let e = &mut prj.layout.enclosures[0];
+        let it = e.items.iter_mut().find(|i| i.kind == panel::ItemKind::Device).unwrap();
+        it.part = "X.REAR".into();
+        (e.name.clone(), it.id)
+    };
+    let set = run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "drilling_pattern": "Rear connection" })).unwrap();
+    assert_eq!(set["drilling_pattern"], "Rear connection");
+    // Saved with the project.
+    let before = s.project().unwrap().to_json();
+    assert!(before.contains("\"drilling_pattern\""));
+    // A name the part does not have is refused and the item stays as it was; the
+    // message names the part's patterns.
+    let err = run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "drilling_pattern": "Turned", "x": 5 })).unwrap_err();
+    assert!(err.contains("Rear connection"), "{err}");
+    assert_eq!(s.project().unwrap().to_json(), before);
+    // Empty: the part's own pattern again.
+    let set = run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "drilling_pattern": "" })).unwrap();
+    assert_eq!(set["drilling_pattern"], "");
+    // Another part without the chosen pattern is drilled with its own.
+    run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "drilling_pattern": "Rear connection" })).unwrap();
+    let set = run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "part": "X.PLAIN" })).unwrap();
+    assert_eq!(set["drilling_pattern"], "");
+    assert!(run(&mut s, "set_panel_item", json!({ "enclosure": enclosure, "id": id, "drilling_pattern": "Rear connection" })).unwrap_err().contains("X.PLAIN"));
+}
