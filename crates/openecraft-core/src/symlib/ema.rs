@@ -687,13 +687,15 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
         v.descendants("O17", &mut functions);
         let tags: BTreeSet<_> = functions.iter().copied().filter_map(device_tag).collect();
         let libraries: BTreeMap<&str, &str> = v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect();
-        // A device with connection symbols becomes a window macro of its own.
+        // A device with connection symbols that map becomes a window macro of its own;
+        // with none that map it stays a symbol.
         let mut records = Vec::new();
         for name in ["O42", "O59", "O70", "O88"] {
             v.descendants(name, &mut records);
         }
         let native = records.iter().any(|el| {
-            el.attribute("A1261").and_then(|id| libraries.get(id)) == Some(&"SPECIAL") && el.attribute("A1262").is_some_and(connections::native)
+            el.attribute("A1261").and_then(|id| libraries.get(id)) == Some(&"SPECIAL")
+                && el.attribute("A1262").is_some_and(|n| connections::native(n) && connections::resolves(el, n, mappings))
         });
         let mut r = Reader {
             definitions: defs.into_iter().filter_map(|e| Some((e.attribute("A1")?, e))).collect(),

@@ -80,6 +80,21 @@ fn connection_symbols_without_their_definition_stay_unresolved() {
 }
 
 #[test]
+fn a_device_whose_connection_symbols_all_stay_unresolved_is_no_window() {
+    let others = ["A1=\"42/2\"", "A1=\"42/3\"", "<O70", "<O59", "<O88"];
+    let tee_only = MACRO.lines().filter(|l| !others.iter().any(|k| l.contains(k))).collect::<Vec<_>>().join("\n");
+    let v = &super::super::decode_with_library(&tee_only, &definitions()[..1]).unwrap()[0];
+    assert_eq!(v.unresolved.len(), 1);
+    assert!(v.devices.is_empty() && v.connections.is_empty());
+    assert_eq!(v.symbol.pins.len(), 2, "the device is the symbol itself");
+    assert!(crate::macros::eplan_window(v).is_none());
+    // With the definition of its T-node it is a window that draws its connections.
+    let v = &super::super::decode_with_library(&tee_only, &definitions()).unwrap()[0];
+    assert_eq!((v.devices.len(), v.connections.junctions.len()), (1, 1));
+    assert!(crate::macros::eplan_window(v).is_some_and(|m| m.autoconnect));
+}
+
+#[test]
 fn junction_kinds_follow_the_number_of_arms() {
     let at = Frame { origin: p(4., 4.), x: p(1., 0.), y: p(0., -1.) };
     let o = P::default();

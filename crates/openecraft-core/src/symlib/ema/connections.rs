@@ -39,9 +39,7 @@ impl super::Reader<'_> {
     /// Maps a connection record (SPECIAL `number`) to its native object; false when it
     /// cannot be: a connection symbol without a definition that gives its directions.
     pub(super) fn connection(&mut self, el: &Element, f: Frame, number: &str) -> bool {
-        let mappings = self.mappings;
-        let key = format!("user:eplan-lib:SPECIAL:{number}:{}", el.attribute("A1263").unwrap_or("0"));
-        let def = mappings.iter().find(|s| s.key == key);
+        let def = definition(el, number, self.mappings);
         let c = &mut self.result.connections;
         match number {
             "8" => {
@@ -59,6 +57,23 @@ impl super::Reader<'_> {
             },
         }
         true
+    }
+}
+
+/// The SPECIAL definition of a connection record (SPECIAL `number`).
+fn definition<'a>(el: &Element, number: &str, mappings: &'a [UserSymbol]) -> Option<&'a UserSymbol> {
+    let key = format!("user:eplan-lib:SPECIAL:{number}:{}", el.attribute("A1263").unwrap_or("0"));
+    mappings.iter().find(|s| s.key == key)
+}
+
+/// Whether [`super::Reader::connection`] maps a connection record (SPECIAL `number`)
+/// to its native object (checked unturned).
+pub(super) fn resolves(el: &Element, number: &str, mappings: &[UserSymbol]) -> bool {
+    let f = Frame { origin: P::default(), x: p(1., 0.), y: p(0., -1.) };
+    match number {
+        "8" | "45" => true,
+        "2" => structure_box(el, f).is_some(),
+        _ => definition(el, number, mappings).and_then(|d| junction(d, f)).is_some(),
     }
 }
 
