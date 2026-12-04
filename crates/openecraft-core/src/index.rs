@@ -56,6 +56,9 @@ pub struct DeviceEntry {
     pub auxs: Vec<Loc>,
     /// Terminals, PLC points (no main / aux relation).
     pub others: Vec<Loc>,
+    /// The PLC points among `others`: the main function of their card (a PLC box)
+    /// lists them and they refer to it.
+    pub plc_points: Vec<Loc>,
     /// Single-line / overview representations.
     pub overviews: Vec<Loc>,
     /// Device boxes extending the device or showing its connection points.
@@ -105,16 +108,24 @@ impl Index {
                     Func::Main { .. } if s.box_role != DeviceBoxRole::Device => idx.devices.entry(s.tag.clone()).or_default().boxes.push(loc),
                     Func::Main { .. } => idx.devices.entry(s.tag.clone()).or_default().mains.push(loc),
                     Func::Aux(_) | Func::Auxiliary => idx.devices.entry(s.tag.clone()).or_default().auxs.push(loc),
-                    Func::Terminal | Func::Plc | Func::Plug(_) | Func::Connection => idx.devices.entry(s.tag.clone()).or_default().others.push(loc),
+                    Func::Plc => {
+                        let dev = idx.devices.entry(s.tag.clone()).or_default();
+                        dev.others.push(loc);
+                        dev.plc_points.push(loc);
+                    }
+                    Func::Terminal | Func::Plug(_) | Func::Connection => idx.devices.entry(s.tag.clone()).or_default().others.push(loc),
                     Func::Overview => idx.devices.entry(s.tag.clone()).or_default().overviews.push(loc),
                 }
             }
         }
-        // Sort aux functions by page and position for a stable contact image.
+        // Sort aux functions and PLC points by page and position for a stable contact
+        // image and list of references.
         for dev in idx.devices.values_mut() {
-            dev.auxs.sort_by(|a, b| {
-                a.page.cmp(&b.page).then(a.pos.x.total_cmp(&b.pos.x)).then(a.pos.y.total_cmp(&b.pos.y))
-            });
+            for locs in [&mut dev.auxs, &mut dev.plc_points] {
+                locs.sort_by(|a, b| {
+                    a.page.cmp(&b.page).then(a.pos.x.total_cmp(&b.pos.x)).then(a.pos.y.total_cmp(&b.pos.y))
+                });
+            }
         }
         idx
     }

@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Cross references of PLC cards** (#424): PLC inputs and outputs refer to the main
+  function of their card (a PLC box or black box with the same tag, such as an own
+  symbol of the whole card) and that main function lists them in its tag block, as a
+  main function lists its contacts; the references are links to their pages and are
+  also in `list_cross_references`. Points of a card without such a symbol refer to
+  nothing, as before.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot

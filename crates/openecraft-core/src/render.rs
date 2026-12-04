@@ -1311,7 +1311,7 @@ fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
             Some([]) | None => refs.push(("?".into(), None)),
             Some(mains) => refs.extend(mains.iter().map(|m| (m.reference_from(prj, page_i), Some(m.page)))),
         },
-        Func::Overview => {
+        Func::Overview | Func::Plc => {
             if let Some(dev) = dev {
                 refs.extend(dev.mains.iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
             }
@@ -1323,7 +1323,7 @@ fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
         }
         Func::Main { mirror: false } => {
             if let Some(dev) = dev {
-                refs.extend(dev.auxs.iter().chain(dev.boxes.iter().filter(|b| b.page != page_i)).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
+                refs.extend(dev.auxs.iter().chain(&dev.plc_points).chain(dev.boxes.iter().filter(|b| b.page != page_i)).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
             }
         }
         _ => {}
