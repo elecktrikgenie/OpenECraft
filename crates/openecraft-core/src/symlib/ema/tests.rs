@@ -476,7 +476,8 @@ fn single_line_placements_stack_their_poles_on_the_drawn_points() {
 
 #[test]
 fn designations_that_are_no_multiple_of_the_points_or_stacked_in_a_multi_line_drawing_stay_unresolved() {
-    for text in [SINGLE_LINE.replace("1;2;3;4;5;6", "1;2;3"), SINGLE_LINE.replace("MacroFuncType=\"2\"", "MacroFuncType=\"1\"")] {
+    let drawing = |kind: &str| SINGLE_LINE.replace("MacroFuncType=\"2\"", &format!("MacroFuncType=\"{kind}\""));
+    for text in [SINGLE_LINE.replace("1;2;3;4;5;6", "1;2;3"), drawing("1"), drawing("4"), drawing("6")] {
         let v = decode_with_library(&text, &[two_point_mapping()]).unwrap();
         assert!(v[0].symbol.pins.is_empty());
         assert_eq!(v[0].unresolved[0].reason, "supplied mapping has a different pin count");

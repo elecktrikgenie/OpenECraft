@@ -420,11 +420,12 @@ impl Reader<'_> {
             return;
         }
         // A single-line placement names every pole on the drawn points: designation i
-        // goes to point i % k (1 top, 2 bottom, 3 top, ...). Stacked in a multi-line
-        // drawing they would short the poles.
+        // goes to point i % k (1 top, 2 bottom, 3 top, ...). Stacked in any other
+        // drawing (multi-line, contact image, ...) they would short the poles or hide a
+        // wrong mapping.
         let k = symbol.pins.len();
         let poles = labels.len() / k.max(1);
-        if k > 0 && (labels.len() != k * poles || (poles > 1 && self.result.function_type == 1)) {
+        if k > 0 && (labels.len() != k * poles || (poles > 1 && self.result.function_type != 2)) {
             self.result.warnings.insert(format!("pin count {}", symbol.key));
             self.unresolved(el, f, "supplied mapping has a different pin count");
             return;

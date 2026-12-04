@@ -169,6 +169,9 @@ fn pins_on_one_point_are_written_as_one_designation() {
     let q = kit.sym("user:poles", 100.0, 100.0, "-Q1", "");
     let l = places(&kit, q);
     assert_eq!(l.iter().map(|l| (l.pin, l.text.as_str())).collect::<Vec<_>>(), [(0, "1/3/5"), (1, "2/4/6")]);
+    // A pin further down a stack is placed with the first of it.
+    let def = kit.prj.symbol("user:poles").unwrap();
+    assert_eq!([2, 3, 5].map(|i| stack_head(&def, kit.prj.pages[0].symbols.iter().find(|s| s.id == q).unwrap(), i)), [0, 1, 1]);
     sym(&mut kit, q).pins[0].clear();
     assert_eq!(places(&kit, q).iter().map(|l| (l.pin, l.text.as_str())).collect::<Vec<_>>(), [(1, "2/4/6"), (2, "3/5")]);
 }

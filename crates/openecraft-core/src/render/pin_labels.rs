@@ -170,8 +170,16 @@ impl Obstacles {
     }
 }
 
+/// The pin whose designation place shows pin `i`: the first pin with a designation on
+/// its point (the poles of a single-line symbol share one place), else `i`.
+pub fn stack_head(def: &SymbolDef, s: &SymbolInst, i: usize) -> usize {
+    let Some(at) = def.pins.get(i).map(|q| q.pos.key()) else { return i };
+    (0..def.pins.len().min(s.pins.len())).find(|&j| !s.pins[j].is_empty() && def.pins[j].pos.key() == at).unwrap_or(i)
+}
+
 /// Where the connection point designations of a placed symbol are drawn: one entry
-/// per pin with a designation, in pin order.
+/// per pin with a designation, in pin order; pins on one point share the entry of the
+/// first ([`stack_head`]).
 pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<PinLabelPlace> {
     let mut out: Vec<PinLabelPlace> = Vec::new();
     if !def.show_pin_labels || s.pins.iter().take(def.pins.len()).all(|l| l.is_empty()) {
