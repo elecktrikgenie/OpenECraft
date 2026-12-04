@@ -166,3 +166,29 @@ fn a_reference_beside_or_above_the_catalog_is_not_followed() {
     assert!(edz.files.is_empty(), "{:?}", edz.files.iter().map(|f| &f.name).collect::<Vec<_>>());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn a_macro_shared_by_several_numbers_is_read_once_across_loads() {
+    let root = std::env::temp_dir().join(format!("openecraft-edz-shared-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let ema = r#"<EplanPxfRoot Name="Family" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/><O4><O26>
+        <O17 A1261="0" A1262="13" A1263="0" A1381="300" A1382="1" A1383="4" A185="1" A186="U1+"><S61x183 A1061="1"/><P11 P20405="INT" P20407="Value"/></O17></O26></O4></MacroVariant></EplanPxfRoot>"#;
+    std::fs::write(root.join("Family.ema"), ema).unwrap();
+    let path = root.join("Family_Article_Data.xml");
+    std::fs::write(
+        &path,
+        r#"<partsmanagement><part P_ARTICLE_PARTNR="F.1" P_ARTICLE_GROUPSYMBOLMACRO="$(MD_MACROS)\Family.ema"/><part P_ARTICLE_PARTNR="F.2" P_ARTICLE_GROUPSYMBOLMACRO="$(MD_MACROS)\Family.ema"/></partsmanagement>"#,
+    )
+    .unwrap();
+    let path = std::path::absolute(path).unwrap();
+    let article = Article::new(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let first = article.load(&[0], &[]).unwrap();
+    // The second number gets the macro decoded for the first, not read again.
+    std::fs::remove_file(root.join("Family.ema")).unwrap();
+    let second = article.load(&[1], &[]).unwrap();
+    assert!(!second.parts[0].eplan_variants.is_empty());
+    assert_eq!(second.parts[0].eplan_variants, first.parts[0].eplan_variants);
+    assert_eq!(second.files[0].data, first.files[0].data);
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -212,7 +212,18 @@ pub struct Article {
     catalog: Folder,
     pictures: Vec<(String, String)>,
     models: Vec<(String, String)>,
+    /// Macros read and decoded by [`Article::load`], the last used at the end: the parts
+    /// of a family that share one macro, loaded one number at a time, decode it once.
+    macros: std::cell::RefCell<Vec<Macro>>,
 }
+
+/// A macro file, its bytes and its decoded variants.
+type Macro = (PathBuf, Vec<u8>, Vec<openecraft_parts::Shared<serde_json::Value>>);
+/// Most macros [`Article::load`] keeps decoded between calls.
+const CACHED_MACROS: usize = 8;
+/// Most bytes of the macro files [`Article::load`] keeps between calls (the last one
+/// is always kept).
+const CACHED_BYTES: usize = 16 * 1024 * 1024;
 
 impl Article {
     /// The parts of a parts XML file (`path`, `data`). Loose catalogs resolve companion
@@ -261,13 +272,17 @@ impl Article {
                 }
             }
         }
-        let article = Article { path: path.to_path_buf(), parts, catalog, pictures, models };
+        let article = Article { path: path.to_path_buf(), parts, catalog, pictures, models, macros: Default::default() };
         // The macros and models are read later: one too large to read fails now.
         let macros = article.parts.iter().map(|p| p.eplan_macro.as_str()).filter(|m| !m.is_empty());
         let models = article.models.iter().filter(|(n, _)| article.parts.iter().any(|p| &p.number == n)).map(|(_, r)| r.as_str());
+        // Each file once: the parts of a family share their macro.
+        let mut checked = std::collections::HashSet::new();
         for reference in macros.chain(models) {
             if let Ok(file) = article.catalog.resolve(reference, path) {
-                readable(file)?;
+                if checked.insert(file) {
+                    readable(file)?;
+                }
             }
         }
         Ok(article)
@@ -275,6 +290,7 @@ impl Article {
 
     /// The parts `indices` of [`Article::parts`] (in this order, all parts of a number
     /// at once) with their pictures, 3D models and decoded macros, and their files.
+    /// `mappings` are the same in every call: the decoded macros are kept between calls.
     pub fn load(&self, indices: &[usize], mappings: &[openecraft_core::symlib::UserSymbol]) -> Result<Edz, String> {
         let (path, catalog) = (self.path.as_path(), &self.catalog);
         let mut parts: Vec<Part> = indices.iter().map(|&i| self.parts[i].clone()).collect();
@@ -298,7 +314,7 @@ impl Article {
                 Err(error) => part.eplan_variants.push(serde_json::json!({"source": reference, "error": error}).into()),
             }
         }
-        let mut cache = std::collections::BTreeMap::new();
+        let mut cache = self.macros.borrow_mut();
         for part in parts.iter_mut().filter(|p| !p.eplan_macro.is_empty()) {
             let source = match catalog.resolve(&part.eplan_macro, path) {
                 Ok(source) => source,
@@ -307,15 +323,24 @@ impl Article {
                     continue;
                 }
             };
-            if !cache.contains_key(source) {
-                let data = bytes(source)?;
-                let converted = match ema::decode_source(&text(&data), Some(&part.eplan_macro), mappings) {
-                    Ok(v) => v.iter().map(|v| openecraft_parts::Shared::new(serde_json::json!(v))).collect(),
-                    Err(e) => vec![serde_json::json!({"source":source,"error":e}).into()],
-                };
-                cache.insert(source, (data, converted));
+            match cache.iter().position(|m| m.0 == source) {
+                Some(i) => {
+                    let used = cache.remove(i);
+                    cache.push(used);
+                }
+                None => {
+                    let data = bytes(source)?;
+                    let converted = match ema::decode_source(&text(&data), Some(&part.eplan_macro), mappings) {
+                        Ok(v) => v.iter().map(|v| openecraft_parts::Shared::new(serde_json::json!(v))).collect(),
+                        Err(e) => vec![serde_json::json!({"source":source,"error":e}).into()],
+                    };
+                    cache.push((source.to_path_buf(), data, converted));
+                    while cache.len() > 1 && (cache.len() > CACHED_MACROS || cache.iter().map(|m| m.1.len()).sum::<usize>() > CACHED_BYTES) {
+                        cache.remove(0);
+                    }
+                }
             }
-            let (data, variants) = &cache[source];
+            let (_, data, variants) = cache.last().expect("the macro just used");
             part.eplan_variants.clone_from(variants);
             part.mounting_data.rail = part.effective_rail_mount();
             files.push(EdzFile {
