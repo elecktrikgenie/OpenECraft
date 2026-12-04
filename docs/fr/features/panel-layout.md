@@ -170,17 +170,22 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   du début de la barre sur une face (`x`, `y` et `z`, la distance à la face ; par
   défaut la barre est posée dessus) ou à un point de connexion d'un appareil
   (`to=-Q1:2`, sur la face de l'appareil), la direction de son premier segment
-  (`along`, par défaut `x`) et de sa largeur (`across`, par défaut `-y` : vers le haut ;
-  un pliage vers le haut tourne alors la barre vers l'observateur) et, pour un nombre de
-  plusieurs barres égales, le décalage de l'une à la suivante (`pitch`). Le plan
+  (`along`, par défaut `x`) et de sa largeur (`across`, par défaut celle pour laquelle
+  un pliage vers le haut tourne la barre vers l'intérieur de l'armoire : vers le haut
+  pour une barre le long de x sur la plaque de montage) et, pour un nombre de plusieurs
+  barres égales, le décalage de l'une à la suivante (`pitch`). Ce à quoi ses extrémités
+  sont raccordées, le repère d'un appareil ou le nom d'une autre barre, est indiqué avec
+  `start_joint` et `end_joint` (`to` raccorde le début à son appareil). Le plan
   d'implantation dessine les barres placées sur sa face, la vue 3D et les exports 3D
   (glTF, STEP, IFC, …) les montrent pliées comme elles sont fabriquées, et les contrôles
   les prennent comme éléments de la classe de collision *Système de barres* :
   collisions avec les éléments et les autres barres, distances des règles de classes,
-  distances de ventilation et espace de service des appareils. Les jonctions aux
-  extrémités d'une barre (deux fois la distance de ses trous d'extrémité) la raccordent
-  et ne sont pas contrôlées ; les barres égales d'un nombre ne sont pas contrôlées
-  entre elles.
+  distances de ventilation et espace de service des appareils. Une extrémité raccordée
+  n'est pas contrôlée par rapport à ce à quoi elle est raccordée sur la longueur de sa
+  jonction (jusqu'au bord éloigné de ses trous d'extrémité et des trous de son segment
+  à moins de trois largeurs de l'extrémité, au moins la largeur de la barre), ni la
+  barre par rapport aux distances d'un appareil auquel elle est raccordée ; les barres
+  égales d'un nombre ne sont pas contrôlées entre elles.
 - Pages d'implantation (vue de modèle 2D à l'échelle avec cotes) pour l'impression /
   SVG ; les goulottes, rails de montage et jeux de barres portent une étiquette avec
   leur section et leur longueur de coupe (*60 × 100 mm, L = 940 mm*) sur le plus long
@@ -204,8 +209,8 @@ dégagement de porte, monté sur une découpe, à l'intérieur du dégagement do
 appareil a besoin au-dessus et au-dessous d'après ses données d'article
 (`Clearance: 25 mm`) ; lorsqu'un appareil a un modèle 3D, ce sont les **modèles** dont
 on vérifie la pénétration, et pas seulement leurs boîtes englobantes. Les barres de
-cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, sans
-leurs jonctions.
+cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, une
+extrémité raccordée pas par rapport à ce à quoi elle est raccordée.
 
 ## Porte de l'armoire
 

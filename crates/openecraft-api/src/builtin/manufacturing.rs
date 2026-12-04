@@ -111,10 +111,12 @@ impl Plugin for PanelManufacturing {
                     optional("x", Kind::Num, tr_const!("x of the start (the middle of the bar's end) on the face, mm")),
                     optional("y", Kind::Num, tr_const!("y of the start on the face, mm")),
                     optional("z", Kind::Num, tr_const!("Distance of the start from the face, mm (default: half the thickness, lying on the face)")),
-                    optional("to", Kind::Str, tr_const!("Start at a connection point of a device instead, on the device's face: tag:point, e.g. -Q1:2")),
+                    optional("to", Kind::Str, tr_const!("Start at a connection point of a device instead, on the device's face, joined to the device: tag:point, e.g. -Q1:2")),
                     optional("along", Kind::Str, tr_const!("Direction of the first segment on the face: x, -x, y, -y, z (into the enclosure), -z or three numbers (default x)")),
-                    optional("across", Kind::Str, tr_const!("Direction across the width, towards the edge that positive holes and edgewise bends turn to (default -y: upwards)")),
+                    optional("across", Kind::Str, tr_const!("Direction across the width, towards the edge that positive holes and edgewise bends turn to (default: the one for which a bend up turns the bar into the enclosure, -y for a bar along x on the plate)")),
                     optional("pitch", Kind::Str, tr_const!("Offset of each further bar of the count on the face: three numbers, mm")),
+                    optional("start_joint", Kind::Str, tr_const!("What the start of the bar is joined to: a device tag or another copper bar's name; its joint is not checked against it (default: the device of to)")),
+                    optional("end_joint", Kind::Str, tr_const!("What the end of the bar is joined to: a device tag or another copper bar's name")),
                     optional("clear", Kind::Bool, tr_const!("Removes the place: the bar is only made")),
                 ],
                 place_bar,
@@ -493,16 +495,13 @@ fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let bar = &prj.layout.manufacturing.bars[bi];
     let e = &prj.layout.enclosures[mf::enclosure_index(prj, &bar.enclosure).ok_or_else(|| tr_fmt!("No enclosure named {}", bar.enclosure))?];
     let along = direction(a.str("along").unwrap_or("x"), false)?;
-    let across = direction(a.str("across").unwrap_or("-y"), false)?;
-    let unit = |v: [f32; 3]| (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-    if (along[0] * across[0] + along[1] * across[1] + along[2] * across[2]).abs() > 0.01 * unit(along) * unit(across) {
-        return Err(tr("Along and across must be at right angles").to_string());
-    }
     let pitch = a.str("pitch").map(|s| direction(s, true)).transpose()?.unwrap_or([0.0; 3]);
+    let mut start_joint = String::new();
     let (face, at) = match a.str("to") {
-        // Snapped to a connection point of a device: on the device's face.
+        // Snapped to a connection point of a device: on the device's face, joined to it.
         Some(to) => {
             let (tag, pin) = to.rsplit_once(':').ok_or_else(|| tr_fmt!("No connection point {}", to))?;
+            start_joint = tag.trim().to_string();
             e.items
                 .iter()
                 .filter(|i| i.kind == panel::ItemKind::Device && i.tag == tag.trim())
@@ -519,8 +518,18 @@ fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
             (face, [x, y, z])
         }
     };
+    let across = match a.str("across") {
+        Some(s) => direction(s, false)?,
+        None => panel::copper::default_across(e, face, along),
+    };
+    let unit = |v: [f32; 3]| (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+    if (along[0] * across[0] + along[1] * across[1] + along[2] * across[2]).abs() > 0.01 * unit(along) * unit(across) {
+        return Err(tr("Along and across must be at right angles").to_string());
+    }
+    let joint = |k: &str, or: String| a.str(k).map_or(or, |s| s.trim().to_string());
+    let (start_joint, end_joint) = (joint("start_joint", start_joint), joint("end_joint", String::new()));
     let bar = &mut prj.layout.manufacturing.bars[bi];
-    bar.place = Some(BarPlace { face, at, along, across, pitch });
+    bar.place = Some(BarPlace { face, at, along, across, pitch, start_joint, end_joint });
     Ok(bar_json(prj, &prj.layout.manufacturing.bars[bi]))
 }
 
@@ -528,7 +537,7 @@ fn bar_json(prj: &Project, b: &CopperBar) -> Value {
     let f = b.flat(&prj.layout.manufacturing.bar_rules);
     let place = b.place.as_ref().map(|pl| {
         let face = mf::enclosure_index(prj, &b.enclosure).map_or_else(|| pl.face.key().to_string(), |i| prj.layout.enclosures[i].face_key(pl.face));
-        json!({ "face": face, "at": pl.at, "along": pl.along, "across": pl.across, "pitch": pl.pitch })
+        json!({ "face": face, "at": pl.at, "along": pl.along, "across": pl.across, "pitch": pl.pitch, "start_joint": pl.start_joint, "end_joint": pl.end_joint })
     });
     json!({
         "id": b.id,

@@ -144,7 +144,7 @@ impl CopperBar {
             .map(|h| FlatHole { at: start_of(h.segment) + h.at, across: h.across, diameter: h.diameter, slot: h.slot })
             .collect();
         if self.end_holes > 0.0 {
-            let d = (rules.end_distance.clamp(0.5, 2.0) * self.width).min(length / 2.0);
+            let d = crate::panel::copper::end_hole_distance(self, rules).min(length / 2.0);
             holes.push(FlatHole { at: d, diameter: self.end_holes, ..Default::default() });
             holes.push(FlatHole { at: length - d, diameter: self.end_holes, ..Default::default() });
         }

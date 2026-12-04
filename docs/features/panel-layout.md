@@ -146,15 +146,20 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   are placed in their enclosure with `place_copper_bar`: the middle of the bar's start on
   a face (`x`, `y` and `z`, the distance from the face; by default the bar lies on it)
   or at a connection point of a device (`to=-Q1:2`, on the device's face), the
-  direction of its first segment (`along`, default `x`) and of its width (`across`,
-  default `-y`: upwards; a bend up then turns the bar towards the viewer), and for a
-  count of several equal bars the offset from one to the next (`pitch`). The mounting
-  layout draws the bars placed on its face, the 3D view and the 3D exports (glTF, STEP,
-  IFC, …) show them bent as they are made, and the checks take them as items of the
-  collision class *Busbar system*: collisions with the items and the other bars, the
-  distances of the class rules, the ventilation clearances and the service space of the
-  devices. The joints at the ends of a bar (twice the distance of its end holes) connect
-  it and are not checked; the equal bars of a count are not checked against each other.
+  direction of its first segment (`along`, default `x`) and of its width (`across`, by
+  default the one for which a bend up turns the bar into the enclosure: upwards for a
+  bar along x on the plate), and for a count of several equal bars the offset from one
+  to the next (`pitch`). What its ends are joined to, a device tag or another bar's
+  name, is given with `start_joint` and `end_joint` (`to` joins the start to its
+  device). The mounting layout draws the bars placed on its face, the 3D view and the 3D
+  exports (glTF, STEP, IFC, …) show them bent as they are made, and the checks take them
+  as items of the collision class *Busbar system*: collisions with the items and the
+  other bars, the distances of the class rules, the ventilation clearances and the
+  service space of the devices. A joined end is not checked against what it is joined
+  to over its joint (to the far edge of its end holes and of the holes of its segment
+  within three widths of the end, at least the bar's width), nor is the bar checked
+  against the clearances of a device it is joined to; the equal bars of a count are not
+  checked against each other.
 - Mounting layout pages (scaled 2D model view with dimensions) for printing / SVG;
   cable ducts, mounting rails and busbar systems carry a label with their
   cross-section and cut length (*60 × 100 mm, L = 940 mm*) on the longest stretch no
@@ -175,7 +180,7 @@ Overlaps, outside the plate, too deep for the enclosure including a door clearan
 mounted over a cutout, inside the clearance a device needs above and below from its part
 data (`Clearance: 25 mm`); where a device has a 3D model, the **models** are checked for
 penetration, not just their boxes. Placed copper bars are checked against the items
-and each other as well, without their joints.
+and each other as well, a joined end not against what it is joined to.
 
 ## Enclosure door
 

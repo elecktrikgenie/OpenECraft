@@ -1,4 +1,5 @@
 use super::*;
+use crate::model::manufacturing::BarHole;
 use crate::model::panel::ClassRule;
 use crate::panel::{validate, Finding};
 
@@ -87,8 +88,13 @@ fn findings(prj: &Project, kind: CheckKind) -> Vec<Finding> {
 fn placed_bars_are_checked_against_the_items_and_each_other() {
     let mut prj = Project::default();
     let mut e = enclosure();
-    // Crossed by L1, at the joint of L1's end, below L1 needing air above it.
-    e.items = vec![device(9001, "-Q1", 300.0, 150.0, 60.0, 100.0), device(9002, "-Q2", 480.0, 170.0, 60.0, 60.0), PanelItem { part: "X.AIR".into(), ..device(9003, "-T1", 380.0, 230.0, 40.0, 40.0) }];
+    // Crossed by L1; at L1's end (above and below its middle); under L1, needing air above.
+    e.items = vec![
+        device(9001, "-Q1", 300.0, 150.0, 60.0, 100.0),
+        device(9002, "-Q2", 485.0, 170.0, 60.0, 30.0),
+        PanelItem { part: "X.AIR".into(), ..device(9003, "-T1", 380.0, 230.0, 40.0, 40.0) },
+        device(9004, "-Q3", 485.0, 200.0, 60.0, 30.0),
+    ];
     prj.parts.push(crate::parts::Part { number: "X.AIR".into(), tech_data: "Clearance: 50".into(), ..Default::default() });
     prj.layout.enclosures.push(e);
     let at = |x: f32, y: f32, along: [f32; 3]| Some(BarPlace { at: [x, y, 2.5], along, across: if along[0] != 0.0 { [0.0, -1.0, 0.0] } else { [1.0, 0.0, 0.0] }, ..Default::default() });
@@ -100,14 +106,60 @@ fn placed_bars_are_checked_against_the_items_and_each_other() {
     // L4 has no segments (a file may hold one).
     let l4 = CopperBar { place: at(300.0, 600.0, [1.0, 0.0, 0.0]), ..bar(7004, "L4", Vec::new(), Vec::new()) };
     prj.layout.manufacturing.bars = vec![l1, l2, bar(7003, "L3", vec![300.0], Vec::new()), l4];
-    let hits: Vec<(Vec<u64>, String)> = findings(&prj, CheckKind::Collision).into_iter().map(|f| (f.items, f.message)).collect();
-    assert_eq!(hits, [(vec![7001, 9001], "+B1: copper bar L1 collides with -Q1".to_string()), (vec![7001, 7002], "+B1: copper bar L1 collides with copper bar L2".to_string())]);
+    let hits = |prj: &Project| -> Vec<Vec<u64>> { findings(prj, CheckKind::Collision).into_iter().map(|f| f.items).collect() };
+    assert_eq!(hits(&prj), [vec![7001, 9001], vec![7001, 9002], vec![7001, 9004], vec![7001, 7002]]);
+    let collision = findings(&prj, CheckKind::Collision).into_iter().map(|f| f.message).collect::<Vec<_>>();
+    assert_eq!((collision[0].as_str(), collision[3].as_str()), ("+B1: copper bar L1 collides with -Q1", "+B1: copper bar L1 collides with copper bar L2"));
     let air: Vec<Vec<u64>> = findings(&prj, CheckKind::Ventilation).into_iter().map(|f| f.items).collect();
     assert_eq!(air, [vec![9003, 7001]]);
+    // L1 joined to -T1 at its start and to -Q2 at its end: its joint at -Q2 is not
+    // checked against -Q2 (but against -Q3), and it may run through the clearance of -T1.
+    // L2 joined to L1 on top of it.
+    {
+        let pl = prj.layout.manufacturing.bars[0].place.as_mut().unwrap();
+        (pl.start_joint, pl.end_joint) = ("-T1".into(), "-Q2".into());
+        prj.layout.manufacturing.bars[1].place = Some(BarPlace { start_joint: "L1".into(), ..at(200.0, 205.0, [0.0, 1.0, 0.0]).unwrap() });
+    }
+    assert_eq!(hits(&prj), [vec![7001, 9001], vec![7001, 9004]]);
+    assert!(findings(&prj, CheckKind::Ventilation).is_empty());
     // A class rule that lets bars and devices overlap; distances between the bars.
-    prj.layout.manufacturing.bars[1].place = at(200.0, 220.0, [0.0, 1.0, 0.0]);
+    prj.layout.manufacturing.bars[1].place = at(200.0, 260.0, [0.0, 1.0, 0.0]);
     prj.layout.checks.classes = vec![ClassRule { a: CLASS.into(), b: "control".into(), ignore: true, distance: 0.0 }, ClassRule::distance(CLASS, CLASS, 100.0)];
     assert!(findings(&prj, CheckKind::Collision).is_empty());
     let apart: Vec<String> = findings(&prj, CheckKind::ClassDistance).into_iter().map(|f| f.message).collect();
     assert_eq!(apart, ["+B1: L1 (Busbar system) and L2 (Busbar system) are 50 mm apart, at least 100 mm required"]);
+}
+
+#[test]
+fn joints_reach_over_the_end_holes_and_on_into_a_bend() {
+    let rules = BarRules::default();
+    let mut b = bar(1, "L1", vec![100.0, 100.0], up90());
+    assert_eq!([0, 1].map(|k| joint_length(&b, &rules, k)), [20.0, 20.0], "the bar's width without holes");
+    b.end_holes = 9.0;
+    assert_eq!(joint_length(&b, &rules, 0), 24.5);
+    // A second hole of the joint at the start; one of the end segment too far from its end.
+    b.holes = vec![BarHole { segment: 0, at: 40.0, diameter: 9.0, ..Default::default() }, BarHole { segment: 1, at: 20.0, diameter: 9.0, ..Default::default() }];
+    assert_eq!([0, 1].map(|k| joint_length(&b, &rules, k)), [44.5, 24.5]);
+    // A joint longer than the first stretch (90 mm) reaches into the bend.
+    let c = chain(&sections(&b, &rules));
+    let length = |c: &[Section]| c.windows(2).map(|w| dot(sub(w[1].at, w[0].at), sub(w[1].at, w[0].at)).sqrt()).sum::<f32>();
+    let rest = trim(&c, [95.0, 0.0]);
+    assert!((length(&c) - length(&rest) - 95.0).abs() < 1e-3, "{} {}", length(&c), length(&rest));
+    assert!(rest[0].at[0] > 90.0 && rest[0].at[2] > 0.0, "{:?}", rest[0].at);
+    assert!(close(rest.last().unwrap().at, c.last().unwrap().at));
+    assert!(trim(&c, [150.0, 100.0]).is_empty());
+}
+
+#[test]
+fn on_the_door_a_bend_up_turns_into_the_enclosure() {
+    let (e, rules) = (enclosure(), BarRules::default());
+    assert_eq!(default_across(&e, Face::Plate, [1.0, 0.0, 0.0]), [0.0, -1.0, 0.0]);
+    assert_eq!(default_across(&e, Face::Plate, [0.0, 1.0, 0.0]), [1.0, 0.0, 0.0]);
+    let across = default_across(&e, Face::Door, [1.0, 0.0, 0.0]);
+    assert_eq!(across, [0.0, 1.0, 0.0]);
+    let mut l = bar(1, "L1", vec![100.0, 100.0], up90());
+    l.place = Some(BarPlace { face: Face::Door, at: [100.0, 200.0, 2.5], across, ..Default::default() });
+    let start = face_point(&e, Face::Door, [100.0, 200.0, 2.5]);
+    let end = placed(&e, &l, &rules)[0].last().unwrap().last().unwrap().at;
+    assert!(close(end, add(start, [97.5, 0.0, -97.5])), "{start:?} {end:?}");
 }
