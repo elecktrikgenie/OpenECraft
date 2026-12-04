@@ -48,6 +48,10 @@ fn the_libraries_are_the_blocks_in_the_order_of_the_table() {
     assert_eq!(switch.pins.iter().map(|pin| pin.pos).collect::<Vec<_>>(), [p(0., -2.), p(0., 0.)]);
     assert!(switch.pin_directions.is_empty());
     assert!(matches!(&switch.prims[0], Prim::Poly { closed: false, pts, .. } if pts.len() == 3));
+    // A record after the last library belongs to none.
+    let outside = EXPORT.replace("</EplanPxfRoot>", "<O20 A1=\"20/9\" A241=\"OUT\" A242=\"7\"><O45 A1=\"45/9\"/></O20>\n</EplanPxfRoot>");
+    assert_eq!(read(&outside, &[]).unwrap().0.len(), 3);
+    assert_eq!(read(&outside, &wanted("SWITCHES/7").unwrap()).unwrap().1, ["SWITCHES/7"]);
 }
 
 #[test]

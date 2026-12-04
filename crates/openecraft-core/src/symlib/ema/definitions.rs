@@ -62,13 +62,23 @@ pub fn read(text: &str, wanted: &[Wanted]) -> Result<(Vec<UserSymbol>, Vec<Strin
             Some(xml::parse(&format!("{}/>", text[i..end].trim_end_matches('/'))).ok()?.attribute("Name")?.to_string())
         })
         .collect();
-    let sections: Vec<usize> = text[first..].match_indices("<O46 ").map(|(i, _)| first + i).collect();
+    // Each library from its `<O46 ` to its `</O46>` (an empty one to the end of its tag).
+    let sections: Vec<(usize, usize)> = text[first..]
+        .match_indices("<O46 ")
+        .map(|(i, _)| {
+            let start = first + i;
+            let head = text[start..].find('>').map_or(text.len(), |h| start + h + 1);
+            let end = if text[..head].ends_with("/>") { head } else { text[head..].find("</O46>").map_or(text.len(), |e| head + e) };
+            (start, end)
+        })
+        .collect();
     let (mut out, mut found) = (Vec::new(), BTreeSet::new());
     let mut at = first;
     while let Some(start) = text[at..].find("<O20 ").map(|i| at + i) {
         let head = start + text[start..].find('>').ok_or("Unterminated symbol record")?;
         at = head + 1;
-        let Some(library) = sections.partition_point(|&s| s < start).checked_sub(1).and_then(|n| libraries.get(n)) else { continue };
+        let library = sections.partition_point(|s| s.0 < start).checked_sub(1).filter(|&n| start < sections[n].1);
+        let Some(library) = library.and_then(|n| libraries.get(n)) else { continue };
         if text[..head].ends_with('/') {
             continue;
         }
