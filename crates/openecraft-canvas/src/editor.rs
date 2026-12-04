@@ -672,8 +672,11 @@ pub struct Editor {
     pub keys_active: bool,
     /// The items copied or cut last (Home › Paste).
     pub clip: Option<Clip>,
-    /// Page (id) the clip was copied from or last pasted on.
-    pub clip_page: Option<u64>,
+    /// The text of that clip as put on the clipboard.
+    pub clip_text: String,
+    /// Pages (ids) the clip lies on: the page it was copied from and those it was
+    /// pasted on.
+    pub clip_pages: BTreeSet<u64>,
 }
 
 impl Default for Editor {
@@ -737,7 +740,8 @@ impl Default for Editor {
             place_once: None,
             keys_active: true,
             clip: None,
-            clip_page: None,
+            clip_text: String::new(),
+            clip_pages: BTreeSet::new(),
         }
     }
 }
@@ -929,13 +933,25 @@ impl Editor {
         self.hover.map(|q| q.snap(self.grid)).or(self.last_point).unwrap_or(self.frame.area().min + p(20.0, 20.0))
     }
 
-    /// Where Paste puts `clip` on the page `page_id`: copied on another page (or in
-    /// another program), at its own coordinates when they lie in the drawing area;
-    /// on its own page, or where it does not fit, at the paste point.
-    pub fn paste_at(&self, clip: &Clip, page_id: u64) -> P {
+    /// Notes `clip`, put on the clipboard as `text`, as copied from the page `page_id`.
+    pub fn copied(&mut self, clip: Clip, text: String, page_id: u64) {
+        (self.clip, self.clip_text, self.clip_pages) = (Some(clip), text, BTreeSet::from([page_id]));
+    }
+
+    /// True when `text` is the clip copied last (line ends and surrounding space aside).
+    fn is_copied(&self, text: &str) -> bool {
+        let plain = |t: &str| t.trim().replace("\r\n", "\n");
+        !self.clip_text.is_empty() && plain(&self.clip_text) == plain(text)
+    }
+
+    /// Where Paste puts `clip` (clipboard text `text`) on page `page_i`: on a page it
+    /// does not lie on yet (or from another program), at its own coordinates when they
+    /// lie in the drawing area of that page; on a page it lies on, or where it does not
+    /// fit, at the paste point.
+    pub fn paste_at(&self, prj: &Project, page_i: usize, clip: &Clip, text: &str) -> P {
         let b = clip.bounds();
-        let here = self.clip_page == Some(page_id) && self.clip.as_ref() == Some(clip);
-        let area = self.frame.area();
+        let here = self.is_copied(text) && self.clip_pages.contains(&prj.pages[page_i].id);
+        let area = openecraft_core::frame::of_page(prj, page_i).area();
         if clip.anchor.is_none() && !here && area.contains(b.min) && area.contains(b.max) {
             b.min
         } else {
@@ -943,14 +959,15 @@ impl Editor {
         }
     }
 
-    /// Pastes `clip` on a page ([`Editor::paste_at`]); from then on it counts as copied
-    /// there, so pasting it again goes to the paste point.
-    pub fn paste(&mut self, prj: &mut Project, page_i: usize, clip: &Clip) -> BTreeSet<u64> {
-        let id = prj.pages[page_i].id;
-        let at = self.paste_at(clip, id);
-        let pasted = ops::paste(prj, page_i, clip, at);
-        (self.clip, self.clip_page) = (Some(clip.clone()), Some(id));
-        pasted
+    /// Pastes `clip` (clipboard text `text`) on a page ([`Editor::paste_at`]); from then
+    /// on it lies there too, so pasting it there again goes to the paste point.
+    pub fn paste(&mut self, prj: &mut Project, page_i: usize, clip: &Clip, text: &str) -> BTreeSet<u64> {
+        let at = self.paste_at(prj, page_i, clip, text);
+        if !self.is_copied(text) {
+            (self.clip, self.clip_text, self.clip_pages) = (Some(clip.clone()), text.to_string(), BTreeSet::new());
+        }
+        self.clip_pages.insert(prj.pages[page_i].id);
+        ops::paste(prj, page_i, clip, at)
     }
 
     /// True while a multi-click operation (wire, rectangle) is in progress.
@@ -1944,8 +1961,9 @@ impl Editor {
         for ev in &events {
             if matches!(ev, egui::Event::Copy) && !self.selection.is_empty() {
                 let clip = ops::copy(&prj.pages[page_i], &self.items(prj, page_i));
-                ui.ctx().copy_text(clip.to_text());
-                (self.clip, self.clip_page) = (Some(clip), Some(prj.pages[page_i].id));
+                let text = clip.to_text();
+                ui.ctx().copy_text(text.clone());
+                self.copied(clip, text, prj.pages[page_i].id);
             }
         }
         if !editable {
@@ -2012,15 +2030,16 @@ impl Editor {
                     let items = self.items(prj, page_i);
                     let page = &mut prj.pages[page_i];
                     let clip = ops::copy(page, &items);
-                    ui.ctx().copy_text(clip.to_text());
-                    (self.clip, self.clip_page) = (Some(clip), Some(page.id));
+                    let text = clip.to_text();
+                    ui.ctx().copy_text(text.clone());
+                    self.copied(clip, text, page.id);
                     ops::delete(page, &items);
                     self.selection.clear();
                 }
                 egui::Event::Paste(text) => {
                     if let Some(clip) = Clip::from_text(&text) {
                         if !clip.is_empty() {
-                            self.selection = self.paste(prj, page_i, &clip);
+                            self.selection = self.paste(prj, page_i, &clip, &text);
                             self.set_tool(Tool::Select);
                             out.message = Some(if self.selection.len() == 1 { tr("1 object pasted").to_string() } else { tr_fmt!("{} objects pasted", self.selection.len()) });
                         }

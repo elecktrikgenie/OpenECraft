@@ -1660,27 +1660,41 @@ fn devices_and_walls_are_dragged_on_an_installation_plan_page() {
 #[test]
 fn paste_on_another_page_keeps_the_coordinates() {
     let mut prj = Project::default();
-    let other = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    let b = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    let c = ops::add_page(&mut prj, PageKind::Schematic, 2);
     prj.pages[0].wires.push(Wire { id: 500, a: p(100.0, 100.0), b: p(100.0, 140.0), ..Default::default() });
     prj.fix_next_id();
-    let (first, second) = (prj.pages[0].id, prj.pages[other].id);
     let mut ed = Editor::default();
-    let clip = ops::copy(&prj.pages[0], &BTreeSet::from([500]));
-    (ed.clip, ed.clip_page) = (Some(clip.clone()), Some(first));
+    let copied = ops::copy(&prj.pages[0], &BTreeSet::from([500]));
+    let text = copied.to_text();
+    ed.copied(copied, text.clone(), prj.pages[0].id);
     ed.hover = Some(p(200.0, 200.0));
+    // What comes back from the clipboard: read from its text, with a line end added.
+    let pasted_text = format!("{text}\r\n");
+    let clip = Clip::from_text(&pasted_text).unwrap();
+    let wire = |prj: &Project, page: usize, ids: &BTreeSet<u64>| prj.pages[page].wires.iter().find(|w| ids.contains(&w.id)).map(|w| (w.a, w.b)).unwrap();
     // On its own page at the pointer, as before.
-    assert_eq!(ed.paste_at(&clip, first), p(200.0, 200.0));
-    // On another page where it was on its own.
-    let ids = ed.paste(&mut prj, other, &clip);
-    let w = prj.pages[other].wires.iter().find(|w| ids.contains(&w.id)).unwrap();
-    assert_eq!((w.a, w.b), (p(100.0, 100.0), p(100.0, 140.0)));
-    // Pasted there once, the next paste goes to the pointer.
-    assert_eq!(ed.clip_page, Some(second));
-    assert_eq!(ed.paste_at(&clip, second), p(200.0, 200.0));
-    // A clip of another program keeps its coordinates too, but not beyond the drawing area.
-    ed.clip = None;
-    assert_eq!(ed.paste_at(&clip, second), p(100.0, 100.0));
-    let mut far = clip.clone();
-    far.wires[0].b = p(100.0, 900.0);
-    assert_eq!(ed.paste_at(&far, second), p(200.0, 200.0));
+    assert_eq!(ed.paste_at(&prj, 0, &clip, &pasted_text), p(200.0, 200.0));
+    // On another page where it was on its own; there again at the pointer.
+    let ids = ed.paste(&mut prj, b, &clip, &pasted_text);
+    assert_eq!(wire(&prj, b, &ids), (p(100.0, 100.0), p(100.0, 140.0)));
+    assert_eq!(ed.paste_at(&prj, b, &clip, &pasted_text), p(200.0, 200.0));
+    // Back on the page it was copied from: at the pointer, not on top of the original.
+    let ids = ed.paste(&mut prj, 0, &clip, &pasted_text);
+    assert_eq!(wire(&prj, 0, &ids).0, p(200.0, 200.0));
+    // A third page: its own coordinates again.
+    assert_eq!(ed.paste_at(&prj, c, &clip, &pasted_text), p(100.0, 100.0));
+    // A clip of another program keeps its coordinates on any page, but not beyond the
+    // drawing area.
+    let mut other = clip.clone();
+    other.wires[0].b = p(100.0, 120.0);
+    let other_text = other.to_text();
+    assert_eq!(ed.paste_at(&prj, 0, &other, &other_text), p(100.0, 100.0));
+    other.wires[0].b = p(100.0, 900.0);
+    assert_eq!(ed.paste_at(&prj, 0, &other, &other.to_text()), p(200.0, 200.0));
+    // Pasted, it is the clip from then on: on that page again at the pointer.
+    other.wires[0].b = p(100.0, 120.0);
+    ed.paste(&mut prj, c, &other, &other_text);
+    assert_eq!(ed.paste_at(&prj, c, &other, &other_text), p(200.0, 200.0));
+    assert_eq!(ed.paste_at(&prj, b, &other, &other_text), p(100.0, 100.0));
 }
