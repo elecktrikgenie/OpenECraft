@@ -28,6 +28,7 @@ A plot boundary has at least three corners	Egy telekhatárnak legalább három s
 A port cannot be connected to itself	Egy port nem köthető össze önmagával
 A room goes before or after another room	Egy helyiség csak egy másik helyiség elé vagy mögé kerülhet
 A room needs at least four walls	Egy helyiségnek legalább négy fal kell
+A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	A projekt mentése befejezés előtt megszakadt. Nyissa meg egyszer a projektet az asztali programban, amely befejezi a mentést, majd nyissa meg itt újra.
 A section number consists of letters and digits and does not start with 0	A szakaszszám betűkből és számjegyekből áll, és nem kezdődik 0-val
 A section number must not be empty or contain a dot	A szakaszszám nem lehet üres, és nem tartalmazhat pontot
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Háromfázisú motor mindkét forgásirányban, reteszelt mágneskapcsolókkal: fő- és vezérlőáramkör a motor teljesítményéből méretezve, választható kimutatásoldalak
@@ -1041,7 +1042,6 @@ No option {}	Nincs ilyen opció: {}
 No page or page item with id {}	Nincs {} azonosítójú oldal vagy oldalelem
 No page with id {}	Nincs {} azonosítójú oldal
 No plugs	Nincsenek csatlakozók
-No report block {}	Nincs {} kimutatásblokk
 No routed wire, cable or tube {}	Nincs fektetett vezeték, kábel vagy cső: {}
 No segment template named {}	Nincs ilyen nevű szegmenssablon: {}
 No subproject {}	Nincs ilyen alprojekt: {}
@@ -1499,7 +1499,7 @@ Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változat
 Rule {}: {} is no page macro	{}. szabály: a(z) {} nem oldalmakró
 SELV, PELV, Electrical separation or none	SELV, PELV, Villamos elválasztás vagy nincs
 SVG image (one page)	SVG-kép (egy oldal)
-Saddle jumper	Dugaszolható áthidaló
+Saddle jumper	Nyereg áthidaló
 Safe torque off (STO)	Biztonságos nyomatékkikapcsolás (STO)
 Safety	Biztonság
 Safety and security	Biztonság és vagyonvédelem
@@ -1716,6 +1716,7 @@ Tap	Menetfúró
 Tapped hole	Menetes furat
 Tapping	Menetfúrás
 Target	Cél
+Technical characteristics	Műszaki jellemzők
 Temperature	Hőmérséklet
 Temperature controller	Hőmérséklet-szabályozó
 Temperature range	Hőmérséklet-tartomány
