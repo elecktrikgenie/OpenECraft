@@ -5,6 +5,18 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Copper bars in the panel layout** (#421): `place_copper_bar` places a copper bar in
+  its enclosure: the middle of its start on a face (`x`, `y`, `z`) or at a connection
+  point of a device (`to=-Q1:2`), the direction of its first segment (`along`) and of
+  its width (`across`), and the offset between the equal bars of its count (`pitch`);
+  `clear` takes the place away, and a bar made anew with `add_copper_bar` keeps it. The
+  bar's profile is swept along its segments and bends as a solid: the 3D view and the
+  3D exports (glTF, STEP, IFC, …) show it bent as it is made, and the mounting layout
+  draws the bars placed on its face. The panel checks take the bars as items of the
+  collision class *Busbar system*: collisions with the items (with the 3D models of
+  devices that have one) and with the other bars, the distances of the class rules, and
+  the ventilation clearances and the service space of the devices; the joints at the
+  ends of a bar are left out. `copper_bars` lists the place of each bar.
 - **Drawing of the copper bars** (#421): the new report *Copper bars* (`copper_bars`)
   lists the copper bars with profile, count, developed length, bends, holes, slotted
   holes and problems. On a report page it is drawn for the workshop, two bars a page:

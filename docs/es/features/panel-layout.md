@@ -163,6 +163,22 @@ los muestran.
   interruptores y fusibles (el lado de salida cuando ese es el que comparten los demás
   dispositivos: un regletero de entrada), cada borne como un conductor, y sigue los
   conductores a través de los primarios de los transformadores de corriente.
+- Las **pletinas de cobre** dobladas y taladradas (`add_copper_bar`, véase el informe
+  *Pletinas de cobre*) se colocan en su armario con `place_copper_bar`: el centro del
+  inicio de la pletina en una cara (`x`, `y` y `z`, la distancia a la cara; por defecto
+  la pletina se apoya en ella) o en un punto de conexión de un aparato (`to=-Q1:2`, en
+  la cara del aparato), la dirección de su primer tramo (`along`, por defecto `x`) y de
+  su anchura (`across`, por defecto `-y`: hacia arriba; un doblado hacia arriba gira
+  entonces la pletina hacia el observador) y, para una cantidad de varias pletinas
+  iguales, el desplazamiento de una a la siguiente (`pitch`). La distribución de
+  montaje dibuja las pletinas colocadas en su cara, la vista 3D y las exportaciones 3D
+  (glTF, STEP, IFC, …) las muestran dobladas como se fabrican, y las comprobaciones las
+  toman como elementos de la clase de colisión *Sistema de pletinas*: colisiones con
+  los elementos y con las demás pletinas, las distancias de las reglas de clases, las
+  distancias de ventilación y el espacio de servicio de los dispositivos. Las uniones en
+  los extremos de una pletina (el doble de la distancia de sus agujeros de extremo) la
+  conectan y no se comprueban; las pletinas iguales de una cantidad no se comprueban
+  entre sí.
 - Páginas de distribución de montaje (vista de modelo 2D a escala con cotas) para
   impresión / SVG; las canaletas, los carriles de montaje y los sistemas de barras llevan
   una etiqueta con su sección y su longitud de corte (*60 × 100 mm, L = 940 mm*) en el
@@ -185,7 +201,8 @@ Solapamientos, fuera de la placa, demasiado profundo para la envolvente incluida
 holgura de puerta, montado sobre un recorte, dentro de la distancia que un dispositivo
 necesita por encima y por debajo según sus datos de artículo (`Clearance: 25 mm`); cuando
 un dispositivo tiene un modelo 3D, se comprueba la penetración de los **modelos**, no
-solo de sus cajas.
+solo de sus cajas. Las pletinas de cobre colocadas también se comprueban frente a los
+elementos y entre sí, sin sus uniones.
 
 ## Puerta del armario
 

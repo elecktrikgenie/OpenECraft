@@ -20,6 +20,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 mod assembly;
 pub mod buildings;
+pub mod copper;
 pub mod busbars;
 pub mod doors;
 mod clipboard;

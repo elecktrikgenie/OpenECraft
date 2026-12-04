@@ -2288,6 +2288,8 @@ pub fn draw_enclosure(
             }
         }
     }
+    // The copper bars placed on the face, over the devices they connect.
+    bar_drawing::draw_placed(d, prj, e, face, &tf, selected, problems);
     // Rails, ducts and busbars: cross-section and cut length in the longest stretch no
     // device covers; on a full one beside its end, in line with it (not on the door
     // ducts seen through the door).

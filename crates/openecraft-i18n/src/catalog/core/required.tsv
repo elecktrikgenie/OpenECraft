@@ -2562,6 +2562,8 @@ yellow	gelb	jaune	amarillo
 {}: category {} needs a DCavg of at least 60 %	{}: Kategorie {} braucht einen DCavg von mindestens 60 %	{} : la catégorie {} exige un DCavg d'au moins 60 %	{}: la categoría {} necesita un DCavg de al menos el 60 %
 {}: category {} needs measures against common cause failure	{}: Kategorie {} braucht Maßnahmen gegen Ausfälle gemeinsamer Ursache	{} : la catégorie {} exige des mesures contre les défaillances de cause commune	{}: la categoría {} necesita medidas contra fallos de causa común
 {}: compression method not supported	{}: Kompressionsverfahren wird nicht unterstützt	{} : méthode de compression non prise en charge	{}: método de compresión no admitido
+{}: copper bar {} collides with copper bar {}	{}: Kupferschiene {} kollidiert mit Kupferschiene {}	{} : la barre de cuivre {} entre en collision avec la barre de cuivre {}	{}: la pletina de cobre {} colisiona con la pletina de cobre {}
+{}: copper bar {} collides with {}	{}: Kupferschiene {} kollidiert mit {}	{} : la barre de cuivre {} entre en collision avec {}	{}: la pletina de cobre {} colisiona con {}
 {}: core {} is not a core of the cable ({})	{}: Ader {} ist keine Ader des Kabels ({})	{} : l'âme {} n'est pas une âme du câble ({})	{}: el núcleo {} no es un núcleo del cable ({})
 {}: core {} of flat cable {} lands on pin {}	{}: Ader {} des Flachbandkabels {} liegt auf Pin {}	{} : le conducteur {} du câble plat {} arrive sur la broche {}	{}: el conductor {} del cable plano {} llega al pin {}
 {}: core {} used for {} connections	{}: Ader {} für {} Verbindungen verwendet	{} : âme {} utilisée pour {} liaisons	{}: núcleo {} usado para {} conexiones

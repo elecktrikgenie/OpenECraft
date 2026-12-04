@@ -167,6 +167,22 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Schaltern und Sicherungen (die Abgangsseite, wo das diejenige ist, die die anderen
   Betriebsmittel gemeinsam haben: eine Einspeiseleiste), jede Klemme als einen Leiter,
   und folgt den Leitern durch die Primärseiten von Stromwandlern.
+- Gebogene und gebohrte **Kupferschienen** (`add_copper_bar`, siehe die Auswertung
+  *Kupferschienen*) werden mit `place_copper_bar` in ihr Gehäuse gesetzt: die Mitte des
+  Schienenanfangs auf einer Fläche (`x`, `y` und `z`, der Abstand von der Fläche;
+  standardmäßig liegt die Schiene darauf) oder an einem Anschlusspunkt eines Geräts
+  (`to=-Q1:2`, auf der Fläche des Geräts), die Richtung ihres ersten Abschnitts
+  (`along`, Standard `x`) und ihrer Breite (`across`, Standard `-y`: nach oben; eine
+  Biegung nach oben dreht die Schiene dann zum Betrachter hin) und bei mehreren
+  gleichen Schienen der Versatz von einer zur nächsten (`pitch`). Der Montageplan
+  zeichnet die auf seiner Fläche platzierten Schienen, die 3D-Ansicht und die
+  3D-Exporte (glTF, STEP, IFC, …) zeigen sie so gebogen, wie sie gefertigt werden, und
+  die Prüfungen nehmen sie als Elemente der Kollisionsklasse *Sammelschienensystem*:
+  Kollisionen mit den Elementen und den anderen Schienen, die Abstände der
+  Klassenregeln, die Lüftungsabstände und der Serviceraum der Geräte. Die
+  Verbindungsstellen an den Enden einer Schiene (der doppelte Abstand ihrer
+  Endbohrungen) schließen sie an und werden nicht geprüft; die gleichen Schienen einer
+  Anzahl werden nicht gegeneinander geprüft.
 - Montageplan-Seiten (maßstäbliche 2D-Modellansicht mit Bemaßungen) zum Drucken / für
   SVG; Kabelkanäle, Tragschienen und Sammelschienensysteme tragen eine Beschriftung mit
   ihrem Querschnitt und ihrer Zuschnittlänge (*60 × 100 mm, L = 940 mm*) auf dem
@@ -190,7 +206,8 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
 Türabstands, über einem Ausschnitt montiert, innerhalb des Abstands, den ein
 Betriebsmittel laut seinen Artikeldaten oben und unten benötigt (`Clearance: 25 mm`);
 wo ein Betriebsmittel ein 3D-Modell hat, werden die **Modelle** auf Durchdringung
-geprüft, nicht nur ihre Hüllquader.
+geprüft, nicht nur ihre Hüllquader. Platzierte Kupferschienen werden ebenfalls gegen
+die Elemente und gegeneinander geprüft, ohne ihre Verbindungsstellen.
 
 ## Gehäusetür
 

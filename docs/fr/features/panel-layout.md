@@ -165,6 +165,22 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   c'est celui que partagent les autres appareils : une réglette d'arrivée), chaque
   borne comme un conducteur, et suit les conducteurs à travers les primaires des
   transformateurs de courant.
+- Les **barres de cuivre** pliées et percées (`add_copper_bar`, voir le rapport
+  *Barres de cuivre*) sont placées dans leur armoire avec `place_copper_bar` : le milieu
+  du début de la barre sur une face (`x`, `y` et `z`, la distance à la face ; par
+  défaut la barre est posée dessus) ou à un point de connexion d'un appareil
+  (`to=-Q1:2`, sur la face de l'appareil), la direction de son premier segment
+  (`along`, par défaut `x`) et de sa largeur (`across`, par défaut `-y` : vers le haut ;
+  un pliage vers le haut tourne alors la barre vers l'observateur) et, pour un nombre de
+  plusieurs barres égales, le décalage de l'une à la suivante (`pitch`). Le plan
+  d'implantation dessine les barres placées sur sa face, la vue 3D et les exports 3D
+  (glTF, STEP, IFC, …) les montrent pliées comme elles sont fabriquées, et les contrôles
+  les prennent comme éléments de la classe de collision *Système de barres* :
+  collisions avec les éléments et les autres barres, distances des règles de classes,
+  distances de ventilation et espace de service des appareils. Les jonctions aux
+  extrémités d'une barre (deux fois la distance de ses trous d'extrémité) la raccordent
+  et ne sont pas contrôlées ; les barres égales d'un nombre ne sont pas contrôlées
+  entre elles.
 - Pages d'implantation (vue de modèle 2D à l'échelle avec cotes) pour l'impression /
   SVG ; les goulottes, rails de montage et jeux de barres portent une étiquette avec
   leur section et leur longueur de coupe (*60 × 100 mm, L = 940 mm*) sur le plus long
@@ -187,7 +203,9 @@ Chevauchements, hors de la plaque, trop profond pour l'armoire compte tenu d'un
 dégagement de porte, monté sur une découpe, à l'intérieur du dégagement dont un
 appareil a besoin au-dessus et au-dessous d'après ses données d'article
 (`Clearance: 25 mm`) ; lorsqu'un appareil a un modèle 3D, ce sont les **modèles** dont
-on vérifie la pénétration, et pas seulement leurs boîtes englobantes.
+on vérifie la pénétration, et pas seulement leurs boîtes englobantes. Les barres de
+cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, sans
+leurs jonctions.
 
 ## Porte de l'armoire
 
