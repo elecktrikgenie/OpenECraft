@@ -104,7 +104,7 @@ fn pages_as_sheets() {
     let demo = demo_project();
     let an = crate::analysis::Analysis::with_builtin(&demo);
     let pages = [0, k1_page(&demo)];
-    let doc = sheets(&demo, &an, &pages).unwrap();
+    let doc = sheets(&demo, &an, &pages, Symbols::Blocks).unwrap();
     // A layout per page with its paper and the entities of the page; model space empty.
     let names: Vec<String> = pages.iter().map(|i| layout_name(&crate::structure::page_full_name(&demo.pages[*i]), &[])).collect();
     let got = layouts(&doc);
@@ -118,13 +118,13 @@ fn pages_as_sheets() {
     assert_eq!(doc.model_space_entities().count(), 0);
     assert!(doc.layers.contains("OEC_WIRES") && doc.layers.contains("OEC_FRAME"));
     // Written as DXF and DWG of AutoCAD 2004, the layouts come back.
-    let dxf = sheets_dxf(&demo, &an, &pages).unwrap();
+    let dxf = sheets_dxf(&demo, &an, &pages, Symbols::Blocks).unwrap();
     assert!(dxf.contains("AC1018") && dxf.contains("AcDbLayout"));
     let back = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).unwrap().read().unwrap();
     assert_eq!(layouts(&back).iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>(), got.iter().map(|l| (l.0.clone(), l.1)).collect::<Vec<_>>());
     // Millimetres, metric, opened on the first layout.
     assert_eq!((back.header.insertion_units, back.header.measurement, back.header.show_model_space), (4, 1, false));
-    let dwg = sheets_dwg(&demo, &an, &pages).unwrap();
+    let dwg = sheets_dwg(&demo, &an, &pages, Symbols::Blocks).unwrap();
     assert!(dwg.starts_with(b"AC1018"));
     let back = DwgReader::from_stream(Cursor::new(dwg)).read().unwrap();
     assert_eq!(layouts(&back).iter().map(|l| l.0.clone()).collect::<Vec<_>>(), names);
@@ -159,8 +159,64 @@ fn sheets_keep_characters_beyond_ascii() {
     let an = crate::analysis::Analysis::with_builtin(&demo);
     let page = (0..demo.pages.len()).find(|&i| crate::dxf::pages_dxf(&demo, &[i]).contains(r"mm\U+00B2")).expect("a page with mm²");
     // In the DXF as \U+XXXX, which means the same in any code page.
-    let dxf = sheets_dxf(&demo, &an, &[page]).unwrap();
+    let dxf = sheets_dxf(&demo, &an, &[page], Symbols::Blocks).unwrap();
     assert!(dxf.is_ascii() && dxf.contains(r"mm\U+00B2") && !dxf.contains("U+FFFD"));
     // In the DWG in its code page: read back, the characters are there.
-    assert!(to_dxf(&sheets_dwg(&demo, &an, &[page]).unwrap()).unwrap().contains("mm²"));
+    assert!(to_dxf(&sheets_dwg(&demo, &an, &[page], Symbols::Blocks).unwrap()).unwrap().contains("mm²"));
+}
+
+/// The block references of a drawing with the tags of their attributes and values.
+fn references(doc: &CadDocument) -> Vec<(String, Vec<(String, String)>)> {
+    doc.entities()
+        .filter_map(|e| match e {
+            EntityType::Insert(i) => Some((i.block_name.clone(), i.attributes.iter().map(|a| (a.tag.clone(), a.value.clone())).collect())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether a block reference shows the tag `tag`.
+fn shows(references: &[(String, Vec<(String, String)>)], tag: &str) -> bool {
+    references.iter().any(|(_, attributes)| attributes.iter().any(|(t, v)| t == "TAG" && v.contains(tag)))
+}
+
+#[test]
+fn symbols_stay_blocks_in_dwg_and_sheets() {
+    let demo = demo_project();
+    let an = crate::analysis::Analysis::with_builtin(&demo);
+    let page = k1_page(&demo);
+    // Side by side: the blocks and their references with the attributes.
+    let back = DwgReader::from_stream(Cursor::new(pages_dwg(&demo, &[page]).unwrap())).read().unwrap();
+    let refs = references(&back);
+    assert!(refs.len() > 5 && refs.iter().all(|(b, _)| b.starts_with("OEC_") && back.block_records.contains(b)), "{refs:?}");
+    assert!(shows(&refs, "-K1"));
+    // Sheets: every block once, its references in the layouts, also in the DWG.
+    let doc = sheets(&demo, &an, &[0, page], Symbols::Blocks).unwrap();
+    let blocks: Vec<&str> = doc.block_records.iter().map(|b| b.name.as_str()).filter(|n| n.starts_with("OEC_")).collect();
+    assert!(!blocks.is_empty());
+    assert!(references(&doc).iter().all(|(b, _)| blocks.contains(&b.as_str())) && shows(&references(&doc), "-K1"));
+    assert!(doc.block_records.iter().filter(|b| blocks.contains(&b.name.as_str())).all(|b| !b.entity_handles.is_empty()));
+    let back = DwgReader::from_stream(Cursor::new(sheets_dwg(&demo, &an, &[0, page], Symbols::Blocks).unwrap())).read().unwrap();
+    assert_eq!(references(&back), references(&doc));
+    let dxf = sheets_dxf(&demo, &an, &[0, page], Symbols::Blocks).unwrap();
+    let back = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).unwrap().read().unwrap();
+    assert_eq!(references(&back), references(&doc));
+    // Exploded: no blocks.
+    assert!(references(&sheets(&demo, &an, &[page], Symbols::Exploded).unwrap()).is_empty());
+}
+
+#[test]
+fn the_exports_explode_symbols_on_request() {
+    let demo = demo_project();
+    let an = crate::analysis::Analysis::with_builtin(&demo);
+    let page = crate::structure::page_full_name(&demo.pages[k1_page(&demo)]);
+    let export = |args: serde_json::Value| {
+        let e = crate::exporters::builtin().into_iter().find(|e| e.name == "dxf").unwrap();
+        let crate::ext::Export::Text(dxf) = (e.run)(&demo, &an, &crate::params::Args(args.as_object().unwrap())).unwrap() else { panic!() };
+        dxf
+    };
+    for sheets in [false, true] {
+        assert!(export(serde_json::json!({ "page": page, "sheets": sheets })).contains("\nINSERT\n"));
+        assert!(!export(serde_json::json!({ "page": page, "sheets": sheets, "exploded": true })).contains("\nINSERT\n"));
+    }
 }

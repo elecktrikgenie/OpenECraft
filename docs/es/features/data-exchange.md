@@ -13,7 +13,11 @@ el turco, el griego o el cirílico, se escriben con un subconjunto incrustado de
 Ubuntu, de modo que se pueden buscar y copiar, **DXF** (R12, capas por tipo) y **DWG**
 (AutoCAD 2004, el mismo dibujo) por página o todas las páginas una junto a otra, o como
 hojas (opción de exportación *Sheets*, `sheets`): una presentación del espacio papel por
-página, con el nombre de la página y su formato de papel, en un DXF o DWG de AutoCAD 2004,
+página, con el nombre de la página y su formato de papel, en un DXF o DWG de AutoCAD 2004;
+los símbolos son referencias de bloque, giradas y reflejadas como el símbolo, con los
+textos que muestran como atributos (designación de dispositivo `TAG`, texto de función
+`FUNCTION_TEXT`, designaciones de conexión `PIN1`, `PIN2` …), o líneas y textos sueltos
+con la opción de exportación *Exploded* (`exploded`),
 SVG por página, HTML imprimible, lista de hilos para producción (CSV con números de hilo,
 extremos, color, sección, longitud tendida, longitud de pelado y terminación de
 ambos extremos (puntera según DIN 46228-4, puntera doble, terminal de anillo, de

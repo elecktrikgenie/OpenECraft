@@ -158,7 +158,9 @@ pub(super) fn draw_label(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink:
     }
     let (label, _) = interruption_places(def, s);
     let ink = if ink == Ink::Line { Ink::Text } else { ink };
+    d.attribute(Some("label"));
     put_text(d, s.pos + label.offset, &s.label, label_size(def), label, ink);
+    d.attribute(None);
 }
 
 /// A text at its place: turned when the place has an angle.

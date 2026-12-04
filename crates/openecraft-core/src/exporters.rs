@@ -16,6 +16,7 @@ const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as show
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
 const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
 const SHEETS: Param = optional("sheets", Kind::Bool, tr_const!("A paper space layout per page (AutoCAD 2004) instead of the pages side by side in model space"));
+const EXPLODED: Param = optional("exploded", Kind::Bool, tr_const!("Symbols as single lines and texts instead of blocks with their device tag, function text and connection point designations as attributes"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
 const HARNESS_OPT: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: the only harness of the project)"));
 const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
@@ -39,6 +40,11 @@ fn pages(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
         Some(i) => vec![i],
         None => (0..prj.pages.len()).collect(),
     })
+}
+
+/// Symbols as blocks, unless exploded.
+fn symbols(a: &Args) -> crate::dxf::Symbols {
+    if a.flag("exploded") { crate::dxf::Symbols::Exploded } else { crate::dxf::Symbols::Blocks }
 }
 
 fn with_layout(prj: &Project) -> Result<(), String> {
@@ -77,13 +83,13 @@ pub fn builtin() -> Vec<Exporter> {
     .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES], text(|prj, an, a| {
         Ok(crate::pdf::document_pages(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?))
     }))
-    .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT, SHEETS], text(|prj, an, a| {
-        let pages = pages(prj, a)?;
-        if a.flag("sheets") { crate::dwg::sheets_dxf(prj, an, &pages) } else { Ok(crate::dxf::pages_dxf_with(prj, an, &pages)) }
+    .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT, SHEETS, EXPLODED], text(|prj, an, a| {
+        let (pages, symbols) = (pages(prj, a)?, symbols(a));
+        if a.flag("sheets") { crate::dwg::sheets_dxf(prj, an, &pages, symbols) } else { Ok(crate::dxf::pages_dxf_with(prj, an, &pages, symbols)) }
     }))
-    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT, SHEETS], |prj, an, a| {
-        let pages = pages(prj, a)?;
-        if a.flag("sheets") { crate::dwg::sheets_dwg(prj, an, &pages) } else { crate::dwg::pages_dwg_with(prj, an, &pages) }.map(Export::Binary)
+    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT, SHEETS, EXPLODED], |prj, an, a| {
+        let (pages, symbols) = (pages(prj, a)?, symbols(a));
+        if a.flag("sheets") { crate::dwg::sheets_dwg(prj, an, &pages, symbols) } else { crate::dwg::pages_dwg_with(prj, an, &pages, symbols) }.map(Export::Binary)
     })
     .exporter_with("wire_list", tr_const!("Production wire list (CSV)"), "csv", false, vec![], text(|prj, an, _| Ok(crate::reports::production_wire_list(prj, an).to_csv_bom())))
     .exporter_with("plc_table", tr_const!("PLC symbol table (CSV)"), "csv", false, vec![], text(|prj, an, _| Ok(crate::plc::symbol_table(prj, &an.netlist))))

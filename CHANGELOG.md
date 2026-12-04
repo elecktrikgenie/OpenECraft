@@ -15,6 +15,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   AutoCAD 2004 (AC1018) in millimetres that opens on the first page; model space stays
   empty. Texts keep characters beyond ASCII (`mm²`). Without it the pages stand side by
   side in model space as before (DXF R12).
+- **Symbols as blocks in DXF and DWG** (#401): the DXF and DWG exports write every
+  placed symbol as a block reference, so that a device is picked as one object: a
+  block per symbol (`OEC_` and the symbol's key, in the symbol's own coordinates),
+  inserted where the symbol is placed, turned and mirrored like it and on the layer of
+  its graphics. The texts it shows are its attributes, at the same place, size and
+  style: the device tag (`TAG`), the function text (`FUNCTION_TEXT`), the connection
+  point designations (`PIN1`, `PIN2` …), the designation of a terminal or potential
+  (`LABEL`) and the rows of property blocks; CAD programs read and edit them as data.
+  Letters of a turned or mirrored symbol stay upright as on the page (such a symbol
+  gets a block of its own). The option *Exploded* (`exploded`) writes the symbols as
+  single lines and texts as before.
 - **Split projects in the web editor**: opening the index file (`.oecp`) of a split
   project asks for its folder, and the browser reads the files of the project from it
   (other files and hidden folders such as `.git` are not read); a browser that cannot
