@@ -28,6 +28,7 @@ A plot boundary has at least three corners	Granica działki ma co najmniej trzy 
 A port cannot be connected to itself	Portu nie można połączyć z nim samym
 A room goes before or after another room	Pomieszczenie można przenieść tylko przed inne pomieszczenie lub za nie
 A room needs at least four walls	Pomieszczenie wymaga co najmniej czterech ścian
+A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Zapisywanie tego projektu zostało przerwane przed ukończeniem. Otwórz projekt raz w programie desktopowym, który dokończy zapisywanie, a następnie otwórz go tutaj ponownie.
 A section number consists of letters and digits and does not start with 0	Numer sekcji składa się z liter i cyfr i nie zaczyna się od 0
 A section number must not be empty or contain a dot	Numer sekcji nie może być pusty ani zawierać kropki
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Silnik trójfazowy pracujący w obu kierunkach z wzajemnie blokowanymi stycznikami: obwód główny i sterowania dobrane na podstawie mocy silnika, opcjonalne strony raportów
@@ -1042,7 +1043,6 @@ No option {}	Brak opcji {}
 No page or page item with id {}	Brak strony lub elementu strony o identyfikatorze {}
 No page with id {}	Brak strony o identyfikatorze {}
 No plugs	Brak złączy
-No report block {}	Brak bloku raportu {}
 No routed wire, cable or tube {}	Brak poprowadzonego przewodu, kabla lub węża {}
 No segment template named {}	Brak szablonu segmentu o nazwie {}
 No subproject {}	Brak podprojektu {}
@@ -1500,7 +1500,7 @@ Rule {}: {} has no variant {}	Reguła {}: {} nie ma wariantu {}
 Rule {}: {} is no page macro	Reguła {}: {} nie jest makrem strony
 SELV, PELV, Electrical separation or none	SELV, PELV, Separacja elektryczna lub brak
 SVG image (one page)	Obraz SVG (jedna strona)
-Saddle jumper	Mostek wtykowy
+Saddle jumper	Mostek siodłowy
 Safe torque off (STO)	Bezpieczne wyłączenie momentu (STO)
 Safety	Bezpieczeństwo
 Safety and security	Bezpieczeństwo i ochrona
@@ -1719,6 +1719,7 @@ Tap	Gwintownik
 Tapped hole	Otwór gwintowany
 Tapping	Gwintowanie
 Target	Cel
+Technical characteristics	Charakterystyki techniczne
 Temperature	Temperatura
 Temperature controller	Regulator temperatury
 Temperature range	Zakres temperatury
