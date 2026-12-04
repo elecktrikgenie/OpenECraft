@@ -78,6 +78,20 @@ fn holes_across_the_bar_and_slots() {
     let text = b.flat(&BarRules::default()).problems.join("\n");
     assert!(text.contains("45 mm off the middle, is too close to the edge"), "{text}");
     assert!(text.contains("hole Ø11") && text.contains("too close to bend 1"), "{text}");
+    // Holes of a joint too close together, and a hole too close to the end of a slot:
+    // the web is the thickness, 10 mm.
+    let mut close = CopperBar { holes: Vec::new(), ..b.clone() };
+    close.holes = vec![BarHole { segment: 0, at: 40.0, diameter: 13.5, across: -10.0, ..Default::default() }, BarHole { segment: 0, at: 40.0, diameter: 13.5, across: 10.0, ..Default::default() }];
+    close.holes.push(BarHole { segment: 1, at: 200.0, diameter: 11.0, slot: 30.0, ..Default::default() });
+    close.holes.push(BarHole { segment: 1, at: 230.0, diameter: 11.0, ..Default::default() });
+    let text = close.flat(&BarRules::default()).problems.join("\n");
+    assert_eq!(text.matches("are less than 10 mm apart").count(), 2, "{text}");
+    close.holes[1].across = 25.0;
+    close.holes[3].at = 236.0;
+    assert!(close.flat(&BarRules::default()).problems.is_empty(), "web of 10 mm and more");
+    // The web to the edge is the thickness too.
+    close.holes[1].across = 37.0;
+    assert!(close.flat(&BarRules::default()).problems.join("\n").contains("too close to the edge"));
     // The machine punches the holes where they are across the bar and the slot with
     // hits of the round punch, or with a punch of its size.
     b.holes[1].across = 25.0;
@@ -128,7 +142,7 @@ fn busbar_systems_and_programs() {
     prj.layout.enclosures.push(e);
     let mut b = l_bar();
     b.count = 3;
-    b.end_holes = 11.0;
+    b.end_holes = 9.0;
     prj.layout.manufacturing.bars.push(b);
     let ps = pieces(&prj);
     assert_eq!(ps.len(), 6);
@@ -157,4 +171,5 @@ fn parsing() {
     assert_eq!(parse_holes("1:40:13 a-25 S30").unwrap(), [BarHole { segment: 1, at: 40.0, diameter: 13.0, across: -25.0, slot: 30.0 }]);
     assert!(parse_holes("0:20:9 s5").is_err(), "a slot longer than it is wide");
     assert!(parse_holes("0:20:9 x3").is_err() && parse_holes("0:20:9 a").is_err());
+    assert!(parse_holes("0:20:9 ø5").is_err() && parse_holes("0:20:9 é").is_err() && parse_bends("90 ø").is_err(), "a word of a letter that is not ASCII");
 }

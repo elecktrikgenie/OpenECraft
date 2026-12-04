@@ -151,14 +151,15 @@ impl CopperBar {
             holes.push(FlatHole { at: length - d, diameter: self.end_holes, ..Default::default() });
         }
         holes.sort_by(|a, b| a.at.total_cmp(&b.at).then(a.across.total_cmp(&b.across)));
+        // A web of the thickness, at least 1 mm, to the edges and between the holes.
+        let web = self.thickness.max(1.0);
         for h in &holes {
             let (x, d, half) = (h.at, h.diameter, h.length() / 2.0);
             if x - half < 0.0 || x + half > length {
                 problems.push(tr_fmt!("Copper bar {}: hole Ø{} at {} mm is outside the bar", self.name, num(d), num(x)));
                 continue;
             }
-            // A web of 1 mm at least to the edges.
-            if h.across.abs() + d / 2.0 + 1.0 > self.width / 2.0 {
+            if h.across.abs() + d / 2.0 + web > self.width / 2.0 + 1e-3 {
                 problems.push(if h.across == 0.0 {
                     tr_fmt!("Copper bar {}: hole Ø{} is too large for a {} mm wide bar", self.name, num(d), num(self.width))
                 } else {
@@ -170,9 +171,25 @@ impl CopperBar {
                 problems.push(tr_fmt!("Copper bar {}: hole Ø{} at {} mm is too close to bend {}", self.name, num(d), num(x), b.index + 1));
             }
         }
+        for (i, a) in holes.iter().enumerate() {
+            for b in &holes[i + 1..] {
+                if hole_gap(a, b) < web - 1e-3 {
+                    problems.push(tr_fmt!("Copper bar {}: the holes at {} mm and {} mm are less than {} mm apart", self.name, num(a.at), num(b.at), num(web)));
+                }
+            }
+        }
         let sequence = bend_sequence(&bends, length);
         Flat { length, bends, holes, sequence, problems }
     }
+}
+
+/// Web between two holes or slots of a flat bar (negative where they overlap).
+fn hole_gap(a: &FlatHole, b: &FlatHole) -> f32 {
+    // A slot is its width swept along the bar: the distance of the two swept lines less
+    // the two radii.
+    let dx = ((a.at - b.at).abs() - (a.length() - a.diameter) / 2.0 - (b.length() - b.diameter) / 2.0).max(0.0);
+    let dy = a.across - b.across;
+    (dx * dx + dy * dy).sqrt() - (a.diameter + b.diameter) / 2.0
 }
 
 /// Order of the bends: from the bar ends inwards (the long remaining part stays straight
@@ -283,6 +300,7 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
     if m.kind != MachineKind::Busbar {
         problems.push(tr_fmt!("{} is not a busbar machine", m.name));
     }
+    // `Across`: the place of a hole across the bar, mm from its middle.
     let mut out = String::from("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise;Across\n");
     for b in mf.bars.iter().filter(|b| mine(&b.enclosure)) {
         let f = b.flat(&mf.bar_rules);
@@ -386,10 +404,10 @@ pub fn parse_holes(text: &str) -> Result<Vec<BarHole>, String> {
                 };
                 for w in words {
                     let w = w.to_ascii_lowercase();
-                    match w.split_at(1) {
-                        ("a", v) => h.across = v.parse().ok()?,
-                        ("s", v) => h.slot = v.parse().ok().filter(|l: &f32| *l > h.diameter)?,
-                        _ => return None,
+                    if let Some(v) = w.strip_prefix('a') {
+                        h.across = v.parse().ok()?;
+                    } else {
+                        h.slot = w.strip_prefix('s')?.parse().ok().filter(|l: &f32| *l > h.diameter)?;
                     }
                 }
                 Some(h)
