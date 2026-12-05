@@ -1728,6 +1728,7 @@ New potential	Neues Potenzial	Nouveau potentiel	Nuevo potencial
 New project	Neues Projekt	Nouveau projet	Nuevo proyecto
 New project from template	Neues Projekt aus Vorlage	Nouveau projet à partir d'un modèle	Nuevo proyecto desde plantilla
 New project from {}	Neues Projekt aus {}	Nouveau projet à partir de {}	Proyecto nuevo a partir de {}
+New project in new window	Neues Projekt in neuem Fenster	Nouveau projet dans une nouvelle fenêtre	Proyecto nuevo en una ventana nueva
 New project scheme from the selected one	Neues Projektschema aus dem gewählten	Nouveau schéma de projet à partir du schéma choisi	Nuevo esquema de proyecto a partir del seleccionado
 New project, not saved yet	Neues Projekt, noch nicht gespeichert	Nouveau projet, pas encore enregistré	Proyecto nuevo, aún no guardado
 New report page	Neue Berichtsseite	Nouvelle page de rapport	Nueva página de informe
@@ -1922,6 +1923,7 @@ Open local recovery copy	Lokale Wiederherstellungskopie öffnen	Ouvrir la copie 
 Open mounting assembly: no enclosure walls, the devices give off their heat to the room air (no IEC/TR 60890 calculation)	Offene Montagebaugruppe: keine Gehäusewände, die Geräte geben ihre Wärme an die Raumluft ab (keine Berechnung nach IEC/TR 60890)	Ensemble de montage ouvert : pas de parois d'enveloppe, les appareils cèdent leur chaleur à l'air ambiant (pas de calcul selon IEC/TR 60890)	Conjunto de montaje abierto: sin paredes de envolvente, los aparatos ceden su calor al aire ambiente (sin cálculo según IEC/TR 60890)
 Open or create a project first	Zuerst ein Projekt öffnen oder anlegen	Ouvrez ou créez d'abord un projet	Abra o cree primero un proyecto
 Open project	Projekt öffnen	Ouvrir le projet	Abrir proyecto
+Open project in new window…	Projekt in neuem Fenster öffnen…	Ouvrir un projet dans une nouvelle fenêtre…	Abrir proyecto en una ventana nueva…
 Open project server	Projektserver öffnen	Ouvrir le serveur de projets	Abrir el servidor de proyectos
 Open projects and files from Autodesk Vault, put the project, exports and 3D models into the vault	Projekte und Dateien aus Autodesk Vault öffnen, das Projekt, Exporte und 3D-Modelle im Vault ablegen	Ouvrir des projets et fichiers depuis Autodesk Vault, placer le projet, les exports et les modèles 3D dans le Vault	Abrir proyectos y archivos de Autodesk Vault, colocar el proyecto, las exportaciones y los modelos 3D en el Vault
 Open the project	Projekt öffnen	Ouvrir le projet	Abrir el proyecto
@@ -1966,6 +1968,7 @@ Opening in the mounting plate / door: click two corners (round: in the propertie
 Opening the project	Projekt wird geöffnet	Ouverture du projet	Abriendo el proyecto
 Opening {}…	{} wird geöffnet…	Ouverture de {}…	Abriendo {}…
 Opens	Öffnet	Ouverture	Apertura
+Opens a project in a window of its own beside the open ones; the panes follow the window in front	Öffnet ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Ouvre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Abre un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Opens its properties (in the 3D view: turns the view to it)	Öffnet seine Eigenschaften (in der 3D-Ansicht: dreht die Ansicht dorthin)	Ouvre ses propriétés (dans la vue 3D : tourne la vue vers lui)	Abre sus propiedades (en la vista 3D: gira la vista hacia él)
 Opens the page of the release	Öffnet die Seite der Version	Ouvre la page de la version	Abre la página de la versión
 Opens the pages for printing in the browser with its print dialog	Öffnet die Seiten zum Drucken im Browser mit dessen Druckdialog	Ouvre les pages pour l'impression dans le navigateur avec sa boîte de dialogue d'impression	Abre las páginas para imprimir en el navegador con su diálogo de impresión
@@ -2023,10 +2026,12 @@ PV array {} lies outside the protection of the air-termination system	PV-Anlage 
 PV array {} of building {}: {} modules	PV-Anlage {} von Gebäude {}: {} Module	Champ photovoltaïque {} du bâtiment {} : {} modules	Campo fotovoltaico {} del edificio {}: {} módulos
 PV array {} of building {}: {} modules, {} kWp	PV-Anlage {} von Gebäude {}: {} Module, {} kWp	Champ photovoltaïque {} du bâtiment {} : {} modules, {} kWc	Campo fotovoltaico {} del edificio {}: {} módulos, {} kWp
 PV arrays	PV-Anlagen	Champs photovoltaïques	Campos fotovoltaicos
+Page back to main window	Seite zurück ins Hauptfenster	Remettre la page dans la fenêtre principale	Devolver la página a la ventana principal
 Page beside the 3D view	Seite neben der 3D-Ansicht	Page à côté de la vue 3D	Página junto a la vista 3D
 Page conditions	Seitenbedingungen	Conditions de page	Condiciones de página
 Page graphics	Seitengrafik	Graphique de page	Gráficos de página
 Page heading	Seitenüberschrift	Titre de la page	Encabezado de la página
+Page in new window	Seite in neuem Programmfenster	Page dans une nouvelle fenêtre	Página en una ventana nueva
 Page list, devices, parts, panel layout and settings	Seitenliste, Geräte, Artikel, Schaltschrankaufbau und Einstellungen	Liste des pages, appareils, articles, implantation d'armoire et paramètres	Lista de páginas, dispositivos, artículos, montaje del armario y ajustes
 Page macro	Seitenmakro	Macro de page	Macro de página
 Page macro {} inserted as page {}	Seitenmakro {} als Seite {} eingefügt	Macro de page {} insérée comme page {}	Macro de página {} insertada como página {}
@@ -2257,6 +2262,7 @@ Put the pane back into the main window	Den Bereich wieder im Hauptfenster andock
 Put the pane back into the workspace	Das Fenster wieder im Arbeitsbereich andocken	Remettre le panneau dans l'espace de travail	Volver a acoplar el panel en el espacio de trabajo
 Put under the level	Unter die Ebene legen	Placer sous le niveau	Colocar bajo el nivel
 Puts every device of the simulation back to rest and its time to zero	Setzt jedes Betriebsmittel der Simulation in den Ruhezustand und ihre Zeit auf null zurück	Remet chaque appareil de la simulation au repos et son temps à zéro	Devuelve cada dispositivo de la simulación al reposo y su tiempo a cero
+Puts the page back into the main window	Legt die Seite zurück ins Hauptfenster	Remet la page dans la fenêtre principale	Devuelve la página a la ventana principal
 Puts the panes of this workspace back at their default places and closes its floating panes	Setzt die Fenster dieses Arbeitsbereichs an ihre Standardplätze zurück und schließt seine schwebenden Fenster	Remet les panneaux de cet espace de travail à leur place par défaut et ferme ses panneaux flottants	Devuelve los paneles de este espacio de trabajo a su lugar predeterminado y cierra sus paneles flotantes
 Puts the project into the folder it was opened from	Legt das Projekt in dem Ordner ab, aus dem es geöffnet wurde	Place le projet dans le dossier d'où il a été ouvert	Coloca el proyecto en la carpeta desde la que se abrió
 Quick guide	Kurzanleitung	Guide rapide	Guía rápida
@@ -2529,6 +2535,7 @@ Save to project server: {} – the connection is lost, saving tries again	Auf de
 Save to project server: {} – the project is being opened again first	Auf dem Projektserver speichern: {} – das Projekt wird zuerst erneut geöffnet	Enregistrer sur le serveur de projets : {} – le projet est d'abord rouvert	Guardar en el servidor de proyectos: {} – primero se vuelve a abrir el proyecto
 Save workspace	Arbeitsbereich speichern	Enregistrer l'espace de travail	Guardar espacio de trabajo
 Save workspace…	Arbeitsbereich speichern…	Enregistrer l'espace de travail…	Guardar espacio de trabajo…
+Save {} before closing its window.	{} speichern, bevor sein Fenster geschlossen wird.	Enregistrez {} avant de fermer sa fenêtre.	Guarda {} antes de cerrar su ventana.
 Saved in the browser	Im Browser gespeichert	Enregistré dans le navigateur	Guardada en el navegador
 Saved in {}, where the command line finds it too	Gespeichert in {}, wo auch die Kommandozeile sie findet	Enregistré dans {}, où la ligne de commande le trouve aussi	Guardada en {}, donde también la encuentra la línea de comandos
 Saved the properties of {} (revision {})	Eigenschaften von {} gespeichert (Revision {})	Propriétés de {} enregistrées (révision {})	Propiedades de {} guardadas (revisión {})
@@ -2700,6 +2707,7 @@ Shows it in the other view: the panel layout or the schematic	Zeigt es in der an
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zeigt die 3D-Ansicht des Schaltschrankaufbaus in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben und maximiert werden kann	Affiche la vue 3D de l'implantation d'armoire dans sa propre fenêtre, à déplacer sur un autre écran et à agrandir	Muestra la vista 3D del montaje del armario en una ventana propia, para moverla a otro monitor y maximizarla
 Shows the differences of your version to the open project; selected ones can be taken over	Zeigt die Unterschiede Ihrer Fassung zum geöffneten Projekt; ausgewählte können übernommen werden	Affiche les différences entre votre version et le projet ouvert ; celles sélectionnées peuvent être reprises	Muestra las diferencias de su versión con el proyecto abierto; las seleccionadas se pueden adoptar
 Shows the page and the 3D view side by side in this workspace	Zeigt die Seite und die 3D-Ansicht in diesem Arbeitsbereich nebeneinander	Affiche la page et la vue 3D côte à côte dans cet espace de travail	Muestra la página y la vista 3D una al lado de la otra en este espacio de trabajo
+Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Zeigt die Seite in einem eigenen Programmfenster mit dem Menüband, das auf einen anderen Monitor verschoben werden kann; Änderungen bleiben mit dem Hauptfenster im Gleichschritt	Affiche la page dans sa propre fenêtre avec le ruban, à déplacer sur un autre écran ; les modifications restent synchronisées avec la fenêtre principale	Muestra la página en su propia ventana con la cinta, para moverla a otro monitor; los cambios siguen sincronizados con la ventana principal
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Zeigt die auf dem Projektserver gespeicherten Eigenschaften; Sie ändern sie hier, wenn Sie dürfen und niemand die Projektdaten gesperrt hat	Affiche les propriétés enregistrées sur le serveur de projets ; vous les modifiez ici si vous en avez le droit et si personne n'a verrouillé les données du projet	Muestra las propiedades guardadas en el servidor de proyectos; se cambian aquí si tiene permiso y nadie ha bloqueado los datos del proyecto
 Shows the window in use full screen; F11 again ends it	Zeigt das Programmfenster, in dem gearbeitet wird, im Vollbild; F11 beendet es wieder	Affiche en plein écran la fenêtre utilisée ; F11 à nouveau le quitte	Muestra a pantalla completa la ventana en uso; F11 de nuevo lo termina
 Side contact directions	Seitliche Kontaktrichtungen	Directions des contacts latéraux	Direcciones de contacto lateral
@@ -2777,6 +2785,7 @@ Start again when the page structure changes	Neu beginnen, wenn sich die Seitenst
 Start at	Beginnen bei	Commencer à	Empezar en
 Start byte	Startbyte	Octet de départ	Byte inicial
 Start of a move: Keep connections the other way round	Beginn einer Verschiebung: Verbindungen halten umgekehrt	Début d'un déplacement : Conserver les connexions inversé	Inicio de un movimiento: Mantener conexiones al revés
+Starts a project in a window of its own beside the open ones; the panes follow the window in front	Beginnt ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Démarre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Inicia un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Starts the program to see that it is installed	Startet das Programm, um zu prüfen, ob es installiert ist	Lance le programme pour vérifier qu'il est installé	Inicia el programa para comprobar que está instalado
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Startet die Simulation des Projekts im Ruhezustand, erneut beendet sie; solange sie läuft, können die Seiten nicht bearbeitet werden	Démarre la simulation du projet au repos, une nouvelle fois la termine ; tant qu'elle tourne, les pages ne peuvent pas être modifiées	Inicia la simulación del proyecto en reposo, de nuevo la termina; mientras está en marcha no se pueden editar las páginas
 Station	Station	Station	Estación
