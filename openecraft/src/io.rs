@@ -15,6 +15,8 @@ use openecraft_ui::part_editor::ModelKind;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
     Project,
+    /// A project to open in a window of its own beside the open ones.
+    ProjectInWindow,
     /// Import into the parts database.
     Parts,
     /// 2D / 3D model of a part.
@@ -94,7 +96,7 @@ impl FileKind for Purpose {
 
     fn filter(self) -> (&'static str, &'static [&'static str]) {
         match self {
-            Purpose::Project => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
+            Purpose::Project | Purpose::ProjectInWindow => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
             Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
             Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, "json"]),
             Purpose::OutputTarget => (tr("OpenECraft project"), &[PROJECT_EXT, "json"]),

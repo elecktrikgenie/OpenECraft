@@ -103,7 +103,10 @@ fn direction(c: P, q: P) -> f32 {
 
 /// Where the designation of pin `i` of a placed symbol is drawn.
 fn pin_place(prj: &Project, idx: &Index, page_i: usize, s: &SymbolInst, i: usize) -> Option<render::PinLabelPlace> {
-    prj.symbol(&s.sym).and_then(|def| render::pin_label_places(prj, idx, page_i, &def, s).into_iter().find(|l| l.pin == i))
+    prj.symbol(&s.sym).and_then(|def| {
+        let head = render::stack_head(&def, s, i);
+        render::pin_label_places(prj, idx, page_i, &def, s).into_iter().find(|l| l.pin == head)
+    })
 }
 
 /// Part of a symbol that can be dragged on its own.

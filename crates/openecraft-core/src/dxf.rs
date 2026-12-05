@@ -85,6 +85,15 @@ fn user_layers(prj: &Project, layers: &mut Vec<(String, u8)>) -> HashMap<String,
     out
 }
 
+/// The layer of the project each DXF layer of an export of `prj` was written from, by
+/// the lower case DXF name: the layers by kind are the default layer ("").
+pub(crate) fn exported_layers(prj: &Project) -> HashMap<String, String> {
+    let mut layers: Vec<(String, u8)> = LAYERS.iter().map(|(n, c)| (n.to_string(), *c)).collect();
+    let mut out: HashMap<String, String> = LAYERS.iter().map(|(n, _)| (n.to_lowercase(), String::new())).collect();
+    out.extend(user_layers(prj, &mut layers).into_iter().map(|(name, dxf)| (dxf.to_lowercase(), name)));
+    out
+}
+
 impl DxfDraw {
     fn pt(&mut self, code: u16, q: P) {
         let _ = write!(self.out, "{}\n{:.3}\n{}\n{:.3}\n{}\n0.0\n", code, q.x + self.dx, code + 10, self.h - q.y, code + 20);

@@ -52,6 +52,9 @@ impl App {
             Cmd::DeleteCompletely => has_sel && !self.remote.viewer(),
             Cmd::Quit | Cmd::FullScreen => FileIo::has_own_window(),
             Cmd::View3dInWindow => self.own_windows,
+            Cmd::PageInWindow => self.own_windows && self.shell.windows.find(Pane::Page).is_none(),
+            Cmd::PageToMainWindow => self.shell.windows.find(Pane::Page).is_some(),
+            Cmd::OpenInNewWindow | Cmd::NewInNewWindow => self.own_windows && !self.closed,
             Cmd::GatherWindows => self.own_windows && !self.shell.windows.is_empty(),
             Cmd::CheckForUpdates => crate::updater::supported() && !self.updater.busy(),
             Cmd::InstallUpdate => matches!(self.updater.state(), crate::updater::State::Ready { .. }),
@@ -271,7 +274,9 @@ impl App {
                 // Without a chosen example: File › Start lists them.
                 None => self.backstage = Some(crate::ribbon::Page::Start),
             },
-            Cmd::Open => self.io.open(ctx, Purpose::Project),
+            Cmd::Open => {
+                self.io.open(ctx, Purpose::Project);
+            }
             Cmd::ImportProject => self.io.open(ctx, Purpose::ImportProject),
             Cmd::Save => self.save(ctx, false),
             Cmd::SaveAs => self.save(ctx, true),
@@ -520,6 +525,13 @@ impl App {
                 self.panel_ui.view = crate::panel_ui::View::ThreeD;
                 self.open_in_window(Pane::LayoutView);
             }
+            Cmd::PageInWindow => self.open_in_window(Pane::Page),
+            Cmd::OpenInNewWindow => self.project_in_new_window(ctx, true),
+            Cmd::NewInNewWindow => self.project_in_new_window(ctx, false),
+            Cmd::PageToMainWindow => {
+                self.shell.windows.back(&mut self.dock, Pane::Page);
+                self.show_pane(Pane::Page);
+            }
             Cmd::PageBeside3d => {
                 if self.workspace.is_workshop() {
                     self.set_workspace(Workspace::Panel);
@@ -657,7 +669,7 @@ impl App {
     pub(super) fn set_tool(&mut self, tool: Tool) {
         let symbol_tool = matches!(tool, Tool::Junction(_));
         self.editor.set_tool(tool);
-        if crate::dock::find(&self.dock, Pane::Page).is_some() || self.workspace.is_workshop() {
+        if self.pane_shown(Pane::Page) || self.workspace.is_workshop() {
             self.show_pane(Pane::Page);
         } else {
             self.set_workspace(Workspace::Schematic);

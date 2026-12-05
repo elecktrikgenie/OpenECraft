@@ -588,11 +588,11 @@ DC leads	DC-johtimet
 DRAFT	LUONNOS
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	LUONNOS, HYVÄKSYTTÄVÄNÄ ja HYVÄKSYTTY nykyisellä kielellä; ei mitään julkaisun jälkeen
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
-DWG imported as page {}: {} lines, {} texts	DWG tuotiin sivuksi {}: {} viivaa, {} tekstiä
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG tuotiin sivuksi {}: {} viivaa, {} tekstiä (ei tuotu: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
 DXF import failed: {}	DXF-tuonti epäonnistui: {}
-DXF imported as page {}: {} lines, {} texts	DXF tuotu sivuksi {}: {} viivaa, {} tekstiä
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF tuotu sivuksi {}: {} viivaa, {} tekstiä (ei tuotu: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
 Dash-dot	Pistekatkoviiva
 Dashed	Katkoviiva
 Dead	Jännitteetön
