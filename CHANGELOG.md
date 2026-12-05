@@ -13,6 +13,16 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   one definition serves every pole count. The designations of the pins on one point are
   written once, as `1/3/5`, instead of on top of each other (on every symbol), and are
   placed together (Property placement shows one row for them).
+- **Connection point fields wide enough** (#409): the *Connection points* of the
+  Properties pane showed every designation in a field two characters wide, so `X4.24V`
+  or `X2:15` were cut off. A symbol with one connection point (a device connection
+  point) gets a field as wide as the other fields, wider for a longer designation;
+  with several, each column of the rows of four is as wide as its longest designation,
+  also with the larger spacing of tablet mode.
+- **Plug tag once per row** (#410): plug pins and sockets of one plug placed side by
+  side in a row (same tag, at most 20 mm apart) show the plug tag only at the first of
+  them, like the terminals of a strip; before, every pin and socket wrote it and the tags
+  ran into each other.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
@@ -55,6 +65,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Add pane in the pane menu:** the three-dot menu of a pane lists the closed panes
   (tools, navigators, Insert center, properties, layout panes), by area as in
   *View › Panes*, and adds the one picked as a tab beside the pane.
+- **The parts server's dashboard no longer runs out of memory:** opening the web page
+  read every part with its 2D and 3D models into memory to draw the dashboard, which a
+  database with large models could not afford; the server was stopped by the system
+  and the page answered with an error. The dashboard now counts the parts one at a
+  time.
 
 ## [0.1.5] - 2026-12-04
 
