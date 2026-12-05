@@ -203,7 +203,8 @@ fn readable(path: &Path) -> Result<(), String> {
     std::fs::File::open(path).map(drop).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn bytes(path: &Path) -> Result<Vec<u8>, String> {
+/// The content of a file of at most 64 MiB.
+pub fn bytes(path: &Path) -> Result<Vec<u8>, String> {
     readable(path)?;
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
 }

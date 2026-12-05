@@ -17,8 +17,11 @@ const NUMBER: super::Param = param("number", Kind::Str, tr_const!("Part number")
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "import_eplan_symbols",
-        help: tr_const!("Imports EPLAN symbols from a file or a selected article in a folder"),
-        params: &[param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML or vendor folder")), optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder"))],
+        help: tr_const!("Imports EPLAN symbols from a file, a selected article in a folder or all window macros of a folder"),
+        params: &[
+            param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML or vendor folder")),
+            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder (without one: all macros of the folder); for a 3D macro, the project part that gets its model")),
+        ],
         needs_project: true,
         run: import_eplan_symbols,
     },
@@ -715,14 +718,21 @@ fn delete(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     use openecraft_core::symlib::ema;
     let path = std::path::absolute(a.req("path")).map_err(|e| e.to_string())?;
+    let part = a.str("part").filter(|n| !n.is_empty());
     let project = s.project_mut()?;
+    if path.is_dir() && part.is_none() {
+        return import_macro_folder(project, &path);
+    }
+    let mut model = None;
     let (parts, variants) = if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("ema")) && path.is_file() {
-        let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+        let bytes = openecraft_edz::folder::bytes(&path)?;
         let text = openecraft_edz::decode_text(&bytes);
-        (Vec::new(), ema::decode_with_library(&text, &project.symbols)?)
+        let variants = ema::decode_with_library(&text, &project.symbols)?;
+        model = macro_model(project, &text, part)?;
+        (Vec::new(), variants)
     } else {
         let package = if path.is_dir() {
-            let number = a.str("part").filter(|n| !n.is_empty()).ok_or_else(|| tr("Select a part number for folder import").to_string())?;
+            let number = part.unwrap_or_default();
             openecraft_edz::folder::index(&path)?.part_with_library(number,&project.symbols)?
         } else {
             let data = std::fs::read(&path).map_err(|e| e.to_string())?;
@@ -750,7 +760,16 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
         openecraft_core::parts::link_unassigned_plc_parts(project, &openecraft_core::parts::PartsDb { parts: Vec::new() }, None);
         project.refresh_rail_mounts();
     }
-    let report: Vec<_> = variants
+    let report = variant_report(project, &variants);
+    let mut out = json!({"added":added,"parts":numbers,"variants":report,"diagnostics":diagnostics});
+    if let Some(model) = model {
+        out["model_3d"] = model;
+    }
+    Ok(out)
+}
+
+fn variant_report(project: &openecraft_core::model::Project, variants: &[openecraft_core::symlib::ema::Variant]) -> Vec<Value> {
+    variants
         .iter()
         .map(|v| {
             json!({
@@ -765,8 +784,60 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
                 "existing_definition_differs":v.definitions().any(|incoming| project.symbols.iter().find(|s| s.key==incoming.key).is_some_and(|s| s!=incoming))
             })
         })
-        .collect();
-    Ok(json!({"added":added,"parts":numbers,"variants":report,"diagnostics":diagnostics}))
+        .collect()
+}
+
+/// The 3D model of a 3D window macro for the report (or why its bodies were not read);
+/// the project part `part` gets it. The symbol library holds no 3D models.
+fn macro_model(project: &mut openecraft_core::model::Project, text: &str, part: Option<&str>) -> Result<Option<Value>, String> {
+    let mesh = match openecraft_edz::layout::model(text) {
+        Ok(Some(mesh)) => mesh,
+        Ok(None) => return Ok(None),
+        Err(error) => return Ok(Some(json!({ "error": error }))),
+    };
+    let mut report = json!({ "triangles": mesh.triangles.len(), "size": mesh.size() });
+    if let Some(number) = part {
+        let p = project.parts.iter_mut().find(|p| p.number == number).ok_or_else(|| tr_fmt!("Unknown part: {}", number))?;
+        p.model_3d = Some(mesh.into());
+        report["part"] = json!(number);
+    }
+    Ok(Some(report))
+}
+
+/// Every window macro below a folder into the symbol library, one report per file.
+fn import_macro_folder(project: &mut openecraft_core::model::Project, dir: &std::path::Path) -> Result<Value, String> {
+    use openecraft_core::symlib::ema;
+    let macros = openecraft_edz::folder::index(dir)?.macros;
+    if macros.is_empty() {
+        return Err(tr("The folder has no EPLAN window macros").to_string());
+    }
+    let mut added = 0;
+    let mut files = Vec::new();
+    for file in &macros {
+        let name = file.strip_prefix(dir).unwrap_or(file).to_string_lossy().replace('\\', "/");
+        let text = match openecraft_edz::folder::bytes(file) {
+            Ok(bytes) => openecraft_edz::decode_text(&bytes),
+            Err(error) => {
+                files.push(json!({ "file": name, "error": error }));
+                continue;
+            }
+        };
+        let variants = match ema::decode_source(&text, Some(&name), &project.symbols) {
+            Ok(variants) => variants,
+            Err(error) => {
+                files.push(json!({ "file": name, "error": error }));
+                continue;
+            }
+        };
+        let n = ema::import_project(project, &variants);
+        added += n;
+        let mut report = json!({ "file": name, "added": n, "variants": variant_report(project, &variants) });
+        if let Some(model) = macro_model(project, &text, None)? {
+            report["model_3d"] = model;
+        }
+        files.push(report);
+    }
+    Ok(json!({ "added": added, "files": files }))
 }
 
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {

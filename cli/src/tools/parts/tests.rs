@@ -1,7 +1,7 @@
 use super::*;
 use crate::parts_server::Server;
 use openecraft_client::{ehttp, Endpoint, PortalKind};
-use crate::testing::{part, run, session_with, temp_dir, FakeServer, URL};
+use crate::testing::{new_session, part, run, session_with, temp_dir, FakeServer, URL};
 use openecraft_parts::to_csv;
 
 fn server() -> FakeServer {
@@ -355,6 +355,66 @@ fn eplan_uses_shared_pat_without_caching_it_or_requiring_a_token_argument() {
     assert!(run(&mut s, "parts_connect", json!({})).is_err());
     run(&mut s, "parts_connect", json!({ "token": "secret" })).unwrap();
     assert!(saved.lock().unwrap().is_empty(), "MCP does not persist explicit session credentials");
+}
+
+#[test]
+fn a_folder_of_eplan_macros_is_imported_file_by_file() {
+    struct Remove(Vec<std::path::PathBuf>);
+    impl Drop for Remove {
+        fn drop(&mut self) {
+            for dir in &self.0 {
+                let _ = std::fs::remove_dir_all(dir);
+            }
+        }
+    }
+    let dir = temp_dir("eplan-macros");
+    let empty = temp_dir("eplan-no-macros");
+    let _remove = Remove(vec![dir.clone(), empty.clone()]);
+    let write = |name: &str, text: &str| {
+        let file = dir.join(name);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    };
+    let coil = r#"<EplanPxfRoot Name="Coil" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0"><O4><O26><S31x5 A532="4/0"/></O26></O4></MacroVariant></EplanPxfRoot>"#;
+    write("a/coil.ema", coil);
+    // A body of 214 x 158 x 40 mm.
+    let stream = "#,1,1{20,2,16,1>{}{}9,4,0/0/-36,214/0/-36,214/158/4,0/158/4,0,1,84,2,16842751,*,2,0,3,1,4,2,5,0,3,2,5,3,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0}";
+    let box_3d = format!(r#"<EplanPxfRoot Name="Box_3D" Type="WindowMacro"><MacroVariant MacroFuncType="10" VariantId="0" ReferencePoint="0/0/0"><O161 A1="161/1"><Stream Id="62491">{stream}</Stream></O161><O180 A1="180/2" R9="161/1" A2482="0/0/0" A2483="1/0/0" A2484="0/1/0"/></MacroVariant></EplanPxfRoot>"#);
+    write("b/box_3D.ema", &box_3d);
+    // A macro of the same name in another folder is a symbol of its own.
+    write("z/coil.ema", &coil.replace("A532=\"4/0\"", "A532=\"8/0\""));
+    write("bad.ema", "not a macro");
+    // Above 64 MiB a file is not read (a sparse file: nothing is written).
+    std::fs::File::create(dir.join("big.ema")).unwrap().set_len(65 << 20).unwrap();
+    let mut s = new_session();
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": dir.to_str().unwrap() })).unwrap();
+    assert_eq!(r["added"], 2);
+    let files = r["files"].as_array().unwrap();
+    assert_eq!(files.iter().map(|f| f["file"].as_str().unwrap()).collect::<Vec<_>>(), ["a/coil.ema", "b/box_3D.ema", "bad.ema", "big.ema", "z/coil.ema"]);
+    assert_eq!((files[0]["added"].clone(), files[0]["variants"][0]["graphics"].clone()), (json!(1), json!(1)));
+    assert_eq!(files[1]["model_3d"]["size"], json!([214.0, 158.0, 40.0]));
+    assert!(files[2]["error"].is_string());
+    assert!(files[3]["error"].as_str().unwrap().contains("64 MiB"));
+    assert_eq!(files[4]["added"], 1);
+    let keys = [&files[0], &files[4]].map(|f| f["variants"][0]["key"].as_str().unwrap().to_owned());
+    assert_ne!(keys[0], keys[1]);
+    let symbols = &s.project_mut().unwrap().symbols;
+    assert!(keys.iter().all(|key| symbols.iter().any(|sym| &sym.key == key && sym.name.starts_with("Coil"))));
+    // A single macro above 64 MiB is not read either.
+    let big = dir.join("big.ema");
+    let error = run(&mut s, "import_eplan_symbols", json!({ "path": big.to_str().unwrap() })).unwrap_err();
+    assert!(error.contains("64 MiB"));
+    // On its own with a part of the project, the 3D macro gives the part its model.
+    s.project_mut().unwrap().parts.push(part("ACME.BOX", "Enclosures"));
+    let path = dir.join("b/box_3D.ema");
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path.to_str().unwrap(), "part": "ACME.BOX" })).unwrap();
+    assert_eq!(r["model_3d"]["part"], "ACME.BOX");
+    let model = s.project_mut().unwrap().parts[0].model_3d.clone().expect("the part has the model");
+    assert_eq!(model.size(), [214.0, 158.0, 40.0]);
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path.to_str().unwrap(), "part": "ACME.OTHER" })).is_err());
+    // A folder without window macros says so.
+    let error = run(&mut s, "import_eplan_symbols", json!({ "path": empty.to_str().unwrap() })).unwrap_err();
+    assert_eq!(error, "The folder has no EPLAN window macros");
 }
 
 #[test]
