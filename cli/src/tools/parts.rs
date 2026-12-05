@@ -725,7 +725,7 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let mut model = None;
     let (parts, variants) = if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("ema")) && path.is_file() {
-        let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+        let bytes = openecraft_edz::folder::bytes(&path)?;
         let text = openecraft_edz::decode_text(&bytes);
         let variants = ema::decode_with_library(&text, &project.symbols)?;
         model = macro_model(project, &text, part)?;
@@ -822,7 +822,7 @@ fn import_macro_folder(project: &mut openecraft_core::model::Project, dir: &std:
                 continue;
             }
         };
-        let variants = match ema::decode_with_library(&text, &project.symbols) {
+        let variants = match ema::decode_source(&text, Some(&name), &project.symbols) {
             Ok(variants) => variants,
             Err(error) => {
                 files.push(json!({ "file": name, "error": error }));
