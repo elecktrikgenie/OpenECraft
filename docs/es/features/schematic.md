@@ -399,7 +399,8 @@ otro lado, encima o debajo, lo primero que quede libre de símbolos y de hilos c
 sus líneas, incluidas las referencias cruzadas. El identificador de
 una función situada justo al lado de otra del mismo dispositivo en la misma fila (como
 los descargadores de sobretensiones dibujados polo a polo) se muestra una vez, en la
-primera de ellas, como el identificador de regleta de una fila de bornes. Un bloque de
+primera de ellas, como el identificador de regleta de una fila de bornes y el
+identificador de conector de una fila de clavijas y casquillos. Un bloque de
 identificador colocado a mano se queda donde está.
 
 ## Buscar
