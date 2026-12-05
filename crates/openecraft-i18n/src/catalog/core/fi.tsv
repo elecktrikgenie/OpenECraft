@@ -953,6 +953,7 @@ Mains frequency	Verkkotaajuus
 Mains voltage	Verkkojännite
 Maintenance	Huolto
 Maintenance interval	Huoltoväli
+Maker's enclosure models	Valmistajan kotelomallit
 Manage project access	Hallitse projektin käyttöoikeuksia
 Manifold	Jakotukki
 Manual	Käsikirja
@@ -1936,6 +1937,7 @@ Thermometer / pyrometer	Lämpömittari / pyrometri
 This format needs a page	Tämä muoto vaatii sivun
 This is subproject {} of {}	Tämä on projektin {1} aliprojekti {0}
 This project is not a subproject	Tämä projekti ei ole aliprojekti
+Through hole	Läpireikä
 Through hole with nut	Läpireikä mutterilla
 Through-beam receiver, 3-wire	Läpisäteilyvalokennon vastaanotin, 3-johtiminen
 Through-beam receiver, 4-wire	Läpisäteilyvalokennon vastaanotin, 4-johtiminen
@@ -2437,6 +2439,7 @@ yellow	keltainen
 {}: terminal {} is on level {}, but no terminal block is before it	{}: riviliitin {} on kerroksessa {}, mutta sitä ennen ei ole riviliitinlohkoa
 {}: terminal {} uses {} levels, its part {} has {}	{}: riviliitin {} käyttää {} kerrosta, sen osassa {} on {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: riviliittimet {} ovat {} mm lattian yläpuolella, vähintään {} mm vaaditaan
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: kohteen {} 3D-malli on {} mm, kotelo {} mm: sitä ei käytetä, 3D-näkymä näyttää pelkät seinät
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: kiskojärjestelmä, jossa on {} kiskoa, yhdistää {} johdinta ({}): oikosulku
 {}: the busbar {} of earth electrode {} does not exist	{0}: maadoituselektrodin {2} kiskoa {1} ei ole
 {}: the class {} has the letter code {} in {}	{}: luokan {} kirjaintunnus on {} skeemassa {}

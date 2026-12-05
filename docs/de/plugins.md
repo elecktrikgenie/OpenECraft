@@ -403,7 +403,7 @@ bestehende Seitenplatzierung und die Standardwerte der Parameter bleiben unverä
 
 ### EPLAN-Fenstermakros
 
-Das Zeichnungs-Plugin nimmt PXF-Fenstermakro-XML mit `import_ema` an (Parameter `xml`). Sein Ergebnis listet native Symboldefinitionen, Funktionstypen, Varianten-IDs, Makros mit mehreren Betriebsmitteln und nicht aufgelöste Verweise. Ein erneuter Import erhält lokal bearbeitete Definitionen. Der Befehl `place_part` nimmt einen optionalen Symbolschlüssel `variant` an. Das Dateiwerkzeug `import_eplan_symbols` von CLI und MCP liest ein EMA, ein EDZ, ein begleitendes Artikel-XML oder einen Herstellerordner mit einer gewählten Artikelnummer.
+Das Zeichnungs-Plugin nimmt PXF-Fenstermakro-XML mit `import_ema` an (Parameter `xml`). Sein Ergebnis listet native Symboldefinitionen, Funktionstypen, Varianten-IDs, Makros mit mehreren Betriebsmitteln und nicht aufgelöste Verweise. Ein erneuter Import erhält lokal bearbeitete Definitionen. Der Befehl `place_part` nimmt einen optionalen Symbolschlüssel `variant` an. Das Dateiwerkzeug `import_eplan_symbols` von CLI und MCP liest ein EMA, ein EDZ, ein begleitendes Artikel-XML oder einen Herstellerordner mit einer gewählten Artikelnummer; ohne Artikelnummer importiert es jedes Fenstermakro unterhalb des Ordners, mit einem Bericht je Datei. Die Symbolbibliothek enthält keine 3D-Modelle: Ein 3D-Fenstermakro allein gibt sein Modell dem mit `part` genannten Projektartikel, sonst wird nur seine Größe gemeldet. Ein 2D-Fenstermakro verwendet `part` nicht.
 
 `product_designation_fields` gibt die Art `{"Product":N}` von `Prim::Field` bekannt. Sie zeigt die letzten N Ebenen der Produktkennzeichnung des aktuellen Instanzkennzeichens, ohne Funktions- und Ortsaspekt; null verhält sich wie eins. Das Feld aktualisiert sich nach dem Umbenennen und übersteht die Serialisierung von Symbolbibliothek und Projekt. Der Symboleditor stellt die Anzahl der Ebenen bereit; Plugins verwenden dasselbe serialisierte Primitiv über Symboldefinitionen. Hosts ohne dieses Merkmal können diese Feldvarianten nicht laden.
 
@@ -788,8 +788,8 @@ Seitenverhältnisses in das Rechteck `a`..`b` eingepasst wird. Ohne `picture` ze
 Element `info.logo` (gleiche Form wie `picture`), das Projektlogo, das auch das
 Deckblatt zeigt: über dem Projektnamen oder eingepasst in `info.cover_logo` (`x`, `y`,
 `width`, `height` in mm von der oberen linken Ecke der Zeichenfläche; Befehl
-`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic` und `angle` an
-(Grad, gegen den Uhrzeigersinn). Die Platzhalter `{page.previous}`, `{page.next}` und
+`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic`, `angle` (Grad,
+gegen den Uhrzeigersinn) und `width_factor` an (0,1 … 10, weggelassen: 1). Die Platzhalter `{page.previous}`, `{page.next}` und
 `{rev.N.name|date|author|description}` (N-letzte freigegebene Revision) werden wie die
 anderen gefüllt. Die gemeinsamen Befehle `list_title_blocks`, `set_title_block`
 (Elemente als `items: {"items": [...]}`), `delete_title_block`,

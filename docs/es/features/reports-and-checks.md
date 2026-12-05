@@ -114,7 +114,10 @@ tablas de revisiones con `{rev.1.name}`, `{rev.2.name}` …, propiedades de usua
 `{prop:Name}` …) e imágenes, editados en el editor de cajetines y compartidos como
 archivos; uno por proyecto con una sustitución por página (integrados: Standard,
 Compact, None). Los textos pueden estar en negrita, en cursiva y girados (p. ej. 90°
-para textos que van hacia arriba). Un elemento de imagen conserva su propia imagen
+para textos que van hacia arriba) y tener un factor de anchura (0,8: la letra estrecha de
+los cajetines de CAD); una anchura máxima reduce los valores más largos, medidos con las
+anchuras de las letras tal como las dibujan las exportaciones PDF y SVG. Un elemento de
+imagen conserva su propia imagen
 (PNG, JPEG, p. ej. el logotipo de la empresa, que viaja con el archivo de cajetines) o
 muestra el logotipo del proyecto de *Propiedades del proyecto › Logotipo* (p. ej. el del
 cliente, distinto en cada proyecto), ajustado a su rectángulo con su relación de

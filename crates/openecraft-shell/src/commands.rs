@@ -157,6 +157,10 @@ pub enum Cmd {
     SaveWorkspace,
     ResetLayout,
     View3dInWindow,
+    PageInWindow,
+    PageToMainWindow,
+    OpenInNewWindow,
+    NewInNewWindow,
     PageBeside3d,
     GatherWindows,
     FullScreen,
@@ -697,6 +701,13 @@ pub static ALL: &[Def] = &[
     d(C::ResetLayout, "reset_layout", tr_const!("Reset pane layout"), I::Panes).tip(tr_const!("Puts the panes of this workspace back at their default places and closes its floating panes")),
     d(C::View3dInWindow, "view_3d_in_window", tr_const!("3D view in new window"), I::Float)
         .tip(tr_const!("Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize")),
+    d(C::PageInWindow, "page_in_window", tr_const!("Page in new window"), I::Float)
+        .tip(tr_const!("Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window")),
+    d(C::OpenInNewWindow, "open_in_new_window", tr_const!("Open project in new window…"), I::FolderOpen)
+        .tip(tr_const!("Opens a project in a window of its own beside the open ones; the panes follow the window in front")),
+    d(C::NewInNewWindow, "new_in_new_window", tr_const!("New project in new window"), I::FileNew)
+        .tip(tr_const!("Starts a project in a window of its own beside the open ones; the panes follow the window in front")),
+    d(C::PageToMainWindow, "page_to_main_window", tr_const!("Page back to main window"), I::Panes).tip(tr_const!("Puts the page back into the main window")),
     d(C::PageBeside3d, "page_beside_3d", tr_const!("Page beside the 3D view"), I::SplitRight).tip(tr_const!("Shows the page and the 3D view side by side in this workspace")),
     d(C::GatherWindows, "gather_windows", tr_const!("Gather windows"), I::Windows)
         .tip(tr_const!("Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)")),

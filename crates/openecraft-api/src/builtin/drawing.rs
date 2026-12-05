@@ -998,6 +998,8 @@ fn place_pin_label(prj: &mut Project, a: &Args) -> Result<Value, String> {
         name => Some(LabelSide::from_name(name).ok_or_else(|| tr_fmt!("Unknown side: {}", name))?),
     };
     let shift = p(num_in(a, "dx", -50.0, 50.0)?.unwrap_or(0.0), num_in(a, "dy", -50.0, 50.0)?.unwrap_or(0.0));
+    // The poles of a single-line symbol on one point share the place of the first.
+    let pi = openecraft_core::render::stack_head(&def, &prj.pages[i].symbols[si], pi);
     let s = &mut prj.pages[i].symbols[si];
     let label = PinPlacement { side: side.map(|x| x.in_symbol(s.rot, s.mirror)), offset: shift.untransform(s.rot, s.mirror) };
     s.set_pin_placement(pi, label);

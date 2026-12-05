@@ -101,7 +101,10 @@ Title blocks are lists of lines, rectangles, texts with placeholders
 revision tables with `{rev.1.name}`, `{rev.2.name}` …, user properties `{prop:Name}` …)
 and images, edited in the title block editor and shared as files; one per project with an
 override per page (built-in: Standard, Compact, None). Texts can be bold, italic and
-rotated (e.g. 90° for texts running upwards). An image element keeps its own picture
+rotated (e.g. 90° for texts running upwards) and have a width factor (0.8: the narrow
+lettering of CAD title blocks); a maximum width shrinks longer values, measured with
+the widths of the letters as the PDF and SVG exports draw them. An image element keeps
+its own picture
 (PNG, JPEG, e.g. the company logo, travelling with the title block file) or shows the
 project logo of *Project properties › Logo* (e.g. the customer's, different in every
 project), fitted into its rectangle with its aspect ratio; the cover page shows the

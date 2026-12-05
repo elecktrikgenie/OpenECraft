@@ -12,6 +12,129 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   border on A3: 10 mm left and right, 8.5 mm top and bottom). Columns and rows, and with
   them the cross references, divide the drawing area between the strips; older frames
   stay as they were. `set_frame` takes `margin_y`, `right_strip` and `bottom_strip`.
+- **Narrow lettering in title blocks** (#420): texts of title blocks and drawn report
+  forms have a width factor like the texts of the pages (0.8: the narrow lettering of
+  CAD title blocks), drawn so on screen and in the SVG, PDF and DXF / DWG exports, in
+  the form editor's *Width factor* and as `width_factor` of `set_title_block`. The
+  maximum width of a text measured its value with an estimate narrower than the
+  letters the exports draw (`DRAWING SCALE` at 1.5 mm: 12.1 mm estimated, 15.7 mm
+  drawn), so capitals ran over their field; it now takes the widths of the letters as
+  the PDF and SVG exports draw them (Helvetica-Bold for bold texts), with the width
+  factor. Title blocks imported from EPR files no longer keep a tenth of a field free
+  for the old estimate.
+- **Plain holes are through holes in the drilling pattern** (#417): a hole of a plain
+  diameter (`Mounting holes: Ø6: …`, an EPLAN drilling position of type 1) where the
+  plate takes tapped holes was listed as *Tapped hole* with an empty thread, and as
+  `Drill + tap` in the NC data (CSV), although it is only drilled. The drilling pattern
+  report and page now call it *Through hole*, the NC data `Drill` and the enclosure
+  configurator export `through`.
+- **Paste on another page at the same place** (#413): elements copied or cut on one
+  page and pasted on another went to the pointer or the last point clicked, so a
+  circuit moved to another page lost its place in the columns and rows. On another
+  page Paste now puts them at the coordinates they had, as long as they and the
+  graphics of their symbols lie in the drawing area of the page; on their own page, on
+  a page that already holds them at that place, or when they do not fit, they go to
+  the pointer as before.
+- **Maker's enclosure models with fixing lugs** (#405): the 3D model of a maker's
+  enclosure part was used only when it had the enclosure's size within 2 %, so a
+  wall-mounted enclosure whose model includes its fixing lugs, hinges or lock showed
+  plain walls. A model larger than the enclosure is now used when its body (found by its
+  outer walls) has the enclosure's size: moved so that the body lines up with the
+  enclosure, never scaled. A model of another size is still not used: the check
+  *Maker's enclosure models* warns, and the answer of `add_enclosure` / `set_enclosure`
+  says so (`model_not_used`: both sizes).
+- **Parts files stay off the public parts server** (#402): the command line and the MCP
+  server read the public parts server when no server is given, but no longer send
+  changes there. `parts_import`, `parts_save`, `parts_attach`, the catalog, user and
+  access tools and the other writing parts tools need a server named with `--server`,
+  `OPENECRAFT_SERVER` or `parts_connect --url`; without one they stop before anything
+  is sent and say so. Sign-in data (`--token`, `parts_connect` with a user and password
+  or a token) are not sent to the preset server either.
+- **Fuse disconnection times within their curves** (#400): far beyond its band a gG
+  or aM fuse got an extrapolated disconnection time of nanoseconds (2.7e-9 s for a
+  10 A gG fuse at 4 kA). The bands of the fuses now end at 4 ms, the time the
+  let-through energy already took there, and a manufacturer's curve at its last time:
+  a fault current beyond them is shown as `< 0.004` in *Short circuit and
+  disconnection* and as `disconnection_below_curve` by `short_circuit`, and the
+  disconnection and withstand checks compare that shortest time. Selectivity by the
+  time-current bands no longer counts on times below it.
+- **DXF / DWG import keeps curves and layers** (#399): circles, arcs and ellipses of
+  an imported drawing became runs of short lines, a polyline separate lines, and the
+  drawing's layers were dropped. Circles, arcs and full ellipses now stay such shapes
+  (also in blocks turned, mirrored or scaled alike in x and y), a polyline one
+  polyline with its bulges as arcs, a spline a polyline along its curve (from its
+  control points, knots and weights) and a part of an ellipse a polyline along it. The
+  layers of the drawing become layers of the project with their state (off or frozen:
+  hidden, locked, not plotted) and colour; layer 0 is the page's default layer, and
+  elements on layer 0 of a block take the layer of the block reference. A layer of the
+  project of the same name in another case takes the elements of a drawing's layer; a
+  drawing exported by OpenECraft brings its elements back to the layers they came from
+  (white layers keep the default colour). The import tells
+  the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
+  `import_dwg`).
+- **Missing 3D macros are reported** (#398): a 3D macro a part of an EPLAN parts XML
+  file names (`P_ARTICLE_MACRO`) that is not found next to the file, or that has a name
+  found more than once, is reported in the part's EPLAN diagnostics (import dialog,
+  `import_eplan_symbols`, `parts_import`) like a missing 2D macro, instead of being
+  skipped without a word. A note on the 3D macro of a part with a 2D macro is no longer
+  lost when the 2D macro is read. Such a note alone does not replace the representations
+  of the project's copy of the part, nor list the part among the devices of the Insert
+  center.
+- **A folder of EPLAN macros into the symbol library** (#398): `import_eplan_symbols
+  --path <folder>` without `--part` imports every window macro (`.ema`) below the folder
+  into the project's symbol library, with one report per file (symbols added, the
+  report of each representation, or why the file was not read). The symbol library holds
+  no 3D models: a 3D window macro imported on its own gives its model to the project
+  part named with `--part` (`import_eplan_symbols --path relay_3D.ema --part ACME.RELAY`);
+  without one its size and triangles are reported.
+- **Workspaces per monitor setup:** the places of the main window, the windows of panes
+  and the windows of projects (position, size, maximized) and the arrangement of the
+  panes are kept in one JSON file per setup of the monitors (`workspaces` folder of the
+  data of the app), as you move them. When a monitor is unplugged or plugged in again,
+  the file of the new setup comes back by itself, with its windows brought onto a monitor
+  that exists; the workspace, the ribbon and the navigator tab stay as they are.
+  Desktop only, and only where the system lists its monitors (Windows so far); the
+  places of dialogs are not kept.
+- **Several projects open at once:** *File › Open › Open project in new window…* and
+  *View › New project in new window* open a project in a window of its own beside the
+  open ones; each window names its project (and marks unsaved changes with a star), the
+  page of the first project stays in the main window. The panes without a project of
+  their own (navigator, properties, tools) show the project of the window in front, a
+  pane moved into a project's window belongs to it. Closing a window closes its project;
+  with unsaved changes the window stays and says so. Desktop only: the browser has one
+  window and keeps one project.
+- **Page in a window of its own:** *View › Page in new window* (or the pane menu of the
+  page tab) shows the page in a window with its own ribbon, to move to another monitor;
+  every command works there and edits stay in step with the main window, which keeps
+  the start page when the page was its only document. *Page back to main window* (or
+  closing the window) puts it back. Dragging a tab out of the window is not done yet.
+- **Wires between two points of one device** (#404): a wire from one connection point
+  of a device to another of the same device (a link between two auxiliary contacts of a
+  contactor, `-K1:53` – `-K1:83`) was left out of the panel wiring. It is now routed
+  like any other wire, with its length, in the panel wiring report, the wiring
+  checklist and the wire list (once, also where the schematic runs from the one point
+  to the other and back); the 3D routing leaves it out and the 3D views draw it only
+  when it is selected. Wires between two devices on one item (the coils of a valve
+  terminal) are still laid and drawn in 3D. Only the same point drawn twice and points
+  bridged inside the symbol stay without a wire.
+- **Multi-pole single-line EPLAN macros** (#418): a single-line placement names one
+  connection designation per pole and side (`1;2;3;4;5;6` for three poles) on the two
+  points its symbol draws. With a definition `user:eplan-lib:LIBRARY:NUMBER:VARIANT` of
+  the two points it is no longer refused for a different pin count: every point gets one
+  pin per pole in the order of the designations (`1` top, `2` bottom, `3` top, …), so
+  one definition serves every pole count. The designations of the pins on one point are
+  written once, as `1/3/5`, instead of on top of each other (on every symbol), and are
+  placed together (Property placement shows one row for them).
+- **Connection point fields wide enough** (#409): the *Connection points* of the
+  Properties pane showed every designation in a field two characters wide, so `X4.24V`
+  or `X2:15` were cut off. A symbol with one connection point (a device connection
+  point) gets a field as wide as the other fields, wider for a longer designation;
+  with several, each column of the rows of four is as wide as its longest designation,
+  also with the larger spacing of tablet mode.
+- **Plug tag once per row** (#410): plug pins and sockets of one plug placed side by
+  side in a row (same tag, at most 20 mm apart) show the plug tag only at the first of
+  them, like the terminals of a strip; before, every pin and socket wrote it and the tags
+  ran into each other.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
@@ -54,6 +177,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Add pane in the pane menu:** the three-dot menu of a pane lists the closed panes
   (tools, navigators, Insert center, properties, layout panes), by area as in
   *View › Panes*, and adds the one picked as a tab beside the pane.
+- **The parts server's dashboard no longer runs out of memory:** opening the web page
+  read every part with its 2D and 3D models into memory to draw the dashboard, which a
+  database with large models could not afford; the server was stopped by the system
+  and the page answered with an error. The dashboard now counts the parts one at a
+  time.
 
 ## [0.1.5] - 2026-12-04
 

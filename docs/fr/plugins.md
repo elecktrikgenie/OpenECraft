@@ -408,7 +408,7 @@ sur la page et les valeurs par défaut des paramètres restent inchangés.
 
 ### Macros de fenêtre EPLAN
 
-Le plugin de dessin accepte le XML de macro de fenêtre PXF avec `import_ema` (paramètre `xml`). Son résultat liste les définitions de symboles natives, les types de fonction, les identifiants de variantes, les macros à plusieurs appareils et les références non résolues. Une réimportation préserve les définitions modifiées localement. La commande `place_part` accepte une clé de symbole `variant` facultative. L'outil de fichiers `import_eplan_symbols` de la CLI et de MCP lit un EMA, un EDZ, un XML d'article d'accompagnement ou un dossier de fabricant avec un numéro d'article sélectionné.
+Le plugin de dessin accepte le XML de macro de fenêtre PXF avec `import_ema` (paramètre `xml`). Son résultat liste les définitions de symboles natives, les types de fonction, les identifiants de variantes, les macros à plusieurs appareils et les références non résolues. Une réimportation préserve les définitions modifiées localement. La commande `place_part` accepte une clé de symbole `variant` facultative. L'outil de fichiers `import_eplan_symbols` de la CLI et de MCP lit un EMA, un EDZ, un XML d'article d'accompagnement ou un dossier de fabricant avec un numéro d'article sélectionné ; sans numéro d'article, il importe toutes les macros de fenêtre sous le dossier, avec un rapport par fichier. La bibliothèque de symboles ne contient pas de modèles 3D : une macro de fenêtre 3D seule donne son modèle à l'article du projet nommé par `part`, sinon seule sa taille est signalée. Une macro de fenêtre 2D n'utilise pas `part`.
 
 `product_designation_fields` annonce le type `{"Product":N}` de `Prim::Field`. Il affiche les N derniers niveaux de la désignation de produit du repère de l'instance courante, sans les aspects fonction et emplacement ; zéro se comporte comme un. Le champ se met à jour après un renommage et survit à la sérialisation de la bibliothèque de symboles et du projet. L'éditeur de symboles expose le nombre de niveaux ; les plugins utilisent la même primitive sérialisée par les définitions de symboles. Les hôtes sans cette fonctionnalité ne peuvent pas charger ces variantes de champ.
 
@@ -792,7 +792,8 @@ proportions. Sans `picture`, l'élément montre `info.logo` (même forme que `pi
 logo du projet que la page de garde montre aussi : au-dessus du nom du projet, ou ajusté
 dans `info.cover_logo` (`x`, `y`, `width`, `height` en mm depuis le coin supérieur gauche
 de la zone de dessin ; commande `set_cover_logo`). Les éléments `Text` prennent `bold`,
-`italic` et `angle` facultatifs (degrés, dans le sens antihoraire). Les espaces réservés
+`italic`, `angle` (degrés, dans le sens antihoraire) et `width_factor` (0,1 … 10, omis : 1)
+facultatifs. Les espaces réservés
 `{page.previous}`, `{page.next}` et
 `{rev.N.name|date|author|description}` (N-ième dernière révision diffusée) sont remplis
 comme les autres. Les commandes communes `list_title_blocks`, `set_title_block` (éléments

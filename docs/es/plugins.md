@@ -410,7 +410,7 @@ colocación existente en la página y los valores por defecto de los parámetros
 
 ### Macros de ventana de EPLAN
 
-El plugin de dibujo acepta XML de macros de ventana PXF con `import_ema` (parámetro `xml`). Su resultado lista las definiciones de símbolo nativas, los tipos de función, los identificadores de variante, las macros de varios dispositivos y las referencias sin resolver. Una reimportación conserva las definiciones editadas localmente. El comando `place_part` acepta una clave de símbolo `variant` opcional. La herramienta de archivos `import_eplan_symbols` de CLI y MCP lee un EMA, un EDZ, un XML de artículo acompañante o una carpeta de proveedor con un número de artículo seleccionado.
+El plugin de dibujo acepta XML de macros de ventana PXF con `import_ema` (parámetro `xml`). Su resultado lista las definiciones de símbolo nativas, los tipos de función, los identificadores de variante, las macros de varios dispositivos y las referencias sin resolver. Una reimportación conserva las definiciones editadas localmente. El comando `place_part` acepta una clave de símbolo `variant` opcional. La herramienta de archivos `import_eplan_symbols` de CLI y MCP lee un EMA, un EDZ, un XML de artículo acompañante o una carpeta de proveedor con un número de artículo seleccionado; sin número de artículo importa todas las macros de ventana bajo la carpeta, con un informe por archivo. La biblioteca de símbolos no contiene modelos 3D: una macro de ventana 3D sola da su modelo al artículo del proyecto indicado con `part`; si no, solo se informa de su tamaño. Una macro de ventana 2D no usa `part`.
 
 `product_designation_fields` anuncia la clase `{"Product":N}` de `Prim::Field`. Muestra los N últimos niveles de la designación de producto del identificador de la instancia actual, excluidos los aspectos de función y de ubicación; cero se comporta como uno. El campo se actualiza tras un renombrado y sobrevive a la serialización de la biblioteca de símbolos y del proyecto. El editor de símbolos expone el número de niveles; los plugins usan la misma primitiva serializada mediante las definiciones de símbolo. Los anfitriones sin esta característica no pueden cargar estas variantes de campo.
 
@@ -806,7 +806,8 @@ Sin `picture` el elemento muestra `info.logo` (la misma forma que `picture`), el
 del proyecto que también muestra la portada: encima del nombre del proyecto, o ajustado a
 `info.cover_logo` (`x`, `y`, `width`, `height` en mm desde la esquina superior izquierda
 del área de dibujo; comando `set_cover_logo`). Los elementos `Text` admiten `bold`,
-`italic` y `angle` opcionales (grados, en sentido antihorario). Los marcadores de posición
+`italic`, `angle` (grados, en sentido antihorario) y `width_factor` (0,1 … 10, omitido: 1)
+opcionales. Los marcadores de posición
 `{page.previous}`, `{page.next}` y
 `{rev.N.name|date|author|description}` (la N-ésima última revisión liberada) se rellenan
 como los demás. Los comandos compartidos `list_title_blocks`, `set_title_block` (elementos

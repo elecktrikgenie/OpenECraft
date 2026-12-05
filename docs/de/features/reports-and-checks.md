@@ -117,7 +117,10 @@ Revisionstabellen mit `{rev.1.name}`, `{rev.2.name}` …, Benutzereigenschaften
 und Bildern, im Schriftfeldeditor bearbeitet und als Dateien weitergegeben; eines je
 Projekt mit einer
 Abweichung je Seite (mitgeliefert: Standard, Compact, None). Texte können fett, kursiv und
-gedreht sein (z. B. 90° für aufwärts laufende Texte). Ein Bildelement behält sein eigenes
+gedreht sein (z. B. 90° für aufwärts laufende Texte) und einen Breitenfaktor haben (0,8:
+die schmale Schrift von CAD-Schriftfeldern); eine größte Breite verkleinert längere Werte,
+gemessen mit den Breiten der Buchstaben, wie die PDF- und SVG-Exporte sie zeichnen. Ein
+Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das
 Projektlogo aus *Projekteigenschaften › Logo* (z. B. das des Kunden, in jedem

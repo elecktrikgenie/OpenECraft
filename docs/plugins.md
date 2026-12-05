@@ -369,7 +369,7 @@ and parameter defaults remain unchanged.
 
 ### EPLAN window macros
 
-The drawing plugin accepts PXF window macro XML with `import_ema` (parameter `xml`). Its result lists native symbol definitions, function types, variant IDs, multi-device macros, and unresolved references. Reimport preserves locally edited definitions. The `place_part` command accepts an optional `variant` symbol key. The CLI and MCP file tool `import_eplan_symbols` reads an EMA, an EDZ, a companion article XML, or a vendor folder with a selected part number.
+The drawing plugin accepts PXF window macro XML with `import_ema` (parameter `xml`). Its result lists native symbol definitions, function types, variant IDs, multi-device macros, and unresolved references. Reimport preserves locally edited definitions. The `place_part` command accepts an optional `variant` symbol key. The CLI and MCP file tool `import_eplan_symbols` reads an EMA, an EDZ, a companion article XML, or a vendor folder with a selected part number; without a part number it imports every window macro below the folder, with one report per file. The symbol library holds no 3D models: a 3D window macro on its own gives its model to the project part named with `part`, otherwise its size is only reported. A 2D window macro does not use `part`.
 
 `product_designation_fields` advertises `Prim::Field` kind `{"Product":N}`. It displays the final N product designation levels of the current instance tag, excluding function and location aspects; zero behaves as one. The field updates after renaming and survives symbol-library and project serialization. The symbol editor exposes the level count; plugins use the same serialized primitive through symbol definitions. Hosts without this feature cannot load these field variants.
 
@@ -706,8 +706,8 @@ with a base64 PNG or JPEG fitted into the rectangle `a`..`b` keeping its aspect 
 Without `picture` the element shows `info.logo` (same shape as `picture`), the project
 logo that the cover page also shows: above the project name, or fitted into
 `info.cover_logo` (`x`, `y`, `width`, `height` in mm from the top left corner of the
-drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic` and
-`angle` (degrees, counter-clockwise). Placeholders `{page.previous}`, `{page.next}` and
+drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic`,
+`angle` (degrees, counter-clockwise) and `width_factor` (0.1 … 10, left out: 1). Placeholders `{page.previous}`, `{page.next}` and
 `{rev.N.name|date|author|description}` (N-th last released revision) are filled like the
 others. The shared commands `list_title_blocks`, `set_title_block` (elements as
 `items: {"items": [...]}`), `delete_title_block`, `set_default_title_block` and

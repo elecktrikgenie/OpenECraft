@@ -652,6 +652,23 @@ fn a_row_of_terminals_shows_the_strip_tag_once() {
     assert!(tags.iter().all(|x| *x < 100.0 || (*x > 180.0 && *x < 200.0)), "{tags:?}");
 }
 
+#[test]
+fn a_row_of_plug_sockets_shows_the_plug_tag_once() {
+    let mut prj = Project::default();
+    for (i, (sym, x)) in [("plug_f", 100.0), ("plug_f", 108.0), ("plug_f", 116.0), ("plug_m", 200.0), ("plug_m", 208.0)].into_iter().enumerate() {
+        let label = (i + 1).to_string();
+        prj.pages[0].symbols.push(SymbolInst { id: 10 + i as u64, sym: sym.into(), pos: p(x, 100.0), tag: "-1X6".into(), label, ..Default::default() });
+    }
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let tags: Vec<f32> = d.texts.iter().filter(|t| t.1 == "-1X6").map(|t| t.0.x).collect();
+    assert_eq!(tags.len(), 2, "first socket and first pin of each row: {tags:?}");
+    assert!(tags.iter().all(|x| *x < 100.0 || (*x > 180.0 && *x < 200.0)), "{tags:?}");
+    let numbers: Vec<&str> = d.texts.iter().filter(|t| (t.0.y - 100.0).abs() < 5.0 && t.1 != "-1X6").map(|t| t.1.as_str()).collect();
+    assert_eq!(numbers, ["1", "2", "3", "4", "5"], "every pin keeps its number");
+}
+
 fn spd(id: u64, x: f32, tag: &str, function_text: &str) -> SymbolInst {
     SymbolInst { id, sym: "spd".into(), pos: p(x, 180.0), tag: tag.into(), function_text: function_text.into(), pins: vec!["L1".into(), "PE".into()], ..Default::default() }
 }
