@@ -1862,6 +1862,7 @@ The cable of {} needs at least {} cores	Kohteen {} kaapeli tarvitsee vähintää
 The codes set class by class for this project; a project template passes them on	Tälle projektille luokka kerrallaan asetetut tunnukset; projektimalli välittää ne eteenpäin
 The comment does not end	Kommentti ei pääty
 The configuration is not a JSON object	Konfiguraatio ei ole JSON-objekti
+The connection point at {} has no name.	Kohdan {} liitäntäpisteellä ei ole nimeä.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Kuljetin ensimmäisen julkaisun jälkeen: julkaistu ja lukittu revisio, sen jälkeen merkityt muutokset, tarkastuskommentit punamerkintöineen, muutospyyntö, revisio B hyväksyntäprosessissa ja vertailupohja.
 The coordinates of the reference point must be numbers	Vertailupisteen koordinaattien on oltava lukuja
 The coordinates of the reference point {} are not valid	Vertailupisteen {} koordinaatit eivät kelpaa
@@ -2009,6 +2010,7 @@ Twin ferrule with (from)	Kaksoispääteholkki kanssa (mistä)
 Twin ferrule with (to)	Kaksoispääteholkki kanssa (mihin)
 Twin ferrule {} mm² {}	Kaksoispääteholkki {} mm² {}
 Twin ferrules	Kaksoispääteholkit
+Two connection points are named {}.	Kahden liitäntäpisteen nimi on {}.
 Two connection symbols on page {} lie on the same point	Sivun {} kaksi liitossymbolia ovat samassa pisteessä
 Two-way switch (installation)	Vaihtokytkin (asennus)
 Type designation (%)	Tyyppimerkintä (%)

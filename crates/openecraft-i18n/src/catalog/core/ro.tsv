@@ -1862,6 +1862,7 @@ The cable of {} needs at least {} cores	Cablul lui {} are nevoie de cel puțin {
 The codes set class by class for this project; a project template passes them on	Codurile stabilite clasă cu clasă pentru acest proiect; un șablon de proiect le transmite mai departe
 The comment does not end	Comentariul nu se încheie
 The configuration is not a JSON object	Configurația nu este un obiect JSON
+The connection point at {} has no name.	Punctul de conexiune de la {} nu are nume.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Transportorul după prima lansare: o revizie lansată și blocată, modificările marcate de atunci, comentarii de verificare cu marcaje roșii, o cerere de modificare, revizia B în fluxul de aprobare și o linie de bază pentru comparare.
 The coordinates of the reference point must be numbers	Coordonatele punctului de referință trebuie să fie numere
 The coordinates of the reference point {} are not valid	Coordonatele punctului de referință {} nu sunt valide
@@ -2007,6 +2008,7 @@ Twin ferrule with (from)	Manșon dublu cu (de la)
 Twin ferrule with (to)	Manșon dublu cu (spre)
 Twin ferrule {} mm² {}	Manșon dublu {} mm² {}
 Twin ferrules	Manșoane duble
+Two connection points are named {}.	Două puncte de conexiune se numesc {}.
 Two connection symbols on page {} lie on the same point	Două simboluri de conexiune de pe pagina {} se află în același punct
 Two-way switch (installation)	Comutator cap-scară (instalații)
 Type designation (%)	Denumire de tip (%)

@@ -1795,6 +1795,7 @@ The cable of {} needs at least {} cores	{} 的电缆至少需要 {} 芯
 The codes set class by class for this project; a project template passes them on	为本项目逐类设定的代码；项目模板会将其传递下去
 The comment does not end	注释没有结束
 The configuration is not a JSON object	配置不是 JSON 对象
+The connection point at {} has no name.	位于 {} 的连接点没有名称。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	第一次发布后的输送机：已发布并锁定的修订、此后标记的更改、带红线标注的审查注释、一个变更请求、处于审批流程中的修订 B 以及用于比较的基线。
 The coordinates of the reference point must be numbers	参考点的坐标必须是数字
 The coordinates of the reference point {} are not valid	参考点 {} 的坐标无效
@@ -1932,6 +1933,7 @@ Twin ferrule with (from)	共用双线管型端子（起点）
 Twin ferrule with (to)	共用双线管型端子（终点）
 Twin ferrule {} mm² {}	双线管型端子 {} mm² {}
 Twin ferrules	双线管型端子
+Two connection points are named {}.	有两个连接点名为 {}。
 Two connection symbols on page {} lie on the same point	第 {} 页上有两个连接符号位于同一点
 Two-way switch (installation)	双控开关（建筑安装）
 Type designation (%)	类型代号 (%)

@@ -66,7 +66,10 @@ relación de aspecto, un dibujo SVG en sus líneas, formas y textos; la esquina 
 izquierda es el punto de inserción, y los puntos de conexión se colocan después encima.
 El comando `create_symbol_from_image` hace lo mismo con un tamaño propio y puntos de
 conexión con nombre (`pins` como `VIN:0,8;GND:40,8`, en mm desde la esquina superior
-izquierda, y hacia abajo). Un archivo de imagen puede ocupar hasta 4 MiB.
+izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un punto
+propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
+dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
+contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y

@@ -1135,13 +1135,22 @@ fn a_symbol_made_from_a_picture_can_be_placed_and_wired() {
     let args = json!({"name": "Controller board", "file": "board.png", "data": data, "width": 40, "pins": "VIN:0,8;GND:40,8", "library": "Boards"});
     let made = run(&mut s, "create_symbol_from_image", args).unwrap();
     assert_eq!((made["key"].as_str(), made["pins"].clone(), made["graphics"].clone()), (Some("user:controller_board"), json!(["VIN", "GND"]), json!(1)));
+    assert_eq!(made["problems"], json!([]));
     assert_eq!(s.project().unwrap().symbols[0].library, "Boards");
+    // Connection points wires cannot reach or a connection cannot tell apart are refused.
+    for pins in ["VIN:0,7.5", "A:0,8;B:0,8", ":0,8", "A:0,8;A:40,8"] {
+        let args = json!({"name": "Bad", "file": "board.png", "data": data, "width": 40, "pins": pins});
+        assert!(run(&mut s, "create_symbol_from_image", args).is_err(), "{pins}");
+    }
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
     run(&mut s, "place_symbol", json!({"page": "1", "symbol": "user:controller_board", "x": 80, "y": 80, "tag": "-A1"})).unwrap();
     run(&mut s, "place_symbol", json!({"page": "1", "symbol": "coil", "x": 160, "y": 88, "tag": "-K1"})).unwrap();
     assert!(run(&mut s, "connect", json!({"page": "1", "from": "-A1:GND", "to": "-K1:A1"})).is_ok());
     // An SVG drawing as its text; a file that is no picture is refused.
     let svg = r#"<svg viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10" fill="none" stroke="black"/></svg>"#;
-    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": svg, "width": 20})).is_ok());
+    let boxed = run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": svg, "width": 20})).unwrap();
+    // Without connection points it is made, but says what is missing.
+    assert_eq!(boxed["problems"].as_array().map(Vec::len), Some(1), "{boxed}");
     let marked = format!("\u{feff}{svg}");
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": marked, "width": 20})).is_ok());
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Notes", "file": "notes.txt", "data": "bm90ZXM=", "width": 20})).is_err());

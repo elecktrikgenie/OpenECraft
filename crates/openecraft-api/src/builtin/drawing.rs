@@ -858,7 +858,7 @@ fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String
     if let Some(library) = a.str("library").map(str::trim).filter(|l| !l.is_empty()) {
         u.library = library.into();
     }
-    let out = json!({ "key": u.key, "pins": u.pins.iter().map(|pin| &pin.label).collect::<Vec<_>>(), "graphics": u.prims.len() });
+    let out = json!({ "key": u.key, "pins": u.pins.iter().map(|pin| &pin.label).collect::<Vec<_>>(), "graphics": u.prims.len(), "problems": openecraft_core::symlib::problems(&u) });
     prj.symbols.push(u);
     Ok(out)
 }
