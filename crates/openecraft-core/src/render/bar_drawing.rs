@@ -1,18 +1,22 @@
 //! The graphical form of the copper bars report: per bar its flat pattern (outline,
 //! bend lines, holes and slots dimensioned from the start of the bar and from its lower
 //! edge), its bent shape, profile, count and developed length, and its bends with
-//! angle, direction and radius in the order they are made.
+//! angle, direction and radius in the order they are made; and the bars placed in an
+//! enclosure on its mounting layout.
 
 use super::{Draw, Ink, VAnchor};
 use crate::frame::PlotFrame;
 use crate::geom::{p, P, R};
 use crate::manufacturing::bars::{from_geometry_text, CopperBar, Flat, FlatBend};
 use crate::manufacturing::num;
+use crate::model::Project;
+use crate::panel::{self, Enclosure, Face};
 use crate::parts::vec3::{add, scale, V3};
 use crate::report_blocks::{PageTable, BAR_DRAWINGS_PER_PAGE};
 use crate::symbols::Anchor;
 use crate::text::TextStyle;
 use openecraft_i18n::tr_fmt;
+use std::collections::BTreeSet;
 
 /// Text size of the dimensions and labels (mm).
 const TEXT: f32 = 2.2;
@@ -163,6 +167,46 @@ fn shape(d: &mut dyn Draw, b: &CopperBar, r: R) {
     for (w, len) in page.windows(2).zip(&b.segments) {
         let mid = p((w[0].x + w[1].x) / 2.0, (w[0].y + w[1].y) / 2.0 - 1.0);
         d.text(mid, &num(*len), TEXT, Anchor::Center, VAnchor::Bottom, Ink::Text);
+    }
+}
+
+/// Draws the copper bars placed on a face of an enclosure as seen from the front of the
+/// face: filled, with their edges and the lines where the bends start and end. `tf`
+/// turns face coordinates into page coordinates.
+pub fn draw_placed(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, tf: &dyn Fn(f32, f32) -> P, selected: &BTreeSet<u64>, problems: &BTreeSet<u64>) {
+    let m = &prj.layout.manufacturing;
+    let to = |q: V3| {
+        let f = panel::point_on_face(e, face, q);
+        tf(f[0], f[1])
+    };
+    for b in m.bars.iter().filter(|b| b.enclosure == e.name && b.place.as_ref().is_some_and(|pl| pl.face == face)) {
+        let ink = if selected.contains(&b.id) {
+            Ink::Selected
+        } else if problems.contains(&b.id) {
+            Ink::Error
+        } else {
+            Ink::Line
+        };
+        for pieces in panel::copper::placed(e, b, &m.bar_rules) {
+            let ends: Vec<[P; 4]> = pieces.iter().flat_map(|piece| [piece[0], piece[piece.len() - 1]]).map(|s| s.corners(b.width, b.thickness).map(to)).collect();
+            let all: Vec<[P; 4]> = pieces.iter().flatten().map(|s| s.corners(b.width, b.thickness).map(to)).collect();
+            for piece in &pieces {
+                for w in piece.windows(2) {
+                    let (a, c) = (w[0].corners(b.width, b.thickness).map(to), w[1].corners(b.width, b.thickness).map(to));
+                    for i in 0..4 {
+                        let j = (i + 1) % 4;
+                        d.poly(&[a[i], a[j], c[j], c[i]], true, 0.0, Ink::Fill, true);
+                    }
+                    d.poly(&a, true, 0.0, Ink::Fill, true);
+                }
+            }
+            for i in 0..4 {
+                d.poly(&all.iter().map(|c| c[i]).collect::<Vec<_>>(), false, 0.2, ink, false);
+            }
+            for c in &ends {
+                d.poly(c, true, 0.15, ink, false);
+            }
+        }
     }
 }
 

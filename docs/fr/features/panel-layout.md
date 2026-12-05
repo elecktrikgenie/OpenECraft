@@ -165,6 +165,30 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   c'est celui que partagent les autres appareils : une réglette d'arrivée), chaque
   borne comme un conducteur, et suit les conducteurs à travers les primaires des
   transformateurs de courant.
+- Les **barres de cuivre** pliées et percées (`add_copper_bar`, voir le rapport *Barres
+  de cuivre*) sont placées dans leur armoire avec `place_copper_bar` : le milieu du
+  début de la barre sur une face (`x`, `y` et `z`, la distance à la face ; par défaut la
+  barre est posée dessus) ou à un point de connexion d'un appareil (`to=-Q1:2`, sur la
+  face de l'appareil), la direction de son premier segment (`along`, par défaut `x`) et
+  de sa largeur (`across`, par défaut celle pour laquelle un pliage vers le haut tourne
+  la barre vers l'intérieur de l'armoire : vers le haut pour une barre le long de x sur
+  la plaque de montage) et, pour un nombre de plusieurs barres égales, le décalage de
+  l'une à la suivante (`pitch` ; par défaut côte à côte en travers de la barre, à la
+  distance des règles de classe entre jeux de barres, sinon à une largeur ; au plus 16
+  barres sont placées). Ce à quoi ses extrémités sont raccordées, le repère d'un
+  appareil ou le nom d'une autre barre, est indiqué avec `start_joint` et `end_joint`
+  (`to` raccorde le début à son appareil). Le plan d'implantation dessine les barres
+  placées sur sa face, la vue 3D et les exports 3D (glTF, STEP, IFC, …) les montrent
+  pliées comme elles sont fabriquées, et les contrôles les prennent comme éléments de la
+  classe de collision *Système de barres* : collisions avec les éléments, les autres
+  barres et entre les barres égales d'un nombre, avec les parois, le dégagement de
+  porte, la plaque de montage et les tôles des plans de montage, distances des règles de
+  classes, distances de ventilation et espace de service des appareils. Une extrémité
+  raccordée n'est pas contrôlée par rapport à ce à quoi elle est raccordée sur la
+  longueur de sa jonction (jusqu'au bord éloigné de ses trous d'extrémité et des trous
+  de son segment à moins de trois largeurs de l'extrémité, au moins la largeur de la
+  barre), ni la barre par rapport aux dégagements et aux distances de classes de ce à
+  quoi elle est raccordée.
 - Pages d'implantation (vue de modèle 2D à l'échelle avec cotes) pour l'impression /
   SVG ; les goulottes, rails de montage et jeux de barres portent une étiquette avec
   leur section et leur longueur de coupe (*60 × 100 mm, L = 940 mm*) sur le plus long
@@ -187,7 +211,9 @@ Chevauchements, hors de la plaque, trop profond pour l'armoire compte tenu d'un
 dégagement de porte, monté sur une découpe, à l'intérieur du dégagement dont un
 appareil a besoin au-dessus et au-dessous d'après ses données d'article
 (`Clearance: 25 mm`) ; lorsqu'un appareil a un modèle 3D, ce sont les **modèles** dont
-on vérifie la pénétration, et pas seulement leurs boîtes englobantes.
+on vérifie la pénétration, et pas seulement leurs boîtes englobantes. Les barres de
+cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, une
+extrémité raccordée pas par rapport à ce à quoi elle est raccordée.
 
 ## Porte de l'armoire
 

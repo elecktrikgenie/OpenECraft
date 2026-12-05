@@ -156,7 +156,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
             Some(t) => {
                 if let Some(layout) = &t.layout {
                     crate::forms::draw_layout(d, layout, &t, prj, page_i, frame.area().min);
-                } else if !(t.graphic && report_graphics::draw(d, kind, &t, &frame)) {
+                } else if !(t.graphic && report_graphics::draw(d, prj, kind, &t, &frame)) {
                     draw_report(d, &t, &frame);
                 }
             }
@@ -2439,6 +2439,8 @@ pub fn draw_enclosure(
             }
         }
     }
+    // The copper bars placed on the face, over the devices they connect.
+    bar_drawing::draw_placed(d, prj, e, face, &tf, selected, problems);
     // Rails, ducts and busbars: cross-section and cut length in the longest stretch no
     // device covers; on a full one beside its end, in line with it (not on the door
     // ducts seen through the door).

@@ -10,7 +10,7 @@ use crate::model::Project;
 use crate::panel::ItemKind;
 use openecraft_i18n::tr_fmt;
 use std::fmt::Write;
-pub use crate::model::manufacturing::{BarHole, BarRules, Bend, CopperBar};
+pub use crate::model::manufacturing::{BarHole, BarPlace, BarRules, Bend, CopperBar};
 
 impl Default for BarRules {
     fn default() -> Self {
@@ -79,16 +79,14 @@ pub fn bend_allowance(r: f32, s: f32, deg: f32, k_factor: f32) -> (f32, f32) {
     let beta = deg.abs().min(179.0);
     let k = if k_factor > 0.0 { 2.0 * k_factor } else { din_factor(r, s) };
     let allowance = std::f32::consts::PI * (r + s / 2.0 * k) * beta / 180.0;
-    let setback = (r + s) * (beta.to_radians() / 2.0).tan();
+    let setback = crate::panel::copper::setback(r, s, deg);
     (allowance, setback)
 }
 
 impl CopperBar {
     /// Thickness in the bending plane and inner radius of a bend.
     fn bend_geometry(&self, b: &Bend, rules: &BarRules) -> (f32, f32) {
-        let s = if b.edgewise { self.width } else { self.thickness };
-        let r = if b.radius > 0.0 { b.radius } else { rules.radius * s };
-        (s, r)
+        crate::panel::copper::bend_shape(self, b, rules)
     }
 
     /// The bar developed flat with its bends, holes and bending order.
@@ -146,7 +144,7 @@ impl CopperBar {
             .map(|h| FlatHole { at: start_of(h.segment) + h.at, across: h.across, diameter: h.diameter, slot: h.slot })
             .collect();
         if self.end_holes > 0.0 {
-            let d = (rules.end_distance.clamp(0.5, 2.0) * self.width).min(length / 2.0);
+            let d = crate::panel::copper::end_hole_distance(self, rules).min(length / 2.0);
             holes.push(FlatHole { at: d, diameter: self.end_holes, ..Default::default() });
             holes.push(FlatHole { at: length - d, diameter: self.end_holes, ..Default::default() });
         }

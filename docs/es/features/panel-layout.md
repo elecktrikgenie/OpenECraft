@@ -163,6 +163,30 @@ los muestran.
   interruptores y fusibles (el lado de salida cuando ese es el que comparten los demás
   dispositivos: un regletero de entrada), cada borne como un conductor, y sigue los
   conductores a través de los primarios de los transformadores de corriente.
+- Las **pletinas de cobre** dobladas y taladradas (`add_copper_bar`, véase el informe
+  *Pletinas de cobre*) se colocan en su armario con `place_copper_bar`: el centro del
+  inicio de la pletina en una cara (`x`, `y` y `z`, la distancia a la cara; por defecto
+  la pletina se apoya en ella) o en un punto de conexión de un aparato (`to=-Q1:2`, en
+  la cara del aparato), la dirección de su primer tramo (`along`, por defecto `x`) y de
+  su anchura (`across`, por defecto aquella con la que un doblado hacia arriba gira la
+  pletina hacia el interior del armario: hacia arriba para una pletina a lo largo de x
+  en la placa de montaje) y, para una cantidad de varias pletinas iguales, el
+  desplazamiento de una a la siguiente (`pitch`; por defecto una junto a otra a lo ancho
+  de la pletina, a la distancia de las reglas de clase entre embarrados, si no a un
+  ancho; se colocan como máximo 16 pletinas). A qué están unidos sus extremos, la
+  identificación de un aparato o el nombre de otra pletina, se indica con `start_joint`
+  y `end_joint` (`to` une el inicio a su aparato). La distribución de montaje dibuja las
+  pletinas colocadas en su cara, la vista 3D y las exportaciones 3D (glTF, STEP, IFC, …)
+  las muestran dobladas como se fabrican, y las comprobaciones las toman como elementos
+  de la clase de colisión *Sistema de pletinas*: colisiones con los elementos, con las
+  demás pletinas y entre las pletinas iguales de una cantidad, con las paredes, el
+  espacio libre de la puerta, la placa de montaje y las chapas de los planos de montaje,
+  las distancias de las reglas de clases, las distancias de ventilación y el espacio de
+  servicio de los dispositivos. Un extremo unido no se comprueba frente a aquello a lo
+  que está unido en la longitud de su unión (hasta el borde lejano de sus agujeros de
+  extremo y de los agujeros de su tramo a menos de tres anchuras del extremo, como
+  mínimo la anchura de la pletina), ni la pletina frente a las holguras y las distancias
+  de clases de aquello a lo que está unida.
 - Páginas de distribución de montaje (vista de modelo 2D a escala con cotas) para
   impresión / SVG; las canaletas, los carriles de montaje y los sistemas de barras llevan
   una etiqueta con su sección y su longitud de corte (*60 × 100 mm, L = 940 mm*) en el
@@ -185,7 +209,8 @@ Solapamientos, fuera de la placa, demasiado profundo para la envolvente incluida
 holgura de puerta, montado sobre un recorte, dentro de la distancia que un dispositivo
 necesita por encima y por debajo según sus datos de artículo (`Clearance: 25 mm`); cuando
 un dispositivo tiene un modelo 3D, se comprueba la penetración de los **modelos**, no
-solo de sus cajas.
+solo de sus cajas. Las pletinas de cobre colocadas también se comprueban frente a los
+elementos y entre sí, un extremo unido no frente a aquello a lo que está unido.
 
 ## Puerta del armario
 

@@ -142,6 +142,26 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   where that is the one the other devices share: an incoming strip), each terminal as
   one conductor, and follows the conductors through the primaries of current
   transformers.
+- Bent and drilled **copper bars** (`add_copper_bar`, see the report *Copper bars*) are
+  placed in their enclosure with `place_copper_bar`: the middle of the bar's start on a
+  face (`x`, `y` and `z`, the distance from the face; by default the bar lies on it) or
+  at a connection point of a device (`to=-Q1:2`, on the device's face), the direction of
+  its first segment (`along`, default `x`) and of its width (`across`, by default the
+  one for which a bend up turns the bar into the enclosure: upwards for a bar along x on
+  the plate), and for a count of several equal bars the offset from one to the next
+  (`pitch`; by default side by side across the bar, the busbar distance of the class
+  rules apart, otherwise one width; at most 16 bars are placed). What its ends are
+  joined to, a device tag or another bar's name, is given with `start_joint` and
+  `end_joint` (`to` joins the start to its device). The mounting layout draws the bars
+  placed on its face, the 3D view and the 3D exports (glTF, STEP, IFC, …) show them bent
+  as they are made, and the checks take them as items of the collision class *Busbar
+  system*: collisions with the items and the other bars and between the equal bars of a
+  count, with the walls, the door clearance, the mounting plate and the sheets of the
+  mounting planes, the distances of the class rules, the ventilation clearances and the
+  service space of the devices. A joined end is not checked against what it is joined to
+  over its joint (to the far edge of its end holes and of the holes of its segment
+  within three widths of the end, at least the bar's width), nor is the bar checked
+  against the clearances and the class distances of what it is joined to.
 - Mounting layout pages (scaled 2D model view with dimensions) for printing / SVG;
   cable ducts, mounting rails and busbar systems carry a label with their
   cross-section and cut length (*60 × 100 mm, L = 940 mm*) on the longest stretch no
@@ -161,7 +181,8 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
 Overlaps, outside the plate, too deep for the enclosure including a door clearance,
 mounted over a cutout, inside the clearance a device needs above and below from its part
 data (`Clearance: 25 mm`); where a device has a 3D model, the **models** are checked for
-penetration, not just their boxes.
+penetration, not just their boxes. Placed copper bars are checked against the items
+and each other as well, a joined end not against what it is joined to.
 
 ## Enclosure door
 

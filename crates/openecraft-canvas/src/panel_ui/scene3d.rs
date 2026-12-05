@@ -1682,6 +1682,30 @@ impl PanelUi {
                     s.faces.push(SceneFace { pts: [w[0], w[1], w[2], w[2]], n: 3, normal, color: lit(base, normal), layer: EQUIPMENT, side: None, obj, item: Some((k, d.machine)), outline: false, decal: false, pv: None });
                 }
             }
+            // The copper bars placed in the enclosure, bent as they are made.
+            let bar_rules = &prj.layout.manufacturing.bar_rules;
+            for b in prj.layout.manufacturing.bars.iter().filter(|b| b.enclosure == e.name) {
+                let tris = panel::copper::mesh(e, b, bar_rules);
+                if tris.is_empty() {
+                    continue;
+                }
+                let pts: Vec<V3> = tris.iter().flat_map(|t| t.map(|q| pose.apply(up(q)))).collect();
+                s.objects.push(bounds(&pts));
+                s.ducts.push(false);
+                exact.push(false);
+                let obj = Some(s.objects.len() - 1);
+                let [r, g, bl] = panel::busbars::COPPER;
+                for tri in tris {
+                    let w = tri.map(up);
+                    let n = norm(cross(sub(w[1], w[0]), sub(w[2], w[0])));
+                    if n == [0.0; 3] {
+                        continue;
+                    }
+                    let normal = pose.turn(n);
+                    let w = w.map(|q| pose.apply(q));
+                    s.faces.push(SceneFace { pts: [w[0], w[1], w[2], w[2]], n: 3, normal, color: lit(Color32::from_rgb(r, g, bl), normal), layer: EQUIPMENT, side: None, obj, item: None, outline: false, decal: false, pv: None });
+                }
+            }
             // Wires inside the ducts; the selected one is drawn on top of everything.
             // Wires routed in 3D are drawn with the routing below, cores of a cable routed
             // in 3D with their cable; links of one device only when selected.

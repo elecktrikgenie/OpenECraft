@@ -167,6 +167,29 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Schaltern und Sicherungen (die Abgangsseite, wo das diejenige ist, die die anderen
   Betriebsmittel gemeinsam haben: eine Einspeiseleiste), jede Klemme als einen Leiter,
   und folgt den Leitern durch die Primärseiten von Stromwandlern.
+- Gebogene und gebohrte **Kupferschienen** (`add_copper_bar`, siehe die Auswertung
+  *Kupferschienen*) werden mit `place_copper_bar` in ihr Gehäuse gesetzt: die Mitte des
+  Schienenanfangs auf einer Fläche (`x`, `y` und `z`, der Abstand von der Fläche;
+  standardmäßig liegt die Schiene darauf) oder an einem Anschlusspunkt eines Geräts
+  (`to=-Q1:2`, auf der Fläche des Geräts), die Richtung ihres ersten Abschnitts
+  (`along`, Standard `x`) und ihrer Breite (`across`, standardmäßig die, bei der eine
+  Biegung nach oben die Schiene ins Gehäuse dreht: nach oben für eine Schiene längs x
+  auf der Montageplatte) und bei mehreren gleichen Schienen der Versatz von einer zur
+  nächsten (`pitch`; standardmäßig nebeneinander quer zur Schiene, im Abstand der
+  Klassenregel für Sammelschienen, sonst eine Breite; höchstens 16 Schienen werden
+  platziert). Womit ihre Enden verbunden sind, ein Gerätekennzeichen oder der Name einer
+  anderen Schiene, wird mit `start_joint` und `end_joint` angegeben (`to` verbindet den
+  Anfang mit seinem Gerät). Der Montageplan zeichnet die auf seiner Fläche platzierten
+  Schienen, die 3D-Ansicht und die 3D-Exporte (glTF, STEP, IFC, …) zeigen sie so
+  gebogen, wie sie gefertigt werden, und die Prüfungen nehmen sie als Elemente der
+  Kollisionsklasse *Sammelschienensystem*: Kollisionen mit den Elementen und den anderen
+  Schienen und zwischen den gleichen Schienen einer Anzahl, mit den Wänden, dem
+  Türfreiraum, der Montageplatte und den Blechen der Montageebenen, die Abstände der
+  Klassenregeln, die Lüftungsabstände und der Serviceraum der Geräte. Ein verbundenes
+  Ende wird über seine Verbindungsstelle (bis zum fernen Rand seiner Endbohrungen und
+  der Bohrungen seines Abschnitts innerhalb von drei Breiten vom Ende, mindestens die
+  Breite der Schiene) nicht gegen das geprüft, womit es verbunden ist, und die Schiene
+  nicht gegen die Freiräume und die Klassenabstände dessen, womit sie verbunden ist.
 - Montageplan-Seiten (maßstäbliche 2D-Modellansicht mit Bemaßungen) zum Drucken / für
   SVG; Kabelkanäle, Tragschienen und Sammelschienensysteme tragen eine Beschriftung mit
   ihrem Querschnitt und ihrer Zuschnittlänge (*60 × 100 mm, L = 940 mm*) auf dem
@@ -190,7 +213,9 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
 Türabstands, über einem Ausschnitt montiert, innerhalb des Abstands, den ein
 Betriebsmittel laut seinen Artikeldaten oben und unten benötigt (`Clearance: 25 mm`);
 wo ein Betriebsmittel ein 3D-Modell hat, werden die **Modelle** auf Durchdringung
-geprüft, nicht nur ihre Hüllquader.
+geprüft, nicht nur ihre Hüllquader. Platzierte Kupferschienen werden ebenfalls gegen
+die Elemente und gegeneinander geprüft, ein verbundenes Ende nicht gegen das, womit es
+verbunden ist.
 
 ## Gehäusetür
 

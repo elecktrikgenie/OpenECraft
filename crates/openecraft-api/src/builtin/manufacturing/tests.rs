@@ -141,3 +141,50 @@ fn handoff_feedback_and_status() {
     let cut = (p.report("copper_bar_cutting").unwrap().run)(&prj, &Analysis::build(&prj)).unwrap();
     assert!(cut.rows.is_empty());
 }
+
+#[test]
+fn copper_bars_are_placed_in_their_enclosure() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let b = run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L1", "segments": "100, 200", "bends": "90" })).unwrap();
+    assert!(b["place"].is_null());
+    let id = b["id"].as_u64().unwrap();
+    let placed = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "x": 100, "y": 50, "along": "-y", "across": "1,0,0", "pitch": "0,0,40" })).unwrap();
+    assert_eq!(placed["place"], json!({ "face": "plate", "at": [100.0, 50.0, 2.5], "along": [0.0, -1.0, 0.0], "across": [1.0, 0.0, 0.0], "pitch": [0.0, 0.0, 40.0], "start_joint": "", "end_joint": "" }));
+    // Across by default: a bend up turns the bar into the enclosure.
+    let down = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "x": 100, "y": 50, "along": "y", "end_joint": " -Q9 " })).unwrap();
+    assert_eq!((&down["place"]["across"], &down["place"]["end_joint"]), (&json!([1.0, 0.0, 0.0]), &json!("-Q9")));
+    // The bars of a count side by side across their width, a width apart (no busbar rule).
+    assert_eq!(down["place"]["pitch"], json!([40.0, 0.0, 0.0]));
+    let three = run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L2", "segments": "100", "count": 3 })).unwrap();
+    let stacked = json!({ "id": three["id"], "x": 100, "y": 300, "pitch": "0,0,0" });
+    assert_eq!(run(&p, &mut prj, "place_copper_bar", stacked).unwrap_err(), "The bars of a count need a pitch");
+    run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "x": 100, "y": 50, "along": "-y", "across": "1,0,0", "pitch": "0,0,40" })).unwrap();
+    // Made anew, the bar keeps its place.
+    run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L1", "segments": "120, 200", "bends": "90" })).unwrap();
+    assert_eq!(prj.layout.manufacturing.bars[0].place.as_ref().unwrap().at, [100.0, 50.0, 2.5]);
+    assert!(openecraft_core::export3d::scene(&prj).iter().any(|es| es.solids.iter().any(|s| s.name == "Copper bar L1")));
+    for bad in [
+        json!({ "id": id, "x": 1 }),
+        json!({ "id": id, "x": 1, "y": 1, "along": "x", "across": "1,1,0" }),
+        json!({ "id": id, "x": 1, "y": 1, "along": "w" }),
+        json!({ "id": id, "x": 1, "y": 1, "pitch": "1,2" }),
+        json!({ "id": id, "face": "nowhere", "x": 1, "y": 1 }),
+        json!({ "id": id + 999, "x": 1, "y": 1 }),
+        json!({ "id": id, "to": "-NONE:1" }),
+    ] {
+        assert!(run(&p, &mut prj, "place_copper_bar", bad.clone()).is_err(), "{bad}");
+    }
+    // Snapped to a connection point of a device: on the device's face, at the point.
+    let e = prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap();
+    let (tag, face, q) = e
+        .items
+        .iter()
+        .filter(|i| i.kind == panel::ItemKind::Device && !i.tag.is_empty())
+        .find_map(|it| panel::device_points(&prj, it).into_iter().next().map(|q| (it.tag.clone(), e.face_key(it.face), q)))
+        .unwrap();
+    let snapped = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "to": format!("{tag}:{}", q.pin) })).unwrap();
+    assert_eq!((&snapped["place"]["face"], &snapped["place"]["at"], &snapped["place"]["start_joint"]), (&json!(face), &json!(q.pos), &json!(tag)));
+    let cleared = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "clear": true })).unwrap();
+    assert!(cleared["place"].is_null());
+}
