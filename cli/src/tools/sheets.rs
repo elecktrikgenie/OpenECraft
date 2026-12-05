@@ -1,9 +1,10 @@
-//! Sheet tools: document pages with embedded files and pictures of title blocks.
+//! Sheet tools: document pages with embedded files, pictures of title blocks and title
+//! blocks from DXF or DWG files.
 
 use super::common::*;
 use super::{optional, param, Args, Kind, Tool};
 use crate::session::Session;
-use openecraft_core::{document, dwg, dxf_import};
+use openecraft_core::{document, dwg};
 use openecraft_core::forms::{self, FormItem, Picture};
 use openecraft_core::geom::p;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -43,8 +44,8 @@ pub static TOOLS: &[Tool] = &[
         run: add_title_block_image,
     },
     Tool {
-        name: "title_block_from_dxf",
-        help: tr_const!("Makes a title block of the project from a DXF or DWG drawing: the lines and texts of a block (or of the drawing) inside a rectangle, attributes as placeholders, layers not plotted left out"),
+        name: "title_block_from_file",
+        help: tr_const!("Makes a title block of the project from a DXF or DWG file (as title_block_from_dxf, which takes the content of a DXF file)"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the title block (one of the project's own is replaced)")),
             param("path", Kind::Str, tr_const!("DXF or DWG file")),
@@ -53,7 +54,7 @@ pub static TOOLS: &[Tool] = &[
             optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
         ],
         needs_project: true,
-        run: title_block_from_dxf,
+        run: title_block_from_file,
     },
 ];
 
@@ -81,26 +82,16 @@ fn add_title_block_image(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "title_block": name, "items": f.items.len(), "file": file }))
 }
 
-/// The title block goes in through `set_title_block`, which checks its name.
-fn title_block_from_dxf(s: &mut Session, a: &Args) -> Result<Value, String> {
+/// A DXF or DWG file by its content: the command of the sheets plugin takes the
+/// content of a DXF file, this tool the file.
+fn title_block_from_file(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let text = if dwg::is_dwg(&bytes) { dwg::to_dxf(&bytes)? } else { String::from_utf8_lossy(&bytes).into_owned() };
-    let area = a.str("area").filter(|x| !x.trim().is_empty()).map(dxf_import::title_block::area).transpose()?;
-    let block = a.str("block").filter(|b| !b.trim().is_empty());
-    let tb = dxf_import::title_block::read(&text, block, &dxf_import::title_block::mapping(a.str("map").unwrap_or_default()), area)?;
-    let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
-    s.project()?;
-    let (plugins, prj) = s.plugins_and_project();
-    let (Some(prj), Some(command), Some(args)) = (prj, plugins.command("set_title_block"), args.as_object()) else {
-        return Err(tr("No project is open: use open_project or new_project first").into());
-    };
-    let mut v = plugins.run(command, prj, args)?;
-    v["width"] = json!(tb.width);
-    v["height"] = json!(tb.height);
-    v["unmapped"] = json!(tb.unmapped);
-    v["not_imported"] = json!(tb.skipped);
-    Ok(v)
+    let mut args = a.0.clone();
+    args.remove("path");
+    args.insert("content".into(), json!(text));
+    openecraft_api::builtin::sheets::title_block_from_dxf(s.project_mut()?, &Args(&args))
 }
 
 fn add_document_page(s: &mut Session, a: &Args) -> Result<Value, String> {

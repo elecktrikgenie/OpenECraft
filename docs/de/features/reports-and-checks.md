@@ -121,10 +121,14 @@ gedreht sein (z. B. 90° für aufwärts laufende Texte) und einen Breitenfaktor 
 die schmale Schrift von CAD-Schriftfeldern); eine größte Breite verkleinert längere Werte,
 gemessen mit den Breiten der Buchstaben, wie die PDF- und SVG-Exporte sie zeichnen. Ein
 Schriftfeld kann aus einer DXF- oder DWG-Zeichnung gelesen werden
-(`title_block_from_dxf`): die Linien, Polylinien und Texte (Ausrichtung, Höhe,
-Breitenfaktor) eines Blocks oder der Zeichnung in einem Rechteck, Attribute als die zu
-ihren Namen angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte
-Blöcke aufgelöst, nicht geplottete Layer ausgelassen. Ein
+(`title_block_from_dxf` mit dem Inhalt einer DXF-Datei, `title_block_from_file` auf der
+Kommandozeile): die Linien (mit ihren Linienstärken), Polylinien und Texte (Ausrichtung,
+Höhe, Breitenfaktor) eines Blocks oder der Zeichnung in einem Rechteck, darüber
+hinauslaufende Linien an seinen Kanten abgeschnitten, Attribute als die zu ihren Namen
+angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte Blöcke
+aufgelöst, nicht geplottete Layer ausgelassen. Ein Rechteck, das niedriger als der
+Schriftfeldbereich ist, sitzt unten rechts darin; ein höheres braucht seine Höhe als
+*Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`). Ein
 Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das

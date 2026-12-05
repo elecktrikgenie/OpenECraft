@@ -104,10 +104,14 @@ override per page (built-in: Standard, Compact, None). Texts can be bold, italic
 rotated (e.g. 90° for texts running upwards) and have a width factor (0.8: the narrow
 lettering of CAD title blocks); a maximum width shrinks longer values, measured with
 the widths of the letters as the PDF and SVG exports draw them. A title block can be
-read from a DXF or DWG drawing (`title_block_from_dxf`): the lines, polylines and texts
-(alignment, height, width factor) of a block or of the drawing inside a rectangle,
-attributes as the placeholders given for their tags (`DRAWINGTITLE1={page.description}`),
-nested blocks exploded, layers that are not plotted left out. An image element keeps
+read from a DXF or DWG drawing (`title_block_from_dxf` with the content of a DXF file,
+`title_block_from_file` on the command line): the lines (with their weights), polylines
+and texts (alignment, height, width factor) of a block or of the drawing inside a
+rectangle, lines running over it cut at its edges, attributes as the placeholders given
+for their tags (`DRAWINGTITLE1={page.description}`), nested blocks exploded, layers that
+are not plotted left out. A rectangle lower than the title block area sits at its bottom
+right; a higher one needs its height as the title block height of the plot frame
+(`set_frame title_height=…`). An image element keeps
 its own picture
 (PNG, JPEG, e.g. the company logo, travelling with the title block file) or shows the
 project logo of *Project properties › Logo* (e.g. the customer's, different in every

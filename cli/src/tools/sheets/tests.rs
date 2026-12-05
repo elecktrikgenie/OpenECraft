@@ -113,7 +113,8 @@ fn title_blocks_come_from_dxf_blocks() {
         0\nENDBLK\n0\nENDSEC\n0\nEOF\n";
     std::fs::write(&path, pairs).unwrap();
     let args = json!({ "name": "Company", "path": path.to_str().unwrap(), "block": "STRIP", "map": "JOBNO={project}", "area": "0,0,400,16" });
-    let v = run(&mut s, "title_block_from_dxf", args.clone()).unwrap();
+    // The file read and given to the command title_block_from_dxf of the sheets plugin.
+    let v = run(&mut s, "title_block_from_file", args.clone()).unwrap();
     assert_eq!((v["width"].as_f64(), v["height"].as_f64()), (Some(400.0), Some(16.0)));
     assert_eq!(v["unmapped"], json!(["OTHER"]));
     let prj = s.project().unwrap();
@@ -121,13 +122,7 @@ fn title_blocks_come_from_dxf_blocks() {
     assert_eq!(tb.items.len(), 3);
     assert!(tb.items.iter().any(|i| matches!(i, FormItem::Text { text, width_factor, .. } if text == "DRAWING NO" && *width_factor == 0.8)));
     assert!(tb.items.iter().any(|i| matches!(i, FormItem::Text { text, .. } if text == "{project}")));
-    // Through set_title_block: again it replaces the project's own, a built-in name is refused.
-    run(&mut s, "title_block_from_dxf", args.clone()).unwrap();
-    assert_eq!(s.project().unwrap().forms.title_blocks.iter().filter(|t| t.name == "Company").count(), 1);
-    let mut standard = args.clone();
-    standard["name"] = json!("Standard");
-    assert!(run(&mut s, "title_block_from_dxf", standard).unwrap_err().contains("built-in"));
     let mut missing = args;
-    missing["block"] = json!("NONE");
-    assert!(run(&mut s, "title_block_from_dxf", missing).unwrap_err().contains("NONE"));
+    missing["path"] = json!(dir.join("none.dxf").to_str().unwrap());
+    assert!(run(&mut s, "title_block_from_file", missing).unwrap_err().contains("none.dxf"));
 }

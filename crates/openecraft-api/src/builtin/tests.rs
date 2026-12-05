@@ -67,6 +67,33 @@ fn title_blocks_are_listed_created_chosen_and_deleted() {
 }
 
 #[test]
+fn title_blocks_are_read_from_dxf_drawings() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::model::Project::default();
+    let mut run = |name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj, args.as_object().unwrap());
+    let content = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nSTRIP\n10\n0\n20\n0\n\
+        0\nLINE\n10\n0\n20\n16\n11\n400\n21\n16\n\
+        0\nATTDEF\n10\n50\n20\n4\n40\n3\n1\n-\n2\nJOBNO\n\
+        0\nATTDEF\n10\n150\n20\n4\n40\n3\n1\n-\n2\nOTHER\n\
+        0\nENDBLK\n0\nENDSEC\n0\nEOF\n";
+    let args = serde_json::json!({ "name": "Company", "content": content, "block": "STRIP", "map": "JOBNO={project}", "area": "0,0,400,16" });
+    let v = run("title_block_from_dxf", args.clone()).unwrap();
+    assert_eq!((v["width"].as_f64(), v["height"].as_f64(), v["unmapped"].clone()), (Some(400.0), Some(16.0), serde_json::json!(["OTHER"])));
+    // 16 mm high: at the bottom of the 32 mm title block area.
+    assert_eq!(v["items"][0]["a"]["y"].as_f64(), Some(32.0));
+    assert_eq!(v["items"][1]["text"], "{project}");
+    // Through set_title_block: again it replaces the project's own, a built-in name is refused.
+    run("title_block_from_dxf", args.clone()).unwrap();
+    let mut standard = args.clone();
+    standard["name"] = serde_json::json!("Standard");
+    assert!(run("title_block_from_dxf", standard).unwrap_err().contains("built-in"));
+    let mut missing = args;
+    missing["block"] = serde_json::json!("NONE");
+    assert!(run("title_block_from_dxf", missing).unwrap_err().contains("NONE"));
+    assert_eq!(prj.forms.title_blocks.iter().filter(|t| t.name == "Company").count(), 1);
+}
+
+#[test]
 fn the_cover_logo_is_placed_by_command() {
     let p = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();

@@ -1,10 +1,12 @@
 //! Sheet commands: plot frames (paper format, orientation, columns / rows), title
-//! blocks, page templates and document pages with embedded files.
+//! blocks (also read from DXF drawings), page templates and document pages with
+//! embedded files.
 
 use crate::builtin::common::*;
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
+use openecraft_core::dxf_import::title_block;
 use openecraft_core::forms::{self, Form};
 use openecraft_core::frame::{self, Labels, Paper, PlotFrame};
 use openecraft_core::issue::{Issue, Severity};
@@ -104,6 +106,18 @@ pub static COMMANDS: &[Spec] = &[
             optional("items", Kind::Object, tr_const!("Elements (Line, Rect, Text, Image) in mm from the top left corner of the title block area in an items array")),
         ],
         run: set_title_block,
+    },
+    Spec {
+        name: "title_block_from_dxf",
+        help: tr_const!("Makes a title block of the project from a DXF drawing: the lines and texts of a block (or of the drawing) inside a rectangle, attributes as placeholders, layers not plotted left out; a rectangle lower than the title block area sits at its bottom, a higher one needs the height as title_height of the plot frames (set_frame)"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the title block (one of the project's own is replaced)")),
+            param("content", Kind::Str, tr_const!("The DXF drawing: the content of a .dxf file")),
+            optional("block", Kind::Str, tr_const!("Block of the drawing that holds the title block (default: the drawing itself)")),
+            optional("map", Kind::Str, tr_const!("Attribute tags or texts with their placeholders: TAG={placeholder};… (attributes without one are left out)")),
+            optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
+        ],
+        run: title_block_from_dxf,
     },
     Spec {
         name: "delete_title_block",
@@ -337,6 +351,21 @@ fn set_title_block(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
     };
     Ok(title_block_json(prj, &prj.forms.title_blocks[i]))
+}
+
+/// A title block read from a DXF drawing goes in through `set_title_block`, which
+/// checks its name; the answer adds the size of the area and what was left out.
+pub fn title_block_from_dxf(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let area = a.str("area").filter(|x| !x.trim().is_empty()).map(title_block::area).transpose()?;
+    let block = a.str("block").filter(|b| !b.trim().is_empty());
+    let tb = title_block::read(a.req("content"), block, &title_block::mapping(a.str("map").unwrap_or_default()), area)?;
+    let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
+    let mut v = set_title_block(prj, &Args(args.as_object().expect("an object")))?;
+    v["width"] = json!(tb.width);
+    v["height"] = json!(tb.height);
+    v["unmapped"] = json!(tb.unmapped);
+    v["not_imported"] = json!(tb.skipped);
+    Ok(v)
 }
 
 fn delete_title_block(prj: &mut Project, a: &Args) -> Result<Value, String> {

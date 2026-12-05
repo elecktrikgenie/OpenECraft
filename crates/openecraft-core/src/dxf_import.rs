@@ -33,6 +33,8 @@ struct DxfLayer {
     locked: bool,
     print: bool,
     color: Option<[u8; 3]>,
+    /// Line weight in mm (370 in 1/100 mm); `None`: the default.
+    weight: Option<f32>,
 }
 
 type Entity = Vec<(i32, String)>;
@@ -106,6 +108,7 @@ fn parse(text: &str) -> Result<Drawing, String> {
                 locked: num(&ent, 70, 0.0) as i32 & 4 != 0,
                 print: get(&ent, 290) != Some("0"),
                 color: layer_color(&ent),
+                weight: Some(num(&ent, 370, -3.0)).filter(|w| *w > 0.0).map(|w| w / 100.0),
             }),
             "BLOCK" if section == "BLOCKS" => block = Some((get(&ent, 2).unwrap_or_default().to_string(), point(&ent, 10), Vec::new())),
             "ENDBLK" => {

@@ -74,10 +74,11 @@ fn a_block_becomes_a_title_block() {
     let tb = read(&text, Some("strip"), &map(), Some(area("0,0,400,35").unwrap())).unwrap();
     assert_eq!((tb.width, tb.height), (400.0, 35.0));
     // The separator once (it is drawn twice), the closed rectangle, the bulge as an arc,
-    // the logo's circle; the border beyond the area and the lines not plotted (not to
-    // plot, off, frozen in any case) are left out.
+    // the logo's circle; the border cut at the edge of the area, the lines not plotted
+    // (not to plot, off, frozen in any case) left out.
     let l = lines(&tb);
     assert_eq!(l.iter().filter(|(a, b)| near(*a, p(0.0, 15.0)) && near(*b, p(400.0, 15.0))).count(), 1);
+    assert!(l.contains(&(p(0.0, 35.0), p(0.0, 0.0))), "{l:?}");
     assert!(!l.iter().any(|(a, b)| a.y > 35.0 || b.y > 35.0 || [25.0, 23.0, 21.0].iter().any(|y| near(*a, p(0.0, *y)) && near(*b, p(400.0, *y)))));
     assert!(l.contains(&(p(200.0, 35.0), p(400.0, 35.0))) && l.contains(&(p(200.0, 0.0), p(200.0, 35.0))));
     let arc: Vec<&(P, P)> = l.iter().filter(|(a, b)| a.x >= 100.0 && b.x <= 110.0 && a.y > 29.0).collect();
@@ -124,10 +125,76 @@ fn inserts_bring_their_attributes() {
     let t = texts(&tb);
     assert_eq!(t.len(), 1);
     assert_eq!(t[0].1, "{project}");
-    // Without an area: the extents of what is read.
+    // Without an area: the extents of what is read, in the bottom right corner of the
+    // title block area.
     assert_eq!((tb.width, tb.height), (100.0, 6.0));
-    assert!(near(t[0].0, p(5.0, 0.0)), "{t:?}");
-    assert!(lines(&tb).contains(&(p(0.0, 6.0), p(100.0, 6.0))));
+    assert!(near(t[0].0, p(305.0, 26.0)), "{t:?}");
+    assert!(lines(&tb).contains(&(p(300.0, 32.0), p(400.0, 32.0))));
+}
+
+#[test]
+fn a_drawing_of_a_title_block_brings_its_fields() {
+    // A title block written as a drawing of its own: its fields are attribute definitions.
+    let entities = "0 LINE\n10 0\n20 0\n11 100\n21 0
+        0 ATTDEF\n10 5\n20 5\n40 2\n1 -\n3 Job\n2 JOBNO
+        0 ATTDEF\n10 50\n20 5\n40 2\n1 -\n3 Other\n2 OTHER";
+    let tb = read(&drawing("", "", entities), None, &mapping("JOBNO={project}"), None).unwrap();
+    assert_eq!(texts(&tb).iter().map(|t| t.1.as_str()).collect::<Vec<_>>(), ["{project}"]);
+    assert_eq!(tb.unmapped, ["OTHER"]);
+}
+
+#[test]
+fn lines_over_the_area_are_cut_at_its_edges() {
+    // A sheet frame with the title block in its bottom right corner: the border and a
+    // separator running on give the outer edges and the separator of the block.
+    let entities = "0 LWPOLYLINE\n90 4\n70 1\n10 0\n20 0\n10 420\n20 0\n10 420\n20 297\n10 0\n20 297
+        0 LINE\n10 240\n20 0\n11 240\n21 40
+        0 LINE\n10 240\n20 40\n11 420\n21 40
+        0 LINE\n10 200\n20 20\n11 420\n21 20
+        0 LINE\n10 100\n20 100\n11 200\n21 200";
+    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("240,0,420,40").unwrap())).unwrap();
+    let l = lines(&tb);
+    // 180 mm wide: at the right of the 400 mm title block area.
+    let want = [(p(220.0, 40.0), p(400.0, 40.0)), (p(400.0, 40.0), p(400.0, 0.0)), (p(220.0, 40.0), p(220.0, 0.0)), (p(220.0, 0.0), p(400.0, 0.0)), (p(220.0, 20.0), p(400.0, 20.0))];
+    assert_eq!(l.len(), want.len(), "{l:?}");
+    assert!(want.iter().all(|(a, b)| l.iter().any(|(c, d)| near(*a, *c) && near(*b, *d))), "{l:?}");
+}
+
+#[test]
+fn multiline_texts_stand_on_their_attachment_point() {
+    // Bottom left and middle left, two lines: the last line ends on the point, the
+    // middle of both lines lies on it.
+    let entities = "0 LINE\n10 0\n20 0\n11 100\n21 32
+        0 MTEXT\n10 10\n20 10\n40 2.5\n71 7\n1 A\\PB
+        0 MTEXT\n10 50\n20 10\n40 2.5\n71 4\n1 C\\PD
+        0 MTEXT\n10 80\n20 10\n40 2.5\n71 7\n1 E";
+    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("0,0,100,32").unwrap())).unwrap();
+    let t = texts(&tb);
+    let first = |s: &str| t.iter().find(|x| x.1 == s).unwrap().clone();
+    // Forms draw the further lines 1.4 times the size below the first one; y down.
+    let (bottom, middle, single) = (first("A\nB"), first("C\nD"), first("E"));
+    assert!((bottom.0.y + bottom.2 * 1.4 - (32.0 - 11.25)).abs() < 1e-3, "{bottom:?}");
+    assert!((middle.0.y + middle.2 * 0.7 - 22.0).abs() < 1e-3, "{middle:?}");
+    assert!((single.0.y - (32.0 - 11.25)).abs() < 1e-3, "{single:?}");
+}
+
+#[test]
+fn line_weights_by_layer_block_and_polyline_width() {
+    let tables = "0 TABLE\n2 LAYER\n0 LAYER\n2 FRAME\n70 0\n370 70\n0 ENDTAB";
+    let blocks = "0 BLOCK\n2 THIN\n10 0\n20 0\n0 LINE\n370 -2\n10 0\n20 0\n11 100\n21 0\n0 ENDBLK";
+    let entities = "0 LINE\n8 FRAME\n10 0\n20 0\n11 100\n21 0
+        0 LINE\n8 FRAME\n370 -1\n10 0\n20 5\n11 100\n21 5
+        0 LINE\n8 FRAME\n370 35\n10 0\n20 10\n11 100\n21 10
+        0 LINE\n370 -3\n10 0\n20 15\n11 100\n21 15
+        0 LWPOLYLINE\n90 2\n70 0\n43 1\n10 0\n20 20\n10 100\n20 20
+        0 INSERT\n2 THIN\n370 50\n10 0\n20 25";
+    let tb = read(&drawing(tables, blocks, entities), None, &HashMap::new(), None).unwrap();
+    // By drawing y: y down, at the bottom of the 32 mm title block area.
+    let weight = |y: f32| tb.items.iter().find_map(|i| match i {
+        FormItem::Line { a, width, .. } if (a.y - (32.0 - y)).abs() < 0.01 => Some(*width),
+        _ => None,
+    });
+    assert_eq!([0.0, 5.0, 10.0, 15.0, 20.0, 25.0].map(weight), [Some(0.7), Some(0.7), Some(0.35), Some(0.25), Some(1.0), Some(0.5)]);
 }
 
 #[test]

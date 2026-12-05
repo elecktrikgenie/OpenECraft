@@ -1,11 +1,13 @@
 //! A title block from a drawing: the lines, polylines and texts of a block (or of the
-//! drawing) inside a rectangle as the elements of a title block, in mm from the
-//! rectangle's top left corner. Attributes become placeholders by their tag
+//! drawing) inside a rectangle as the elements of a title block, in mm from the top
+//! left corner of the title block area; a rectangle smaller than the area sits in its
+//! bottom right corner. Attributes become placeholders by their tag
 //! (`DRAWINGTITLE1` → `{page.description}`), nested blocks are exploded, and layers
-//! that are not plotted (off, frozen or not to plot) are left out. Arcs and circles
-//! become lines along them.
+//! that are not plotted (off, frozen or not to plot) are left out. Lines running over
+//! the rectangle are cut at its edges; arcs and circles become lines along them.
 
 use super::{arc_points, bulge_arc, bulged, clean_text, dashed, get, num, pairs, parse, point, Drawing, Entity, Geo, Tf};
+use crate::frame::{TITLE_H, TITLE_W};
 use crate::geom::{p, P, R};
 use crate::model::forms::{FormItem, Show};
 use crate::symbols::Anchor;
@@ -16,7 +18,8 @@ use std::collections::{BTreeSet, HashMap};
 #[derive(Clone, Debug, PartialEq)]
 pub struct TitleBlock {
     pub items: Vec<FormItem>,
-    /// Size of the area in mm.
+    /// Size of the area in mm; a title block higher than the title block area of a
+    /// plot frame needs a frame `title_height` of its height.
     pub width: f32,
     pub height: f32,
     /// Attribute tags without a placeholder (left out).
@@ -103,6 +106,17 @@ impl Walk<'_> {
         layer.eq_ignore_ascii_case("DEFPOINTS") || self.d.layers.iter().any(|l| l.name.eq_ignore_ascii_case(layer) && !(l.visible && l.print))
     }
 
+    /// Line weight in mm: the entity's own (370 in 1/100 mm), by layer (-1 or none)
+    /// that of `layer`, by block (-2) `block`, that of the block reference; else 0.25.
+    fn weight(&self, e: &Entity, layer: &str, block: f32) -> f32 {
+        match num(e, 370, -1.0) as i32 {
+            w if w > 0 => w as f32 / 100.0,
+            -2 => block,
+            -1 => self.d.layers.iter().find(|l| l.name.eq_ignore_ascii_case(layer)).and_then(|l| l.weight).unwrap_or(0.25),
+            _ => 0.25,
+        }
+    }
+
     /// A text with its placeholder: attributes by their tag (left out without one),
     /// other texts by their content.
     fn text(&mut self, e: &Entity, tf: &Tf, kind: &str) {
@@ -139,10 +153,12 @@ impl Walk<'_> {
         let width = own.or_else(|| self.widths.get(&style).copied()).unwrap_or(1.0);
         let mut fit = 0.0;
         let (pos, anchor, up) = if kind == "MTEXT" {
-            // Attachment 1-3: top, 4-6: middle, 7-9: bottom; left, centre, right.
+            // Attachment 1-3: top, 4-6: middle, 7-9: bottom; left, centre, right. The
+            // further lines follow below the first one at the line pitch of the forms.
             let at = num(e, 71, 1.0) as i32;
             let anchor = [Anchor::Left, Anchor::Center, Anchor::Right][((at - 1).rem_euclid(3)) as usize];
-            (point(e, 10), anchor, [-h / 2.0, 0.0, h / 2.0][((at - 1) / 3).clamp(0, 2) as usize])
+            let below = (shown.lines().count().max(1) - 1) as f32 * h / 0.9 * 1.4;
+            (point(e, 10), anchor, [-h / 2.0, below / 2.0, h / 2.0 + below][((at - 1) / 3).clamp(0, 2) as usize])
         } else {
             // Attributes keep their vertical alignment in 74 (73 is their field length).
             let (h_align, v_align) = (num(e, 72, 0.0) as i32, num(e, if kind == "TEXT" { 73 } else { 74 }, 0.0) as i32);
@@ -172,8 +188,8 @@ impl Walk<'_> {
     }
 
     /// The elements of `ents`; those on layer 0 are on `layer0`, the layer of the block
-    /// reference around them (0 at the top).
-    fn entities(&mut self, ents: &[Entity], tf: Tf, depth: usize, top: bool, layer0: &str) {
+    /// reference around them (0 at the top), those drawn by block in `block_weight`.
+    fn entities(&mut self, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, block_weight: f32) {
         let mut k = 0;
         while k < ents.len() {
             let e = &ents[k];
@@ -183,13 +199,17 @@ impl Walk<'_> {
                 own => own,
             };
             let off = self.hidden(layer);
-            // Line weight in 1/100 mm; by layer, block or default: 0.25 mm.
-            let weight = Some(num(e, 370, -1.0)).filter(|w| *w > 0.0).map_or(0.25, |w| w / 100.0);
+            let weight = self.weight(e, layer, block_weight);
             let dash = dashed(e);
             match kind {
                 _ if off => {}
                 "LINE" => self.lines(&[point(e, 10), point(e, 11)], &tf, weight, dash),
-                "LWPOLYLINE" => self.polyline(&bulged(e), num(e, 70, 0.0) as i32 & 1 == 1, &tf, weight, dash),
+                "LWPOLYLINE" => {
+                    // A constant width (in drawing units) is the width of its lines.
+                    let width = num(e, 43, 0.0);
+                    let weight = if width > 0.0 { tf.text(0.0, width).1 } else { weight };
+                    self.polyline(&bulged(e), num(e, 70, 0.0) as i32 & 1 == 1, &tf, weight, dash);
+                }
                 "POLYLINE" => {
                     let closed = num(e, 70, 0.0) as i32 & 1 == 1;
                     let mut v = Vec::new();
@@ -202,14 +222,15 @@ impl Walk<'_> {
                 "CIRCLE" => self.lines(&arc_points(point(e, 10), num(e, 40, 0.0), 0.0, 360.0), &tf, weight, dash),
                 "ARC" => self.lines(&arc_points(point(e, 10), num(e, 40, 0.0), num(e, 50, 0.0), num(e, 51, 360.0)), &tf, weight, dash),
                 "TEXT" | "MTEXT" | "ATTRIB" => self.text(e, &tf, kind),
-                // The fields of the block read; those of the blocks in it come as attributes.
-                "ATTDEF" if top => self.text(e, &tf, kind),
+                // The fields of the block or drawing read; those of the blocks in it come
+                // as attributes.
+                "ATTDEF" if depth == 0 => self.text(e, &tf, kind),
                 "INSERT" => {
                     let name = get(e, 2).unwrap_or_default();
                     if let (Some((base, block)), true) = (self.d.blocks.get(name), depth < 8) {
                         let local = Tf::new(num(e, 41, 1.0), num(e, 42, 1.0), num(e, 50, 0.0), point(e, 10));
                         let shift = Tf { at: p(-base.x, -base.y), ..Tf::ID };
-                        self.entities(block, shift.then(&local).then(&tf), depth + 1, false, layer);
+                        self.entities(block, shift.then(&local).then(&tf), depth + 1, layer, weight);
                     }
                 }
                 "ATTDEF" | "VERTEX" | "SEQEND" | "POINT" | "VIEWPORT" => {}
@@ -224,7 +245,8 @@ impl Walk<'_> {
 
 /// A title block from the DXF drawing `text`: what the block `block` (else the drawing
 /// itself) draws inside `area` (`x1,y1,x2,y2` in drawing units; else everything) with
-/// the placeholders of `map` for attribute tags and texts.
+/// the placeholders of `map` for attribute tags and texts. An area lower or narrower
+/// than the title block area of the frames sits at its bottom and right edges.
 pub fn read(text: &str, block: Option<&str>, map: &HashMap<String, String>, area: Option<[f32; 4]>) -> Result<TitleBlock, String> {
     let d = parse(text)?;
     let widths = styles(text);
@@ -233,7 +255,7 @@ pub fn read(text: &str, block: Option<&str>, map: &HashMap<String, String>, area
         None => &d.entities,
     };
     let mut w = Walk { d: &d, map, widths, out: Vec::new(), unmapped: BTreeSet::new(), skipped: BTreeSet::new() };
-    w.entities(ents, Tf::new(d.unit, d.unit, 0.0, p(0.0, 0.0)), 0, block.is_some(), "0");
+    w.entities(ents, Tf::new(d.unit, d.unit, 0.0, p(0.0, 0.0)), 0, "0", 0.25);
     let r = match area {
         Some([x1, y1, x2, y2]) => R::from_points(p(x1, y1) * d.unit, p(x2, y2) * d.unit),
         None => {
@@ -251,13 +273,19 @@ pub fn read(text: &str, block: Option<&str>, map: &HashMap<String, String>, area
         }
     };
     let inside = |q: P| r.expand(0.01).contains(q);
-    // Title block coordinates: from the top left corner of the area, y down.
-    let at = |q: P| p(q.x - r.min.x, r.max.y - q.y);
+    // Title block coordinates: from the top left corner of the title block area, y
+    // down, the rectangle in its bottom right corner.
+    let shift = p((TITLE_W - r.width()).max(0.0), (TITLE_H - r.height()).max(0.0));
+    let at = |q: P| p(q.x - r.min.x, r.max.y - q.y) + shift;
+    // A line running over the rectangle is cut at its edges.
+    let onto = |q: P| p(q.x.clamp(r.min.x, r.max.x), q.y.clamp(r.min.y, r.max.y));
+    let clip = |a: P, b: P| r.expand(0.01).clip(a, b).map(|(a, b)| (onto(a), onto(b)));
     let mut items = Vec::new();
     let mut seen = BTreeSet::new();
     for piece in w.out {
         match piece {
-            Piece::Line(a, b, width, dashed) if inside(a) && inside(b) && a.dist(b) > 1e-4 => {
+            Piece::Line(a, b, width, dashed) => {
+                let Some((a, b)) = clip(a, b).filter(|(a, b)| a.dist(*b) > 1e-4) else { continue };
                 let (a, b) = (at(a), at(b));
                 // The same line drawn twice (overlapping blocks) is taken once.
                 let key = |q: P| ((q.x * 100.0).round() as i64, (q.y * 100.0).round() as i64);
