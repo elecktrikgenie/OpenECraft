@@ -66,7 +66,7 @@ pub static COMMANDS: &[Spec] = &[
             optional("width", Kind::Num, tr_const!("Paper width in mm (custom paper)")),
             optional("height", Kind::Num, tr_const!("Paper height in mm (custom paper)")),
             optional("margin", Kind::Num, tr_const!("Distance of the border from the paper edge in mm")),
-            optional("margin_y", Kind::Num, tr_const!("Distance of the border from the top and bottom paper edges in mm (default: margin)")),
+            optional("margin_y", Kind::Num, tr_const!("Distance of the border from the top and bottom paper edges in mm; null or equal to margin: margin on all sides")),
             optional("columns", Kind::Int, tr_const!("Number of columns")),
             optional("rows", Kind::Int, tr_const!("Number of rows")),
             optional("column_labels", Kind::Str, tr_const!("numbers or letters")),
@@ -179,7 +179,7 @@ fn frame_json(f: &PlotFrame) -> Value {
         "width": w,
         "height": h,
         "margin": f.margin,
-        "margin_y": f.margin_y.unwrap_or(f.margin),
+        "margin_y": f.margin_y,
         "columns": f.columns,
         "rows": f.rows,
         "column_labels": snake(f.column_labels),
@@ -235,8 +235,9 @@ fn set_frame(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(m) = num_in(a, "margin", 0.0, 50.0)? {
         f.margin = m;
     }
-    if let Some(m) = num_in(a, "margin_y", 0.0, 50.0)? {
-        f.margin_y = Some(m);
+    let margin_y = num_in(a, "margin_y", 0.0, 50.0)?;
+    if margin_y.is_some() || a.value("margin_y").is_some_and(Value::is_null) {
+        f.set_margin_y(margin_y);
     }
     if let Some(c) = int_in(a, "columns", 1, 60)? {
         f.columns = c as usize;

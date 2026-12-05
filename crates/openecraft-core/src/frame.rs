@@ -125,6 +125,12 @@ impl PlotFrame {
         self.size().1
     }
 
+    /// Sets the distance from the top and bottom paper edges; none or the value of
+    /// `margin`: the border follows `margin` on all sides again.
+    pub fn set_margin_y(&mut self, y: Option<f32>) {
+        self.margin_y = y.filter(|&y| y != self.margin);
+    }
+
     /// The border.
     pub fn border(&self) -> R {
         let (w, h) = self.size();

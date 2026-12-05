@@ -834,7 +834,8 @@ Los anfitriones que anuncian `form_customization` aceptan estos campos adicional
   `forms.frames[].margin_y` es la distancia del marco a los bordes superior e inferior
   del papel (ausente: `margin`, que es entonces la distancia en todos los lados);
   `right_strip` y `bottom_strip` repiten los rótulos de filas a la derecha del área de
-  dibujo y los rótulos de columnas debajo de ella (ausentes: false).
+  dibujo y los rótulos de columnas debajo de ella (ausentes: false). `set_frame` no guarda
+  `margin_y` con null o el valor de `margin`, y `list_frames` da null para un marco sin él.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   es un texto dibujado sobre cada página según el estado del flujo de revisión; los
   marcadores de posición `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` y

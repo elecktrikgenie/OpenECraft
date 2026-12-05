@@ -819,7 +819,8 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   `forms.frames[].margin_y` ist der Abstand des Rahmens vom oberen und unteren
   Papierrand (fehlt: `margin`, dann der Abstand auf allen Seiten); `right_strip` und
   `bottom_strip` wiederholen die Zeilenbeschriftung rechts der Zeichenfläche und die
-  Spaltenbeschriftung darunter (fehlt: false).
+  Spaltenbeschriftung darunter (fehlt: false). `set_frame` speichert für null oder den
+  Wert von `margin` kein `margin_y`, und `list_frames` gibt für einen Rahmen ohne es null an.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   ist ein Text, der je nach Zustand des Revisionsablaufs quer über jede Seite gezeichnet
   wird; die Platzhalter `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` und

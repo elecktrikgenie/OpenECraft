@@ -733,7 +733,8 @@ Hosts advertising `form_customization` accept these further fields of
   `forms.frames[].margin_y` is the distance of the border from the top and bottom
   paper edges (left out: `margin`, then the distance on all sides); `right_strip` and
   `bottom_strip` repeat the row labels right of the drawing area and the column labels
-  below it (left out: false).
+  below it (left out: false). `set_frame` stores no `margin_y` for null or the value of
+  `margin`, and `list_frames` gives null for a frame without one.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   is a text drawn across every page by the state of the revision workflow; placeholders
   `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` and

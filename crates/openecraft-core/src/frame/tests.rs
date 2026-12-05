@@ -101,6 +101,20 @@ fn strips_on_all_sides_and_margins_of_their_own() {
 }
 
 #[test]
+fn top_and_bottom_follow_the_margin_again_when_set_back_to_it() {
+    let mut f = PlotFrame::default();
+    f.set_margin_y(Some(10.5));
+    assert_eq!(f.margin_y, Some(10.5));
+    f.set_margin_y(Some(10.0));
+    assert_eq!(f.margin_y, None);
+    f.margin = 12.0;
+    assert_eq!(f.border().min, p(12.0, 12.0));
+    f.set_margin_y(Some(8.5));
+    f.set_margin_y(None);
+    assert_eq!(f.margin_y, None);
+}
+
+#[test]
 fn cross_references_follow_the_strips() {
     let mut prj = Project::default();
     prj.pages[0].name = "3".into();

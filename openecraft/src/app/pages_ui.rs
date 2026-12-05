@@ -144,7 +144,7 @@ impl App {
                             ui.add(egui::DragValue::new(&mut f.margin).range(0.0..=50.0).clamp_existing_to_range(false).speed(0.5)).on_hover_text(tr("Left and right"));
                             let mut y = f.margin_y.unwrap_or(f.margin);
                             if ui.add(egui::DragValue::new(&mut y).range(0.0..=50.0).clamp_existing_to_range(false).speed(0.5)).on_hover_text(tr("Top and bottom")).changed() {
-                                f.margin_y = Some(y);
+                                f.set_margin_y(Some(y));
                             }
                         });
                         ui.end_row();

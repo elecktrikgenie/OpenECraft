@@ -821,7 +821,9 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   `forms.frames[].margin_y` est la distance du cadre aux bords supérieur et inférieur du
   papier (absente : `margin`, alors la distance de tous les côtés) ; `right_strip` et
   `bottom_strip` répètent les repères de lignes à droite de la zone de dessin et les
-  repères de colonnes en dessous (absents : false).
+  repères de colonnes en dessous (absents : false). `set_frame` n'enregistre pas de
+  `margin_y` pour null ou la valeur de `margin`, et `list_frames` donne null pour un cadre
+  qui n'en a pas.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   est un texte dessiné en travers de chaque page selon l'état du flux de révision ; les
   espaces réservés `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` et
