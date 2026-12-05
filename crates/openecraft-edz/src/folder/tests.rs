@@ -92,6 +92,29 @@ fn a_3d_macro_that_is_not_found_is_reported() {
 }
 
 #[test]
+fn a_part_with_only_a_missing_3d_macro_has_no_representations() {
+    let root = std::env::temp_dir().join(format!("openecraft-edz-only-3d-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let path = std::path::absolute(root.join("parts.xml")).unwrap();
+    std::fs::write(&path, r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.BOX" P_ARTICLE_MACRO="$(MD_MACROS)\ACME\box_3D.ema"/></partsmanagement>"#).unwrap();
+    let edz = read_file(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let part = &edz.parts[0];
+    assert_eq!(part.eplan_variants.len(), 1, "the missing 3D macro is noted: {:?}", part.eplan_variants);
+    assert!(!part.has_eplan_representations());
+    // A project copy with representations of an earlier import keeps them.
+    let mut prj = openecraft_core::model::Project::default();
+    let symbol = serde_json::json!({"symbol": {"key": "user:ema:acme:1:0"}});
+    let mut old = openecraft_parts::Part { number: "ACME.BOX".into(), ..Default::default() };
+    old.eplan_variants.push(symbol.into());
+    prj.parts.push(old);
+    assert!(openecraft_core::parts::refresh_in_project(&mut prj, part));
+    assert!(prj.parts[0].has_eplan_representations());
+    assert_eq!(prj.parts[0].eplan_variants.len(), 2);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_catalog_above_the_macros_finds_them_by_their_path() {
     let root = std::env::temp_dir().join(format!("openecraft-edz-above-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);

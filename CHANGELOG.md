@@ -10,7 +10,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   found more than once, is reported in the part's EPLAN diagnostics (import dialog,
   `import_eplan_symbols`, `parts_import`) like a missing 2D macro, instead of being
   skipped without a word. A note on the 3D macro of a part with a 2D macro is no longer
-  lost when the 2D macro is read.
+  lost when the 2D macro is read. Such a note alone does not replace the representations
+  of the project's copy of the part, nor list the part among the devices of the Insert
+  center.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
