@@ -579,11 +579,11 @@ DC leads	Cabluri CC
 DRAFT	CIORNĂ
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	CIORNĂ, PENTRU APROBARE și APROBAT în limba curentă; nimic după eliberare
 DWG import failed: {}	Importul DWG nu a reușit: {}
-DWG imported as page {}: {} lines, {} texts	DWG importat ca pagina {}: {} linii, {} texte
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importat ca pagina {}: {} linii, {} texte (neimportate: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importat ca pagina {}: {} elemente de desen, {} texte
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
 DXF import failed: {}	Importul DXF nu a reușit: {}
-DXF imported as page {}: {} lines, {} texts	DXF importat ca pagina {}: {} linii, {} texte
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importat ca pagina {}: {} linii, {} texte (neimportate: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importat ca pagina {}: {} elemente de desen, {} texte
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
 Dash-dot	Linie-punct
 Dashed	Întrerupt
 Dead	Fără tensiune

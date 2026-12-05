@@ -953,6 +953,7 @@ Mains frequency	Netfrekvens
 Mains voltage	Netspænding
 Maintenance	Vedligeholdelse
 Maintenance interval	Vedligeholdelsesinterval
+Maker's enclosure models	Producentens kapslingsmodeller
 Manage project access	Administrer projektadgang
 Manifold	Fordelerblok
 Manual	Manual
@@ -1862,6 +1863,7 @@ The cable of {} needs at least {} cores	Kablet til {} skal have mindst {} ledere
 The codes set class by class for this project; a project template passes them on	Koderne angivet klasse for klasse for dette projekt; en projektskabelon giver dem videre
 The comment does not end	Kommentaren afsluttes ikke
 The configuration is not a JSON object	Konfigurationen er ikke et JSON-objekt
+The connection point at {} has no name.	Tilslutningspunktet ved {} har intet navn.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Transportbåndet efter den første frigivelse: en frigivet og låst revision, ændringer markeret siden, gennemgangskommentarer med rødmarkering, en ændringsanmodning, revision B i godkendelsesforløbet og en baseline at sammenligne med.
 The coordinates of the reference point must be numbers	Referencepunktets koordinater skal være tal
 The coordinates of the reference point {} are not valid	Referencepunktets {} koordinater er ugyldige
@@ -1934,6 +1936,7 @@ Thermometer / pyrometer	Termometer / pyrometer
 This format needs a page	Dette format kræver en side
 This is subproject {} of {}	Dette er delprojekt {} af {}
 This project is not a subproject	Dette projekt er ikke et delprojekt
+Through hole	Gennemgående hul
 Through hole with nut	Gennemgående hul med møtrik
 Through-beam receiver, 3-wire	Gennemstrålingsmodtager, 3-leder
 Through-beam receiver, 4-wire	Gennemstrålingsmodtager, 4-leder
@@ -2006,6 +2009,7 @@ Twin ferrule with (from)	Dobbelt terminalrør med (fra)
 Twin ferrule with (to)	Dobbelt terminalrør med (til)
 Twin ferrule {} mm² {}	Dobbelt terminalrør {} mm² {}
 Twin ferrules	Dobbelte terminalrør
+Two connection points are named {}.	To tilslutningspunkter hedder {}.
 Two connection symbols on page {} lie on the same point	To forbindelsessymboler på side {} ligger i samme punkt
 Two-way switch (installation)	Korrespondanceafbryder (installation)
 Type designation (%)	Typebetegnelse (%)
@@ -2434,6 +2438,7 @@ yellow	gul
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klemme {} er på etage {}, men der er ingen klemmeblok foran den
 {}: terminal {} uses {} levels, its part {} has {}	{}: klemme {} bruger {} etager, dens artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmer {} er {} mm over gulvet, mindst {} mm påkrævet
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: 3D-modellen af {} er {} mm, kapslingen {} mm: den bruges ikke, 3D-visningen viser enkle vægge
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: skinnesystemet med {} skinner forbinder {} ledere ({}): kortslutning
 {}: the busbar {} of earth electrode {} does not exist	{}: skinnen {} til jordelektrode {} findes ikke
 {}: the class {} has the letter code {} in {}	{}: klassen {} har bogstavkoden {} i {}

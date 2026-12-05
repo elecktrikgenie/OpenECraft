@@ -73,6 +73,39 @@ fn device_holes_from_part_data() {
 }
 
 #[test]
+fn plain_holes_are_listed_as_through_holes() {
+    let mut prj = demo_project();
+    let plain = Part { number: "X.PLAIN".into(), width: 60.0, height: 100.0, tech_data: "Mounting holes: Ø6: 10,10; 50,90".into(), ..Default::default() };
+    let tapped = Part { number: "X.TAPPED".into(), tech_data: "Mounting holes: M4: 10,10; 50,90".into(), ..plain.clone() };
+    prj.parts.extend([plain, tapped]);
+    let e = &mut prj.layout.enclosures[0];
+    e.items.push(PanelItem { part: "X.PLAIN".into(), tag: "-X91".into(), ..item(9101, ItemKind::Device, 400.0, 600.0, 60.0, 100.0) });
+    e.items.push(PanelItem { part: "X.TAPPED".into(), tag: "-X92".into(), ..item(9102, ItemKind::Device, 500.0, 600.0, 60.0, 100.0) });
+    let faces = drilling(e, &prj.parts);
+    let plate = faces.iter().find(|f| f.face == Face::Plate).unwrap();
+    let kind_of = |id: u64| &plate.kinds[plate.features.iter().find(|x| x.item == id).unwrap().kind];
+    let plain = kind_of(9101);
+    assert_eq!((plain.size().as_str(), plain.thread().as_str(), plain.operation()), ("Ø6", "", "Through hole"));
+    let tapped = kind_of(9102);
+    assert_eq!((tapped.thread().as_str(), tapped.operation()), ("M4", "Tapped hole"));
+    // The NC data only drill it.
+    let csv = nc_csv(&prj, 0, Face::Plate);
+    let ops = |tag: &str| csv.lines().filter(|l| l.split(';').nth(2) == Some(tag)).map(|l| l.split(';').nth(3).unwrap_or("").to_string()).collect::<Vec<_>>();
+    assert_eq!((ops("-X91"), ops("-X92")), (vec!["Drill".to_string(); 2], vec!["Drill + tap".to_string(); 2]), "{csv}");
+    // The configurator is not asked to tap it either.
+    let config = crate::manufacturing::configurator::export(&prj, 0);
+    let fastening = |tag: &str| {
+        csv.lines().filter(|l| l.split(';').nth(2) == Some(tag)).map(|l| {
+            let c: Vec<f64> = l.split(';').skip(4).take(2).map(|v| v.parse().unwrap()).collect();
+            let near = |m: &serde_json::Value, k: &str, v: f64| (m[k].as_f64().unwrap() - v).abs() < 0.1;
+            let m = config["machining"].as_array().unwrap().iter().find(|m| m["face"] == "plate" && m["kind"] == "hole" && near(m, "x", c[0]) && near(m, "y", c[1])).unwrap();
+            m["fastening"].as_str().unwrap().to_string()
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!((fastening("-X91"), fastening("-X92")), (vec!["through".to_string(); 2], vec!["tapped".to_string(); 2]));
+}
+
+#[test]
 fn nothing_is_mounted_over_a_cutout() {
     let mut cut = item(1, ItemKind::Cutout, 100.0, 100.0, 50.0, 50.0);
     cut.z = -3.0;

@@ -767,6 +767,7 @@ Warning	경고
 Warnings	경고
 Weight	무게
 Width	너비
+Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
 Width in mm	너비(mm)
 Window	창문
 Wire	전선

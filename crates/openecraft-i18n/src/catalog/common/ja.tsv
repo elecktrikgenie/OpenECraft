@@ -767,6 +767,7 @@ Warning	警告
 Warnings	警告
 Weight	重量
 Width	幅
+Width and height must be greater than 0	幅と高さは 0 より大きくなければなりません
 Width in mm	幅 (mm)
 Wire	電線
 Wire colours	電線色
