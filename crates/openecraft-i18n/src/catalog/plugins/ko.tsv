@@ -378,7 +378,6 @@ Highest ambient temperature in °C	최고 주위 온도(°C)
 Highest device above the floor (0: not checked)	바닥으로부터 가장 높은 장치 높이(0: 검사 안 함)
 Highest inside temperature in °C	최고 내부 온도(°C)
 Highest three-phase short-circuit current at the supply in kA	전원 공급부의 최대 3상 단락 전류(kA)
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	구멍: 구간:거리:직경(예: 0:20:9; 2:30:11)
 Horizontal alignment: left, center or right	가로 맞춤: left, center 또는 right
 Horizontal pitch of the pattern in mm	패턴의 가로 간격(mm)
 Hose colour	호스 색상

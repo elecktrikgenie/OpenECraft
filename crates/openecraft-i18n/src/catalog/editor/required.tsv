@@ -1176,6 +1176,7 @@ Freeze all routes	Alle Verlegungen einfrieren	Figer tous les tracés	Congelar to
 Freeze route	Verlegung einfrieren	Figer le tracé	Congelar el recorrido
 From / to	Von / nach	De / à	De / a
 From a template file…	Aus einer Vorlagendatei…	À partir d'un fichier modèle…	Desde un archivo de plantilla…
+From image…	Aus Bild…	Depuis une image…	Desde imagen…
 From page	Von der Seite	Selon la page	Según la página
 From row to row; 0: free of shade in winter	Von Reihe zu Reihe; 0: im Winter verschattungsfrei	D'une rangée à l'autre ; 0 : sans ombrage en hiver	De fila a fila; 0: sin sombras en invierno
 From the 3D routing	Aus der 3D-Verlegung	Du tracé 3D	Del trazado 3D
@@ -1317,6 +1318,7 @@ Identifying letter: {}	Kennbuchstabe: {}	Lettre d'identification : {}	Letra de i
 Identifying letters	Kennbuchstaben	Lettres repères	Letras de código
 Image drawn when the part has no picture	Bild, das gezeichnet wird, wenn der Artikel kein Bild hat	Image dessinée quand l'article n'a pas d'image	Imagen que se dibuja cuando el artículo no tiene imagen
 Images (PNG, JPEG)	Bilder (PNG, JPEG)	Images (PNG, JPEG)	Imágenes (PNG, JPEG)
+Images (PNG, JPEG, SVG)	Bilder (PNG, JPEG, SVG)	Images (PNG, JPEG, SVG)	Imágenes (PNG, JPEG, SVG)
 Image…	Bild…	Image…	Imagen…
 Implicit junctions	Implizite Verbindungen	Jonctions implicites	Uniones implícitas
 Import AutomationML…	AutomationML importieren…	Importer AutomationML…	Importar AutomationML…
@@ -1749,6 +1751,7 @@ New stair	Neue Treppe	Nouvel escalier	Nueva escalera
 New sub-page	Neue Unterseite	Nouvelle sous-page	Nueva subpágina
 New subsection	Neuer Unterabschnitt	Nouvelle sous-section	Nueva subsección
 New swing frame	Neuer Schwenkrahmen	Nouveau cadre pivotant	Nuevo bastidor pivotante
+New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards	Neues Symbol, das ein Bild (PNG, JPEG) oder eine SVG-Zeichnung zeigt, benannt nach der Datei; seine Anschlusspunkte werden danach hinzugefügt	Nouveau symbole montrant une image (PNG, JPEG) ou un dessin SVG, nommé d'après le fichier ; ses points de connexion sont ajoutés ensuite	Nuevo símbolo que muestra una imagen (PNG, JPEG) o un dibujo SVG, con el nombre del archivo; sus puntos de conexión se añaden después
 New tag for {}	Neues Kennzeichen für {}	Nouveau repère pour {}	Nueva identificación para {}
 New token	Neues Token	Nouveau jeton	Nuevo token
 New zone	Neue Zone	Nouvelle zone	Nueva zona

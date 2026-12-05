@@ -5,8 +5,10 @@
 use crate::dxf_import::{self, DxfImport, DxfOptions};
 use crate::model::Project;
 use acadrust::types::DxfVersion;
-use acadrust::{DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter};
+use acadrust::io::dxf::code_page::{self, LegacyEncoding};
+use acadrust::{CadDocument, DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter};
 use openecraft_i18n::{tr, tr_fmt};
+use std::borrow::Cow;
 use std::io::Cursor;
 
 /// Version of the written drawings: AutoCAD 2004, read by every current CAD program.
@@ -24,21 +26,71 @@ pub fn from_dxf(dxf: &str) -> Result<Vec<u8>, String> {
     DwgWriter::write_to_vec(&doc).map_err(|e| tr_fmt!("DWG export failed: {}", e))
 }
 
-/// A DWG drawing as ASCII DXF.
+/// A DWG drawing as ASCII DXF text.
 pub fn to_dxf(dwg: &[u8]) -> Result<String, String> {
+    let doc = read_dwg(dwg)?;
+    let bytes = DxfWriter::new(&doc).write_to_vec().map_err(|e| tr_fmt!("Cannot read the DWG file: {}", e))?;
+    Ok(decode(&bytes, legacy_encoding(doc.version, &doc.header.code_page)).replace("\r\n", "\n"))
+}
+
+/// A DWG drawing as an ASCII DXF file. Before AutoCAD 2007 the writer encodes the texts
+/// in the drawing's code page (`$DWGCODEPAGE`, characters it lacks as `\U+XXXX`), which
+/// the file declares, so a CAD program reads them right; later versions are UTF-8.
+pub fn dxf_bytes(dwg: &[u8]) -> Result<Vec<u8>, String> {
+    DxfWriter::new(&read_dwg(dwg)?).write_to_vec().map_err(|e| tr_fmt!("Cannot read the DWG file: {}", e))
+}
+
+fn read_dwg(dwg: &[u8]) -> Result<CadDocument, String> {
     if !is_dwg(dwg) {
         return Err(tr("Not a DWG file").into());
     }
     // Damaged drawings: what the failsafe reader recovers, if anything.
-    let doc = match DwgReader::from_stream(Cursor::new(dwg.to_vec())).read() {
-        Ok(doc) => doc,
+    match DwgReader::from_stream(Cursor::new(dwg.to_vec())).read() {
+        Ok(doc) => Ok(doc),
         Err(e) => match DwgReader::from_stream_with_options(Cursor::new(dwg.to_vec()), DwgReadOptions::failsafe()).read() {
-            Ok(doc) if doc.entities().next().is_some() => doc,
-            _ => return Err(tr_fmt!("Cannot read the DWG file: {}", e)),
+            Ok(doc) if doc.entities().next().is_some() => Ok(doc),
+            _ => Err(tr_fmt!("Cannot read the DWG file: {}", e)),
         },
-    };
-    let dxf = DxfWriter::new(&doc).write_to_vec().map_err(|e| tr_fmt!("Cannot read the DWG file: {}", e))?;
-    Ok(String::from_utf8_lossy(&dxf).replace("\r\n", "\n"))
+    }
+}
+
+/// The text of a DXF file. One that is no UTF-8 and older than AutoCAD 2007 has its
+/// texts in the code page its header names (`$ACADVER`, `$DWGCODEPAGE`).
+pub fn dxf_text(bytes: &[u8]) -> Cow<'_, str> {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => text.into(),
+        Err(_) => {
+            let (version, code_page) = header(bytes);
+            decode(bytes, legacy_encoding(version, code_page))
+        }
+    }
+}
+
+/// `$ACADVER` and `$DWGCODEPAGE` of the header of a DXF file.
+fn header(bytes: &[u8]) -> (DxfVersion, &str) {
+    let mut lines = bytes.split(|&b| b == b'\n').map(|line| std::str::from_utf8(line).unwrap_or("").trim());
+    let (mut version, mut code_page) = (DxfVersion::Unknown, "");
+    while let (Some(code), Some(value)) = (lines.next(), lines.next()) {
+        match (code, value) {
+            ("0", "ENDSEC" | "EOF") => break,
+            ("9", "$ACADVER") => version = lines.nth(1).map_or(DxfVersion::Unknown, DxfVersion::from_version_string),
+            ("9", "$DWGCODEPAGE") => code_page = lines.nth(1).unwrap_or(""),
+            _ => {}
+        }
+    }
+    (version, code_page)
+}
+
+/// The code page of the texts of a drawing: none (UTF-8) from AutoCAD 2007 on.
+fn legacy_encoding(version: DxfVersion, code_page: &str) -> Option<LegacyEncoding> {
+    code_page::encoding_from_code_page(code_page).filter(|_| version < DxfVersion::AC1021)
+}
+
+fn decode(bytes: &[u8], encoding: Option<LegacyEncoding>) -> Cow<'_, str> {
+    match encoding {
+        Some(encoding) => encoding.decode(bytes).0,
+        None => String::from_utf8_lossy(bytes),
+    }
 }
 
 /// Pages as one DWG drawing, side by side like [`crate::dxf::pages_dxf`].
@@ -68,7 +120,7 @@ pub fn import_drawing(prj: &mut Project, bytes: &[u8], description: &str, after:
     if is_dwg(bytes) {
         import_page(prj, bytes, description, after, opts)
     } else {
-        dxf_import::import_page(prj, &String::from_utf8_lossy(bytes), description, after, opts)
+        dxf_import::import_page(prj, &dxf_text(bytes), description, after, opts)
     }
 }
 

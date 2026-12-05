@@ -296,7 +296,7 @@ pub fn file(name: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     match name {
         "drawing_svg" => imported(bytes).map(|(project, import)| svg::page_svg(&project, import.page).into_bytes()),
         "drawing_pdf" => imported(bytes).map(|(project, _)| pdf::document(&project).into_bytes()),
-        "drawing_dxf" => dwg::to_dxf(bytes).map(String::into_bytes),
+        "drawing_dxf" => dwg::dxf_bytes(bytes),
         "drawing_dwg" => dwg::from_dxf(&String::from_utf8_lossy(bytes)),
         "parts_csv" => openecraft_edz::import(bytes).map(|parts| openecraft_parts::to_csv(&parts).into_bytes()),
         "parts_json" => openecraft_edz::import(bytes).and_then(|parts| serde_json::to_vec_pretty(&parts).map_err(|e| e.to_string())),

@@ -12,6 +12,32 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   special text. A cell sized for one line takes the new `{project.description.line}`,
   which joins the lines as `{project.description}` did before: change own title
   blocks whose description cell has room for one line only.
+- **Copper bars with hole patterns and slots** (#421): a hole of a copper bar has a place
+  across the bar as well as along its segment, and may be a slot, so bolted joints with
+  two or four holes across a wide bar and slots for adjustment can be entered
+  (`add_copper_bar --holes "0:40:13.5 a-25; 0:40:13.5 a25; 1:200:11 s30"`: `a` the
+  distance from the middle across the bar, `s` the length of the slot). The checks keep
+  a web to the edges and between the holes and slots (the new rule `min_web` of
+  `copper_bar_rules`, a multiple of the thickness: 0.5, at least 1 mm), and keep slots
+  out of the bending zones over their whole length;
+  `copper_bars` lists `across` and `slot`; the busbar machine program punches each hole
+  where it is across the bar (new last column `Across`, mm from the middle of the bar,
+  only when a hole is off the middle, so programs handed off before stay the same)
+  and a slot with a
+  punch of its size, otherwise with hits of the round punch of its width at most half
+  of it apart.
+- **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
+  lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
+  the drawing's code page, were read as UTF-8. They are now read in the code page the
+  drawing names (`$DWGCODEPAGE`), characters beyond it included. The same holds for
+  DXF files of AutoCAD 2004 and older that are not UTF-8, and the DXF file the website
+  converts a DWG drawing to keeps its texts in the code page it declares.
+- **Symbols from a picture** (#423): *From image…* in the symbol editor makes a user
+  symbol of a PNG or JPEG picture, or of the lines, shapes and texts of an SVG drawing,
+  40 mm wide with its top left corner as the insertion point; its connection points are
+  then set in the editor. The command `create_symbol_from_image` (command line, MCP)
+  does the same with a width and height in mm, named connection points
+  (`VIN:0,8;GND:40,8`) and a library.
 - **Plot frames with strips on all sides** (#420): a plot frame can repeat its row
   labels right of the drawing area and its column labels below it, above the title
   block (*Row labels also on the right*, *Column labels also at the bottom*), and keep

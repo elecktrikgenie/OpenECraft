@@ -1864,6 +1864,7 @@ The cable of {} needs at least {} cores	Кабелю {} потрібно щон�
 The codes set class by class for this project; a project template passes them on	Коди, задані за класами для цього проєкту; шаблон проєкту передає їх далі
 The comment does not end	Коментар не закрито
 The configuration is not a JSON object	Конфігурація не є об’єктом JSON
+The connection point at {} has no name.	Точка підключення в {} не має назви.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвеєр після першого випуску: випущена та заблокована ревізія, позначені відтоді зміни, коментарі перевірки з червоними позначками, запит на зміну, ревізія B у процесі погодження та базова версія для порівняння.
 The coordinates of the reference point must be numbers	Координати опорної точки мають бути числами
 The coordinates of the reference point {} are not valid	Координати опорної точки {} недійсні
@@ -2010,6 +2011,7 @@ Twin ferrule with (from)	Подвійний наконечник з (від)
 Twin ferrule with (to)	Подвійний наконечник з (до)
 Twin ferrule {} mm² {}	Подвійний наконечник-гільза {} мм² {}
 Twin ferrules	Подвійні наконечники-гільзи
+Two connection points are named {}.	Дві точки підключення називаються {}.
 Two connection symbols on page {} lie on the same point	Два символи з'єднань на сторінці {} лежать в одній точці
 Two-way switch (installation)	Прохідний вимикач (електроустановка)
 Type designation (%)	Позначення типу (%)

@@ -381,7 +381,6 @@ Highest ambient temperature in °C	Najwyższa temperatura otoczenia w °C
 Highest device above the floor (0: not checked)	Najwyższe urządzenie nad podłogą (0: nie sprawdzane)
 Highest inside temperature in °C	Najwyższa temperatura wewnętrzna w °C
 Highest three-phase short-circuit current at the supply in kA	Największy trójfazowy prąd zwarciowy na zasilaniu w kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Otwory: odcinek:odległość:średnica, np. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Wyrównanie poziome: left, center lub right
 Horizontal pitch of the pattern in mm	Rozstaw poziomy wzoru w mm
 Hose colour	Kolor węża
