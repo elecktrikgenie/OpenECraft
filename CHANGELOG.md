@@ -12,7 +12,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   maximum width of a text measured its value with an estimate narrower than the
   letters the exports draw (`DRAWING SCALE` at 1.5 mm: 12.1 mm estimated, 15.7 mm
   drawn), so capitals ran over their field; it now takes the widths of the letters as
-  the PDF and SVG exports draw them, with the width factor.
+  the PDF and SVG exports draw them (Helvetica-Bold for bold texts), with the width
+  factor. Title blocks imported from EPR files no longer keep a tenth of a field free
+  for the old estimate.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with

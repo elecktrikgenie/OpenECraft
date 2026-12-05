@@ -102,8 +102,8 @@ impl FormItem {
                 let dy = (lo.y - q.y).max(q.y - hi.y).max(0.0);
                 (dx * dx + dy * dy).sqrt()
             }
-            FormItem::Text { pos, text, size, anchor, width_factor, .. } => {
-                let w = text_width(text, *size) * crate::model::width_factor(*width_factor);
+            FormItem::Text { pos, text, size, anchor, width_factor, bold, .. } => {
+                let w = text_width(text, *size, *bold) * crate::model::width_factor(*width_factor);
                 let x0 = match anchor {
                     Anchor::Left => pos.x,
                     Anchor::Center => pos.x - w / 2.0,
@@ -626,11 +626,10 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
 }
 
 /// Width of a text as the exports draw it ([`crate::text::drawn_width`]).
-pub fn text_width(text: &str, size: f32) -> f32 {
-    crate::text::drawn_width(text, size)
+pub fn text_width(text: &str, size: f32, bold: bool) -> f32 {
+    crate::text::drawn_width(text, size, bold)
 }
 
-/// The width factor of a text, 1 when it is not one a text can have.
 /// Draws a title block for a page into the title block area of its plot frame.
 pub fn draw(d: &mut dyn Draw, form: &Form, prj: &Project, page_i: usize) {
     let frame = crate::frame::of_page(prj, page_i);
@@ -768,7 +767,7 @@ pub fn draw_items(d: &mut dyn Draw, items: &[FormItem], o: P, k: f32, ctx: &Cont
                 // Further lines follow below the first one in the text's direction.
                 let (sin, cos) = angle.to_radians().sin_cos();
                 for (i, l) in value.lines().enumerate() {
-                    let w = text_width(l, *size) * wf;
+                    let w = text_width(l, *size, *bold) * wf;
                     let size = if *max_width > 0.0 && w > *max_width { (size * max_width / w).max(1.0) } else { *size };
                     let dy = i as f32 * size * 1.4;
                     let pos = at(*pos + p(dy * sin, dy * cos));
@@ -850,8 +849,8 @@ pub fn items_bounds(items: &[FormItem]) -> Option<(P, P)> {
         match it {
             FormItem::Line { a, b, .. } | FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => pts.extend([*a, *b]),
             FormItem::Qr { a, size, .. } => pts.extend([*a, *a + p(*size, *size)]),
-            FormItem::Text { pos, text, size, anchor, width_factor, .. } => {
-                let w = text_width(text, *size) * crate::model::width_factor(*width_factor);
+            FormItem::Text { pos, text, size, anchor, width_factor, bold, .. } => {
+                let w = text_width(text, *size, *bold) * crate::model::width_factor(*width_factor);
                 let x = match anchor {
                     Anchor::Left => pos.x,
                     Anchor::Center => pos.x - w / 2.0,
