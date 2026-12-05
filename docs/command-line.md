@@ -24,6 +24,8 @@ openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --pa
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path drive.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part BEC.EK1100
+openecraft-cli --project drawing.oec import_eplan_symbols --path Macros
+openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --part ACME.RELAY
 ```
 
 - On the command line every change is written back to `--project` at once. In an MCP

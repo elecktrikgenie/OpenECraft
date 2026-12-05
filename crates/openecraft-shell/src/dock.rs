@@ -215,6 +215,9 @@ pub enum Pane {
     WiringChecklist,
     /// Wiring and mounting assistant: the 3D view with the current step.
     WiringWorkbench,
+    /// The page of the project `n` (not the first one) in a window of its own; closing the
+    /// window closes the project (`crate::projects`).
+    Project(u32),
 }
 
 /// Where a pane opens when it is shown.
