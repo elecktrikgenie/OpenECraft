@@ -30,3 +30,20 @@ fn only_a_named_server_takes_changes() {
     assert_eq!(from_option.endpoint.url, "http://other:8090");
     assert!(from_option.writable().is_ok());
 }
+
+#[test]
+fn a_change_asks_nothing_of_the_preset_server() {
+    use openecraft_client::credentials::CredentialError;
+    struct Untouched;
+    impl CredentialStore for Untouched {
+        fn load(&self, _: &str) -> Result<Option<String>, CredentialError> { panic!("no saved token is read") }
+        fn save(&self, _: &str, _: &str) -> Result<bool, CredentialError> { panic!("nothing is saved") }
+        fn forget(&self, _: &str) -> Result<bool, CredentialError> { panic!("nothing is removed") }
+        fn load_sign_in(&self, _: &str) -> Result<Option<String>, CredentialError> { panic!("no saved sign-in is read") }
+        fn load_access(&self, _: &str) -> Result<Option<String>, CredentialError> { panic!("no Cloudflare Access sign-in is read") }
+    }
+    let mut preset = Server::from_settings(&Options::default(), |_| None);
+    preset.credentials = Box::new(Untouched);
+    let err = preset.compact(&Compact { keep: Some(1), max_age_days: None }).unwrap_err();
+    assert!(err.starts_with("No parts server chosen"), "{err}");
+}

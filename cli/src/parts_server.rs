@@ -98,14 +98,7 @@ impl Server {
     /// Refuses changes unless the user named the server: without one the preset is the
     /// public parts server, and a company's parts file must not go there unasked.
     pub fn writable(&self) -> Result<(), String> {
-        self.full()?;
-        if !self.chosen {
-            return Err(tr_fmt!(
-                "No parts server chosen: changes are only sent to a server named with --server, OPENECRAFT_SERVER or parts_connect --url (nothing was sent to {})",
-                self.endpoint.url
-            ));
-        }
-        Ok(())
+        self.write().map(|_| ())
     }
 
     /// Refuses sign-in data (a password or a token) for the preset public parts server:
@@ -120,10 +113,16 @@ impl Server {
         Ok(())
     }
 
-    /// The parts server for changes ([`Server::writable`]).
-    fn write(&self) -> Result<&Endpoint, String> {
-        self.writable()?;
-        Ok(&self.endpoint)
+    /// The parts server for changes ([`Server::writable`]) with the sign-in of
+    /// [`Server::connection`]; nothing is asked of the preset server, not even Access.
+    fn write(&self) -> Result<Endpoint, String> {
+        if self.kind == PortalKind::OpenECraft && !self.chosen {
+            return Err(tr_fmt!(
+                "No parts server chosen: changes are only sent to a server named with --server, OPENECRAFT_SERVER or parts_connect --url (nothing was sent to {})",
+                self.endpoint.url
+            ));
+        }
+        self.full()
     }
 
     pub fn info(&self) -> Result<ServerInfo, String> {
@@ -257,7 +256,7 @@ impl Server {
     }
 
     pub fn compact(&self, compact: &Compact) -> Result<Compacted, String> {
-        decode(self.fetch(self.full()?.compact(compact)))
+        decode(self.fetch(self.write()?.compact(compact)))
     }
 
     pub fn approve_user(&self, name: &str) -> Result<User, String> {

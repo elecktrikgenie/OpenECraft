@@ -65,6 +65,7 @@ fn changes_go_only_to_a_server_the_user_chose() {
     assert!(run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X1" } })).unwrap_err().starts_with("No parts server chosen"));
     assert!(run(&mut s, "parts_delete", json!({ "number": "ACME.K1" })).unwrap_err().starts_with("No parts server chosen"));
     assert!(run(&mut s, "parts_catalog_save", json!({ "catalog": { "name": "ACME 2026" } })).unwrap_err().starts_with("No parts server chosen"));
+    assert!(run(&mut s, "parts_compact", json!({ "keep": 1 })).unwrap_err().starts_with("No parts server chosen"));
     assert_eq!(srv.parts.borrow().len(), 3, "nothing was sent");
     assert!(srv.catalogs.borrow().is_empty());
     // Reading keeps the preset server; neither a password nor a token is sent to it.
@@ -77,6 +78,17 @@ fn changes_go_only_to_a_server_the_user_chose() {
     run(&mut s, "parts_connect", json!({ "url": URL })).unwrap();
     assert_eq!(run(&mut s, "parts_import", json!({ "path": path })).unwrap()["imported"], 1);
     assert_eq!(srv.parts.borrow().len(), 4);
+}
+
+#[test]
+fn the_url_of_a_sign_in_with_cloudflare_access_names_the_server() {
+    let srv = server();
+    let mut s = session_with(&srv);
+    s.server.chosen = false;
+    assert!(run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X6" } })).unwrap_err().starts_with("No parts server chosen"));
+    run(&mut s, "parts_sign_out_access", json!({ "url": URL })).unwrap();
+    run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X6" } })).unwrap();
+    assert!(srv.parts.borrow().iter().any(|p| p.number == "ACME.X6"));
 }
 
 #[test]
@@ -399,7 +411,7 @@ fn changes_use_the_sign_in_saved_by_the_editor() {
         fn save_sign_in(&self, _: &str, _: &str) -> Result<bool, openecraft_client::credentials::CredentialError> { panic!("MCP must not save credentials") }
     }
     let srv = server();
-    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: String::new() }, kind: PortalKind::OpenECraft, credentials: Box::new(SavedSignIn), transport: Box::new(srv.clone()) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: String::new() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(SavedSignIn), transport: Box::new(srv.clone()) });
     run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X2", "description": "Saved sign-in" } })).unwrap();
     assert!(srv.parts.borrow().iter().any(|p| p.number == "ACME.X2"));
     assert!(s.server.endpoint.token.is_empty(), "the saved sign-in is not cached as an explicit token");
@@ -429,7 +441,7 @@ fn requests_use_the_sign_in_with_cloudflare_access() {
     let store = AccessGrant(std::sync::Mutex::new(Some(serde_json::to_string(&grant).unwrap())));
     let srv = server();
     // A token of the server itself (OPENECRAFT_TOKEN) gives way to the sign-in.
-    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "from-the-environment".into() }, kind: PortalKind::OpenECraft, credentials: Box::new(store), transport: Box::new(srv.clone()) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "from-the-environment".into() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(store), transport: Box::new(srv.clone()) });
     run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X3", "description": "Cloudflare Access" } })).unwrap();
     assert!(srv.parts.borrow().iter().any(|p| p.number == "ACME.X3"));
     assert_eq!(run(&mut s, "parts_sign_out_access", json!({})).unwrap()["removed"], true);
@@ -446,7 +458,7 @@ fn a_refusal_of_cloudflare_access_says_how_to_sign_in() {
             Ok(ehttp::Response { url: request.url.clone(), ok: false, status: 401, status_text: String::new(), headers, bytes: b"Missing or invalid access token".to_vec() })
         }
     }
-    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "from-the-environment".into() }, kind: PortalKind::OpenECraft, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(Access) });
+    let mut s = Session::new(Server { endpoint: Endpoint { url: URL.into(), token: "from-the-environment".into() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(crate::testing::NoCredentials), transport: Box::new(Access) });
     let err = run(&mut s, "parts_save", json!({ "part": { "number": "ACME.X5" } })).unwrap_err();
     assert!(err.contains("parts_sign_in_access"), "{err}");
     let found = run(&mut s, "parts_search", json!({ "query": "x" })).unwrap();

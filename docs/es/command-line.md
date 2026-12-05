@@ -127,7 +127,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `https://parts-server.openecraft.org`
   ([servidor de artículos público](parts-server.md#servidor-de-artículos-público)), solo para
   leer: los cambios (`parts_import`, `parts_save`, `parts_attach`, …) solo van a un
-  servidor indicado con `--server`, `OPENECRAFT_SERVER` o `parts_connect` con su `url`,
+  servidor indicado con `--server`, `OPENECRAFT_SERVER` o `parts_connect` / `parts_sign_in_access` con su `url`,
   para que el archivo de artículos de una empresa nunca acabe por error en el servidor
   público. Los datos de inicio de sesión (`--token`, `parts_connect` con `user` o
   `token`) también van solo allí. `parts_connect` con `kind: Eplan` lee en su lugar el EPLAN

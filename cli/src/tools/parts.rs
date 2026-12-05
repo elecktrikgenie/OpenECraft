@@ -314,6 +314,7 @@ fn connect(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn access_server(s: &mut Session, a: &Args) -> Result<(), String> {
     if let Some(url) = a.str("url") {
         s.server.endpoint.url = url.into();
+        s.server.chosen = true;
     }
     if s.server.kind != PortalKind::OpenECraft {
         return Err(tr("Cloudflare Access is only in front of an OpenECraft parts server").into());
