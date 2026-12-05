@@ -169,3 +169,82 @@ fn on_the_door_a_bend_up_turns_into_the_enclosure() {
     let end = placed(&e, &l, &rules)[0].last().unwrap().last().unwrap().at;
     assert!(close(end, add(start, [97.5, 0.0, -97.5])), "{start:?} {end:?}");
 }
+
+fn placed_project(bars: Vec<CopperBar>) -> Project {
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(enclosure());
+    prj.layout.manufacturing.bars = bars;
+    prj
+}
+
+#[test]
+fn a_diagonal_bar_collides_only_with_what_it_runs_through() {
+    // 400 mm from (100, 100) at 45° on the plate: its box around both ends would reach
+    // over -Q1, which is 110 mm away from it.
+    let mut l1 = bar(7001, "L1", vec![400.0], Vec::new());
+    l1.place = Some(BarPlace { at: [100.0, 100.0, 2.5], along: [1.0, 1.0, 0.0], across: [1.0, -1.0, 0.0], ..Default::default() });
+    let mut prj = placed_project(vec![l1]);
+    prj.layout.enclosures[0].items = vec![device(9001, "-Q1", 330.0, 120.0, 50.0, 50.0), device(9002, "-Q2", 240.0, 240.0, 20.0, 20.0)];
+    prj.layout.checks.classes = vec![ClassRule::distance(CLASS, "control", 30.0)];
+    let hits: Vec<Vec<u64>> = findings(&prj, CheckKind::Collision).into_iter().map(|f| f.items).collect();
+    assert_eq!(hits, [vec![7001, 9002]]);
+    assert!(findings(&prj, CheckKind::ClassDistance).is_empty());
+    // The middle stretch between two bends of 45° too.
+    let offset = vec![Bend { angle: 45.0, edgewise: true, ..Default::default() }, Bend { angle: -45.0, edgewise: true, ..Default::default() }];
+    let mut l2 = bar(7002, "L2", vec![100.0, 300.0, 100.0], offset);
+    l2.place = Some(BarPlace { at: [100.0, 600.0, 2.5], ..Default::default() });
+    prj.layout.manufacturing.bars = vec![l2];
+    prj.layout.enclosures[0].items = vec![device(9003, "-Q3", 300.0, 560.0, 50.0, 30.0)];
+    assert!(findings(&prj, CheckKind::Collision).is_empty(), "{:?}", findings(&prj, CheckKind::Collision));
+    let pieces = chain(&placed(&prj.layout.enclosures[0], &prj.layout.manufacturing.bars[0], &BarRules::default())[0]);
+    assert!(boxes(&pieces, 20.0, 5.0).iter().all(|b| (b.1[0] - b.0[0]) < 50.0 && (b.1[1] - b.0[1]) < 50.0));
+}
+
+#[test]
+fn the_equal_bars_of_a_count_are_side_by_side_and_checked_against_each_other() {
+    let mut rules = PanelRules::default();
+    let l1 = CopperBar { count: 3, ..bar(7001, "L1", vec![300.0], Vec::new()) };
+    assert_eq!(default_pitch(&rules, &l1, [0.0, -1.0, 0.0]), [0.0, -40.0, 0.0], "a width apart without a rule");
+    rules.classes = vec![ClassRule::distance(CLASS, CLASS, 15.0)];
+    assert_eq!(default_pitch(&rules, &l1, [0.0, -2.0, 0.0]), [0.0, -35.0, 0.0]);
+    let mut prj = placed_project(vec![CopperBar { place: Some(BarPlace { at: [100.0, 300.0, 2.5], ..Default::default() }), ..l1 }]);
+    let messages = |prj: &Project, kind| findings(prj, kind).into_iter().map(|f| f.message).collect::<Vec<_>>();
+    assert_eq!(messages(&prj, CheckKind::Collision), ["+B1: the 3 bars of copper bar L1 collide with each other"]);
+    prj.layout.checks.classes = vec![ClassRule::distance(CLASS, CLASS, 10.0)];
+    prj.layout.manufacturing.bars[0].place.as_mut().unwrap().pitch = [0.0, 25.0, 0.0];
+    assert!(findings(&prj, CheckKind::Collision).is_empty());
+    assert_eq!(messages(&prj, CheckKind::ClassDistance), ["+B1: the 3 bars of copper bar L1 are 5 mm apart, at least 10 mm required"]);
+    prj.layout.manufacturing.bars[0].place.as_mut().unwrap().pitch = default_pitch(&prj.layout.checks, &prj.layout.manufacturing.bars[0], [0.0, -1.0, 0.0]);
+    assert!(findings(&prj, CheckKind::ClassDistance).is_empty());
+    // A production count is not placed bar by bar.
+    prj.layout.manufacturing.bars[0].count = 100_000;
+    assert_eq!(placed(&prj.layout.enclosures[0], &prj.layout.manufacturing.bars[0], &BarRules::default()).len(), MAX_PLACED as usize);
+}
+
+#[test]
+fn bars_stay_inside_the_enclosure_and_clear_of_its_sheets() {
+    let on_plate = |segments: Vec<f32>, angle: f32| {
+        let mut b = bar(7001, "L1", segments, vec![Bend { angle, ..Default::default() }]);
+        b.place = Some(BarPlace { at: [100.0, 200.0, 2.5], ..Default::default() });
+        b
+    };
+    let messages = |prj: &Project, kind| findings(prj, kind).into_iter().map(|f| f.message).collect::<Vec<_>>();
+    // 400 mm deep: bent up, 500 mm run through the door.
+    let mut prj = placed_project(vec![on_plate(vec![100.0, 500.0], 90.0)]);
+    assert_eq!(messages(&prj, CheckKind::Outside), ["+B1: copper bar L1 reaches out of the enclosure or into the door clearance"]);
+    prj.layout.manufacturing.bars[0] = on_plate(vec![100.0, 200.0], 90.0);
+    assert!(findings(&prj, CheckKind::Outside).is_empty());
+    // Into the door clearance.
+    prj.layout.enclosures[0].door_clearance = 200.0;
+    assert_eq!(findings(&prj, CheckKind::Outside).len(), 1);
+    prj.layout.enclosures[0].door_clearance = 0.0;
+    // Bent down through the mounting plate.
+    prj.layout.manufacturing.bars[0] = on_plate(vec![100.0, 15.0], -90.0);
+    assert_eq!(messages(&prj, CheckKind::Collision), ["+B1: copper bar L1 runs through the mounting plate"]);
+    // Bent up through a mounting plane 150 mm in front of the plate.
+    prj.layout.manufacturing.bars[0] = on_plate(vec![100.0, 200.0], 90.0);
+    let e = &prj.layout.enclosures[0];
+    let shelf = crate::panel::MountingPlane { name: "Shelf".into(), distance: 150.0, ..crate::panel::default_plane(e, crate::panel::PlaneKind::Plate, Face::Plate) };
+    crate::panel::add_plane(&mut prj, 0, shelf).unwrap();
+    assert_eq!(messages(&prj, CheckKind::Collision), ["+B1: copper bar L1 runs through mounting plane Shelf"]);
+}

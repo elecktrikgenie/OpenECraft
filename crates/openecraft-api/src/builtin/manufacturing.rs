@@ -114,7 +114,7 @@ impl Plugin for PanelManufacturing {
                     optional("to", Kind::Str, tr_const!("Start at a connection point of a device instead, on the device's face, joined to the device: tag:point, e.g. -Q1:2")),
                     optional("along", Kind::Str, tr_const!("Direction of the first segment on the face: x, -x, y, -y, z (into the enclosure), -z or three numbers (default x)")),
                     optional("across", Kind::Str, tr_const!("Direction across the width, towards the edge that positive holes and edgewise bends turn to (default: the one for which a bend up turns the bar into the enclosure, -y for a bar along x on the plate)")),
-                    optional("pitch", Kind::Str, tr_const!("Offset of each further bar of the count on the face: three numbers, mm")),
+                    optional("pitch", Kind::Str, tr_const!("Offset of each further bar of the count on the face: three numbers, mm (default: side by side across the bar, the busbar distance of the class rules apart, otherwise the bar's width; at most 16 bars are placed)")),
                     optional("start_joint", Kind::Str, tr_const!("What the start of the bar is joined to: a device tag or another copper bar's name; its joint is not checked against it (default: the device of to)")),
                     optional("end_joint", Kind::Str, tr_const!("What the end of the bar is joined to: a device tag or another copper bar's name")),
                     optional("clear", Kind::Bool, tr_const!("Removes the place: the bar is only made")),
@@ -495,7 +495,10 @@ fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let bar = &prj.layout.manufacturing.bars[bi];
     let e = &prj.layout.enclosures[mf::enclosure_index(prj, &bar.enclosure).ok_or_else(|| tr_fmt!("No enclosure named {}", bar.enclosure))?];
     let along = direction(a.str("along").unwrap_or("x"), false)?;
-    let pitch = a.str("pitch").map(|s| direction(s, true)).transpose()?.unwrap_or([0.0; 3]);
+    let pitch = a.str("pitch").map(|s| direction(s, true)).transpose()?;
+    if bar.count > 1 && pitch.is_some_and(|p| p.iter().all(|c| c.abs() < 1e-3)) {
+        return Err(tr("The bars of a count need a pitch").to_string());
+    }
     let mut start_joint = String::new();
     let (face, at) = match a.str("to") {
         // Snapped to a connection point of a device: on the device's face, joined to it.
@@ -526,6 +529,7 @@ fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if (along[0] * across[0] + along[1] * across[1] + along[2] * across[2]).abs() > 0.01 * unit(along) * unit(across) {
         return Err(tr("Along and across must be at right angles").to_string());
     }
+    let pitch = pitch.unwrap_or_else(|| panel::copper::default_pitch(&prj.layout.checks, bar, across));
     let joint = |k: &str, or: String| a.str(k).map_or(or, |s| s.trim().to_string());
     let (start_joint, end_joint) = (joint("start_joint", start_joint), joint("end_joint", String::new()));
     let bar = &mut prj.layout.manufacturing.bars[bi];

@@ -132,6 +132,11 @@ fn copper_bars_are_placed_in_their_enclosure() {
     // Across by default: a bend up turns the bar into the enclosure.
     let down = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "x": 100, "y": 50, "along": "y", "end_joint": " -Q9 " })).unwrap();
     assert_eq!((&down["place"]["across"], &down["place"]["end_joint"]), (&json!([1.0, 0.0, 0.0]), &json!("-Q9")));
+    // The bars of a count side by side across their width, a width apart (no busbar rule).
+    assert_eq!(down["place"]["pitch"], json!([40.0, 0.0, 0.0]));
+    let three = run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L2", "segments": "100", "count": 3 })).unwrap();
+    let stacked = json!({ "id": three["id"], "x": 100, "y": 300, "pitch": "0,0,0" });
+    assert_eq!(run(&p, &mut prj, "place_copper_bar", stacked).unwrap_err(), "The bars of a count need a pitch");
     run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "x": 100, "y": 50, "along": "-y", "across": "1,0,0", "pitch": "0,0,40" })).unwrap();
     // Made anew, the bar keeps its place.
     run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L1", "segments": "120, 200", "bends": "90" })).unwrap();

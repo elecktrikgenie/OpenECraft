@@ -175,19 +175,21 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   (`along`, Standard `x`) und ihrer Breite (`across`, standardmäßig die, bei der eine
   Biegung nach oben die Schiene ins Gehäuse dreht: nach oben für eine Schiene längs x
   auf der Montageplatte) und bei mehreren gleichen Schienen der Versatz von einer zur
-  nächsten (`pitch`). Womit ihre Enden verbunden sind, ein Gerätekennzeichen oder der
-  Name einer anderen Schiene, wird mit `start_joint` und `end_joint` angegeben (`to`
-  verbindet den Anfang mit seinem Gerät). Der Montageplan zeichnet die auf seiner Fläche
-  platzierten Schienen, die 3D-Ansicht und die 3D-Exporte (glTF, STEP, IFC, …) zeigen
-  sie so gebogen, wie sie gefertigt werden, und die Prüfungen nehmen sie als Elemente
-  der Kollisionsklasse *Sammelschienensystem*: Kollisionen mit den Elementen und den
-  anderen Schienen, die Abstände der Klassenregeln, die Lüftungsabstände und der
-  Serviceraum der Geräte. Ein verbundenes Ende wird über seine Verbindungsstelle (bis
-  zum fernen Rand seiner Endbohrungen und der Bohrungen seines Abschnitts innerhalb von
-  drei Breiten vom Ende, mindestens die Breite der Schiene) nicht gegen das geprüft,
-  womit es verbunden ist, und die Schiene nicht gegen die Freiräume und die
-  Klassenabstände dessen, womit sie verbunden ist; die gleichen Schienen einer Anzahl werden nicht gegeneinander
-  geprüft.
+  nächsten (`pitch`; standardmäßig nebeneinander quer zur Schiene, im Abstand der
+  Klassenregel für Sammelschienen, sonst eine Breite; höchstens 16 Schienen werden
+  platziert). Womit ihre Enden verbunden sind, ein Gerätekennzeichen oder der Name einer
+  anderen Schiene, wird mit `start_joint` und `end_joint` angegeben (`to` verbindet den
+  Anfang mit seinem Gerät). Der Montageplan zeichnet die auf seiner Fläche platzierten
+  Schienen, die 3D-Ansicht und die 3D-Exporte (glTF, STEP, IFC, …) zeigen sie so
+  gebogen, wie sie gefertigt werden, und die Prüfungen nehmen sie als Elemente der
+  Kollisionsklasse *Sammelschienensystem*: Kollisionen mit den Elementen und den anderen
+  Schienen und zwischen den gleichen Schienen einer Anzahl, mit den Wänden, dem
+  Türfreiraum, der Montageplatte und den Blechen der Montageebenen, die Abstände der
+  Klassenregeln, die Lüftungsabstände und der Serviceraum der Geräte. Ein verbundenes
+  Ende wird über seine Verbindungsstelle (bis zum fernen Rand seiner Endbohrungen und
+  der Bohrungen seines Abschnitts innerhalb von drei Breiten vom Ende, mindestens die
+  Breite der Schiene) nicht gegen das geprüft, womit es verbunden ist, und die Schiene
+  nicht gegen die Freiräume und die Klassenabstände dessen, womit sie verbunden ist.
 - Montageplan-Seiten (maßstäbliche 2D-Modellansicht mit Bemaßungen) zum Drucken / für
   SVG; Kabelkanäle, Tragschienen und Sammelschienensysteme tragen eine Beschriftung mit
   ihrem Querschnitt und ihrer Zuschnittlänge (*60 × 100 mm, L = 940 mm*) auf dem

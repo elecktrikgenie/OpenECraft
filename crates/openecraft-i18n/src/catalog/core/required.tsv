@@ -141,7 +141,6 @@ Auxiliary function: main contact	Hilfsfunktion: Hauptkontakt	Fonction auxiliaire
 Auxiliary relay coil R (JIS)	Spule Hilfsrelais R (JIS)	Bobine de relais auxiliaire R (JIS)	Bobina de relé auxiliar R (JIS)
 B10d	B10d	B10d	B10d
 Ball valve	Kugelhahn	Vanne à boisseau sphérique	Válvula de bola
-Bar	Schiene	Barre	Pletina
 Bar	Bar	Bar	Bar
 Bare conductor	Blanker Leiter	Conducteur dénudé	Conductor desnudo
 Bars needed	Benötigte Stangen	Barres nécessaires	Barras necesarias
@@ -399,6 +398,7 @@ Cooker	Herd	Cuisinière	Cocina
 Coolant	Kühlmittel	Liquide de refroidissement	Refrigerante
 Cooler	Kühler	Refroidisseur	Refrigerador
 Cooling method	Kühlart	Mode de refroidissement	Método de refrigeración
+Copper bar	Kupferschiene	Barre de cuivre	Pletina de cobre
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kupferschiene {}: Biegung {} hat einen Radius von {} mm, mindestens {} mm	Barre de cuivre {} : le pliage {} a un rayon de {} mm, au moins {} mm	Pletina de cobre {}: el doblez {} tiene un radio de {} mm, al menos {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt außerhalb der Schiene	Barre de cuivre {} : le trou Ø{} à {} mm est hors de la barre	Pletina de cobre {}: el taladro Ø{} a {} mm está fuera de la pletina
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt zu nah an Biegung {}	Barre de cuivre {} : le trou Ø{} à {} mm est trop près du pliage {}	Pletina de cobre {}: el taladro Ø{} a {} mm está demasiado cerca del doblez {}
@@ -2702,6 +2702,9 @@ yellow	gelb	jaune	amarillo
 {}: compression method not supported	{}: Kompressionsverfahren wird nicht unterstützt	{} : méthode de compression non prise en charge	{}: método de compresión no admitido
 {}: copper bar {} collides with copper bar {}	{}: Kupferschiene {} kollidiert mit Kupferschiene {}	{} : la barre de cuivre {} entre en collision avec la barre de cuivre {}	{}: la pletina de cobre {} colisiona con la pletina de cobre {}
 {}: copper bar {} collides with {}	{}: Kupferschiene {} kollidiert mit {}	{} : la barre de cuivre {} entre en collision avec {}	{}: la pletina de cobre {} colisiona con {}
+{}: copper bar {} reaches out of the enclosure or into the door clearance	{}: Kupferschiene {} ragt aus dem Gehäuse oder in den Türfreiraum	{} : la barre de cuivre {} dépasse de l'enveloppe ou empiète sur le dégagement de porte	{}: la pletina de cobre {} sobresale de la envolvente o entra en el espacio libre de la puerta
+{}: copper bar {} runs through mounting plane {}	{}: Kupferschiene {} verläuft durch die Montageebene {}	{} : la barre de cuivre {} traverse le plan de montage {}	{}: la pletina de cobre {} atraviesa el plano de montaje {}
+{}: copper bar {} runs through the mounting plate	{}: Kupferschiene {} verläuft durch die Montageplatte	{} : la barre de cuivre {} traverse la plaque de montage	{}: la pletina de cobre {} atraviesa la placa de montaje
 {}: core {} is not a core of the cable ({})	{}: Ader {} ist keine Ader des Kabels ({})	{} : l'âme {} n'est pas une âme du câble ({})	{}: el núcleo {} no es un núcleo del cable ({})
 {}: core {} of flat cable {} lands on pin {}	{}: Ader {} des Flachbandkabels {} liegt auf Pin {}	{} : le conducteur {} du câble plat {} arrive sur la broche {}	{}: el conductor {} del cable plano {} llega al pin {}
 {}: core {} used for {} connections	{}: Ader {} für {} Verbindungen verwendet	{} : âme {} utilisée pour {} liaisons	{}: núcleo {} usado para {} conexiones
@@ -2817,6 +2820,8 @@ yellow	gelb	jaune	amarillo
 {}: the station has no port {}	{}: Die Station hat keinen Port {}	{} : la station n'a pas de port {}	{}: la estación no tiene el puerto {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: die Strings der PV-Anlage {} verschalten {} Module, die Anlage hat {}	{} : les chaînes du champ photovoltaïque {} raccordent {} modules, le champ en a {}	{}: los strings del campo fotovoltaico {} conectan {} módulos, el campo tiene {}
 {}: the {} ({} x {} mm) is larger than the working area of {}	{}: {} ({} x {} mm) ist größer als der Arbeitsbereich von {}	{} : {} ({} x {} mm) est plus grand que la zone de travail de {}	{}: {} ({} x {} mm) es mayor que el área de trabajo de {}
+{}: the {} bars of copper bar {} are {} mm apart, at least {} mm required	{}: die {} Schienen der Kupferschiene {} sind {} mm voneinander entfernt, mindestens {} mm erforderlich	{} : les {} barres de la barre de cuivre {} sont à {} mm l'une de l'autre, au moins {} mm requis	{}: las {} pletinas de la pletina de cobre {} están a {} mm, se requieren al menos {} mm
+{}: the {} bars of copper bar {} collide with each other	{}: die {} Schienen der Kupferschiene {} kollidieren miteinander	{} : les {} barres de la barre de cuivre {} entrent en collision entre elles	{}: las {} pletinas de la pletina de cobre {} colisionan entre sí
 {}: the {} is {} mm thick, {} takes at most {} mm	{}: {} ist {} mm dick, {} nimmt höchstens {} mm	{} : {} a {} mm d'épaisseur, {} accepte au plus {} mm	{}: {} tiene {} mm de espesor, {} admite como máximo {} mm
 {}: there is no letter-code class {}	{}: Es gibt keine Kennbuchstabenklasse {}	{} : il n'existe pas de classe de codes lettres {}	{}: no existe la clase de código de letras {}
 {}: voltage drop {} V ({} %) above {} %	{}: Spannungsfall {} V ({} %) über {} %	{} : chute de tension {} V ({} %) au-dessus de {} %	{}: caída de tensión {} V ({} %) por encima del {} %

@@ -154,7 +154,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
 fn copper_bars(prj: &Project) -> Table {
     use crate::manufacturing::num;
     let mut t = Table::with_widths(&[
-        (tr_const!("Bar"), 1.0),
+        (tr_const!("Copper bar"), 1.0),
         (tr_const!("Enclosure"), 0.7),
         (tr_const!("Profile (mm)"), 0.7),
         (tr_const!("Count"), 0.4),

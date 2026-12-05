@@ -5,10 +5,11 @@
 //! service space of the devices.
 
 use super::checks::{box_gap, class_title, clearances, device_kinds, item_class, item_name, service_zone, ventilation_zones, CheckKind, Clearances};
+use super::system::Role;
 use super::{face_frame, face_point, item_box, item_surface, part_by_number, Enclosure, ItemKind, PanelItem};
 use crate::issue::Severity;
 use crate::model::manufacturing::{BarPlace, BarRules, Bend, CopperBar};
-use crate::model::panel::Face;
+use crate::model::panel::{ClassRule, Face, PanelRules};
 use crate::model::Project;
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, surfaces_intersect, Tri, V3};
 use openecraft_i18n::tr_fmt;
@@ -24,6 +25,18 @@ pub const CLASS: &str = "busbar";
 
 /// Largest turn between two cross-sections of a bend, degrees.
 const STEP: f32 = 15.0;
+
+/// Most bars of a count placed: the bars of a system side by side, not a production
+/// count.
+pub const MAX_PLACED: u32 = 16;
+
+/// The offset of the equal bars of a count side by side across their width (`across`,
+/// face coordinates): the busbar distance of the class rules apart, the bar's width
+/// without one.
+pub fn default_pitch(rules: &PanelRules, bar: &CopperBar, across: [f32; 3]) -> [f32; 3] {
+    let gap = rules.rule(CLASS, CLASS).filter(|r| !r.ignore && r.distance > 0.0).map_or(bar.width, |r| r.distance);
+    scale(norm(across), bar.width + gap).map(|c| if c.abs() < 1e-4 { 0.0 } else { c })
+}
 
 /// Thickness in the bending plane and inner radius of a bend (the rules' radius where
 /// the bend has none).
@@ -129,13 +142,13 @@ fn frame(e: &Enclosure, pl: &BarPlace) -> (V3, [V3; 3], V3) {
 }
 
 /// The stretches and bends of each bar of the count ([`sections`]) at their place, in
-/// enclosure coordinates; none for a bar without a place.
+/// enclosure coordinates (at most [`MAX_PLACED`]); none for a bar without a place.
 pub fn placed(e: &Enclosure, bar: &CopperBar, rules: &BarRules) -> Vec<Vec<Vec<Section>>> {
     let Some(pl) = &bar.place else { return Vec::new() };
     let (o, [x, y, z], pitch) = frame(e, pl);
     let to = |v: V3| add(add(scale(x, v[0]), scale(y, v[1])), scale(z, v[2]));
     let local = sections(bar, rules);
-    (0..bar.count.max(1))
+    (0..bar.count.clamp(1, MAX_PLACED))
         .map(|k| {
             let start = add(o, scale(pitch, k as f32));
             local.iter().map(|piece| piece.iter().map(|s| Section { at: add(start, to(s.at)), along: to(s.along), across: to(s.across), up: to(s.up) }).collect()).collect()
@@ -243,17 +256,38 @@ fn trim(chain: &[Section], cut: [f32; 2]) -> Vec<Section> {
     v
 }
 
-/// Boxes between the neighbouring cross-sections of a bar, in enclosure coordinates.
+/// Boxes between the neighbouring cross-sections of a bar, in enclosure coordinates; a
+/// stretch not along the axes in pieces of about the bar's thickness, so that its boxes
+/// stay close to the bar.
 fn boxes(chain: &[Section], width: f32, thickness: f32) -> Vec<(V3, V3)> {
-    chain
-        .windows(2)
-        .map(|w| {
-            let pts: Vec<V3> = w.iter().flat_map(|s| s.corners(width, thickness)).collect();
+    let step = thickness.max(2.0);
+    let mut out = Vec::new();
+    for w in chain.windows(2) {
+        let d = sub(w[1].at, w[0].at);
+        let n = if square(&w[0]) && square(&w[1]) { 1 } else { ((dot(d, d).sqrt() / step).ceil() as usize).clamp(1, 500) };
+        for k in 0..n {
+            let ends = [k, k + 1].map(|i| between(&w[0], &w[1], i as f32 / n as f32));
+            let pts: Vec<V3> = ends.iter().flat_map(|s| s.corners(width, thickness)).collect();
             let lo = [0, 1, 2].map(|k| pts.iter().fold(f32::INFINITY, |m, q| m.min(q[k])));
             let hi = [0, 1, 2].map(|k| pts.iter().fold(f32::NEG_INFINITY, |m, q| m.max(q[k])));
-            (lo, hi)
-        })
-        .collect()
+            out.push((lo, hi));
+        }
+    }
+    out
+}
+
+/// The section's directions are along the axes: its box is the bar's.
+fn square(s: &Section) -> bool {
+    [s.along, s.across, s.up].iter().all(|v| v.iter().filter(|c| c.abs() > 1e-4).count() <= 1)
+}
+
+/// The cross-section `t` (0 to 1) of the way from `a` to `b`.
+fn between(a: &Section, b: &Section, t: f32) -> Section {
+    if t <= 0.0 {
+        return *a;
+    }
+    let mix = |p: V3, q: V3| add(scale(p, 1.0 - t), scale(q, t));
+    Section { at: mix(a.at, b.at), along: norm(mix(a.along, b.along)), across: norm(mix(a.across, b.across)), up: norm(mix(a.up, b.up)) }
 }
 
 fn overlap(a: &(V3, V3), b: &(V3, V3)) -> bool {
@@ -298,8 +332,9 @@ impl Checked<'_> {
 /// the devices. An end joined to a device or a bar ([`BarPlace::start_joint`],
 /// [`BarPlace::end_joint`]) is not checked against it over its joint
 /// ([`joint_length`]), nor is the bar checked against the clearances and the class
-/// distances of what it is joined to; the equal bars of a count are not checked against
-/// each other.
+/// distances of what it is joined to. The equal bars of a count are checked against
+/// each other, each bar against the walls, the door clearance, the mounting plate and
+/// the sheets of the mounting planes.
 pub fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKind, Severity, Vec<u64>, String)) {
     let rules = &prj.layout.manufacturing.bar_rules;
     let bars: Vec<Checked> = prj
@@ -317,12 +352,14 @@ pub fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKind, Seve
         return;
     }
     let kinds = device_kinds(prj);
+    let rule = prj.layout.checks.rule(CLASS, CLASS);
     for c in &bars {
+        enclosure_checks(e, c, push);
+        count_checks(e, c, rule, push);
         for it in e.items.iter().filter(|i| i.kind != ItemKind::Cutout) {
             item_checks(prj, e, c, it, &item_class(prj, &kinds, it), push);
         }
     }
-    let rule = prj.layout.checks.rule(CLASS, CLASS);
     for (i, a) in bars.iter().enumerate() {
         for b in &bars[i + 1..] {
             let names = (a.bar.name.as_str(), b.bar.name.as_str());
@@ -349,6 +386,65 @@ fn distance(e: &Enclosure, a: (u64, &str, &str), b: (u64, &str, &str), gap: f32,
         let (ca, cb) = (class_title(a.2), class_title(b.2));
         let mm = |v: f32| format!("{v:.0}");
         push(CheckKind::ClassDistance, Severity::Warning, vec![a.0, b.0], tr_fmt!("{}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required", e.name, a.1, ca, b.1, cb, mm(gap), mm(min)));
+    }
+}
+
+/// The bars of a count inside the walls and the door clearance of the enclosure (an open
+/// side of bayed enclosures lets them through), clear of the mounting plate and of the
+/// sheets of the mounting planes.
+fn enclosure_checks(e: &Enclosure, c: &Checked, push: &mut impl FnMut(CheckKind, Severity, Vec<u64>, String)) {
+    if e.is_room() {
+        return;
+    }
+    let all: Vec<(V3, V3)> = c.chains.iter().flat_map(|ch| boxes(ch, c.bar.width, c.bar.thickness)).collect();
+    if !e.is_assembly() {
+        let t = e.wall();
+        let door = if c.bar.place.as_ref().is_some_and(|p| p.face == Face::Door) { e.depth } else { e.depth - e.door_clearance };
+        let lo = [if e.build.left_open { f32::NEG_INFINITY } else { t }, t, t];
+        let hi = [if e.build.right_open { f32::INFINITY } else { e.width - t }, e.height - t, door];
+        if all.iter().any(|b| (0..3).any(|k| b.0[k] < lo[k] - 0.01 || b.1[k] > hi[k] + 0.01)) {
+            push(CheckKind::Outside, Severity::Warning, vec![c.bar.id], tr_fmt!("{}: copper bar {} reaches out of the enclosure or into the door clearance", e.name, c.bar.name));
+        }
+    }
+    for part in super::system::components(e) {
+        if !part.boxes.iter().any(|b| all.iter().any(|x| overlap(x, b))) {
+            continue;
+        }
+        match part.role {
+            Role::MountingPlate => push(CheckKind::Collision, Severity::Warning, vec![c.bar.id], tr_fmt!("{}: copper bar {} runs through the mounting plate", e.name, c.bar.name)),
+            Role::Plane(id) => {
+                let plane = e.planes.iter().find(|p| p.id == id).map_or_else(String::new, |p| p.name.clone());
+                push(CheckKind::Collision, Severity::Warning, vec![c.bar.id], tr_fmt!("{}: copper bar {} runs through mounting plane {}", e.name, c.bar.name, plane));
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The equal bars of a count against each other: no overlap, and the busbar distance of
+/// the class rules apart.
+fn count_checks(e: &Enclosure, c: &Checked, rule: Option<&ClassRule>, push: &mut impl FnMut(CheckKind, Severity, Vec<u64>, String)) {
+    if c.chains.len() < 2 || rule.is_some_and(|r| r.ignore) {
+        return;
+    }
+    let each: Vec<Vec<(V3, V3)>> = c.chains.iter().map(|ch| boxes(ch, c.bar.width, c.bar.thickness)).collect();
+    let pairs = || (0..each.len()).flat_map(|i| (i + 1..each.len()).map(move |j| (i, j)));
+    let n = each.len().to_string();
+    if pairs().any(|(i, j)| each[i].iter().any(|x| each[j].iter().any(|y| overlap(x, y)))) {
+        push(CheckKind::Collision, Severity::Warning, vec![c.bar.id], tr_fmt!("{}: the {} bars of copper bar {} collide with each other", e.name, n, c.bar.name));
+        return;
+    }
+    if let Some(r) = rule.filter(|r| r.distance > 0.0) {
+        let apart = pairs().map(|(i, j)| gap(&each[i], &each[j])).fold(f32::INFINITY, f32::min);
+        if apart < r.distance - 0.01 {
+            let mm = |v: f32| format!("{v:.0}");
+            push(
+                CheckKind::ClassDistance,
+                Severity::Warning,
+                vec![c.bar.id],
+                tr_fmt!("{}: the {} bars of copper bar {} are {} mm apart, at least {} mm required", e.name, n, c.bar.name, mm(apart), mm(r.distance)),
+            );
+        }
     }
 }
 
