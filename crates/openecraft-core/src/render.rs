@@ -110,7 +110,7 @@ mod pin_labels;
 mod report_graphics;
 
 pub use interruption::{interruption_places, interruption_text_bounds, interruption_xref, is_vertical_point, side_places, turned_places, IntrText};
-pub use pin_labels::{pin_label_places, PinLabelPlace};
+pub use pin_labels::{pin_label_places, pin_label_stacks, stack_head, PinLabelPlace};
 
 pub const SYMBOL_W: f32 = 0.25;
 pub const WIRE_W: f32 = 0.35;
@@ -1155,7 +1155,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     // Connection point designations
     for l in pin_labels::pin_label_places(prj, idx, page_i, def, s) {
-        d.text(l.pos, &s.pins[l.pin], SMALL_SIZE, l.anchor, l.v, text_ink);
+        d.text(l.pos, &l.text, SMALL_SIZE, l.anchor, l.v, text_ink);
     }
 
     // Cross reference of an interruption point, beside it
@@ -1233,23 +1233,22 @@ pub fn pin_label_bounds(def: &SymbolDef, s: &SymbolInst) -> Option<R> {
     Some(R::from_points(p(x0, y0), p(x0 + w, y0 + ht)))
 }
 
-/// The tag of a symbol is not written: a terminal continuing its strip, a device
-/// connection point on the box of its device (the box shows it).
+/// The tag of a symbol is not written: a terminal or plug pin continuing its strip or
+/// plug, a device connection point on the box of its device (the box shows it).
 pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
     continues_strip(prj, page_i, def, s) || (def.func == Func::Connection && crate::device_boxes::on_own_box(prj, &prj.pages[page_i], s))
 }
 
-/// A terminal right beside the one before it of the same strip (same row, at most
-/// 20 mm apart): the strip tag is shown once, at the first terminal of the row, or it
-/// would run into the terminal numbers.
+/// A terminal or plug pin right beside the one before it of the same strip or plug
+/// (same row, at most 20 mm apart): the tag is shown once, at the first of the row, or
+/// it would run into the terminal and pin numbers.
 pub fn continues_strip(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
-    let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
-    is_terminal(def)
+    def.func.is_feedthrough()
         && s.tag_offset.is_none()
         && s.rot.is_multiple_of(2)
         && prj.pages[page_i].symbols.iter().any(|o| {
             let dx = s.pos.x - o.pos.x;
-            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| is_terminal(&d))
+            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| d.func.is_feedthrough())
         })
 }
 
@@ -1652,24 +1651,45 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
     if f.strips && crate::frame::has_strips(page.kind) && a.min.x > b.min.x {
         // Column strip
         let size = ((a.min.y - b.min.y) * 0.5).min(2.5);
+        // Lower end of the side strips: the drawing area, or the column strip below it.
+        let (bottom, right) = (f.bottom_strip.then(|| f.title_origin().y), f.right_strip.then_some(b.max.x));
+        let low = bottom.unwrap_or(a.max.y);
         d.line(p(a.min.x, a.min.y), p(b.max.x, a.min.y), 0.25, fi, false);
-        d.line(p(a.min.x, b.min.y), p(a.min.x, a.max.y), 0.25, fi, false);
+        d.line(p(a.min.x, b.min.y), p(a.min.x, low), 0.25, fi, false);
+        if right.is_some() {
+            d.line(p(a.max.x, b.min.y), p(a.max.x, low), 0.25, fi, false);
+        }
+        if let Some(y) = bottom {
+            d.line(p(b.min.x, a.max.y), p(b.max.x, a.max.y), 0.25, fi, false);
+            d.line(p(b.min.x, y), p(b.max.x, y), 0.25, fi, false);
+        }
         let cw = f.column_width();
         for c in 0..f.columns.max(1) {
             let x = a.min.x + c as f32 * cw;
             if c > 0 {
                 d.line(p(x, b.min.y), p(x, a.min.y), 0.25, fi, false);
-                d.line(p(x, a.max.y - 2.0), p(x, a.max.y), 0.25, fi, false);
+                d.line(p(x, a.max.y - if bottom.is_some() { 0.0 } else { 2.0 }), p(x, low), 0.25, fi, false);
             }
-            d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &f.column_labels.label(c), size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            let label = f.column_labels.label(c);
+            d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            if let Some(y) = bottom {
+                d.text(p(x + cw / 2.0, (a.max.y + y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            }
         }
         let rh = f.row_height();
         for r in 0..f.rows.max(1) {
             let y = a.min.y + r as f32 * rh;
             if r > 0 {
                 d.line(p(b.min.x, y), p(a.min.x, y), 0.25, fi, false);
+                if let Some(x) = right {
+                    d.line(p(a.max.x, y), p(x, y), 0.25, fi, false);
+                }
             }
-            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &f.row_labels.label(r), size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            let label = f.row_labels.label(r);
+            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            if let Some(x) = right {
+                d.text(p((a.max.x + x) / 2.0, y + rh / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            }
         }
     }
     draw_title_block(d, prj, page_i, f);

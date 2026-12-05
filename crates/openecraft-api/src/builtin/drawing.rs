@@ -89,6 +89,20 @@ pub static COMMANDS: &[Spec] = &[
         run: make_macro,
     },
     Spec {
+        name: "create_symbol_from_image",
+        help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the symbol")),
+            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg)")),
+            param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")),
+            param("width", Kind::Num, tr_const!("Width in mm")),
+            optional("height", Kind::Num, tr_const!("Height in mm (default: the aspect ratio of the picture)")),
+            optional("pins", Kind::Str, tr_const!("Connection points as name:x,y separated by semicolons, in mm from the top left corner, y downwards")),
+            optional("library", Kind::Str, tr_const!("Library the symbol is listed under (default: User)")),
+        ],
+        run: create_symbol_from_image,
+    },
+    Spec {
         name: "import_ema",
         help: tr_const!("Imports 2D EPLAN window macro variants into the project symbol library"),
         params: &[param("xml", Kind::Str, tr_const!("EPLAN window macro XML"))],
@@ -831,6 +845,24 @@ fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
     Ok(json!({"keys":keys,"added":prj.symbols.len()-before}))
 }
 
+fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let (file, data) = (a.req("file"), a.req("data"));
+    // An SVG drawing as its text (perhaps after a byte order mark), else base64.
+    let bytes = if data.trim_start_matches(|c: char| c == '\u{feff}' || c.is_whitespace()).starts_with('<') {
+        data.as_bytes().to_vec()
+    } else {
+        openecraft_core::document::Document { name: file.into(), data: data.trim().to_string().into() }.bytes()?
+    };
+    let pins = openecraft_core::symbol_image::parse_pins(a.str("pins").unwrap_or_default())?;
+    let mut u = openecraft_core::symbol_image::symbol(&prj.symbols, a.req("name"), file, &bytes, a.num("width").unwrap_or_default(), a.num("height"), pins)?;
+    if let Some(library) = a.str("library").map(str::trim).filter(|l| !l.is_empty()) {
+        u.library = library.into();
+    }
+    let out = json!({ "key": u.key, "pins": u.pins.iter().map(|pin| &pin.label).collect::<Vec<_>>(), "graphics": u.prims.len(), "problems": openecraft_core::symlib::problems(&u) });
+    prj.symbols.push(u);
+    Ok(out)
+}
+
 fn import_ema(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let variants = openecraft_core::symlib::ema::decode_with_library(a.req("xml"), &prj.symbols)?;
     let added = openecraft_core::symlib::ema::import_project(prj, &variants);
@@ -998,6 +1030,8 @@ fn place_pin_label(prj: &mut Project, a: &Args) -> Result<Value, String> {
         name => Some(LabelSide::from_name(name).ok_or_else(|| tr_fmt!("Unknown side: {}", name))?),
     };
     let shift = p(num_in(a, "dx", -50.0, 50.0)?.unwrap_or(0.0), num_in(a, "dy", -50.0, 50.0)?.unwrap_or(0.0));
+    // The poles of a single-line symbol on one point share the place of the first.
+    let pi = openecraft_core::render::stack_head(&def, &prj.pages[i].symbols[si], pi);
     let s = &mut prj.pages[i].symbols[si];
     let label = PinPlacement { side: side.map(|x| x.in_symbol(s.rot, s.mirror)), offset: shift.untransform(s.rot, s.mirror) };
     s.set_pin_placement(pi, label);

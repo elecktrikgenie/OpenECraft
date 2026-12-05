@@ -772,6 +772,7 @@ Warning	Попередження
 Warnings	Попередження
 Weight	Маса
 Width	Ширина
+Width and height must be greater than 0	Ширина і висота мають бути більшими за 0
 Width in mm	Ширина в мм
 Window	Вікно
 Wire	Провід

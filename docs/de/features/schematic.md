@@ -260,7 +260,8 @@ Potenzial hervor.
 
 Auswählen / Fensterauswahl / Verschieben mit Leitungen, die folgen und rechtwinklig
 bleiben, Drehen, Spiegeln, Kopieren / Ausschneiden / Einfügen (über die Zwischenablage,
-Betriebsmittel erhalten neue Kennzeichen), Rückgängig / Wiederholen, Texte, Fangen am
+Betriebsmittel erhalten neue Kennzeichen; auf einer anderen Seite an den Koordinaten, von
+denen kopiert wurde, auf der eigenen Seite am Mauszeiger), Rückgängig / Wiederholen, Texte, Fangen am
 Raster, Verschieben und Zoomen. Eine Leitung, die an etwas hängt, das sich bewegt,
 behält ihre Richtung: Eine Ecke oder ein Abzweig an ihrem fernen Ende gleitet dort an der
 Leitung entlang (ein Abzweig auf einer Schiene bleibt auf der Schiene), sonst erhält die
@@ -402,7 +403,8 @@ einschließlich der Querverweise, frei von Symbolen und Leitungen ist. Das Kennz
 einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (wie
 Überspannungsableiter, die Pol für Pol gezeichnet sind) wird einmal gezeigt, an der
 ersten von ihnen, wie das Leistenkennzeichen
-einer Reihe von Klemmen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
+einer Reihe von Klemmen und das Steckerkennzeichen einer Reihe von Steckerstiften und
+-buchsen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
 
 ## Suchen
 
