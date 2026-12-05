@@ -374,8 +374,8 @@ const FLAT: f32 = 0.5;
 
 /// Where the body of a model starts along axis `k`: of the planes across the axis that
 /// flat triangles cover over at least a quarter of the cross-section `section` (walls,
-/// roof and floor, rear and door), the nearer of the two `length` apart (within
-/// `tolerance`, the pair nearest to it).
+/// roof and floor, rear and door), the first, when the outermost two are `length` apart
+/// (within `tolerance`).
 fn body_start(mesh: &crate::parts::Mesh3d, k: usize, length: f32, tolerance: f32, section: f32) -> Option<f32> {
     use crate::parts::vec3::{cross, sub};
     // The area of the flat triangles by their place on the axis, in steps of 0.1 mm.
@@ -396,13 +396,11 @@ fn body_start(mesh: &crate::parts::Mesh3d, k: usize, length: f32, tolerance: f32
             _ => planes.push((at, area)),
         }
     }
-    let walls: Vec<f32> = planes.into_iter().filter(|p| p.1 >= section / 4.0).map(|p| p.0).collect();
-    walls
-        .iter()
-        .flat_map(|&a| walls.iter().map(move |&b| (a, b - a)))
-        .filter(|(_, l)| (l - length).abs() <= tolerance)
-        .min_by(|x, y| (x.1 - length).abs().total_cmp(&(y.1 - length).abs()))
-        .map(|(a, _)| a)
+    // The body's walls are the outermost ones: an inner plane (the mounting plate) is none.
+    let mut walls = planes.into_iter().filter(|p| p.1 >= section / 4.0).map(|p| p.0);
+    let first = walls.next()?;
+    let last = walls.last()?;
+    ((last - first - length).abs() <= tolerance).then_some(first)
 }
 
 /// The system of an enclosure part (part data `Enclosure system: baying`).

@@ -10,8 +10,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   wall-mounted enclosure whose model includes its fixing lugs, hinges or lock showed
   plain walls. A model larger than the enclosure is now used when its body (found by its
   outer walls) has the enclosure's size: moved so that the body lines up with the
-  enclosure, never scaled. A model of another size is still not used, and the answer of
-  `add_enclosure` / `set_enclosure` says so (`model_not_used`: both sizes).
+  enclosure, never scaled. A model of another size is still not used: the check
+  *Maker's enclosure models* warns, and the answer of `add_enclosure` / `set_enclosure`
+  says so (`model_not_used`: both sizes).
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with

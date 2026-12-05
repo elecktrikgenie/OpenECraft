@@ -249,8 +249,8 @@ Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Ein M
 größer als das Gehäuse ist, weil Teile aus seinem Korpus herausragen (Befestigungslaschen,
 Scharniere, Griffe, Schlösser), wird ebenfalls verwendet: verschoben, nie skaliert, sodass
 sein Korpus, an seinen Außenwänden erkannt, mit dem Gehäuse übereinstimmt; ein Modell
-anderer Größe wird nicht verwendet, und `add_enclosure` / `set_enclosure` sagen es
-(`model_not_used`). Die Tür und
+anderer Größe wird nicht verwendet: Die Prüfung *Gehäusemodelle des Herstellers* warnt,
+und `add_enclosure` / `set_enclosure` sagen es (`model_not_used`). Die Tür und
 das, was auf ihr montiert ist (Scharnierflügel, Schlösser, Dichtungen), wie das Makro
 des Herstellers sie kennzeichnet, sind durchscheinend und öffnen sich mit der Tür; ein
 Modell ohne diese Kennzeichnung öffnet seine Front um 20 mm. Die übrigen Dreiecke gehen
