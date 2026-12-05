@@ -373,14 +373,15 @@ fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
     // Without a list: the symbols the project names, here none.
     assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
     let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
-    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(1), json!(0)));
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(1), json!([])));
     assert_eq!(r["keys"], json!(["user:eplan-lib:LAMPS:5:0"]));
     assert_eq!(r["not_found"], json!(["LAMPS/9"]));
-    // A changed definition replaces the one of its key: the definitions of the project
-    // are read again.
+    // The definitions of the project are kept unless they are read again on request; a
+    // changed definition then replaces the one of its key.
     std::fs::write(&file, export("6")).unwrap();
-    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path })).unwrap();
-    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(1)));
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "refresh": true })).unwrap();
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(["user:eplan-lib:LAMPS:5:0"])));
     let symbols = &s.project_mut().unwrap().symbols;
     let lamp: Vec<_> = symbols.iter().filter(|d| d.key == "user:eplan-lib:LAMPS:5:0").collect();
     assert_eq!(lamp.len(), 1);
@@ -391,7 +392,7 @@ fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
     let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain(export("4").encode_utf16().flat_map(u16::to_le_bytes)).collect();
     std::fs::write(&xml, utf16).unwrap();
     let r = run(&mut s, "import_eplan_symbols", json!({ "path": xml.to_str().unwrap(), "symbols": "LAMPS/5" })).unwrap();
-    assert_eq!((r["replaced"].clone(), r["keys"].clone()), (json!(1), json!(["user:eplan-lib:LAMPS:5:0"])));
+    assert_eq!((r["replaced"].clone(), r["keys"].clone()), (json!(["user:eplan-lib:LAMPS:5:0"]), json!(["user:eplan-lib:LAMPS:5:0"])));
 }
 
 #[test]

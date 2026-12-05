@@ -10,6 +10,7 @@ use super::{xy, Frame, Reader};
 use crate::geom::{p, P};
 use crate::symbols::Prim;
 use crate::symlib::{UserPin, UserSymbol};
+use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::xml::{self, Element};
 use std::collections::BTreeSet;
 
@@ -41,10 +42,11 @@ pub fn wanted(list: &str) -> Result<Vec<Wanted>, String> {
         .collect()
 }
 
-/// The symbols a project asks for: those of its definitions (to refresh them) and the
-/// masters of the placements its parts' macros could not map.
-pub fn needed(project: &crate::model::Project) -> Vec<Wanted> {
-    let defined = project.symbols.iter().filter_map(|s| {
+/// The symbols a project asks for: the masters of the placements its parts' macros could
+/// not map that it has no definition of; with `refresh` also those of its definitions, to
+/// read them again.
+pub fn needed(project: &crate::model::Project, refresh: bool) -> Vec<Wanted> {
+    let defined = project.symbols.iter().filter(|_| refresh).filter_map(|s| {
         let mut key = s.key.strip_prefix("user:eplan-lib:")?.rsplitn(3, ':');
         let (variant, number, library) = (key.next()?.parse().ok()?, key.next()?, key.next()?);
         Some((library.to_string(), number.to_string(), Some(variant)))
@@ -54,14 +56,20 @@ pub fn needed(project: &crate::model::Project) -> Vec<Wanted> {
         let (variant, number, library) = (master.next()?.parse().ok()?, master.next()?, master.next()?);
         Some((library.to_string(), number.to_string(), Some(variant)))
     });
+    let unresolved = unresolved.filter(|w: &Wanted| refresh || !project.symbols.iter().any(|s| s.key == format!("user:eplan-lib:{}:{}:{}", w.0, w.1, w.2.unwrap_or_default())));
     let all: BTreeSet<Wanted> = defined.chain(unresolved).filter(|w| !w.0.is_empty() && !w.1.is_empty()).collect();
     all.into_iter().collect()
+}
+
+/// The starts of the library blocks `O46` in `text`.
+fn blocks(text: &str) -> impl Iterator<Item = usize> + '_ {
+    text.match_indices("<O46").map(|(i, _)| i).filter(|&i| text[i + 4..].starts_with(|c: char| c.is_whitespace() || c == '>' || c == '/'))
 }
 
 /// The definitions of the symbols `wanted` (all of them when it is empty) in the
 /// project export `text`, and the wanted symbols that are not in it.
 pub fn read(text: &str, wanted: &[Wanted]) -> Result<(Vec<UserSymbol>, Vec<String>), String> {
-    let first = text.find("<O46 ").ok_or("No symbol libraries in the EPLAN project export")?;
+    let first = blocks(text).next().ok_or_else(|| tr("No symbol libraries in the EPLAN project export"))?;
     let libraries: Vec<String> = text[..first]
         .match_indices("<ESymLib ")
         .filter_map(|(i, _)| {
@@ -69,20 +77,23 @@ pub fn read(text: &str, wanted: &[Wanted]) -> Result<(Vec<UserSymbol>, Vec<Strin
             Some(xml::parse(&format!("{}/>", text[i..end].trim_end_matches('/'))).ok()?.attribute("Name")?.to_string())
         })
         .collect();
-    // Each library from its `<O46 ` to its `</O46>` (an empty one to the end of its tag).
-    let sections: Vec<(usize, usize)> = text[first..]
-        .match_indices("<O46 ")
-        .map(|(i, _)| {
-            let start = first + i;
+    // Each library from its `<O46` to its `</O46>` (an empty one to the end of its tag).
+    let sections: Vec<(usize, usize)> = blocks(text)
+        .map(|start| {
             let head = text[start..].find('>').map_or(text.len(), |h| start + h + 1);
             let end = if text[..head].ends_with("/>") { head } else { text[head..].find("</O46>").map_or(text.len(), |e| head + e) };
             (start, end)
         })
         .collect();
+    // The blocks are matched to the table by position: a block too many or too few would
+    // shift every later library.
+    if libraries.len() != sections.len() {
+        return Err(tr_fmt!("The EPLAN project export lists {} symbol libraries but has {} library blocks", libraries.len(), sections.len()));
+    }
     let (mut out, mut found) = (Vec::new(), BTreeSet::new());
     let mut at = first;
     while let Some(start) = text[at..].find("<O20 ").map(|i| at + i) {
-        let head = start + text[start..].find('>').ok_or("Unterminated symbol record")?;
+        let head = start + text[start..].find('>').ok_or_else(|| tr("Unterminated symbol record"))?;
         at = head + 1;
         let library = sections.partition_point(|s| s.0 < start).checked_sub(1).filter(|&n| start < sections[n].1);
         let Some(library) = library.and_then(|n| libraries.get(n)) else { continue };
@@ -94,7 +105,7 @@ pub fn read(text: &str, wanted: &[Wanted]) -> Result<(Vec<UserSymbol>, Vec<Strin
         if !wanted.is_empty() && asked.is_empty() {
             continue;
         }
-        let end = at + text[at..].find("</O20>").ok_or("Unterminated symbol record")? + "</O20>".len();
+        let end = at + text[at..].find("</O20>").ok_or_else(|| tr("Unterminated symbol record"))? + "</O20>".len();
         let symbol = xml::parse(&text[start..end])?;
         at = end;
         let variants: Vec<&Element> = symbol.all("O45").collect();
@@ -141,7 +152,7 @@ fn definition(library: &str, number: &str, symbol: &Element, index: usize, varia
         name: if description.is_empty() { format!("{name} ({letter})") } else { format!("{description} ({name}, {letter})") },
         library: library.into(),
         prims,
-        pins: points.iter().map(|(i, q, _)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        pins: points.iter().map(|(i, q, _)| UserPin { pos: *q, label: (u64::from(*i) + 1).to_string(), internal: false }).collect(),
         pin_directions: points.iter().enumerate().filter(|(_, c)| c.2 != 0).map(|(k, c)| (k, c.2)).collect(),
         ..Default::default()
     }

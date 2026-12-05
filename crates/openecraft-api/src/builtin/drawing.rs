@@ -23,6 +23,10 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
 const JUNCTION_POLICY:Param=optional("junction_policy",Kind::Str,tr_const!("Wire junction policy: inherit, explicit or implicit"));
+/// The symbols to read from an EPLAN project export (shared with the file tool of the
+/// command line).
+pub const EPLAN_SYMBOLS: Param = optional("symbols", Kind::Str, tr_const!("Symbols to read from the project export, separated by commas: library/number/variant, or library/number for all its variants; without it the masters its parts' macros could not map that the project has no definition of"));
+pub const EPLAN_REFRESH: Param = optional("refresh", Kind::Bool, tr_const!("Without symbols: also read the project's definitions again, replacing them"));
 
 pub struct Drawing;
 
@@ -93,6 +97,12 @@ pub static COMMANDS: &[Spec] = &[
         help: tr_const!("Imports 2D EPLAN window macro variants into the project symbol library"),
         params: &[param("xml", Kind::Str, tr_const!("EPLAN window macro XML"))],
         run: import_ema,
+    },
+    Spec {
+        name: "import_eplan_symbol_definitions",
+        help: tr_const!("Reads the symbol definitions of an EPLAN project export (PXF) into the project symbol library, so that window macros get their connection points; a definition of the same key is replaced"),
+        params: &[param("xml", Kind::Str, tr_const!("EPLAN project export XML (PXF)")), EPLAN_SYMBOLS, EPLAN_REFRESH],
+        run: import_eplan_symbol_definitions,
     },
     Spec {
         name: "list_symbols",
@@ -836,6 +846,23 @@ fn import_ema(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let added = openecraft_core::symlib::ema::import_project(prj, &variants);
     let windows: Vec<_> = variants.iter().filter_map(openecraft_core::macros::eplan_window).collect();
     Ok(json!({"added":added,"variants":variants,"macros":windows}))
+}
+
+/// The definitions `user:eplan-lib:<library>:<number>:<variant>` of an EPLAN project export.
+pub fn import_eplan_symbol_definitions(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::symlib::{self, ema::definitions};
+    let wanted = match a.str("symbols").filter(|s| !s.trim().is_empty()) {
+        Some(list) => definitions::wanted(list).map_err(|symbol| tr_fmt!("Not a symbol: {}", symbol))?,
+        None => definitions::needed(prj, a.flag("refresh")),
+    };
+    if wanted.is_empty() {
+        return Err(tr("The project has no unresolved EPLAN symbols: give the symbols to read, or refresh to read its definitions again").into());
+    }
+    let (read, not_found) = definitions::read(a.req("xml"), &wanted)?;
+    let keys: Vec<String> = read.iter().map(|d| d.key.clone()).collect();
+    let replaced: Vec<&String> = keys.iter().filter(|k| prj.symbols.iter().any(|s| &s.key == *k)).collect();
+    let (added, _) = symlib::merge(&mut prj.symbols, symlib::SymbolLibrary { symbols: read });
+    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "not_found": not_found }))
 }
 
 pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {

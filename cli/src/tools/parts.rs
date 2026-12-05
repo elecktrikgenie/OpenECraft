@@ -17,11 +17,12 @@ const NUMBER: super::Param = param("number", Kind::Str, tr_const!("Part number")
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "import_eplan_symbols",
-        help: tr_const!("Imports EPLAN symbols from a file or a selected article in a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library, replacing those of the same key, so that window macros get their connection points"),
+        help: tr_const!("Imports EPLAN symbols from a file or a selected article in a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library like the command import_eplan_symbol_definitions, so that window macros get their connection points"),
         params: &[
             param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML, vendor folder or project export (PXF)")),
             optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder")),
-            optional("symbols", Kind::Str, tr_const!("Symbols to read from a project export, separated by commas: library/number/variant, or library/number for all its variants; without it those of the project's definitions and of the placements its parts' macros could not map")),
+            openecraft_api::builtin::drawing::EPLAN_SYMBOLS,
+            openecraft_api::builtin::drawing::EPLAN_REFRESH,
         ],
         needs_project: true,
         run: import_eplan_symbols,
@@ -785,23 +786,19 @@ fn is_project_export(path: &std::path::Path) -> bool {
     read.is_ok() && openecraft_core::symlib::ema::definitions::is_project_export(&openecraft_edz::decode_text(&head))
 }
 
-/// The definitions `user:eplan-lib:<library>:<number>:<variant>` of an EPLAN project
-/// export; a definition of the same key is replaced, so a changed symbol is refreshed.
+/// The definitions of an EPLAN project export: the file read for the command
+/// `import_eplan_symbol_definitions` of the drawing plugin.
 fn symbol_definitions(project: &mut openecraft_core::model::Project, path: &std::path::Path, a: &Args) -> Result<Value, String> {
-    use openecraft_core::symlib::{self, ema::definitions};
-    let wanted = match a.str("symbols").filter(|s| !s.trim().is_empty()) {
-        Some(list) => definitions::wanted(list).map_err(|symbol| tr_fmt!("Not a symbol: {}", symbol))?,
-        None => definitions::needed(project),
-    };
-    if wanted.is_empty() {
-        return Err(tr("The project names no EPLAN symbols: give the symbols to read").into());
-    }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     let text = String::from_utf8(bytes).unwrap_or_else(|e| openecraft_edz::decode_text(e.as_bytes()));
-    let (read, not_found) = definitions::read(&text, &wanted)?;
-    let keys: Vec<String> = read.iter().map(|d| d.key.clone()).collect();
-    let (added, replaced) = symlib::merge(&mut project.symbols, symlib::SymbolLibrary { symbols: read });
-    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "not_found": not_found }))
+    let mut args = serde_json::Map::new();
+    args.insert("xml".into(), text.into());
+    for key in ["symbols", "refresh"] {
+        if let Some(value) = a.value(key) {
+            args.insert(key.into(), value.clone());
+        }
+    }
+    openecraft_api::builtin::drawing::import_eplan_symbol_definitions(project, &Args(&args))
 }
 
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {

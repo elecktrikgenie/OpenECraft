@@ -1125,3 +1125,39 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
     let new = prj.pages.iter().find(|p| json!(p.name) == inserted["page"]).unwrap();
     assert_eq!((&new.description, new.symbols.len()), (&page.description, page.symbols.len()));
 }
+
+#[test]
+fn symbol_definitions_of_a_project_export_fill_the_missing_masters_and_keep_the_others() {
+    let mut s = new_session();
+    let export = |y: &str| {
+        format!(
+            r#"<EplanPxfRoot Name="Plant" Type="Project"><ESymLib Name="LAMPS" ID="0"/>
+<O46 A1="46/1"><O20 A1="20/1" A241="LMP" A242="5"><O45 A1="45/1"><S48x823 A861="0" A862="0/{y}" A863="1"/><S48x823 A861="1" A862="0/-4" A863="4"/></O45></O20>
+<O20 A1="20/2" A241="SW" A242="6"><O45 A1="45/2"><S48x823 A861="0" A862="0/{y}"/></O45></O20></O46></EplanPxfRoot>"#
+        )
+    };
+    // Without symbols and without unresolved placements there is nothing to read.
+    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": export("4") })).is_err());
+    let unresolved = json!({"unresolved": [{"master": "LAMPS/5/0"}, {"master": "LAMPS/6/0"}]});
+    s.project_mut().unwrap().parts.push(Part { number: "L.1".into(), eplan_variants: vec![unresolved.into()], ..Default::default() });
+    let lamp = "user:eplan-lib:LAMPS:5:0";
+    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": export("4"), "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
+    assert_eq!((&r["added"], &r["replaced"], &r["keys"], &r["not_found"]), (&json!(1), &json!([]), &json!([lamp]), &json!(["LAMPS/9"])));
+    // A definition corrected by hand stays: only the master without a definition is read.
+    s.project_mut().unwrap().symbols.iter_mut().find(|d| d.key == lamp).unwrap().name = "Lamp, checked".into();
+    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": export("6") })).unwrap();
+    assert_eq!((&r["added"], &r["keys"]), (&json!(1), &json!(["user:eplan-lib:LAMPS:6:0"])));
+    let name = |s: &Session| s.project().unwrap().symbols.iter().find(|d| d.key == lamp).unwrap().name.clone();
+    assert_eq!(name(&s), "Lamp, checked");
+    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": export("6") })).is_err());
+    // Read again on request, and the replaced definitions are named.
+    let r = run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": export("6"), "refresh": true })).unwrap();
+    assert_eq!((&r["added"], &r["replaced"]), (&json!(0), &json!([lamp, "user:eplan-lib:LAMPS:6:0"])));
+    assert_eq!(name(&s), "LMP (A)");
+    assert_eq!(s.project().unwrap().symbols.iter().find(|d| d.key == lamp).unwrap().pins[0].pos, p(0., -6.));
+    // A window macro is no project export.
+    let before = s.project().unwrap().clone();
+    let window = r#"<EplanPxfRoot Name="Lamp" Type="WindowMacro"><MacroVariant VariantId="0"/></EplanPxfRoot>"#;
+    assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": window, "symbols": "LAMPS/5" })).is_err());
+    assert_eq!(s.project().unwrap(), &before);
+}

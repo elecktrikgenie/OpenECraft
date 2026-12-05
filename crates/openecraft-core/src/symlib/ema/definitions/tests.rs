@@ -74,6 +74,25 @@ fn only_the_wanted_symbols_are_read_and_the_others_named() {
 }
 
 #[test]
+fn a_library_without_its_block_is_refused_instead_of_shifting_the_others() {
+    let extra = EXPORT.replace("<ESymLib Name=\"SWITCHES\" ID=\"1\"/>", "<ESymLib Name=\"SWITCHES\" ID=\"1\"/>\n<ESymLib Name=\"MOTORS\" ID=\"2\"/>");
+    let error = read(&extra, &[]).unwrap_err();
+    assert!(error.contains('3') && error.contains('2'), "{error}");
+    // A block without attributes is a library block too.
+    let bare = EXPORT.replace("<O46 A1=\"46/2\">", "<O46>");
+    let keys: Vec<String> = read(&bare, &[]).unwrap().0.into_iter().map(|d| d.key).collect();
+    assert_eq!(keys.last().map(String::as_str), Some("user:eplan-lib:SWITCHES:5:0"));
+    assert!(read(&bare.replace("<O46>", ""), &[]).is_err());
+}
+
+#[test]
+fn a_huge_connection_point_index_is_labelled_without_overflow() {
+    let huge = EXPORT.replace("<S48x823 A861=\"1\" A862=\"0/-4\" A863=\"4\"/>", "<S48x823 A861=\"4294967295\" A862=\"0/-4\" A863=\"4\"/>");
+    let (defs, _) = read(&huge, &wanted("LAMPS/5/0").unwrap()).unwrap();
+    assert_eq!(defs[0].pins.iter().map(|pin| pin.label.as_str()).collect::<Vec<_>>(), ["1", "4294967296"]);
+}
+
+#[test]
 fn a_read_definition_maps_the_placements_of_a_window_macro() {
     let (defs, _) = read(EXPORT, &[]).unwrap();
     let ema = r#"<EplanPxfRoot Name="Lamp" Type="WindowMacro">
@@ -87,7 +106,7 @@ fn a_read_definition_maps_the_placements_of_a_window_macro() {
 }
 
 #[test]
-fn a_project_needs_its_definitions_and_the_masters_its_macros_miss() {
+fn a_project_needs_the_masters_its_macros_miss_and_on_refresh_its_definitions() {
     let mut prj = crate::model::Project::default();
     for key in ["user:eplan-lib:LIB:A:12:3", "user:eplan-lib:LAMPS:5:x", "user:lamp"] {
         prj.symbols.push(UserSymbol { key: key.into(), ..Default::default() });
@@ -95,5 +114,8 @@ fn a_project_needs_its_definitions_and_the_masters_its_macros_miss() {
     let unresolved = serde_json::json!({"symbol": {"key": "user:ema:m:1:0"}, "unresolved": [{"master": "SPECIAL/70/2"}, {"master": "LIB:A/12/3"}]});
     prj.parts.push(openecraft_parts::Part { number: "A.1".into(), eplan_variants: vec![unresolved.into()], ..Default::default() });
     let named = |l: &str, n: &str, v: usize| (l.to_string(), n.to_string(), Some(v));
-    assert_eq!(needed(&prj), [named("LIB:A", "12", 3), named("SPECIAL", "70", 2)]);
+    // The definitions the project has, drawn or corrected by hand, are kept unless asked
+    // to be read again.
+    assert_eq!(needed(&prj, false), [named("SPECIAL", "70", 2)]);
+    assert_eq!(needed(&prj, true), [named("LIB:A", "12", 3), named("SPECIAL", "70", 2)]);
 }

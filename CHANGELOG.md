@@ -12,11 +12,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   placements of window macros their connection points: the connection points with
   their directions and the graphics of each variant, Y down. `--symbols` names the
   symbols (`IEC_symbol/20/0`, `SPECIAL/70` for all variants); without it the tool reads
-  those the project has definitions of and the masters its parts' macros could not
-  map. A definition of the same key is replaced, so a changed library symbol is
-  refreshed (the command `merge_symbol_definitions` adds it under a new key instead).
-  Only the symbols asked for are parsed: a project export of 400 MB is read without a
-  tree of the whole file.
+  the masters its parts' macros could not map that the project has no definition of,
+  so definitions drawn by hand stay, and with `--refresh` also the project's
+  definitions. A definition of the same key is replaced, so a changed library symbol
+  is refreshed (the command `merge_symbol_definitions` adds it under a new key
+  instead), and the result names the replaced keys. The drawing plugin's command
+  `import_eplan_symbol_definitions` does the same with the text of the export, so the
+  editor and other plugin hosts can run it. Only the symbols asked for are parsed: a
+  project export of 400 MB is read without a tree of the whole file.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
