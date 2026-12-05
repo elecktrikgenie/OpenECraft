@@ -775,6 +775,25 @@ fn connection_point_designations_are_placed_and_reset() {
 }
 
 #[test]
+fn designations_of_poles_on_one_point_are_placed_together() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
+    prj.symbols.push(UserSymbol {
+        key: "user:poles".into(),
+        pins: [top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        ..Default::default()
+    });
+    prj.pages[0].symbols.push(SymbolInst { id: 999999, sym: "user:poles".into(), pos: p(100.0, 100.0), pins: ["1", "2", "3", "4"].map(String::from).to_vec(), ..Default::default() });
+    let placed = run(&mut s, "place_pin_label", json!({ "page": "1", "id": 999999, "pin": "3", "side": "right" })).unwrap();
+    assert_eq!((placed["auto"].clone(), placed["side"].clone()), (json!(false), json!("right")), "{placed}");
+    let sym = s.project().unwrap().pages[0].symbols.iter().find(|x| x.id == 999999).unwrap().clone();
+    assert_eq!(sym.pin_placement(0).side, Some(LabelSide::Right), "stored on the first pin of the point");
+    assert!(sym.pin_placement(2).is_auto());
+}
+
+#[test]
 fn contact_images_are_placed_at_the_bottom_or_by_hand_and_reset() {
     let mut s = new_session();
     let relay = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "ol3", "x": 100, "y": 100, "tag": "-F1" })).unwrap();
@@ -1215,4 +1234,34 @@ fn window_macros_connect_only_their_own_items() {
     let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": m, "x": 300, "y": 100})).unwrap();
     assert_eq!(inserted["wires"], 2);
     assert_eq!(s.project().unwrap().pages[0].wires.len(), 4);
+}
+
+#[test]
+fn a_symbol_made_from_a_picture_can_be_placed_and_wired() {
+    let mut s = new_session();
+    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+    png.extend(400u32.to_be_bytes().into_iter().chain(200u32.to_be_bytes()).chain([8, 6, 0, 0, 0]));
+    let data = openecraft_core::document::Document::new("board.png", &png).data.to_string();
+    let args = json!({"name": "Controller board", "file": "board.png", "data": data, "width": 40, "pins": "VIN:0,8;GND:40,8", "library": "Boards"});
+    let made = run(&mut s, "create_symbol_from_image", args).unwrap();
+    assert_eq!((made["key"].as_str(), made["pins"].clone(), made["graphics"].clone()), (Some("user:controller_board"), json!(["VIN", "GND"]), json!(1)));
+    assert_eq!(made["problems"], json!([]));
+    assert_eq!(s.project().unwrap().symbols[0].library, "Boards");
+    // Connection points wires cannot reach or a connection cannot tell apart are refused.
+    for pins in ["VIN:0,7.5", "A:0,8;B:0,8", ":0,8", "A:0,8;A:40,8"] {
+        let args = json!({"name": "Bad", "file": "board.png", "data": data, "width": 40, "pins": pins});
+        assert!(run(&mut s, "create_symbol_from_image", args).is_err(), "{pins}");
+    }
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
+    run(&mut s, "place_symbol", json!({"page": "1", "symbol": "user:controller_board", "x": 80, "y": 80, "tag": "-A1"})).unwrap();
+    run(&mut s, "place_symbol", json!({"page": "1", "symbol": "coil", "x": 160, "y": 88, "tag": "-K1"})).unwrap();
+    assert!(run(&mut s, "connect", json!({"page": "1", "from": "-A1:GND", "to": "-K1:A1"})).is_ok());
+    // An SVG drawing as its text; a file that is no picture is refused.
+    let svg = r#"<svg viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10" fill="none" stroke="black"/></svg>"#;
+    let boxed = run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": svg, "width": 20})).unwrap();
+    // Without connection points it is made, but says what is missing.
+    assert_eq!(boxed["problems"].as_array().map(Vec::len), Some(1), "{boxed}");
+    let marked = format!("\u{feff}{svg}");
+    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": marked, "width": 20})).is_ok());
+    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Notes", "file": "notes.txt", "data": "bm90ZXM=", "width": 20})).is_err());
 }
