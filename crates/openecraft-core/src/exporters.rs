@@ -104,6 +104,18 @@ pub fn builtin() -> Vec<Exporter> {
         with_harnesses(prj)?;
         crate::harness_export::processing_list(prj, an, a.str("harness"))
     }))
+    .exporter_with("wire_komax", tr_const!("Wire processing list for Komax machines (CSV)"), "csv", false, vec![HARNESSES], text(|prj, an, a| {
+        with_harnesses(prj)?;
+        crate::wire_machines::komax(prj, an, a.str("harness"))
+    }))
+    .exporter_with("wire_schleuniger", tr_const!("Wire processing list for Schleuniger machines (XML)"), "xml", false, vec![HARNESSES], text(|prj, an, a| {
+        with_harnesses(prj)?;
+        crate::wire_machines::schleuniger(prj, an, a.str("harness"))
+    }))
+    .exporter_with("wire_rittal", tr_const!("Wire processing list for Rittal Wire Terminal (CSV)"), "csv", false, vec![HARNESSES], text(|prj, an, a| {
+        with_harnesses(prj)?;
+        crate::wire_machines::rittal(prj, an, a.str("harness"))
+    }))
     .exporter_with("harness_gltf", tr_const!("Harnesses in 3D (glTF)"), "gltf", false, vec![HARNESSES], text(|prj, an, a| {
         with_harnesses(prj)?;
         crate::harness_export::gltf(prj, an, a.str("harness"))

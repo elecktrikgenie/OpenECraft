@@ -12,6 +12,18 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   no 3D models: a 3D window macro imported on its own gives its model to the project
   part named with `--part` (`import_eplan_symbols --path relay_3D.ema --part ACME.RELAY`);
   without one its size and triangles are reported.
+- **Wire processing machine formats:** the wire processing list of a harness is also
+  exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
+  Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
+  cut length, colour, cross-section, stripping lengths, terminals and seals; every row
+  names its harness and both ends, so wires that share a number stay apart. The vendors
+  publish no complete file specifications, so the column names are the commonly
+  documented shape and may need mapping in the machine's import profile.
+- **Faster import of EPLAN catalogs whose parts share macros**: `parts_import` reads and
+  decodes a macro shared by a family of parts once for all of them, and the files of
+  the parts no longer make it send the parts a few at a time. Each folder of a catalog
+  is listed once when looking for the macros and pictures of its parts, which makes an
+  import from a network share or a mounted folder several times faster.
 - **Faster 3D view of large layouts:** both the processor and the graphics card draw
   only the equipment in view, and a click searches only it for what it picks; zoomed out
   on 10,000 boxes the processor drawing takes about 11 ms instead of 420 ms. Nothing

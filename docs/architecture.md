@@ -157,7 +157,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
 7. Output and exchange formats: `render`, `svg`, `pdf`, `dxf`, `dxf_import`, `dwg`,
    `export3d`, `solidcraft` (designs of the CAD SolidCraft: read, the meshes of `export3d`
    written), `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
-   `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `kicad`
+   `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `wire_machines`
+   (the processing list as Komax, Schleuniger and Rittal Wire Terminal files), `kicad`
    (netlists, boards as devices and symbol libraries of KiCad), `freecad` (the panel
    layout as a FreeCAD macro, device positions from a FreeCAD document), `epr` (projects
    of Elektroplanung read as a project: the container, its records, the drawing of a

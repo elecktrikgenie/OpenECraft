@@ -2399,6 +2399,9 @@ Wire list (panel routing)	Leitungsliste (Schaltschrank-Verlegung)	Liste des fils
 Wire marker	Leitungsmarkierer	Repère de fil	Marcador de cable
 Wire no.	Leitungsnr.	N° de fil	N.º de hilo
 Wire number {} is used for {} different potentials	Leitungsnummer {} wird für {} verschiedene Potenziale verwendet	Le numéro de fil {} est utilisé pour {} potentiels différents	El número de hilo {} se usa para {} potenciales distintos
+Wire processing list for Komax machines (CSV)	Leitungsfertigungsliste für Komax-Maschinen (CSV)	Liste de fabrication des fils pour machines Komax (CSV)	Lista de procesado de cables para máquinas Komax (CSV)
+Wire processing list for Rittal Wire Terminal (CSV)	Leitungsfertigungsliste für Rittal Wire Terminal (CSV)	Liste de fabrication des fils pour Rittal Wire Terminal (CSV)	Lista de procesado de cables para Rittal Wire Terminal (CSV)
+Wire processing list for Schleuniger machines (XML)	Leitungsfertigungsliste für Schleuniger-Maschinen (XML)	Liste de fabrication des fils pour machines Schleuniger (XML)	Lista de procesado de cables para máquinas Schleuniger (XML)
 Wire processing list for cutting and crimping machines (CSV)	Leitungsfertigungsliste für Schneide- und Crimpautomaten (CSV)	Liste de fabrication des fils pour machines de coupe et de sertissage (CSV)	Lista de procesado de cables para máquinas de corte y crimpado (CSV)
 Wire {} – {} changed after it was wired	Draht {} – {} wurde nach dem Verdrahten geändert	Le fil {} – {} a été modifié après le câblage	El cable {} – {} se modificó después de cablearlo
 Wires at connection points	Leiter an Anschlüssen	Fils aux points de connexion	Cables en los puntos de conexión
