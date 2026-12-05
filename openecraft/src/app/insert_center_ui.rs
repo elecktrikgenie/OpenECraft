@@ -132,7 +132,7 @@ impl App {
             let mut devices: Vec<Entry> = Vec::new();
             let mut found = 0;
             for p in self.session.prj.parts.iter().chain(self.parts_db.parts.iter()) {
-                if p.functions.is_empty() && p.eplan_variants.is_empty() {
+                if p.functions.is_empty() && !p.has_eplan_representations() {
                     continue;
                 }
                 if searching && !self.insert_center.matches(&[&p.number, &p.description, &p.manufacturer, &p.group]) {
@@ -158,7 +158,7 @@ impl App {
                         egui::CollapsingHeader::new(tr("Representations")).id_salt(("variants",&part.number)).default_open(!plc).show(ui,|ui| {
                         for v in &part.eplan_variants {
                             let Some(key) = v["symbol"]["key"].as_str() else {
-                                ui.weak(v.to_string());
+                                ui.weak(v["error"].as_str().map_or_else(|| v.to_string(), str::to_owned));
                                 continue;
                             };
                             ui.horizontal(|ui| {
@@ -375,7 +375,7 @@ impl App {
             }
             Entry::Part(n) => {
                 let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), n).cloned() else { return };
-                if !p.eplan_variants.is_empty() {
+                if p.has_eplan_representations() {
                     self.insert_center.variant_part = Some(n.clone());
                     // The representation previews use the selected article's definitions.
                     for data in &p.eplan_variants {

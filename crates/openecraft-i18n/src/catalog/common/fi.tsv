@@ -773,6 +773,7 @@ Warning	Varoitus
 Warnings	Varoitukset
 Weight	Paino
 Width	Leveys
+Width and height must be greater than 0	Leveyden ja korkeuden on oltava suurempia kuin 0
 Width in mm	Leveys millimetreinä
 Window	Ikkuna
 Wire	Johto
