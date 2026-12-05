@@ -9,7 +9,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   Properties pane showed every designation in a field two characters wide, so `X4.24V`
   or `X2:15` were cut off. A symbol with one connection point (a device connection
   point) gets a field as wide as the other fields, wider for a longer designation;
-  with several, the fields in their rows of four grow with their designations.
+  with several, each column of the rows of four is as wide as its longest designation,
+  also with the larger spacing of tablet mode.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
