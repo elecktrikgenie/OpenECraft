@@ -555,7 +555,7 @@ pub fn wire_key(w: &RoutedWire) -> String {
 /// without cable ducts always ([`between_points`]) and a wire with control points
 /// (it is led through them), never a wire to the door.
 pub fn wire_in_3d(layout: &Layout, w: &RoutedWire) -> bool {
-    (layout.routing.wires_3d || between_points(layout, w) || has_controls(layout, w)) && w.door == (None, None)
+    (layout.routing.wires_3d || between_points(layout, w) || has_controls(layout, w)) && w.door == (None, None) && !w.links_one_device()
 }
 
 /// Where a route with these ends crosses the hinge of a swing frame: one of its ends

@@ -3402,3 +3402,21 @@ fn a_model_sticking_out_of_its_box_is_painted_over_the_neighbour_it_covers() {
     let at = |obj: u64| prims.iter().position(|p| matches!(p, view3d::Prim::Face { item: Some((0, o)), .. } if *o == obj)).unwrap();
     assert!(at(1) < at(0), "object 1 is painted before the model of object 0 that covers it");
 }
+
+#[test]
+fn a_link_of_one_device_is_drawn_in_3d_only_when_selected() {
+    // The conveyor's link between the auxiliary contacts -K1:53 and -K1:83 is not
+    // drawn in the ducts; selected in the wire list or the checklist it is, and can be
+    // picked there.
+    let prj = openecraft_core::sample::example("conveyor").unwrap();
+    let an = Analysis::build(&prj);
+    let link = an.wiring.iter().position(|w| w.links_one_device()).expect("a link of one device");
+    let k = an.wiring[link].enclosure;
+    let mut ui = PanelUi { enclosure: k, show_wires: true, ..Default::default() };
+    let ctx = egui::Context::default();
+    let shown = ui.shown_3d(&prj, k);
+    let picked = |scene: &Scene3d| scene.picks.iter().any(|(_, _, t)| matches!(t, routing_ui::RouteRef::Wire(i) if *i == link));
+    assert!(!picked(&ui.scene_3d(&ctx, &prj, &an, k, &shown)));
+    ui.selected_wire = Some((an.wiring[link].from.clone(), an.wiring[link].to.clone()));
+    assert!(picked(&ui.scene_3d(&ctx, &prj, &an, k, &shown)));
+}

@@ -2276,6 +2276,10 @@ pub struct RoutedWire {
     /// Further stretches through cable passages into neighbouring enclosures of the
     /// line-up; empty if the wire stays in `enclosure`.
     pub legs: Vec<Leg>,
+    /// The wire links two connection points of one device placed as one item (two
+    /// contacts of a contactor).
+    #[serde(default)]
+    pub link: bool,
 }
 
 /// Where a routed wire end comes from.
@@ -2291,9 +2295,9 @@ pub enum EndKind {
 
 impl RoutedWire {
     /// The wire links two connection points of one device: it is in the wiring with its
-    /// length, but neither laid nor drawn in 3D.
+    /// length, but not laid in 3D, and drawn there only when selected.
     pub fn links_one_device(&self) -> bool {
-        self.items.0 == self.items.1
+        self.link
     }
 
     /// How the wire is laid, for lists.
@@ -2511,6 +2515,7 @@ pub fn virtual_wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, 
             terminals: (ta, tb),
             axes: (xa, xb),
             legs,
+            link: sa.tag == sb.tag && ia.id == ib.id,
         });
     }
     reroute_overfull(prj, &mut routed, &ends);

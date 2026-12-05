@@ -956,7 +956,25 @@ fn a_link_of_two_points_of_one_device_is_wired_but_not_laid_in_3d() {
         }
         let an = Analysis::checked(&prj);
         let (k, w) = an.wiring.iter().enumerate().find(|(_, w)| link(&w.from, &w.to)).expect("link in the wiring");
-        assert!(w.links_one_device() && w.length > 0.0, "ducts: {ducts}");
+        assert!(w.links_one_device() && w.length > 0.0 && !wire_in_3d(&prj.layout, w), "ducts: {ducts}");
         assert!(an.routing.item(&wire_key(w)).is_none() && !an.routing.items.iter().any(|i| i.wire == Some(k)), "ducts: {ducts}");
     }
+}
+
+#[test]
+fn a_wire_between_two_devices_on_one_item_is_laid_in_3d() {
+    // The coils -MB1 and -MB2 sit on the valves of valve terminal -KH1: placed in the
+    // cabinet, the 0 V wire -MB1:A2 - -MB2:A2 runs between two points of its one item,
+    // but between two devices, and is laid in 3D like any other.
+    let mut prj = crate::sample::example("pneumatic_press").unwrap();
+    prj.layout.routing.wires_3d = true;
+    let e = crate::panel::new_enclosure(&mut prj, "", "+A");
+    prj.layout.enclosures.push(e);
+    crate::panel::place_device(&mut prj, 0, "-KH1", crate::geom::p(300.0, 300.0)).unwrap();
+    let an = Analysis::checked(&prj);
+    let coils = |a: &str, b: &str| [a, b] == ["-MB1:A2", "-MB2:A2"] || [b, a] == ["-MB1:A2", "-MB2:A2"];
+    let (k, w) = an.wiring.iter().enumerate().find(|(_, w)| coils(&w.from, &w.to)).expect("coil wire in the wiring");
+    assert_eq!(w.items.0, w.items.1);
+    assert!(!w.links_one_device() && wire_in_3d(&prj.layout, w));
+    assert!(an.routing.item(&wire_key(w)).is_some_and(|i| i.wire == Some(k)));
 }

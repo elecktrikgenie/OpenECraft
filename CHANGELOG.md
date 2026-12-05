@@ -10,8 +10,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   contactor, `-K1:53` – `-K1:83`) was left out of the panel wiring. It is now routed
   like any other wire, with its length, in the panel wiring report, the wiring
   checklist and the wire list (once, also where the schematic runs from the one point
-  to the other and back); the 3D views and the 3D routing leave it out. Only the same
-  point drawn twice and points bridged inside the symbol stay without a wire.
+  to the other and back); the 3D routing leaves it out and the 3D views draw it only
+  when it is selected. Wires between two devices on one item (the coils of a valve
+  terminal) are still laid and drawn in 3D. Only the same point drawn twice and points
+  bridged inside the symbol stay without a wire.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
