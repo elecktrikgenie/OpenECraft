@@ -294,7 +294,9 @@ Las vistas previas de macro resuelven las definiciones incluidas antes de consul
 proyecto de destino.
 El
 comando `insert_macro` acepta una macro nativa como cadena JSON más `page`, `x`
-e `y`. El editor, la CLI y MCP exponen el mismo comando. Los objetos de parámetros grandes
+e `y`. Una macro con `autoconnect` (una macro de ventana de EPLAN, que no contiene
+cables) traza las conexiones automáticas entre sus propios objetos, que pertenecen a su
+caja de macro; el resultado las cuenta en `wires`. El editor, la CLI y MCP exponen el mismo comando. Los objetos de parámetros grandes
 de la CLI se pueden suministrar como `--json @parameters.json` para evitar los límites de
 argumentos del intérprete de comandos.
 Los pines de los símbolos de usuario pueden fijar `internal: true` para los nodos de

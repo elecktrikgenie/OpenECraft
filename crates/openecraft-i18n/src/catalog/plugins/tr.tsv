@@ -380,7 +380,6 @@ Highest ambient temperature in °C	°C cinsinden en yüksek ortam sıcaklığı
 Highest device above the floor (0: not checked)	Zeminden en yüksek cihaz (0: kontrol edilmez)
 Highest inside temperature in °C	°C cinsinden en yüksek iç sıcaklık
 Highest three-phase short-circuit current at the supply in kA	kA cinsinden beslemedeki en yüksek üç fazlı kısa devre akımı
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Delikler: segment:mesafe:çap, ör. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Yatay hizalama: left, center veya right
 Horizontal pitch of the pattern in mm	mm cinsinden desenin yatay aralığı
 Hose colour	Hortum rengi

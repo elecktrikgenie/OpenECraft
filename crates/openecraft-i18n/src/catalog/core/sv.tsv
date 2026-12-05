@@ -1424,6 +1424,7 @@ Production line 1	Produktionslinje 1
 Production of {}{} failed: {}	Tillverkningen av {}{} misslyckades: {}
 Production wire list (CSV)	Tillverkningsledningslista (CSV)
 Project description	Projektbeskrivning
+Project description on one line	Projektbeskrivning på en rad
 Project number	Projektnummer
 Project property of the property database (by key)	Projektegenskap i egenskapsdatabasen (via nyckeln)
 Project revision	Projektrevision

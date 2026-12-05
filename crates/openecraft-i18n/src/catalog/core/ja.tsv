@@ -1390,6 +1390,7 @@ Production line 1	生産ライン 1
 Production of {}{} failed: {}	{}{} の製造に失敗しました: {}
 Production wire list (CSV)	製造用電線リスト (CSV)
 Project description	プロジェクトの説明
+Project description on one line	1行のプロジェクトの説明
 Project number	プロジェクト番号
 Project property of the property database (by key)	プロパティデータベースのプロジェクトプロパティ (キーで指定)
 Project revision	プロジェクトリビジョン

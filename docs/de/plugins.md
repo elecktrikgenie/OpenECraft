@@ -290,7 +290,9 @@ umbenannten Definitionen. Makrovorschauen lösen mitgelieferte Definitionen auf,
 sie das Zielprojekt befragen.
 Der
 Befehl `insert_macro` nimmt ein natives Makro als JSON-Zeichenkette sowie `page`, `x`
-und `y` an. Editor, CLI und MCP stellen denselben Befehl bereit. Große
+und `y` an. Ein Makro mit `autoconnect` (ein EPLAN-Fenstermakro, das keine Verbindungen
+enthält) zeichnet die automatischen Verbindungen zwischen seinen eigenen Objekten, die zu
+seinem Makrokasten gehören; das Ergebnis zählt sie in `wires`. Editor, CLI und MCP stellen denselben Befehl bereit. Große
 CLI-Parameterobjekte können als `--json @parameters.json` übergeben werden, um die
 Grenzen für Shell-Argumente zu umgehen.
 Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten von Brücken

@@ -1424,6 +1424,7 @@ Production line 1	Виробнича лінія 1
 Production of {}{} failed: {}	Помилка виготовлення {}{}: {}
 Production wire list (CSV)	Виробничий перелік проводів (CSV)
 Project description	Опис проєкту
+Project description on one line	Опис проєкту в один рядок
 Project number	Номер проєкту
 Project property of the property database (by key)	Властивість проєкту з бази даних властивостей (за ключем)
 Project revision	Ревізія проєкту

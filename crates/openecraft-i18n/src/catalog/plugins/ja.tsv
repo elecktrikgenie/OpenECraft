@@ -378,7 +378,6 @@ Highest ambient temperature in °C	最高周囲温度 (°C)
 Highest device above the floor (0: not checked)	床面からの最高デバイス高さ (0: チェックしない)
 Highest inside temperature in °C	最高内部温度 (°C)
 Highest three-phase short-circuit current at the supply in kA	電源供給点での最大三相短絡電流 (kA)
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	穴: 区間:距離:直径 (例: 0:20:9; 2:30:11)
 Horizontal alignment: left, center or right	水平方向の配置: left、center または right
 Horizontal pitch of the pattern in mm	パターンの水平ピッチ (mm)
 Hose colour	ホースの色

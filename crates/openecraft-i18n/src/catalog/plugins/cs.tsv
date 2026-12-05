@@ -380,7 +380,6 @@ Highest ambient temperature in °C	Nejvyšší okolní teplota v °C
 Highest device above the floor (0: not checked)	Nejvyšší přístroj nad podlahou (0: nekontroluje se)
 Highest inside temperature in °C	Nejvyšší vnitřní teplota v °C
 Highest three-phase short-circuit current at the supply in kA	Nejvyšší třífázový zkratový proud na přívodu v kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Otvory: úsek:vzdálenost:průměr, např. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Vodorovné zarovnání: left, center nebo right
 Horizontal pitch of the pattern in mm	Vodorovná rozteč vzoru v mm
 Hose colour	Barva hadice

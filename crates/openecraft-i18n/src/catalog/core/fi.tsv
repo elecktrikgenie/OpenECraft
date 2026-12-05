@@ -1424,6 +1424,7 @@ Production line 1	Tuotantolinja 1
 Production of {}{} failed: {}	Kohteen {}{} valmistus epäonnistui: {}
 Production wire list (CSV)	Tuotannon johtoluettelo (CSV)
 Project description	Projektin kuvaus
+Project description on one line	Projektin kuvaus yhdellä rivillä
 Project number	Projektinumero
 Project property of the property database (by key)	Ominaisuustietokannan projektiominaisuus (avaimen perusteella)
 Project revision	Projektin revisio

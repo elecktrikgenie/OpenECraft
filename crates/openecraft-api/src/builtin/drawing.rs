@@ -886,7 +886,8 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let page = editable(prj, a.req("page"))?;
     let ids = ops::paste(prj, page, &m.resolve(&values), p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default()));
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions }))
+    let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions, "wires": wires }))
 }
 
 fn make_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -921,22 +922,17 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(key) => v["symbol"]["key"].as_str() == Some(key),
         None => v["function_type"].as_u64() == Some(1),
     });
-    if let Some(value) = selected.filter(|v| v["devices"].is_array()) {
-        let variant = serde::Deserialize::deserialize(value.as_ref()).map_err(|e: serde_json::Error| e.to_string())?;
-        if let Some(mut m) = openecraft_core::macros::eplan_window(&variant) {
-            if tag.is_some() {
-                return Err(tr("A multi-device window carries its own device tags").into());
-            }
-            let mirror = a.flag("mirror");
-            for s in &mut m.clip.symbols {
-                s.pos = s.pos.transform(rot, mirror);
-                s.rot = rot;
-                s.mirror = mirror;
-            }
-            openecraft_core::symlib::ema::install(&mut prj.symbols, &[variant]);
-            let ids = openecraft_core::macro_boxes::place(prj, i, &m, &Default::default(), pos);
-            return Ok(json!({"part":number,"ids":ids,"macro":m.name}));
+    if let Some((variant, mut m)) = selected.and_then(|v| openecraft_core::macros::eplan_window_of(v.as_ref())) {
+        if tag.is_some() {
+            return Err(tr("A multi-device window carries its own device tags").into());
         }
+        m.clip.transform(rot, a.flag("mirror"));
+        openecraft_core::symlib::ema::install(&mut prj.symbols, &[variant]);
+        let values = Default::default();
+        let ids = ops::paste(prj, i, &m.resolve(&values), pos);
+        let macro_box = macro_boxes::record(prj, i, &m, &values, &ids);
+        let wires = macro_boxes::connect(prj, i, macro_box, &m, &ids, false);
+        return Ok(json!({"part":number,"ids":ids,"macro":m.name,"wires":wires}));
     }
     let choice = openecraft_core::symlib::ema::part_symbol_for_card(prj, &part, key, tag);
     let (symbol, pins) = choice

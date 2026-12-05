@@ -1425,6 +1425,7 @@ Production line 1	Linia produkcyjna 1
 Production of {}{} failed: {}	Produkcja {}{} nie powiodła się: {}
 Production wire list (CSV)	Produkcyjna lista przewodów (CSV)
 Project description	Opis projektu
+Project description on one line	Opis projektu w jednym wierszu
 Project number	Numer projektu
 Project property of the property database (by key)	Właściwość projektu z bazy danych właściwości (według klucza)
 Project revision	Rewizja projektu

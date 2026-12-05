@@ -6,6 +6,8 @@ use crate::symbols::{Anchor, Prim};
 use openecraft_parts::xml::{self, Element};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+mod connections;
+pub use connections::Connections;
 mod contact;
 mod placeholder;
 pub use placeholder::Placeholder;
@@ -31,6 +33,10 @@ pub struct Variant {
     pub transfers: Vec<Transfer>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub placeholders: Vec<Placeholder>,
+    /// Connection symbols, interruption points, connection definition points and
+    /// structure boxes as native objects ([`crate::macros::eplan_window`] places them).
+    #[serde(default, skip_serializing_if = "Connections::is_empty")]
+    pub connections: Connections,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -153,6 +159,8 @@ struct Reader<'a> {
     result: Variant,
     budget: usize,
     logic: transfer::Logic,
+    /// The directions each interruption point may connect in (empty: any).
+    interruption_directions: Vec<Vec<crate::model::TeeDir>>,
 }
 
 impl Reader<'_> {
@@ -521,6 +529,12 @@ impl Reader<'_> {
                         self.result.placeholders.push(placeholder::read(el));
                         self.result.warnings.insert("placeholder alternatives retained; placement uses the saved state".into());
                     }
+                    (_, Some("SPECIAL"), Some(id)) if connections::native(id) => {
+                        if self.connection(el, f, id) {
+                            return Ok(());
+                        }
+                        self.unresolved(el, f, "connection symbol; its directions need the SPECIAL definition");
+                    }
                     _ => self.unresolved(el, f, "connection or control placement; master semantics unavailable"),
                 }
                 // Some placements also instantiate a device-specific embedded drawing.
@@ -538,6 +552,12 @@ impl Reader<'_> {
                 // The macro box and its property fields are design-time objects.
                 for child in el.children.iter().filter(|c| c.name.starts_with('O')) {
                     self.walk(child, frame, depth + 1)?;
+                }
+                return Ok(());
+            }
+            "O88" if el.attribute("A1261").and_then(|id| self.libraries.get(id)).copied() == Some("SPECIAL") && el.attribute("A1262") == Some("2") => {
+                if !self.connection(el, f, "2") {
+                    self.unresolved(el, f, "invalid structure box");
                 }
                 return Ok(());
             }
@@ -675,12 +695,23 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
         let mut functions = Vec::new();
         v.descendants("O17", &mut functions);
         let tags: BTreeSet<_> = functions.iter().copied().filter_map(device_tag).collect();
+        let libraries: BTreeMap<&str, &str> = v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect();
+        // A device with connection symbols that map becomes a window macro of its own;
+        // with none that map it stays a symbol.
+        let mut records = Vec::new();
+        for name in ["O42", "O59", "O70", "O88"] {
+            v.descendants(name, &mut records);
+        }
+        let native = records.iter().any(|el| {
+            el.attribute("A1261").and_then(|id| libraries.get(id)) == Some(&"SPECIAL")
+                && el.attribute("A1262").is_some_and(|n| connections::native(n) && connections::resolves(el, n, mappings))
+        });
         let mut r = Reader {
             definitions: defs.into_iter().filter_map(|e| Some((e.attribute("A1")?, e))).collect(),
-            libraries: v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect(),
+            libraries,
             layers: v.all("O76").filter_map(|e| Some((e.attribute("A1426")?, e))).collect(),
             mappings,
-            split_devices: tags.len() > 1,
+            split_devices: tags.len() > 1 || (native && !tags.is_empty()),
             result: Variant {
                 function_type,
                 variant_id,
@@ -692,9 +723,11 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
                 connection_markers: Vec::new(),
                 transfers: Vec::new(),
                 placeholders: Vec::new(),
+                connections: Connections::default(),
             },
             budget: 250_000,
             logic: Default::default(),
+            interruption_directions: Vec::new(),
         };
         let mut channel_pins = Vec::new();
         if function_type == 1 && !r.split_devices {
@@ -710,6 +743,7 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
         }
         if matches!(function_type, 1 | 2 | 4 | 6) {
             r.walk(v, Frame { origin: p(-origin.x, origin.y), x: p(1., 0.), y: p(0., -1.) }, 0)?;
+            connections::orient(&mut r.result, &r.interruption_directions);
         } else {
             r.result.warnings.insert(format!("representation {function_type}"));
         }
