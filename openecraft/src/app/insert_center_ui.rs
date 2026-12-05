@@ -395,17 +395,14 @@ impl App {
 
     pub(super) fn arm_part(&mut self, number: &str, key: Option<&str>) {
         let Some(p) = parts::lookup(&self.session.prj, Some(&self.parts_db), number).cloned() else { return };
-        if let Some(v) = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key && v["devices"].is_array()) {
-            if let Ok(variant) = serde::Deserialize::deserialize(v.as_ref()) {
-                if let Some(m) = openecraft_core::macros::eplan_window(&variant) {
-                    openecraft_core::symlib::ema::install(&mut self.session.prj.symbols, &[variant]);
-                    let values = Default::default();
-                    self.set_tool(Tool::Insert);
-                    self.editor.insert = Some(m.resolve(&values));
-                    self.editor.insert_macro = Some((m, values));
-                    return;
-                }
-            }
+        let window = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key).and_then(|v| openecraft_core::macros::eplan_window_of(v.as_ref()));
+        if let Some((variant, m)) = window {
+            openecraft_core::symlib::ema::install(&mut self.session.prj.symbols, &[variant]);
+            let values = Default::default();
+            self.set_tool(Tool::Insert);
+            self.editor.insert = Some(m.resolve(&values));
+            self.editor.insert_macro = Some((m, values));
+            return;
         }
         let choice = openecraft_core::symlib::ema::part_symbol(&mut self.session.prj, &p, key);
         let Some((sym, pins)) = choice.or_else(|| if key.is_none() { openecraft_core::unplaced::part_symbol(&p) } else { None }) else { return };

@@ -14,8 +14,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   the connection points of its definition `user:eplan-lib:SPECIAL:NUMBER:VARIANT` and the
   placement's rotation, the source and targets of a T-junction from their order; without
   the definition it stays unresolved. A macro with such objects is a window macro also
-  with a single device, and inserting it (`insert_macro`, `place_part`, the editor) draws
-  the automatic connections, so its wires appear.
+  with a single device, also untagged, and inserting it (`insert_macro`, `place_part`,
+  the editor) draws the automatic connections between its items, so its wires appear;
+  they belong to its macro box, so updating and saving the box keep them. `place_part`
+  turns and mirrors its connection symbols with the devices. With *Auto-connect* on, the
+  editor also connects the connection points still free with the page.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with

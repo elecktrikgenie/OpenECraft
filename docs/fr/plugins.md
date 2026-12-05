@@ -295,8 +295,8 @@ destination.
 La
 commande `insert_macro` accepte une macro native sous forme de chaîne JSON ainsi que `page`,
 `x` et `y`. Une macro avec `autoconnect` (une macro de fenêtre EPLAN, qui ne contient
-pas de fils) trace les liaisons automatiques de ses objets ; le résultat les compte dans
-`wires`. L'éditeur, la CLI et MCP exposent la même commande. Les grands objets de
+pas de fils) trace les liaisons automatiques entre ses propres objets, qui appartiennent à
+sa boîte de macro ; le résultat les compte dans `wires`. L'éditeur, la CLI et MCP exposent la même commande. Les grands objets de
 paramètres de la CLI peuvent être fournis comme `--json @parameters.json` pour éviter les
 limites d'arguments du shell.
 Les broches de symboles utilisateur peuvent régler `internal: true` pour des noeuds de

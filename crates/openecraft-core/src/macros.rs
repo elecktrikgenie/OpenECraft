@@ -73,6 +73,17 @@ pub fn eplan_window(v: &crate::symlib::ema::Variant) -> Option<Macro> {
     Some(Macro { name: v.symbol.name.clone(), category: "EPLAN".into(), description: v.description.clone(), clip, autoconnect: true, ..Default::default() })
 }
 
+/// The window macro ([`eplan_window`]) of a variant as a part stores it
+/// (`Part::eplan_variants`), with the variant.
+pub fn eplan_window_of(value: &serde_json::Value) -> Option<(crate::symlib::ema::Variant, Macro)> {
+    if !value["devices"].is_array() && !value["connections"].is_object() {
+        return None;
+    }
+    let v: crate::symlib::ema::Variant = serde::Deserialize::deserialize(value).ok()?;
+    let m = eplan_window(&v)?;
+    Some((v, m))
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Macro {

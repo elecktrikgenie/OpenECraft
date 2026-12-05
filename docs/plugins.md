@@ -270,7 +270,8 @@ Macro previews resolve bundled definitions before consulting the destination pro
 The
 `insert_macro` command accepts a native macro as a JSON string plus `page`, `x`
 and `y`. A macro with `autoconnect` (an EPLAN window macro, which holds no wires)
-draws the automatic connections of its items; the result counts them in `wires`.
+draws the automatic connections between its own items, which belong to its macro box;
+the result counts them in `wires`.
 The editor, CLI and MCP expose the same command. Large CLI parameter
 objects can be supplied as `--json @parameters.json` to avoid shell argument limits.
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
