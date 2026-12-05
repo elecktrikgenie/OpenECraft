@@ -380,7 +380,6 @@ Highest ambient temperature in °C	Максимальна температура
 Highest device above the floor (0: not checked)	Найвищий пристрій над підлогою (0: не перевіряється)
 Highest inside temperature in °C	Максимальна внутрішня температура в °C
 Highest three-phase short-circuit current at the supply in kA	Найбільший трифазний струм короткого замикання на вводі живлення в kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Отвори: ділянка:відстань:діаметр, напр. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Горизонтальне вирівнювання: left, center або right
 Horizontal pitch of the pattern in mm	Горизонтальний крок масиву в мм
 Hose colour	Колір шланга

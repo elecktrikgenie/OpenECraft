@@ -65,6 +65,32 @@ fn a_part_file_of_an_unpacked_edz_is_read_with_its_points_drilling_and_picture()
 }
 
 #[test]
+fn further_drilling_patterns_are_found_by_their_names() {
+    // A breaker part whose further patterns are in files named after them.
+    let root = std::env::temp_dir().join(format!("openecraft-edz-patterns-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let write = |name: &str, text: &str| std::fs::write(root.join(name), text).unwrap();
+    write(
+        "ACME.CB.part.xml",
+        r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.CB" P_ARTICLE_WIDTH="90" P_ARTICLE_HEIGHT="150" P_ARTICLE_REF_CONSTRUCTION_NAME="ACME.CB">
+            <constructionPosition offsetx="0" offsety="0" pos="1"/><constructionPosition name="CB TURNED" offsetx="0" offsety="0" pos="2"/>
+            <constructionPosition name="CB FRONT" offsetx="0" offsety="0" pos="3"/></part></partsmanagement>"#,
+    );
+    write("ACME.CB.construction.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="ACME.CB"><drillingPosition dimension1="5" type="1" xpos="10" ypos="10"/></construction></partsmanagement>"#);
+    write("CB TURNED.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="CB TURNED"><drillingPosition dimension1="5" type="1" xpos="140" ypos="10"/></construction></partsmanagement>"#);
+    write("CB FRONT.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="CB FRONT"><drillingPosition dimension1="40" dimension2="50" type="3" xpos="45" ypos="75"/></construction></partsmanagement>"#);
+    let path = std::path::absolute(root.join("ACME.CB.part.xml")).unwrap();
+    let edz = read_file(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let md = &edz.parts[0].mounting_data;
+    assert_eq!(md.holes, [[10.0, 140.0]]);
+    assert_eq!(md.patterns.iter().map(|p| (p.name.as_str(), p.holes.clone())).collect::<Vec<_>>(), [("CB TURNED", vec![[140.0, 140.0]])]);
+    assert_eq!(md.front_cutouts.len(), 1);
+    assert_eq!(pattern_refs(r#"<a><constructionPosition name="X 1" pos="2"/><b filename="y"/><constructionPosition pos="1"/><constructionPosition name="" pos="3"/></a>"#), ["X 1"]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_3d_macro_that_is_not_found_is_reported() {
     let root = std::env::temp_dir().join(format!("openecraft-edz-missing-3d-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);

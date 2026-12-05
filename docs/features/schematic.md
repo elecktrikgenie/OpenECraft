@@ -229,7 +229,8 @@ into nets across pages. Selecting a wire highlights its whole potential.
 ## Editing
 
 Select / window select / move with wires that follow and stay square, rotate, mirror,
-copy / cut / paste (via clipboard, devices get new tags), undo / redo, texts, grid
+copy / cut / paste (via clipboard, devices get new tags; on another page at the
+coordinates they were copied from, on their own page at the pointer), undo / redo, texts, grid
 snapping, pan and zoom. A wire attached to something that moves keeps its direction:
 a corner or a junction at its far end slides along the wire there (a junction on a
 rail stays on the rail), otherwise the wire gets a jog or a route around what is in

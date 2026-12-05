@@ -783,7 +783,7 @@ pub(super) fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut V
             ui.add(egui::DragValue::new(size).speed(0.5).range(5.0..=200.0).clamp_existing_to_range(false).suffix(" mm"));
             ui.end_row();
         }
-        FormItem::Text { pos, text, size, anchor, label, max_width, bold, italic, angle, color, .. } => {
+        FormItem::Text { pos, text, size, anchor, label, max_width, width_factor, bold, italic, angle, color, .. } => {
             ui.label(tr("Text"));
             ui.add(egui::TextEdit::multiline(text).desired_rows(2).desired_width(220.0));
             ui.end_row();
@@ -807,6 +807,10 @@ pub(super) fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut V
             ui.label(tr("Max. width"));
             ui.add(egui::DragValue::new(max_width).speed(0.5).range(0.0..=f32::INFINITY).clamp_existing_to_range(false).suffix(" mm"))
                 .on_hover_text(tr("Longer values are drawn smaller (0 = no limit)"));
+            ui.end_row();
+            ui.label(tr("Width factor"));
+            ui.add(egui::DragValue::new(width_factor).range(openecraft_core::model::WIDTH_FACTOR).clamp_existing_to_range(false).speed(0.01).max_decimals(2))
+                .on_hover_text(tr("Width of the letters to their usual width (0.8: narrow lettering)"));
             ui.end_row();
             ui.label(tr("Font"));
             ui.horizontal(|ui| {

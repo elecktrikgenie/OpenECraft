@@ -45,7 +45,7 @@ im App-Speicher (Desktop) / lokalen Speicher (Browser) gespeichert.
   (Registerkarte *Zubehör*, CSV-Spalte `Components`: `NUM:2|NUM2`); die Stückliste führt
   sie unter der Baugruppe auf (verschachtelte Baugruppen aufgelöst, im Preis enthalten).
 - **Typisierte Montagedaten** je Artikel (Registerkarte *Montage*): Abstände (oben, unten,
-  links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür- und
+  links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür-, Front- und
   Flächenausschnitte (mehrere je Artikel, jeder rund oder rechteckig mit seiner Mitte ab
   der Mitte der Frontansicht, einer Drehung und einem Eckenradius: Tabelle und Vorschau
   in der Registerkarte, Textform
@@ -151,7 +151,12 @@ dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden ein
   Drehung (`197 x 141` eines HMI-Panels, 6,5 mm über der Mitte seiner Front); die
   Bohrdatensätze werden unverändert mit dem Artikel aufbewahrt (ihr Untertyp und ihre
   dritte Dimension werden noch nicht
-  ausgewertet). Die Schienendaten von EPLAN (Rasthöhe, Mittenversatz) oder ein Text, der
+  ausgewertet). Von den weiteren Bohrbildern, die ein Artikel aufführt (jedes mit seinem
+  eigenen Versatz), ist das erste nur aus Ausschnitten der **Frontausschnitt** des
+  Artikels, die Öffnung in der Tür vor ihm auf der Montageplatte (die Front eines
+  Leistungsschalters); die anderen (Anschluss von hinten, um 90° gedreht, weitere
+  Ausschnitte) werden als seine weiteren Bohrbilder in seinen Montagedaten aufbewahrt.
+  Die Schienendaten von EPLAN (Rasthöhe, Mittenversatz) oder ein Text, der
   die Schiene nennt
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*), machen den Artikel zu
   einem für
@@ -223,6 +228,8 @@ dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden ein
 **Artikel importieren** öffnen und die EDZ-Datei oder das Artikel-XML des Herstellers auswählen; ein Dialog meldet das Ergebnis: für jeden Artikel, was er bekommen hat (Funktionsvorlagen, Anschlusspunkte, Bohrbild, Bild, 2D-Frontansicht, 3D-Modell, die Darstellungen seines EPLAN-Makros) und was nicht gelesen werden konnte, und **In der Artikelverwaltung zeigen** öffnet den Artikel dort. Schlägt der Import fehl, nennt der Dialog den Grund; **Fehler melden…** öffnet dann den Fehlerbericht, ausgefüllt mit dem, was der Import über die Datei weiß (auch wenn der Import etwas ausgelassen hat). Auf dem Desktop kann das Artikel-XML ein begleitendes EMA aus demselben Verzeichnis laden. Unter **Einfügezentrum → Betriebsmittel** den Artikel suchen, auswählen und dann vor dem Platzieren die Variante wählen. Jede Zeile hat eine Vorschau und listet nicht aufgelöste Eigenschaften oder Bibliotheksverweise. Ein loses EMA lässt sich auch mit **Symbolbibliothek importieren** öffnen. Ausdrücklich gekennzeichnete Fenster mit mehreren Betriebsmitteln lassen sich als native Makros platzieren.
 
 Der Decoder liest PXF-Fenstermakros, eingebettete Zeichnungsblöcke, affine Transformationen, einfache Vektorgrafik, Text und ausgewählte Eigenschaftsfelder. Seine eingebauten SPECIAL-Zuordnungen decken die SPS- und Gerätekontakte 13, 17 und 20, die Stecker- und Buskontaktformen 34, 35 und 37, die zweiseitige Form 22 mit gemeinsamer Bezeichnung und die Übersichtsform 40 ab. Diese Formen verwenden die Kontaktzeichnungen der EPLAN-IEC-Symbolübersicht von 2007, S. 1–2. Physische XYZ-Anschlusspunkte gehören weiterhin zum Schaltschrankmodell.
+
+Verbindungssymbole eines Fenstermakros werden zu nativen Objekten: T-Knoten (SPECIAL 64, 67 und 72), Winkel (70) und Doppelabzweige (69) werden zu T-Abzweigen, Ecken und Kreuzungen, Unterbrechungsstellen (8) zum Symbol der Unterbrechungsstelle mit ihrem Namen, zum Anschlusspunkt in ihrer Linie gedreht, Verbindungsdefinitionspunkte ohne Grafik (45) zu Verbindungsdefinitionspunkten und Strukturkästen (2) zu Strukturkästen mit ihrem Rechteck und ihren Aspekten. Die Arme eines Verbindungssymbols sind die Richtungen der Anschlusspunkte seiner Definition `user:eplan-lib:SPECIAL:NUMBER:VARIANT` (aus einem Projektexport), mit der Platzierung gedreht; ihre Reihenfolge ergibt die Quelle und die beiden Ziele eines T-Abzweigs. Ohne diese Definition bleibt ein Verbindungssymbol eine nicht aufgelöste Platzierung. Ein Makro mit solchen Objekten ist ein Fenstermakro, auch mit nur einem Betriebsmittel, und sein Einfügen zeichnet die automatischen Verbindungen zwischen seinen Objekten, sodass seine Verbindungen erscheinen; sie gehören zu seinem Makrokasten, sodass das Aktualisieren des Kastens sie neu zeichnet und das Zurückspeichern sie behält. Mit *Autoverbinden* verbindet der Editor auch die noch freien Anschlusspunkte mit dem Rest der Seite.
 
 Der Importer liest lokale Pin-Slot-Verweise und in Anführungszeichen gesetzte Verweise zur Potenzialweiterleitung über Stecker/Bezeichnung. Wechselseitige, eindeutige Verweise zwischen zugeordneten statischen Kontakten desselben Betriebsmittels erzeugen native Brücken. Einseitige Regeln, fehlende Ziele, unsichere Betriebsmittelidentitäten und nicht unterstütztes Betriebsmittelverhalten bleiben Diagnosen. Der Importer hält Autoverbinden-Unterbrechungen, Kabel-/Schirm-Metadaten und Verbindungsdefinitionspunkte getrennt von Leitungsstücken. Das Quell-XML enthält nicht unbedingt eine verlegte Drahtliste von Quelle zu Ziel. [EPLAN-Anschlusslogik](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2022/Content/htm/xfctdefbrowsergui_d_anschlusslogik.htm)
 

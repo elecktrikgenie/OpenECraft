@@ -260,7 +260,8 @@ Potenzial hervor.
 
 Auswählen / Fensterauswahl / Verschieben mit Leitungen, die folgen und rechtwinklig
 bleiben, Drehen, Spiegeln, Kopieren / Ausschneiden / Einfügen (über die Zwischenablage,
-Betriebsmittel erhalten neue Kennzeichen), Rückgängig / Wiederholen, Texte, Fangen am
+Betriebsmittel erhalten neue Kennzeichen; auf einer anderen Seite an den Koordinaten, von
+denen kopiert wurde, auf der eigenen Seite am Mauszeiger), Rückgängig / Wiederholen, Texte, Fangen am
 Raster, Verschieben und Zoomen. Eine Leitung, die an etwas hängt, das sich bewegt,
 behält ihre Richtung: Eine Ecke oder ein Abzweig an ihrem fernen Ende gleitet dort an der
 Leitung entlang (ein Abzweig auf einer Schiene bleibt auf der Schiene), sonst erhält die

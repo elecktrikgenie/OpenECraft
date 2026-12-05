@@ -49,7 +49,7 @@ almacenamiento de la aplicación (escritorio) / almacenamiento local (navegador)
   incluido).
 - **Datos de montaje tipificados** por artículo (pestaña *Montaje*): distancias (arriba,
   abajo, izquierda, derecha, frente, CEM, espacio de servicio), taladros de montaje con
-  rosca, recortes de puerta y de cara (varios por artículo, cada uno redondo o
+  rosca, recortes de puerta, frontales y de cara (varios por artículo, cada uno redondo o
   rectangular con su centro desde el medio de la vista frontal, un giro y un radio de
   esquina: tabla y vista previa en la pestaña, forma de texto
   `197 x 141 @ 0/-6.5 R3 15°; Ø16 @ 80/60`), potencia disipada, cuánto sobresale un
@@ -154,7 +154,12 @@ una sala.
   que un tornillo es un recorte del artículo, con su lugar y su giro (el `197 x 141` de
   un panel HMI, 6,5 mm por encima del medio de su frente); los registros de taladrado se
   conservan con el artículo tal como son (su subtipo y su tercera dimensión aún no se
-  interpretan). Los datos de carril de EPLAN (altura de encaje, desplazamiento del
+  interpretan). De los demás patrones de taladrado que enumera un artículo (cada uno con
+  su propio desplazamiento), el primero solo de recortes es el **recorte frontal** del
+  artículo, la abertura en la puerta delante de él en la placa de montaje (el frente de
+  un interruptor automático); los demás (conexión trasera, girado 90°, otros recortes) se
+  conservan en sus datos de montaje como sus otros patrones de taladrado.
+  Los datos de carril de EPLAN (altura de encaje, desplazamiento del
   centro) o un texto que nombre el carril (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*,
   *35 x 15*, *G 32*) hacen del artículo uno para un carril de montaje de ese tamaño
   (*Carril de montaje 35 mm*).
@@ -221,6 +226,8 @@ una sala.
 Abra **Importar artículos** y seleccione el EDZ o el XML de artículo del proveedor; un diálogo indica el resultado: para cada artículo, lo que ha recibido (plantillas de función, puntos de conexión, patrón de taladrado, imagen, vista frontal 2D, modelo 3D, las representaciones de su macro EPLAN) y lo que no se pudo leer, y **Mostrar en la gestión de artículos** abre el artículo allí. Si la importación falla, el diálogo indica el motivo; **Informar de un error…** abre entonces el informe de error, rellenado con lo que la importación sabe del archivo (también cuando la importación ha dejado algo fuera). En el escritorio, el XML de artículo puede cargar un EMA asociado del mismo directorio. En **Centro de inserción › Dispositivos**, busque el artículo, selecciónelo y después seleccione la variante antes de colocarlo. Cada fila tiene una vista previa y lista las propiedades o las referencias de biblioteca sin resolver. Un EMA suelto también se puede abrir con **Importar biblioteca de símbolos**. Las ventanas de varios dispositivos etiquetadas explícitamente se pueden colocar como macros nativas.
 
 El decodificador lee macros de ventana PXF, bloques de dibujo incrustados, transformaciones afines, gráficos vectoriales básicos, texto y campos de propiedades seleccionados. Sus asignaciones SPECIAL integradas cubren los contactos de PLC y de dispositivo 13, 17 y 20, las formas de contacto de conector y de bus 34, 35 y 37, la forma 22 de dos lados con una designación común y la forma de vista general 40. Estas formas usan los dibujos de contactos de la vista general de símbolos IEC de EPLAN de 2007, págs. 1–2. Los puntos de conexión físicos XYZ siguen perteneciendo al modelo del armario.
+
+Los símbolos de conexión de una macro de ventana se convierten en objetos nativos: los nodos en T (SPECIAL 64, 67 y 72), los ángulos (70) y las derivaciones dobles (69) se convierten en uniones en T, esquinas y cruces, los puntos de interrupción (8) en el símbolo de punto de interrupción con su nombre, girado hacia el punto de conexión alineado con él, los puntos de definición de conexión sin gráfica (45) en puntos de definición de conexión, y los recuadros de estructura (2) en recuadros de estructura con su rectángulo y sus aspectos. Los brazos de un símbolo de conexión son las direcciones de los puntos de conexión de su definición `user:eplan-lib:SPECIAL:NUMBER:VARIANT` (de una exportación de proyecto), giradas con la colocación; su orden da la fuente y los dos destinos de una unión en T. Sin esa definición, un símbolo de conexión sigue siendo una colocación sin resolver. Una macro con tales objetos es una macro de ventana, también con un solo dispositivo, y al insertarla se trazan las conexiones automáticas entre sus objetos, de modo que aparecen sus cables; pertenecen a su caja de macro, de modo que actualizar la caja los vuelve a trazar y guardarla en la biblioteca los conserva. Con *Autoconexión*, el editor también conecta los puntos de conexión aún libres con el resto de la página.
 
 El importador lee las referencias locales de ranura de pin y las referencias entrecomilladas de transferencia de potencial de conector/designación. Las referencias recíprocas e inequívocas entre contactos estáticos asignados del mismo dispositivo crean puentes nativos. Las reglas unidireccionales, los destinos que faltan, las identidades de dispositivo inciertas y el comportamiento de dispositivo no compatible quedan como diagnósticos. El importador mantiene las interrupciones de autoconexión, los metadatos de cable/pantalla y los puntos de definición de conexión separados de los segmentos de hilo. El XML de origen no contiene necesariamente una lista de hilos tendidos de origen a destino. [Lógica de puntos de conexión de EPLAN](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2022/Content/htm/xfctdefbrowsergui_d_anschlusslogik.htm)
 

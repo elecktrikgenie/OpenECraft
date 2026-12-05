@@ -772,6 +772,7 @@ Warning	Figyelmeztetés
 Warnings	Figyelmeztetések
 Weight	Tömeg
 Width	Szélesség
+Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
 Width in mm	Szélesség mm-ben
 Window	Ablak
 Wire	Vezeték

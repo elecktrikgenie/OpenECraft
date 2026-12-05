@@ -269,7 +269,10 @@ without overwriting local catalog records. `Part.symbol` follows renamed definit
 Macro previews resolve bundled definitions before consulting the destination project.
 The
 `insert_macro` command accepts a native macro as a JSON string plus `page`, `x`
-and `y`. The editor, CLI and MCP expose the same command. Large CLI parameter
+and `y`. A macro with `autoconnect` (an EPLAN window macro, which holds no wires)
+draws the automatic connections between its own items, which belong to its macro box;
+the result counts them in `wires`.
+The editor, CLI and MCP expose the same command. Large CLI parameter
 objects can be supplied as `--json @parameters.json` to avoid shell argument limits.
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
@@ -708,8 +711,8 @@ with a base64 PNG or JPEG fitted into the rectangle `a`..`b` keeping its aspect 
 Without `picture` the element shows `info.logo` (same shape as `picture`), the project
 logo that the cover page also shows: above the project name, or fitted into
 `info.cover_logo` (`x`, `y`, `width`, `height` in mm from the top left corner of the
-drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic` and
-`angle` (degrees, counter-clockwise). Placeholders `{page.previous}`, `{page.next}` and
+drawing area; command `set_cover_logo`). `Text` elements take optional `bold`, `italic`,
+`angle` (degrees, counter-clockwise) and `width_factor` (0.1 … 10, left out: 1). Placeholders `{page.previous}`, `{page.next}` and
 `{rev.N.name|date|author|description}` (N-th last released revision) are filled like the
 others. The shared commands `list_title_blocks`, `set_title_block` (elements as
 `items: {"items": [...]}`), `delete_title_block`, `set_default_title_block` and
@@ -732,6 +735,11 @@ Hosts advertising `form_customization` accept these further fields of
   own title block, else the one of its type, of its frame, the project default, Standard.
   `forms.frames[].title_height` is the height the frame keeps for its title block in mm
   on a 400 mm wide border (left out or 0: 32 mm), e.g. 16 for a one-row title block.
+  `forms.frames[].margin_y` is the distance of the border from the top and bottom
+  paper edges (left out: `margin`, then the distance on all sides); `right_strip` and
+  `bottom_strip` repeat the row labels right of the drawing area and the column labels
+  below it (left out: false). `set_frame` stores no `margin_y` for null or the value of
+  `margin`, and `list_frames` gives null for a frame without one.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   is a text drawn across every page by the state of the revision workflow; placeholders
   `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` and
@@ -741,7 +749,7 @@ Hosts advertising `form_customization` accept these further fields of
   `totals`, `shade_rows` and `align` of their table.
 
 Commands: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`); `set_title_block` takes the new element fields. The form library
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`); `set_title_block` takes the new element fields. The form library
 (file and the parts server library `forms`, `GET` / `PUT /api/v1/libraries/forms`)
 also carries `frames`; the command line loads and publishes it with
 `parts_company_forms` (with `publish`).

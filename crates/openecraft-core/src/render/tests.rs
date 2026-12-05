@@ -1243,6 +1243,30 @@ fn the_arms_of_a_preview_start_where_the_wires_do() {
         assert!(junction_arms(&j, 8.).iter().all(|(a, _)| a.same(p(0., 0.))));
     }
 }
+/// Row labels on both sides and column labels at the top and the bottom.
+#[test]
+fn frame_strips_can_repeat_on_the_right_and_at_the_bottom() {
+    let project = Project::default();
+    let labels = |r: &Rec, text: &str| r.texts.iter().filter(|t| t.1 == text).map(|t| t.0).collect::<Vec<_>>();
+    let plain = crate::frame::PlotFrame::default();
+    let mut d = Rec::default();
+    draw_plot_frame(&mut d, &project, 0, &plain);
+    assert_eq!(labels(&d, "B").len(), 1);
+    let all = crate::frame::PlotFrame { right_strip: true, bottom_strip: true, ..Default::default() };
+    let (b, a) = (all.border(), all.area());
+    let mut d = Rec::default();
+    draw_plot_frame(&mut d, &project, 0, &all);
+    let rows = labels(&d, "B");
+    assert_eq!(rows.len(), 2);
+    assert!((rows[0].x - (b.min.x + a.min.x) / 2.0).abs() < 1e-3 && (rows[1].x - (a.max.x + b.max.x) / 2.0).abs() < 1e-3);
+    let columns = labels(&d, "10");
+    assert_eq!(columns.len(), 2);
+    assert!((columns[1].y - (a.max.y + all.title_origin().y) / 2.0).abs() < 1e-3);
+    assert!(columns[1].x < b.max.x - all.strip);
+    // The strips are closed by lines along the area.
+    assert!(d.line_positions.contains(&(p(a.max.x, b.min.y), p(a.max.x, all.title_origin().y))));
+    assert!(d.line_positions.contains(&(p(b.min.x, a.max.y), p(b.max.x, a.max.y))));
+}
 
 /// The demo project with a graphical terminal diagram page (colours on or off) and the
 /// recording of its drawing.

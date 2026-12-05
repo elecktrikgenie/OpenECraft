@@ -50,13 +50,15 @@ fn attribute_values<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
 }
 
 /// The connection point and drilling pattern documents the parts XML `text` refers to,
-/// from the XML files next to it named after a reference or a part (as in EDZ files:
+/// also the further drilling patterns of its parts (`constructionPosition` names), from
+/// the XML files next to it named after a reference or a part (as in EDZ files:
 /// `SIE.LOGO.connectionpoints.xml`, `SIE.LOGO_71.5x90.construction.xml`).
 fn companions(path: &Path, source: &str) -> Vec<String> {
     let mut refs: Vec<(&str, &str)> = Vec::new();
     for (reference, definition) in [("P_ARTICLE_REF_TERMINAL_NAME", "P_PART_TERMINAL_NAME"), ("P_ARTICLE_REF_CONSTRUCTION_NAME", "P_PART_CONSTRUCTION_NAME")] {
         refs.extend(attribute_values(source, reference).into_iter().map(|v| (v, definition)));
     }
+    refs.extend(pattern_refs(source).into_iter().map(|n| (n, "P_PART_CONSTRUCTION_NAME")));
     if refs.is_empty() {
         return Vec::new();
     }
@@ -76,6 +78,12 @@ fn companions(path: &Path, source: &str) -> Vec<String> {
         }
     }
     found
+}
+
+/// The names of the further drilling patterns the parts of an EPLAN parts XML text list
+/// (`<constructionPosition name="…">`).
+fn pattern_refs(text: &str) -> Vec<&str> {
+    text.split("<constructionPosition").skip(1).filter_map(|tag| attribute_values(tag.split('>').next()?, " name").into_iter().next()).filter(|n| !n.trim().is_empty()).collect()
 }
 
 /// The directory to look for the macros and pictures of a parts XML file in: the EDZ

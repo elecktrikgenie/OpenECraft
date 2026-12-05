@@ -290,7 +290,9 @@ umbenannten Definitionen. Makrovorschauen lösen mitgelieferte Definitionen auf,
 sie das Zielprojekt befragen.
 Der
 Befehl `insert_macro` nimmt ein natives Makro als JSON-Zeichenkette sowie `page`, `x`
-und `y` an. Editor, CLI und MCP stellen denselben Befehl bereit. Große
+und `y` an. Ein Makro mit `autoconnect` (ein EPLAN-Fenstermakro, das keine Verbindungen
+enthält) zeichnet die automatischen Verbindungen zwischen seinen eigenen Objekten, die zu
+seinem Makrokasten gehören; das Ergebnis zählt sie in `wires`. Editor, CLI und MCP stellen denselben Befehl bereit. Große
 CLI-Parameterobjekte können als `--json @parameters.json` übergeben werden, um die
 Grenzen für Shell-Argumente zu umgehen.
 Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten von Brücken
@@ -790,8 +792,8 @@ Seitenverhältnisses in das Rechteck `a`..`b` eingepasst wird. Ohne `picture` ze
 Element `info.logo` (gleiche Form wie `picture`), das Projektlogo, das auch das
 Deckblatt zeigt: über dem Projektnamen oder eingepasst in `info.cover_logo` (`x`, `y`,
 `width`, `height` in mm von der oberen linken Ecke der Zeichenfläche; Befehl
-`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic` und `angle` an
-(Grad, gegen den Uhrzeigersinn). Die Platzhalter `{page.previous}`, `{page.next}` und
+`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic`, `angle` (Grad,
+gegen den Uhrzeigersinn) und `width_factor` an (0,1 … 10, weggelassen: 1). Die Platzhalter `{page.previous}`, `{page.next}` und
 `{rev.N.name|date|author|description}` (N-letzte freigegebene Revision) werden wie die
 anderen gefüllt. Die gemeinsamen Befehle `list_title_blocks`, `set_title_block`
 (Elemente als `items: {"items": [...]}`), `delete_title_block`,
@@ -818,6 +820,11 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   `forms.frames[].title_height` ist die Höhe, die der Rahmen für sein Schriftfeld
   freihält, in mm bei 400 mm Rahmenbreite (fehlt oder 0: 32 mm), z. B. 16 für ein
   einzeiliges Schriftfeld.
+  `forms.frames[].margin_y` ist der Abstand des Rahmens vom oberen und unteren
+  Papierrand (fehlt: `margin`, dann der Abstand auf allen Seiten); `right_strip` und
+  `bottom_strip` wiederholen die Zeilenbeschriftung rechts der Zeichenfläche und die
+  Spaltenbeschriftung darunter (fehlt: false). `set_frame` speichert für null oder den
+  Wert von `margin` kein `margin_y`, und `list_frames` gibt für einen Rahmen ohne es null an.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   ist ein Text, der je nach Zustand des Revisionsablaufs quer über jede Seite gezeichnet
   wird; die Platzhalter `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` und
@@ -828,7 +835,7 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   Berichtsseiten behalten sie in `totals`, `shade_rows` und `align` ihrer Tabelle.
 
 Befehle: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`); `set_title_block` nimmt die neuen Elementfelder an. Die
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`); `set_title_block` nimmt die neuen Elementfelder an. Die
 Formularbibliothek (Datei und die Bibliothek `forms` des Artikelservers, `GET` /
 `PUT /api/v1/libraries/forms`) trägt auch `frames`; die Kommandozeile lädt und
 veröffentlicht sie mit `parts_company_forms` (mit `publish`).

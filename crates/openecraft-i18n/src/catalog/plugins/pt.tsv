@@ -380,7 +380,6 @@ Highest ambient temperature in °C	Temperatura ambiente máxima em °C
 Highest device above the floor (0: not checked)	Dispositivo mais alto acima do piso (0: não verificado)
 Highest inside temperature in °C	Temperatura interna máxima em °C
 Highest three-phase short-circuit current at the supply in kA	Maior corrente de curto-circuito trifásica na alimentação em kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Furos: trecho:distância:diâmetro, por exemplo, 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Alinhamento horizontal: left, center ou right
 Horizontal pitch of the pattern in mm	Passo horizontal do padrão em mm
 Hose colour	Cor da mangueira

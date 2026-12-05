@@ -50,7 +50,7 @@ enregistrée dans le stockage de l'application (bureau) / le stockage local (nav
   liste sous l'ensemble (ensembles imbriqués résolus, prix considéré comme inclus).
 - **Données de montage typées** par article (onglet *Montage*) : distances (haut, bas,
   gauche, droite, avant, CEM, espace de service), trous de fixation avec filetage,
-  découpes de porte et de face (plusieurs par article, chacune ronde ou rectangulaire
+  découpes de porte, frontales et de face (plusieurs par article, chacune ronde ou rectangulaire
   avec son centre à partir du milieu de la vue de face, une rotation et un rayon de
   coin : tableau et aperçu dans l'onglet, forme textuelle
   `197 x 141 @ 0/-6.5 R3 15°; Ø16 @ 80/60`), puissance dissipée, dépassement d'un
@@ -155,7 +155,13 @@ pièce.
   est une découpe de l'article, avec sa place et sa rotation (le `197 x 141` d'un pupitre
   IHM, 6,5 mm au-dessus du milieu de sa face avant) ; les enregistrements de perçage sont
   conservés tels quels avec l'article (leur sous-type et leur troisième dimension ne sont
-  pas encore interprétés). Les données de rail d'EPLAN (hauteur d'encliquetage, décalage
+  pas encore interprétés). Parmi les autres plans de perçage qu'un article énumère
+  (chacun avec son propre décalage), le premier fait de découpes seulement est la
+  **découpe frontale** de l'article, l'ouverture dans la porte devant lui sur la plaque
+  de montage (la face avant d'un disjoncteur) ; les autres (raccordement arrière, tourné
+  de 90°, autres découpes) sont conservés dans ses données de montage comme ses autres
+  plans de perçage.
+  Les données de rail d'EPLAN (hauteur d'encliquetage, décalage
   du centre) ou un texte nommant le rail
   (*DIN rail*, *Hutschiene*, *TS 35*, *TS 15*, *35 x 15*, *G 32*) font de l'article un
   article pour un rail de montage de cette taille (*Rail de montage 35 mm*).
@@ -223,6 +229,8 @@ pièce.
 Ouvrez **Importer des articles** et sélectionnez l'EDZ ou le XML d'article du fabricant ; une boîte de dialogue annonce le résultat : pour chaque article, ce qu'il a reçu (modèles de fonction, points de connexion, plan de perçage, image, vue de face 2D, modèle 3D, les représentations de sa macro EPLAN) et ce qui n'a pas pu être lu, et **Afficher dans la gestion des articles** y ouvre l'article. Si l'import échoue, la boîte de dialogue en donne la raison ; **Signaler un bogue…** ouvre alors le rapport de bogue, rempli avec ce que l'import sait du fichier (aussi quand l'import a laissé quelque chose de côté). Sur le bureau, le XML d'article peut charger un EMA associé depuis le même répertoire. Sous **Centre d'insertion › Appareils**, cherchez l'article, sélectionnez-le, puis sélectionnez la variante avant de le placer. Chaque ligne a un aperçu et liste les propriétés ou les références de bibliothèque non résolues. Un EMA isolé peut aussi être ouvert avec **Importer une bibliothèque de symboles**. Les fenêtres à plusieurs appareils explicitement repérés peuvent être placées comme macros natives.
 
 Le décodeur lit les macros de fenêtre PXF, les blocs de dessin incorporés, les transformations affines, les graphiques vectoriels de base, le texte et certains champs de propriétés. Ses correspondances SPECIAL intégrées couvrent les contacts d'API et d'appareil 13, 17 et 20, les formes de contact de connecteur et de bus 34, 35 et 37, la forme bilatérale 22 avec une désignation commune, et la forme de vue d'ensemble 40. Ces formes utilisent les dessins de contacts de la vue d'ensemble des symboles IEC d'EPLAN de 2007, p. 1–2. Les points de connexion physiques XYZ continuent d'appartenir au modèle de l'armoire.
+
+Les symboles de liaison d'une macro de fenêtre deviennent des objets natifs : les nœuds en T (SPECIAL 64, 67 et 72), les angles (70) et les doubles dérivations (69) deviennent des jonctions en T, des coins et des croisements, les points d'interruption (8) le symbole de point d'interruption avec leur nom, tourné vers le point de connexion aligné avec lui, les points de définition de liaison sans graphisme (45) des points de définition de liaison, et les cadres de structure (2) des cadres de structure avec leur rectangle et leurs aspects. Les bras d'un symbole de liaison sont les directions des points de connexion de sa définition `user:eplan-lib:SPECIAL:NUMBER:VARIANT` (d'un export de projet), tournées avec le placement ; leur ordre donne la source et les deux cibles d'une jonction en T. Sans cette définition, un symbole de liaison reste un placement non résolu. Une macro avec de tels objets est une macro de fenêtre, même avec un seul appareil, et son insertion trace les liaisons automatiques entre ses objets, si bien que ses fils apparaissent ; ils appartiennent à sa boîte de macro, si bien que la mise à jour de la boîte les retrace et que son enregistrement dans la bibliothèque les conserve. Avec *Connexion auto*, l'éditeur relie aussi les points de connexion encore libres au reste de la page.
 
 L'importateur lit les références locales d'emplacement de broche et les références de transfert de potentiel connecteur/désignation entre guillemets. Les références réciproques et sans ambiguïté entre des contacts statiques mis en correspondance sur le même appareil créent des ponts natifs. Les règles à sens unique, les cibles manquantes, les identités d'appareil incertaines et les comportements d'appareil non pris en charge restent des diagnostics. L'importateur conserve les coupures de connexion auto, les métadonnées de câble/blindage et les points de définition de liaison séparément des segments de fil. Le XML source ne contient pas nécessairement une liste de fils routés de la source à la cible. [Logique des points de connexion EPLAN](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2022/Content/htm/xfctdefbrowsergui_d_anschlusslogik.htm)
 

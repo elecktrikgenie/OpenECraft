@@ -1129,6 +1129,7 @@ impl App {
         parts::link_unassigned_plc_parts(&mut self.session.prj, &self.parts_db, None);
         self.editor.selection.clear();
         self.editor.cancel();
+        self.editor.project_replaced();
         self.editor.fit_pending = true;
         self.page_tabs.clear();
         self.backstage = None;

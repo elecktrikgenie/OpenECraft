@@ -20,6 +20,132 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   `import_eplan_symbol_definitions` does the same with the text of the export, so the
   editor and other plugin hosts can run it. Only the symbols asked for are parsed: a
   project export of 400 MB is read without a tree of the whole file.
+- **Every drilling pattern of an EPLAN part, front cutouts of plate devices** (#417):
+  the EPLAN parts reader took only the part's own drilling pattern. It now reads every
+  `constructionPosition` with its offset: the first further pattern of cutouts only is
+  the part's front cutout (`front_cutouts`, part data `Front cutout`), the others (rear
+  connection, turned by 90°, further cutouts) are kept in its mounting data
+  (`patterns`), also when their definitions are in files of their own beside the parts
+  XML. A device on the mounting plate whose part has a front cutout gets it in the door
+  in front of it, so `drilling_pattern`, `machining_plan --face door` and `cnc_program`
+  of the door include the front of a circuit breaker on the plate (not for an assembly,
+  which has no door), and the manufacturing checks cover them also in a door with
+  nothing mounted in it; a part's door cutout stays its cutout when it is mounted in the
+  door. The part editor draws the front cutouts in its preview and has a table of them.
+- **EPLAN connection symbols in window macros** (#419): T-nodes, angles and double
+  junctions of an EPLAN window macro become T-junctions, corners and crossings of the
+  page, interruption points the interruption point symbol with their name (turned
+  towards the connection point in line with them), connection definition points without
+  graphic connection definition points and structure boxes structure boxes with their
+  aspects, instead of unresolved placements. The arms of a connection symbol come from
+  the connection points of its definition `user:eplan-lib:SPECIAL:NUMBER:VARIANT` and the
+  placement's rotation, the source and targets of a T-junction from their order; without
+  the definition it stays unresolved. A macro with such objects is a window macro also
+  with a single device, also untagged, and inserting it (`insert_macro`, `place_part`,
+  the editor) draws the automatic connections between its items, so its wires appear;
+  they belong to its macro box, so updating and saving the box keep them. `place_part`
+  turns and mirrors its connection symbols with the devices. With *Auto-connect* on, the
+  editor also connects the connection points still free with the page.
+- **Project description on several lines** (#420): `{project.description}` joined the
+  lines of the project description into one, while `{page.description}` and
+  `{prop:project.description}` kept them. It now keeps them too, so a job title of
+  site, board and tag stands on three lines in a title block, a drawn form or a
+  special text. A cell sized for one line takes the new `{project.description.line}`,
+  which joins the lines as `{project.description}` did before: change own title
+  blocks whose description cell has room for one line only.
+- **Copper bars with hole patterns and slots** (#421): a hole of a copper bar has a place
+  across the bar as well as along its segment, and may be a slot, so bolted joints with
+  two or four holes across a wide bar and slots for adjustment can be entered
+  (`add_copper_bar --holes "0:40:13.5 a-25; 0:40:13.5 a25; 1:200:11 s30"`: `a` the
+  distance from the middle across the bar, `s` the length of the slot). The checks keep
+  a web to the edges and between the holes and slots (the new rule `min_web` of
+  `copper_bar_rules`, a multiple of the thickness: 0.5, at least 1 mm), and keep slots
+  out of the bending zones over their whole length;
+  `copper_bars` lists `across` and `slot`; the busbar machine program punches each hole
+  where it is across the bar (new last column `Across`, mm from the middle of the bar,
+  only when a hole is off the middle, so programs handed off before stay the same)
+  and a slot with a
+  punch of its size, otherwise with hits of the round punch of its width at most half
+  of it apart.
+- **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
+  lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
+  the drawing's code page, were read as UTF-8. They are now read in the code page the
+  drawing names (`$DWGCODEPAGE`), characters beyond it included. The same holds for
+  DXF files of AutoCAD 2004 and older that are not UTF-8, and the DXF file the website
+  converts a DWG drawing to keeps its texts in the code page it declares.
+- **Symbols from a picture** (#423): *From image…* in the symbol editor makes a user
+  symbol of a PNG or JPEG picture, or of the lines, shapes and texts of an SVG drawing,
+  40 mm wide with its top left corner as the insertion point; its connection points are
+  then set in the editor. The command `create_symbol_from_image` (command line, MCP)
+  does the same with a width and height in mm, named connection points
+  (`VIN:0,8;GND:40,8`) and a library.
+- **Plot frames with strips on all sides** (#420): a plot frame can repeat its row
+  labels right of the drawing area and its column labels below it, above the title
+  block (*Row labels also on the right*, *Column labels also at the bottom*), and keep
+  its own distance of the border from the top and bottom paper edges (a 400 x 280 mm
+  border on A3: 10 mm left and right, 8.5 mm top and bottom). Columns and rows, and with
+  them the cross references, divide the drawing area between the strips; older frames
+  stay as they were. `set_frame` takes `margin_y`, `right_strip` and `bottom_strip`.
+- **Narrow lettering in title blocks** (#420): texts of title blocks and drawn report
+  forms have a width factor like the texts of the pages (0.8: the narrow lettering of
+  CAD title blocks), drawn so on screen and in the SVG, PDF and DXF / DWG exports, in
+  the form editor's *Width factor* and as `width_factor` of `set_title_block`. The
+  maximum width of a text measured its value with an estimate narrower than the
+  letters the exports draw (`DRAWING SCALE` at 1.5 mm: 12.1 mm estimated, 15.7 mm
+  drawn), so capitals ran over their field; it now takes the widths of the letters as
+  the PDF and SVG exports draw them (Helvetica-Bold for bold texts), with the width
+  factor. Title blocks imported from EPR files no longer keep a tenth of a field free
+  for the old estimate.
+- **Plain holes are through holes in the drilling pattern** (#417): a hole of a plain
+  diameter (`Mounting holes: Ø6: …`, an EPLAN drilling position of type 1) where the
+  plate takes tapped holes was listed as *Tapped hole* with an empty thread, and as
+  `Drill + tap` in the NC data (CSV), although it is only drilled. The drilling pattern
+  report and page now call it *Through hole*, the NC data `Drill` and the enclosure
+  configurator export `through`.
+- **Paste on another page at the same place** (#413): elements copied or cut on one
+  page and pasted on another went to the pointer or the last point clicked, so a
+  circuit moved to another page lost its place in the columns and rows. On another
+  page Paste now puts them at the coordinates they had, as long as they and the
+  graphics of their symbols lie in the drawing area of the page; on their own page, on
+  a page that already holds them at that place, or when they do not fit, they go to
+  the pointer as before.
+- **Maker's enclosure models with fixing lugs** (#405): the 3D model of a maker's
+  enclosure part was used only when it had the enclosure's size within 2 %, so a
+  wall-mounted enclosure whose model includes its fixing lugs, hinges or lock showed
+  plain walls. A model larger than the enclosure is now used when its body (found by its
+  outer walls) has the enclosure's size: moved so that the body lines up with the
+  enclosure, never scaled. A model of another size is still not used: the check
+  *Maker's enclosure models* warns, and the answer of `add_enclosure` / `set_enclosure`
+  says so (`model_not_used`: both sizes).
+- **Parts files stay off the public parts server** (#402): the command line and the MCP
+  server read the public parts server when no server is given, but no longer send
+  changes there. `parts_import`, `parts_save`, `parts_attach`, the catalog, user and
+  access tools and the other writing parts tools need a server named with `--server`,
+  `OPENECRAFT_SERVER` or `parts_connect --url`; without one they stop before anything
+  is sent and say so. Sign-in data (`--token`, `parts_connect` with a user and password
+  or a token) are not sent to the preset server either.
+- **Fuse disconnection times within their curves** (#400): far beyond its band a gG
+  or aM fuse got an extrapolated disconnection time of nanoseconds (2.7e-9 s for a
+  10 A gG fuse at 4 kA). The bands of the fuses now end at 4 ms, the time the
+  let-through energy already took there, and a manufacturer's curve at its last time:
+  a fault current beyond them is shown as `< 0.004` in *Short circuit and
+  disconnection* and as `disconnection_below_curve` by `short_circuit`, and the
+  disconnection and withstand checks compare that shortest time. Selectivity by the
+  time-current bands no longer counts on times below it.
+- **DXF / DWG import keeps curves and layers** (#399): circles, arcs and ellipses of
+  an imported drawing became runs of short lines, a polyline separate lines, and the
+  drawing's layers were dropped. Circles, arcs and full ellipses now stay such shapes
+  (also in blocks turned, mirrored or scaled alike in x and y), a polyline one
+  polyline with its bulges as arcs, a spline a polyline along its curve (from its
+  control points, knots and weights) and a part of an ellipse a polyline along it. The
+  layers of the drawing become layers of the project with their state (off or frozen:
+  hidden, locked, not plotted) and colour; layer 0 is the page's default layer, and
+  elements on layer 0 of a block take the layer of the block reference. A layer of the
+  project of the same name in another case takes the elements of a drawing's layer; a
+  drawing exported by OpenECraft brings its elements back to the layers they came from
+  (white layers keep the default colour). The import tells
+  the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
+  `import_dwg`).
 - **Missing 3D macros are reported** (#398): a 3D macro a part of an EPLAN parts XML
   file names (`P_ARTICLE_MACRO`) that is not found next to the file, or that has a name
   found more than once, is reported in the part's EPLAN diagnostics (import dialog,

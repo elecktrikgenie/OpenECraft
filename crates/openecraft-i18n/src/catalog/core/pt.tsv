@@ -953,6 +953,7 @@ Mains frequency	Frequência da rede
 Mains voltage	Tensão da rede
 Maintenance	Manutenção
 Maintenance interval	Intervalo de manutenção
+Maker's enclosure models	Modelos de gabinetes do fabricante
 Manage project access	Gerenciar acesso ao projeto
 Manifold	Bloco distribuidor
 Manual	Manual
@@ -1423,6 +1424,7 @@ Production line 1	Linha de produção 1
 Production of {}{} failed: {}	A produção de {}{} falhou: {}
 Production wire list (CSV)	Lista de fios para produção (CSV)
 Project description	Descrição do projeto
+Project description on one line	Descrição do projeto em uma linha
 Project number	Número do projeto
 Project property of the property database (by key)	Propriedade de projeto do banco de dados de propriedades (pela chave)
 Project revision	Revisão do projeto
@@ -1862,6 +1864,7 @@ The cable of {} needs at least {} cores	O cabo de {} precisa de pelo menos {} ve
 The codes set class by class for this project; a project template passes them on	Os códigos definidos classe a classe para este projeto; um modelo de projeto os transmite
 The comment does not end	O comentário não termina
 The configuration is not a JSON object	A configuração não é um objeto JSON
+The connection point at {} has no name.	O ponto de conexão em {} não tem nome.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	O transportador após a primeira liberação: uma revisão liberada e bloqueada, alterações marcadas desde então, comentários de análise com marcações em vermelho, uma solicitação de alteração, a revisão B no fluxo de aprovação e uma linha de base para comparar.
 The coordinates of the reference point must be numbers	As coordenadas do ponto de referência devem ser números
 The coordinates of the reference point {} are not valid	As coordenadas do ponto de referência {} não são válidas
@@ -1934,6 +1937,7 @@ Thermometer / pyrometer	Termômetro / pirômetro
 This format needs a page	Este formato requer uma página
 This is subproject {} of {}	Este é o subprojeto {} de {}
 This project is not a subproject	Este projeto não é um subprojeto
+Through hole	Furo passante
 Through hole with nut	Furo passante com porca
 Through-beam receiver, 3-wire	Receptor de barreira, 3 fios
 Through-beam receiver, 4-wire	Receptor de barreira, 4 fios
@@ -2007,6 +2011,7 @@ Twin ferrule with (from)	Terminal tubular duplo com (de)
 Twin ferrule with (to)	Terminal tubular duplo com (para)
 Twin ferrule {} mm² {}	Terminal tubular duplo {} mm² {}
 Twin ferrules	Terminais tubulares duplos
+Two connection points are named {}.	Dois pontos de conexão se chamam {}.
 Two connection symbols on page {} lie on the same point	Dois símbolos de conexão na página {} estão no mesmo ponto
 Two-way switch (installation)	Interruptor paralelo (instalação)
 Type designation (%)	Designação de tipo (%)
@@ -2435,6 +2440,7 @@ yellow	amarelo
 {}: terminal {} is on level {}, but no terminal block is before it	{}: o borne {} está no nível {}, mas não há bloco de bornes antes dele
 {}: terminal {} uses {} levels, its part {} has {}	{}: o borne {} usa {} níveis, sua peça {} tem {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: os bornes {} estão a {} mm acima do piso, são necessários pelo menos {} mm
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: o modelo 3D de {} mede {} mm, o gabinete {} mm: não é usado, a vista 3D mostra paredes simples
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: o sistema de barramentos com {} barras une {} condutores ({}): curto-circuito
 {}: the busbar {} of earth electrode {} does not exist	{}: o barramento {} do eletrodo de aterramento {} não existe
 {}: the class {} has the letter code {} in {}	{}: a classe {} tem o código de letras {} em {}

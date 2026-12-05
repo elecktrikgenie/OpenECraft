@@ -1180,3 +1180,124 @@ fn symbol_definitions_of_a_project_export_fill_the_missing_masters_and_keep_the_
     assert!(run(&mut s, "import_eplan_symbol_definitions", json!({ "xml": window, "symbols": "LAMPS/5" })).is_err());
     assert_eq!(s.project().unwrap(), &before);
 }
+
+/// A session with the definitions of a coil, a T-node and an interruption point, and the
+/// EPLAN window macro of a coil (tagged -K1 or untagged) with the T-node above it and the
+/// interruption point left of the T-node, imported (`import_ema`).
+fn connection_window(tagged: bool) -> (Session, Value) {
+    let mut s = new_session();
+    let at = |x: f32, y: f32| json!({"x": x, "y": y});
+    let definitions = json!({"items": [
+        {"key": "user:eplan-lib:LIB:5:0", "name": "Coil", "pins": [{"pos": at(0., -4.), "label": "1"}, {"pos": at(0., 4.), "label": "2"}]},
+        {"key": "user:eplan-lib:SPECIAL:64:0", "name": "T-node", "pins": [{"pos": at(0., 0.)}, {"pos": at(0., 0.)}, {"pos": at(0., 2.)}], "pin_directions": {"0": 8, "1": 2, "2": 4}},
+        {"key": "user:eplan-lib:SPECIAL:8:0", "name": "Interruption point", "pins": [{"pos": at(0., 0.)}, {"pos": at(0., 0.)}], "pin_directions": {"0": 2, "1": 8}}
+    ]});
+    run(&mut s, "merge_symbol_definitions", json!({"definitions": definitions})).unwrap();
+    let tag = if tagged { r#"<P11 P20006="-K1"/>"# } else { "" };
+    let xml = format!(r#"<EplanPxfRoot Name="Feeder" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/100/0"><ESymLib ID="0" Name="SPECIAL"/><ESymLib ID="1" Name="LIB"/>
+<O17 A185="1;2" A1261="1" A1262="5" A1263="0">{tag}<S40x1201 A762="20/80"/></O17>
+<O42 A1261="0" A1262="64" A1263="0"><S40x1201 A762="20/90"/></O42>
+<O70 A1261="0" A1262="8" A1263="0"><S40x1201 A762="0/90"/><P144 P20013="L" P20014="1"/></O70>
+</MacroVariant></EplanPxfRoot>"#);
+    let imported = run(&mut s, "import_ema", json!({"xml": xml})).unwrap();
+    (s, imported)
+}
+
+/// The part `FEEDER` with the imported variant of [`connection_window`].
+fn connection_window_part(s: &mut Session, imported: &Value) {
+    let part = openecraft_core::parts::Part { number: "FEEDER".into(), eplan_variants: vec![imported["variants"][0].clone().into()], ..Default::default() };
+    s.project_mut().unwrap().parts.push(part);
+}
+
+#[test]
+fn eplan_connection_symbols_are_wired_when_their_window_macro_is_inserted() {
+    let (mut s, imported) = connection_window(true);
+    let m = &imported["macros"][0];
+    assert_eq!(m["autoconnect"], true);
+    let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": m.to_string(), "x": 100, "y": 100})).unwrap();
+    // From the interruption point into the T-node and from its stem to the coil.
+    assert_eq!(inserted["wires"], 2);
+    let prj = Project::from_json(&s.project().unwrap().to_json()).unwrap();
+    let page = &prj.pages[0];
+    assert_eq!((page.wires.len(), page.junctions.len()), (2, 1));
+    let net = openecraft_core::netlist::Netlist::build(&prj, false);
+    let id = |sym: &str| page.symbols.iter().find(|x| x.sym == sym).unwrap().id;
+    let coil = page.symbols.iter().find(|x| x.tag == "-K1").unwrap().id;
+    assert_eq!(net.pin_net[&(id("intr"), 0)], net.pin_net[&(coil, 0)]);
+}
+
+#[test]
+fn eplan_connection_symbols_turn_with_their_window_macro_placed_as_a_part() {
+    for (rotation, mirror) in [(0, false), (90, false), (180, false), (270, true)] {
+        let (mut s, imported) = connection_window(true);
+        connection_window_part(&mut s, &imported);
+        let placed = run(&mut s, "place_part", json!({"page": "1", "part": "FEEDER", "x": 200, "y": 200, "rotation": rotation, "mirror": mirror})).unwrap();
+        assert_eq!(placed["wires"], 2, "{rotation} {mirror}");
+        let prj = Project::from_json(&s.project().unwrap().to_json()).unwrap();
+        let page = &prj.pages[0];
+        let turn = (rotation / 90) as u8;
+        // The T-node stays above the coil and right of the interruption point, all turned.
+        let coil = page.symbols.iter().find(|x| x.tag == "-K1").unwrap();
+        let intr = page.symbols.iter().find(|x| x.sym == "intr").unwrap();
+        assert!(page.junctions[0].pos.same(coil.pos + p(0., -10.).transform(turn, mirror)), "{rotation} {mirror}");
+        assert!(intr.pos.same(coil.pos + p(-20., -10.).transform(turn, mirror)), "{rotation} {mirror}");
+        let net = openecraft_core::netlist::Netlist::build(&prj, false);
+        assert_eq!(net.pin_net[&(intr.id, 0)], net.pin_net[&(coil.id, 0)], "{rotation} {mirror}");
+        // The wires belong to the macro box.
+        assert!(page.wires.iter().all(|w| page.macro_boxes[0].items.contains(&w.id)));
+    }
+}
+
+#[test]
+fn untagged_eplan_devices_keep_their_connection_symbols_when_placed_as_a_part() {
+    let (mut s, imported) = connection_window(false);
+    assert_eq!(imported["variants"][0]["devices"], Value::Null);
+    connection_window_part(&mut s, &imported);
+    let placed = run(&mut s, "place_part", json!({"page": "1", "part": "FEEDER", "x": 200, "y": 200})).unwrap();
+    assert_eq!(placed["macro"], "Feeder");
+    let page = &s.project().unwrap().pages[0];
+    assert_eq!(page.junctions.len(), 1);
+    assert_eq!(page.symbols.iter().filter(|x| x.sym == "intr").count(), 1);
+    assert_eq!(placed["wires"], 2);
+}
+
+#[test]
+fn window_macros_connect_only_their_own_items() {
+    let (mut s, imported) = connection_window(true);
+    let m = imported["macros"][0].to_string();
+    // The free right arm of the first T-node faces the second interruption point.
+    run(&mut s, "insert_macro", json!({"page": "1", "macro": m, "x": 100, "y": 100})).unwrap();
+    let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": m, "x": 300, "y": 100})).unwrap();
+    assert_eq!(inserted["wires"], 2);
+    assert_eq!(s.project().unwrap().pages[0].wires.len(), 4);
+}
+
+#[test]
+fn a_symbol_made_from_a_picture_can_be_placed_and_wired() {
+    let mut s = new_session();
+    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+    png.extend(400u32.to_be_bytes().into_iter().chain(200u32.to_be_bytes()).chain([8, 6, 0, 0, 0]));
+    let data = openecraft_core::document::Document::new("board.png", &png).data.to_string();
+    let args = json!({"name": "Controller board", "file": "board.png", "data": data, "width": 40, "pins": "VIN:0,8;GND:40,8", "library": "Boards"});
+    let made = run(&mut s, "create_symbol_from_image", args).unwrap();
+    assert_eq!((made["key"].as_str(), made["pins"].clone(), made["graphics"].clone()), (Some("user:controller_board"), json!(["VIN", "GND"]), json!(1)));
+    assert_eq!(made["problems"], json!([]));
+    assert_eq!(s.project().unwrap().symbols[0].library, "Boards");
+    // Connection points wires cannot reach or a connection cannot tell apart are refused.
+    for pins in ["VIN:0,7.5", "A:0,8;B:0,8", ":0,8", "A:0,8;A:40,8"] {
+        let args = json!({"name": "Bad", "file": "board.png", "data": data, "width": 40, "pins": pins});
+        assert!(run(&mut s, "create_symbol_from_image", args).is_err(), "{pins}");
+    }
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
+    run(&mut s, "place_symbol", json!({"page": "1", "symbol": "user:controller_board", "x": 80, "y": 80, "tag": "-A1"})).unwrap();
+    run(&mut s, "place_symbol", json!({"page": "1", "symbol": "coil", "x": 160, "y": 88, "tag": "-K1"})).unwrap();
+    assert!(run(&mut s, "connect", json!({"page": "1", "from": "-A1:GND", "to": "-K1:A1"})).is_ok());
+    // An SVG drawing as its text; a file that is no picture is refused.
+    let svg = r#"<svg viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="10" fill="none" stroke="black"/></svg>"#;
+    let boxed = run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": svg, "width": 20})).unwrap();
+    // Without connection points it is made, but says what is missing.
+    assert_eq!(boxed["problems"].as_array().map(Vec::len), Some(1), "{boxed}");
+    let marked = format!("\u{feff}{svg}");
+    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": marked, "width": 20})).is_ok());
+    assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Notes", "file": "notes.txt", "data": "bm90ZXM=", "width": 20})).is_err());
+}

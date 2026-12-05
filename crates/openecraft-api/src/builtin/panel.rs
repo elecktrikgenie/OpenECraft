@@ -562,6 +562,9 @@ fn enclosure_json(prj: &Project, e: &Enclosure) -> Value {
         })
         .collect();
     let ei = prj.layout.enclosures.iter().position(|x| std::ptr::eq(x, e)).unwrap_or(0);
+    let mm = |s: [f32; 3]| format!("{:.0} x {:.0} x {:.0}", s[0], s[1], s[2]);
+    let unused = panel::unused_model_size(prj, e)
+        .map(|s| tr_fmt!("The 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls", e.part, mm(s), mm([e.width, e.height, e.depth])));
     json!({
         "name": e.name,
         "kind":format!("{:?}",e.kind).to_lowercase(),
@@ -577,6 +580,7 @@ fn enclosure_json(prj: &Project, e: &Enclosure) -> Value {
         "device_tag":e.device_tag,
         "owner_device":e.owner_device,"bom_excluded":e.bom_excluded,
         "size": [e.width, e.height, e.depth],
+        "model_not_used": unused,
         "plinth": e.build.plinth,
         "bayed": [e.build.left_open, e.build.right_open],
         "gland_plate": e.build.gland_plate,

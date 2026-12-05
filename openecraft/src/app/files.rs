@@ -523,6 +523,7 @@ impl App {
             Purpose::Document => self.load_document(ctx, &loaded),
             Purpose::Image => self.load_image(ctx, &loaded),
             Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => self.picture_loaded(ctx, &loaded),
+            Purpose::SymbolImage => self.symbol_image_loaded(ctx, io::short_name(&loaded.name), &loaded.bytes),
             Purpose::PageTemplates => match openecraft_core::page_templates::Library::from_json(&loaded.text()) {
                 Ok(lib) => {
                     let n = openecraft_core::page_templates::merge(&mut self.session.prj, lib);
@@ -805,10 +806,10 @@ impl App {
                 self.goto(r.page, 0);
                 let page = self.session.prj.pages[r.page].name.clone();
                 let msg = match (is_dwg, r.skipped.is_empty()) {
-                    (false, true) => tr_fmt!("DXF imported as page {}: {} lines, {} texts", page, r.lines, r.texts),
-                    (false, false) => tr_fmt!("DXF imported as page {}: {} lines, {} texts (not imported: {})", page, r.lines, r.texts, r.skipped.join(", ")),
-                    (true, true) => tr_fmt!("DWG imported as page {}: {} lines, {} texts", page, r.lines, r.texts),
-                    (true, false) => tr_fmt!("DWG imported as page {}: {} lines, {} texts (not imported: {})", page, r.lines, r.texts, r.skipped.join(", ")),
+                    (false, true) => tr_fmt!("DXF imported as page {}: {} drawing elements, {} texts", page, r.shapes, r.texts),
+                    (false, false) => tr_fmt!("DXF imported as page {}: {} drawing elements, {} texts (not imported: {})", page, r.shapes, r.texts, r.skipped.join(", ")),
+                    (true, true) => tr_fmt!("DWG imported as page {}: {} drawing elements, {} texts", page, r.shapes, r.texts),
+                    (true, false) => tr_fmt!("DWG imported as page {}: {} drawing elements, {} texts (not imported: {})", page, r.shapes, r.texts, r.skipped.join(", ")),
                 };
                 self.notify(ctx, msg);
             }

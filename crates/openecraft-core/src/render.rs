@@ -1651,24 +1651,45 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
     if f.strips && crate::frame::has_strips(page.kind) && a.min.x > b.min.x {
         // Column strip
         let size = ((a.min.y - b.min.y) * 0.5).min(2.5);
+        // Lower end of the side strips: the drawing area, or the column strip below it.
+        let (bottom, right) = (f.bottom_strip.then(|| f.title_origin().y), f.right_strip.then_some(b.max.x));
+        let low = bottom.unwrap_or(a.max.y);
         d.line(p(a.min.x, a.min.y), p(b.max.x, a.min.y), 0.25, fi, false);
-        d.line(p(a.min.x, b.min.y), p(a.min.x, a.max.y), 0.25, fi, false);
+        d.line(p(a.min.x, b.min.y), p(a.min.x, low), 0.25, fi, false);
+        if right.is_some() {
+            d.line(p(a.max.x, b.min.y), p(a.max.x, low), 0.25, fi, false);
+        }
+        if let Some(y) = bottom {
+            d.line(p(b.min.x, a.max.y), p(b.max.x, a.max.y), 0.25, fi, false);
+            d.line(p(b.min.x, y), p(b.max.x, y), 0.25, fi, false);
+        }
         let cw = f.column_width();
         for c in 0..f.columns.max(1) {
             let x = a.min.x + c as f32 * cw;
             if c > 0 {
                 d.line(p(x, b.min.y), p(x, a.min.y), 0.25, fi, false);
-                d.line(p(x, a.max.y - 2.0), p(x, a.max.y), 0.25, fi, false);
+                d.line(p(x, a.max.y - if bottom.is_some() { 0.0 } else { 2.0 }), p(x, low), 0.25, fi, false);
             }
-            d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &f.column_labels.label(c), size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            let label = f.column_labels.label(c);
+            d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            if let Some(y) = bottom {
+                d.text(p(x + cw / 2.0, (a.max.y + y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            }
         }
         let rh = f.row_height();
         for r in 0..f.rows.max(1) {
             let y = a.min.y + r as f32 * rh;
             if r > 0 {
                 d.line(p(b.min.x, y), p(a.min.x, y), 0.25, fi, false);
+                if let Some(x) = right {
+                    d.line(p(a.max.x, y), p(x, y), 0.25, fi, false);
+                }
             }
-            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &f.row_labels.label(r), size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            let label = f.row_labels.label(r);
+            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            if let Some(x) = right {
+                d.text(p((a.max.x + x) / 2.0, y + rh / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            }
         }
     }
     draw_title_block(d, prj, page_i, f);

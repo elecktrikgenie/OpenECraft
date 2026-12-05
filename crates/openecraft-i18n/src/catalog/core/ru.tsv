@@ -953,6 +953,7 @@ Mains frequency	Частота сети
 Mains voltage	Напряжение сети
 Maintenance	Техническое обслуживание
 Maintenance interval	Интервал обслуживания
+Maker's enclosure models	Модели корпусов производителя
 Manage project access	Управление доступом к проектам
 Manifold	Распределительная плита
 Manual	Руководство
@@ -1423,6 +1424,7 @@ Production line 1	Производственная линия 1
 Production of {}{} failed: {}	Сбой изготовления {}{}: {}
 Production wire list (CSV)	Производственный список проводов (CSV)
 Project description	Описание проекта
+Project description on one line	Описание проекта в одну строку
 Project number	Номер проекта
 Project property of the property database (by key)	Свойство проекта из базы данных свойств (по ключу)
 Project revision	Ревизия проекта
@@ -1862,6 +1864,7 @@ The cable of {} needs at least {} cores	Кабелю {} нужно не мене
 The codes set class by class for this project; a project template passes them on	Коды, заданные по классам для этого проекта; шаблон проекта передаёт их дальше
 The comment does not end	Комментарий не закрыт
 The configuration is not a JSON object	Конфигурация не является объектом JSON
+The connection point at {} has no name.	У точки подключения в {} нет имени.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвейер после первого выпуска: выпущенная и заблокированная ревизия, отмеченные с тех пор изменения, комментарии проверки с красными пометками, запрос на изменение, ревизия B в процессе согласования и базовая версия для сравнения.
 The coordinates of the reference point must be numbers	Координаты опорной точки должны быть числами
 The coordinates of the reference point {} are not valid	Координаты опорной точки {} недействительны
@@ -1934,6 +1937,7 @@ Thermometer / pyrometer	Термометр / пирометр
 This format needs a page	Для этого формата нужен лист
 This is subproject {} of {}	Это подпроект {} проекта {}
 This project is not a subproject	Этот проект не является подпроектом
+Through hole	Сквозное отверстие
 Through hole with nut	Сквозное отверстие с гайкой
 Through-beam receiver, 3-wire	Приёмник оптического датчика на просвет, 3-проводный
 Through-beam receiver, 4-wire	Приёмник оптического датчика на просвет, 4-проводный
@@ -2007,6 +2011,7 @@ Twin ferrule with (from)	Двойной наконечник с (от)
 Twin ferrule with (to)	Двойной наконечник с (до)
 Twin ferrule {} mm² {}	Двойной наконечник-гильза {} мм² {}
 Twin ferrules	Двойные наконечники-гильзы
+Two connection points are named {}.	Две точки подключения называются {}.
 Two connection symbols on page {} lie on the same point	Два символа соединений на странице {} лежат в одной точке
 Two-way switch (installation)	Проходной выключатель (электроустановочный)
 Type designation (%)	Обозначение типа (%)
@@ -2435,6 +2440,7 @@ yellow	жёлтый
 {}: terminal {} is on level {}, but no terminal block is before it	{}: клемма {} находится на ярусе {}, но перед ней нет клеммного блока
 {}: terminal {} uses {} levels, its part {} has {}	{}: клемма {} занимает ярусов: {}, а у её изделия {}: {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: клеммы {} находятся на высоте {} мм над полом, требуется не менее {} мм
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: 3D-модель {} имеет размер {} мм, корпус {} мм: она не используется, 3D-вид показывает простые стенки
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: система сборных шин с {} шинами соединяет {} проводника ({}): короткое замыкание
 {}: the busbar {} of earth electrode {} does not exist	{}: шины {} заземлителя {} не существует
 {}: the class {} has the letter code {} in {}	{}: класс {} имеет буквенный код {} в {}
