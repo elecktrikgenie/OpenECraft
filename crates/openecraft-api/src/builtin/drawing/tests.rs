@@ -775,6 +775,25 @@ fn connection_point_designations_are_placed_and_reset() {
 }
 
 #[test]
+fn designations_of_poles_on_one_point_are_placed_together() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
+    prj.symbols.push(UserSymbol {
+        key: "user:poles".into(),
+        pins: [top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        ..Default::default()
+    });
+    prj.pages[0].symbols.push(SymbolInst { id: 999999, sym: "user:poles".into(), pos: p(100.0, 100.0), pins: ["1", "2", "3", "4"].map(String::from).to_vec(), ..Default::default() });
+    let placed = run(&mut s, "place_pin_label", json!({ "page": "1", "id": 999999, "pin": "3", "side": "right" })).unwrap();
+    assert_eq!((placed["auto"].clone(), placed["side"].clone()), (json!(false), json!("right")), "{placed}");
+    let sym = s.project().unwrap().pages[0].symbols.iter().find(|x| x.id == 999999).unwrap().clone();
+    assert_eq!(sym.pin_placement(0).side, Some(LabelSide::Right), "stored on the first pin of the point");
+    assert!(sym.pin_placement(2).is_auto());
+}
+
+#[test]
 fn contact_images_are_placed_at_the_bottom_or_by_hand_and_reset() {
     let mut s = new_session();
     let relay = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "ol3", "x": 100, "y": 100, "tag": "-F1" })).unwrap();
