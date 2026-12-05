@@ -10,7 +10,9 @@ Seite im Browser mit dessen Druckdialog) mit Lesezeichen je Seite, anklickbaren
 Querverweisen und Auswertungszeilen (Links auf ausgelassene Seiten entfallen); Texte jenseits von Latin-1 wie Polnisch, Tschechisch, Türkisch,
 Griechisch oder Kyrillisch werden mit einer eingebetteten Teilmenge der Schrift Ubuntu
 geschrieben, durchsuchbar und kopierbar, **DXF** (R12, Layer nach Art) und **DWG**
-(AutoCAD 2004, dieselbe Zeichnung) je Seite oder alle Seiten nebeneinander, SVG je Seite, druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
+(AutoCAD 2004, dieselbe Zeichnung) je Seite oder alle Seiten nebeneinander, oder als
+Blätter (Exportoption *Sheets*, `sheets`): ein Papierbereichs-Layout je Seite, nach der
+Seite benannt, mit ihrem Papierformat, in einer DXF oder DWG von AutoCAD 2004, SVG je Seite, druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
 Enden, Farbe, Querschnitt, verlegter Länge, Abisolierlänge und Anschlussart beider
 Enden (Aderendhülse nach DIN 46228-4, Zwillingsaderendhülse, Ring-, Gabel-,
 Stiftkabelschuh, Flachstecker oder Flachsteckhülse) mit ihren Artikeln, eine
@@ -36,7 +38,14 @@ Wände, Tür, Montageplatte, Schienen, Kanäle, Sammelschienen und Betriebsmitte
 **DXF- / DWG-Import** (*Datei › Import › DXF / DWG als Seite importieren…*): alte Zeichnungen als Grafik
 auf einer neuen Schaltplanseite – Linien, Polylinien, Kreise, Bögen, Ellipsen, Splines,
 Texte, MTEXT, Blockreferenzen und Bemaßungen, in ihren Einheiten, auf die
-Zeichenfläche verkleinert, wenn sie größer sind. DWG-Dateien von AutoCAD R12 … 2018
+Zeichenfläche verkleinert, wenn sie größer sind. Kreise, Bögen und ganze Ellipsen
+bleiben solche Formen, eine Polylinie eine Polylinie (ihre Ausbuchtungen Bögen), Splines
+und Teile von Ellipsen werden Polylinien entlang der Kurve; die Layer der Zeichnung
+werden Layer des Projekts mit ihrem Zustand (aus oder gefroren: verborgen, gesperrt,
+nicht geplottet) und ihrer Farbe, Layer 0 der Standardlayer; Elemente auf Layer 0 eines
+Blocks kommen auf den Layer der Blockreferenz, und ein Layer des Projekts mit demselben
+Namen in anderer Schreibung nimmt seine Elemente auf. Eine von OpenECraft exportierte
+Zeichnung bringt ihre Elemente auf die Layer des Projekts zurück, von denen sie kamen. DWG-Dateien von AutoCAD R12 … 2018
 werden mit dem reinen Rust-Crate [acadrust](https://crates.io/crates/acadrust) gelesen
 (und geschrieben), auch im Browser. EDZ-Dateien des EPLAN Data Portal werden als Artikel gelesen (siehe [Artikelverwaltung](parts.md)); ihre 2D-Fenstermakros werden zu Symbolen und ihre 3D-Makros zu den
 3D-Modellen der Artikel.

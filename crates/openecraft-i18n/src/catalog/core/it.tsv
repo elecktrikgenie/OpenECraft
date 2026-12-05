@@ -330,6 +330,7 @@ Conveyors	Trasportatori
 Coolant	Refrigerante
 Cooler	Refrigeratore
 Cooling method	Metodo di raffreddamento
+Copper bar	Barra di rame
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Barra di rame {}: la piegatura {} ha un raggio di {} mm, almeno {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Barra di rame {}: il foro Ø{} a {} mm è al di fuori della barra
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Barra di rame {}: il foro Ø{} a {} mm è troppo vicino alla piegatura {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Modulo digitale generico 8 ingressi 
 Generic digital output module 16 channels	Modulo di uscite digitali generico 16 canali
 Generic digital output module 8 channels	Modulo di uscite digitali generico 8 canali
 Generic function	Funzione generica
+Geometry	Geometria
 Gram	Grammo
 Graphics A4 portrait	Grafica A4 verticale
 Greenline	Greenline
@@ -953,6 +955,7 @@ Mains frequency	Frequenza di rete
 Mains voltage	Tensione di rete
 Maintenance	Manutenzione
 Maintenance interval	Intervallo di manutenzione
+Maker's enclosure models	Modelli di armadi del produttore
 Manage project access	Gestisci accesso al progetto
 Manifold	Collettore
 Manual	Manuale
@@ -1423,6 +1426,7 @@ Production line 1	Linea di produzione 1
 Production of {}{} failed: {}	Produzione di {}{} non riuscita: {}
 Production wire list (CSV)	Lista conduttori di produzione (CSV)
 Project description	Descrizione progetto
+Project description on one line	Descrizione progetto su una riga
 Project number	Numero di progetto
 Project property of the property database (by key)	Proprietà di progetto del database delle proprietà (tramite la chiave)
 Project revision	Revisione progetto
@@ -1862,6 +1866,7 @@ The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette
 The comment does not end	Il commento non termina
 The configuration is not a JSON object	La configurazione non è un oggetto JSON
+The connection point at {} has no name.	Il punto di connessione in {} non ha un nome.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Il nastro trasportatore dopo il primo rilascio: una revisione rilasciata e bloccata, le modifiche marcate da allora, commenti di verifica con annotazioni in rosso, una richiesta di modifica, la revisione B nel flusso di approvazione e una baseline da confrontare.
 The coordinates of the reference point must be numbers	Le coordinate del punto di riferimento devono essere numeri
 The coordinates of the reference point {} are not valid	Le coordinate del punto di riferimento {} non sono valide
@@ -1934,6 +1939,7 @@ Thermometer / pyrometer	Termometro / pirometro
 This format needs a page	Questo formato richiede una pagina
 This is subproject {} of {}	Questo è il sottoprogetto {} di {}
 This project is not a subproject	Questo progetto non è un sottoprogetto
+Through hole	Foro passante
 Through hole with nut	Foro passante con dado
 Through-beam receiver, 3-wire	Ricevitore barriera a sbarramento, 3 fili
 Through-beam receiver, 4-wire	Ricevitore barriera a sbarramento, 4 fili
@@ -2007,6 +2013,7 @@ Twin ferrule with (from)	Puntalino doppio con (da)
 Twin ferrule with (to)	Puntalino doppio con (a)
 Twin ferrule {} mm² {}	Puntalino doppio {} mm² {}
 Twin ferrules	Puntalini doppi
+Two connection points are named {}.	Due punti di connessione si chiamano {}.
 Two connection symbols on page {} lie on the same point	Due simboli di collegamento a pagina {} si trovano nello stesso punto
 Two-way switch (installation)	Deviatore (installazione)
 Type designation (%)	Designazione del tipo (%)
@@ -2435,6 +2442,7 @@ yellow	giallo
 {}: terminal {} is on level {}, but no terminal block is before it	{}: il morsetto {} è sul livello {}, ma prima di esso non c'è alcun blocco morsetti
 {}: terminal {} uses {} levels, its part {} has {}	{}: il morsetto {} usa {} livelli, il suo articolo {} ne ha {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: i morsetti {} sono a {} mm dal pavimento, sono richiesti almeno {} mm
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: il modello 3D di {} misura {} mm, l'armadio {} mm: non viene usato, la vista 3D mostra pareti semplici
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: il sistema di sbarre con {} barre unisce {} conduttori ({}): cortocircuito
 {}: the busbar {} of earth electrode {} does not exist	{}: la barra {} del dispersore {} non esiste
 {}: the class {} has the letter code {} in {}	{}: la classe {} ha il codice letterale {} in {}

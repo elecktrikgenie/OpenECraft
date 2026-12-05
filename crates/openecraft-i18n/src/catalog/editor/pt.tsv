@@ -579,11 +579,11 @@ DC leads	Cabos CC
 DRAFT	RASCUNHO
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	RASCUNHO, PARA APROVAÇÃO e APROVADO no idioma atual; nada depois de liberado
 DWG import failed: {}	Falha na importação DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG importado como página {}: {} linhas, {} textos
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importado como página {}: {} linhas, {} textos (não importado: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importado como página {}: {} elementos de desenho, {} textos
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importado como página {}: {} elementos de desenho, {} textos (não importado: {})
 DXF import failed: {}	Falha na importação do DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF importado como página {}: {} linhas, {} textos
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importado como página {}: {} linhas, {} textos (não importado: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importado como página {}: {} elementos de desenho, {} textos
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importado como página {}: {} elementos de desenho, {} textos (não importado: {})
 Dash-dot	Traço-ponto
 Dashed	Tracejado
 Dead	Desenergizado
@@ -770,7 +770,7 @@ Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura
 Drawing as new page	Desenho como nova página
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, ou os cabos com suas veias, em vez de uma tabela; as colunas do formulário não são usadas
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenha o símbolo maior ou menor; seus textos mantêm o tamanho e os fios conectados acompanham
 Drilling list (CSV)	Lista de furação (CSV)
 Drilling list of this face (CSV)	Lista de furação desta face (CSV)

@@ -573,11 +573,11 @@ DC leads	直流电缆
 DRAFT	草稿
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	当前语言的“草稿”“待批准”“已批准”；发布后不显示
 DWG import failed: {}	DWG 导入失败：{}
-DWG imported as page {}: {} lines, {} texts	已将 DWG 导入为页 {}：{} 条直线，{} 个文本
-DWG imported as page {}: {} lines, {} texts (not imported: {})	已将 DWG 导入为页 {}：{} 条直线，{} 个文本（未导入：{}）
+DWG imported as page {}: {} drawing elements, {} texts	已将 DWG 导入为页 {}：{} 个图形元素，{} 个文本
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DWG 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 DXF import failed: {}	DXF 导入失败：{}
-DXF imported as page {}: {} lines, {} texts	已将 DXF 导入为页 {}：{} 条线，{} 个文本
-DXF imported as page {}: {} lines, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 条线，{} 个文本（未导入：{}）
+DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 Dash-dot	点划线
 Dashed	虚线
 Dead	不带电
@@ -760,7 +760,7 @@ Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} 
 Drawing as new page	图纸作为新页
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线，或电缆及其芯线，而不是绘制成表；不使用表格的列
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	放大或缩小符号；其文字保持大小，连接的导线随之移动
 Drilling list (CSV)	钻孔列表 (CSV)
 Drilling list of this face (CSV)	此面的钻孔列表 (CSV)

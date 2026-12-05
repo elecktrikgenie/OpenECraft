@@ -330,6 +330,7 @@ Conveyors	Transporteurs
 Coolant	Koelmiddel
 Cooler	Koeler
 Cooling method	Koelmethode
+Copper bar	Koperrail
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Koperrail {}: buiging {} heeft een radius van {} mm, minimaal {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Koperrail {}: boring Ø{} bij {} mm ligt buiten de rail
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Koperrail {}: boring Ø{} bij {} mm ligt te dicht bij buiging {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Generieke digitale module 8 ingangen
 Generic digital output module 16 channels	Generieke digitale uitgangsmodule 16 kanalen
 Generic digital output module 8 channels	Generieke digitale uitgangsmodule 8 kanalen
 Generic function	Generieke functie
+Geometry	Geometrie
 Gram	Gram
 Graphics A4 portrait	Grafiek A4 staand
 Greenline	Greenline
@@ -953,6 +955,7 @@ Mains frequency	Netfrequentie
 Mains voltage	Netspanning
 Maintenance	Onderhoud
 Maintenance interval	Onderhoudsinterval
+Maker's enclosure models	Behuizingsmodellen van de fabrikant
 Manage project access	Projecttoegang beheren
 Manifold	Verdeelblok
 Manual	Handleiding
@@ -1424,6 +1427,7 @@ Production line 1	Productielijn 1
 Production of {}{} failed: {}	Productie van {}{} mislukt: {}
 Production wire list (CSV)	Productiedraadlijst (CSV)
 Project description	Projectbeschrijving
+Project description on one line	Projectbeschrijving op één regel
 Project number	Projectnummer
 Project property of the property database (by key)	Projecteigenschap van de eigenschappendatabase (via de sleutel)
 Project revision	Projectrevisie
@@ -1863,6 +1867,7 @@ The cable of {} needs at least {} cores	De kabel van {} heeft minstens {} aders 
 The codes set class by class for this project; a project template passes them on	De codes die klasse voor klasse voor dit project zijn ingesteld; een projectsjabloon geeft ze door
 The comment does not end	Het commentaar wordt niet afgesloten
 The configuration is not a JSON object	De configuratie is geen JSON-object
+The connection point at {} has no name.	Het aansluitpunt op {} heeft geen naam.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	De transportband na de eerste vrijgave: een vrijgegeven en vergrendelde revisie, sindsdien gemarkeerde wijzigingen, reviewopmerkingen met redlining, een wijzigingsverzoek, revisie B in de goedkeuringsworkflow en een baseline om mee te vergelijken.
 The coordinates of the reference point must be numbers	De coördinaten van het referentiepunt moeten getallen zijn
 The coordinates of the reference point {} are not valid	De coördinaten van het referentiepunt {} zijn ongeldig
@@ -1935,6 +1940,7 @@ Thermometer / pyrometer	Thermometer / pyrometer
 This format needs a page	Deze indeling heeft een pagina nodig
 This is subproject {} of {}	Dit is deelproject {} van {}
 This project is not a subproject	Dit project is geen deelproject
+Through hole	Doorgaand gat
 Through hole with nut	Doorgaand gat met moer
 Through-beam receiver, 3-wire	Eenrichtingslichtsluis ontvanger, 3-draads
 Through-beam receiver, 4-wire	Eenrichtingslichtsluis ontvanger, 4-draads
@@ -2008,6 +2014,7 @@ Twin ferrule with (from)	Dubbele adereindhuls met (van)
 Twin ferrule with (to)	Dubbele adereindhuls met (naar)
 Twin ferrule {} mm² {}	Dubbele adereindhuls {} mm² {}
 Twin ferrules	Dubbele adereindhulzen
+Two connection points are named {}.	Twee aansluitpunten heten {}.
 Two connection symbols on page {} lie on the same point	Twee verbindingssymbolen op pagina {} liggen op hetzelfde punt
 Two-way switch (installation)	Wisselschakelaar (installatie)
 Type designation (%)	Typeaanduiding (%)
@@ -2436,6 +2443,7 @@ yellow	geel
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klem {} ligt op etage {}, maar er staat geen klemblok voor
 {}: terminal {} uses {} levels, its part {} has {}	{}: klem {} gebruikt {} etages, het artikel {} ervan heeft er {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmen {} liggen {} mm boven de vloer, minimaal {} mm vereist
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: het 3D-model van {} is {} mm, de behuizing {} mm: het wordt niet gebruikt, de 3D-weergave toont eenvoudige wanden
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: het railsysteem met {} rails verbindt {} geleiders ({}): kortsluiting
 {}: the busbar {} of earth electrode {} does not exist	{}: de rail {} van aardelektrode {} bestaat niet
 {}: the class {} has the letter code {} in {}	{}: de klasse {} heeft de lettercode {} in {}

@@ -111,7 +111,10 @@ Title blocks are lists of lines, rectangles, texts with placeholders
 revision tables with `{rev.1.name}`, `{rev.2.name}` …, user properties `{prop:Name}` …)
 and images, edited in the title block editor and shared as files; one per project with an
 override per page (built-in: Standard, Compact, None). Texts can be bold, italic and
-rotated (e.g. 90° for texts running upwards). An image element keeps its own picture
+rotated (e.g. 90° for texts running upwards) and have a width factor (0.8: the narrow
+lettering of CAD title blocks); a maximum width shrinks longer values, measured with
+the widths of the letters as the PDF and SVG exports draw them. An image element keeps
+its own picture
 (PNG, JPEG, e.g. the company logo, travelling with the title block file) or shows the
 project logo of *Project properties › Logo* (e.g. the customer's, different in every
 project), fitted into its rectangle with its aspect ratio; the cover page shows the
@@ -130,6 +133,11 @@ own, else the one of its page type (*Title block by page type*), of its plot fra
 (e.g. a narrower one for A4 portrait), the project default. `{rev.status}`,
 `{rev.approved_by}` and `{rev.approved_date}` show the state of the revision workflow
 and who approved the last revision.
+**Plot frames** set the paper, the distance of the border from the paper edge (left and
+right, top and bottom on their own if needed), the columns and rows of the cross
+references and their strips, also repeated right of the drawing area and below it
+(*Row labels also on the right*, *Column labels also at the bottom*; `set_frame` with
+`margin_y`, `right_strip`, `bottom_strip`).
 **Stamp**: a large text across every page that follows the revision workflow, e.g.
 DRAFT while a revision is prepared, FOR APPROVAL in review, nothing (or AS BUILT) when
 released (*Forms › Title blocks › Stamp*, `set_stamp`).

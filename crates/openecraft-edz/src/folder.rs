@@ -50,13 +50,15 @@ fn attribute_values<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
 }
 
 /// The connection point and drilling pattern documents the parts XML `text` refers to,
-/// from the XML files next to it named after a reference or a part (as in EDZ files:
+/// also the further drilling patterns of its parts (`constructionPosition` names), from
+/// the XML files next to it named after a reference or a part (as in EDZ files:
 /// `SIE.LOGO.connectionpoints.xml`, `SIE.LOGO_71.5x90.construction.xml`).
 fn companions(path: &Path, source: &str) -> Vec<String> {
     let mut refs: Vec<(&str, &str)> = Vec::new();
     for (reference, definition) in [("P_ARTICLE_REF_TERMINAL_NAME", "P_PART_TERMINAL_NAME"), ("P_ARTICLE_REF_CONSTRUCTION_NAME", "P_PART_CONSTRUCTION_NAME")] {
         refs.extend(attribute_values(source, reference).into_iter().map(|v| (v, definition)));
     }
+    refs.extend(pattern_refs(source).into_iter().map(|n| (n, "P_PART_CONSTRUCTION_NAME")));
     if refs.is_empty() {
         return Vec::new();
     }
@@ -76,6 +78,12 @@ fn companions(path: &Path, source: &str) -> Vec<String> {
         }
     }
     found
+}
+
+/// The names of the further drilling patterns the parts of an EPLAN parts XML text list
+/// (`<constructionPosition name="…">`).
+fn pattern_refs(text: &str) -> Vec<&str> {
+    text.split("<constructionPosition").skip(1).filter_map(|tag| attribute_values(tag.split('>').next()?, " name").into_iter().next()).filter(|n| !n.trim().is_empty()).collect()
 }
 
 /// The directory to look for the macros and pictures of a parts XML file in: the EDZ
@@ -203,7 +211,8 @@ fn readable(path: &Path) -> Result<(), String> {
     std::fs::File::open(path).map(drop).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn bytes(path: &Path) -> Result<Vec<u8>, String> {
+/// The content of a file of at most 64 MiB.
+pub fn bytes(path: &Path) -> Result<Vec<u8>, String> {
     readable(path)?;
     std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
 }
@@ -347,7 +356,7 @@ impl Article {
         // The 3D macros of the parts give their models.
         for (number, reference) in &self.models {
             let Some(part) = parts.iter_mut().find(|p| &p.number == number && p.model_3d.is_none()) else { continue };
-            let Ok(file) = catalog.resolve(reference, path) else { continue };
+            let Some(file) = catalog.model(reference, path, part) else { continue };
             match crate::layout::model(&text(&bytes(file)?)) {
                 Ok(Some(mesh)) => part.model_3d = Some(mesh.into()),
                 Ok(None) => {}
@@ -386,7 +395,8 @@ impl Article {
                 }
             }
             let (_, _, data, variants) = cache.last().expect("the macro just used");
-            part.eplan_variants.clone_from(variants);
+            // Notes on the 3D macro stay after the representations of the 2D one.
+            part.eplan_variants = variants.iter().chain(&part.eplan_variants).cloned().collect();
             part.mounting_data.rail = part.effective_rail_mount();
             files.push(EdzFile {
                 part: part.number.clone(),
@@ -402,6 +412,12 @@ impl Article {
 impl Folder {
     fn resolve(&self, reference: &str, article: &Path) -> Result<&Path, String> {
         Self::pick(&self.macros, reference, "$(md_macros)/", article).map_err(|missing| if missing { format!("Missing EMA {reference}") } else { format!("Ambiguous EMA {reference}") })
+    }
+
+    /// The 3D macro a part names (`P_ARTICLE_MACRO`); one that is not found is noted on
+    /// the part like a missing macro.
+    fn model(&self, reference: &str, article: &Path, part: &mut openecraft_parts::Part) -> Option<&Path> {
+        self.resolve(reference, article).map_err(|error| part.eplan_variants.push(serde_json::json!({"source": reference, "error": error}).into())).ok()
     }
 
     /// The file of `files` a reference (`$(MD_MACROS)\Siemens\x.ema`) names: by its
@@ -479,7 +495,7 @@ impl Folder {
             }
         }
         if let Some((_, reference)) = article_refs(&article, "P_ARTICLE_MACRO").into_iter().find(|(n, _)| n == number).filter(|_| part.model_3d.is_none()) {
-            if let Ok(file) = self.resolve(&reference, source) {
+            if let Some(file) = self.model(&reference, source, &mut part) {
                 match crate::layout::model(&text(&bytes(file)?)) {
                     Ok(Some(mesh)) => part.model_3d = Some(mesh.into()),
                     Ok(None) => {}

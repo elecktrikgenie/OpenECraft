@@ -319,6 +319,7 @@ Conveyors	컨베이어
 Coolant	냉각수
 Cooler	냉각기
 Cooling method	냉각 방식
+Copper bar	동바
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	동바 {}: 굽힘 {}의 반경은 {} mm이며, 최소 {} mm가 필요합니다
 Copper bar {}: hole Ø{} at {} mm is outside the bar	동바 {0}: {2} mm 위치의 구멍 Ø{1}이(가) 바 바깥에 있습니다
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	동바 {0}: {2} mm 위치의 구멍 Ø{1}이(가) 굽힘 {3}에 너무 가깝습니다
@@ -683,6 +684,7 @@ Generic digital module 8 inputs / 8 outputs	일반 디지털 모듈 입력 8점 
 Generic digital output module 16 channels	일반 디지털 출력 모듈 16채널
 Generic digital output module 8 channels	일반 디지털 출력 모듈 8채널
 Generic function	일반 기능
+Geometry	형상
 Gram	그램
 Graphics A4 portrait	그래픽 A4 세로
 Greenline	그린라인
@@ -1372,6 +1374,7 @@ Production line 1	생산 라인 1
 Production of {}{} failed: {}	{}{}의 생산에 실패했습니다: {}
 Production wire list (CSV)	생산용 전선 목록(CSV)
 Project description	프로젝트 설명
+Project description on one line	한 줄 프로젝트 설명
 Project number	프로젝트 번호
 Project property of the property database (by key)	속성 데이터베이스의 프로젝트 속성(키 기준)
 Project revision	프로젝트 개정
@@ -1801,6 +1804,7 @@ The cable of {} needs at least {} cores	{}의 케이블에는 최소 {}개의 �
 The codes set class by class for this project; a project template passes them on	이 프로젝트에서 클래스별로 설정한 코드. 프로젝트 템플릿이 이를 전달합니다
 The comment does not end	주석이 끝나지 않았습니다
 The configuration is not a JSON object	구성이 JSON 개체가 아닙니다
+The connection point at {} has no name.	{}의 연결 지점에 이름이 없습니다.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	첫 릴리스 이후의 컨베이어: 릴리스되어 잠긴 개정, 그 이후 표시된 변경 사항, 레드라인이 있는 검토 의견, 변경 요청, 승인 워크플로 중인 개정 B 및 비교할 기준선.
 The coordinates of the reference point must be numbers	기준점의 좌표는 숫자여야 합니다
 The coordinates of the reference point {} are not valid	기준점 {}의 좌표가 유효하지 않습니다
@@ -1866,6 +1870,7 @@ Thermometer / pyrometer	온도계 / 고온계
 This format needs a page	이 형식에는 페이지가 필요합니다
 This is subproject {} of {}	{1}의 하위 프로젝트 {0}입니다
 This project is not a subproject	이 프로젝트는 하위 프로젝트가 아닙니다
+Through hole	관통 구멍
 Through hole with nut	너트 체결 관통 구멍
 Through-beam receiver, 3-wire	투과형 수광기, 3선식
 Through-beam receiver, 4-wire	투과형 수광기, 4선식
@@ -1939,6 +1944,7 @@ Twin ferrule with (from)	이중 페룰 상대(시작)
 Twin ferrule with (to)	이중 페룰 상대(끝)
 Twin ferrule {} mm² {}	이중 페룰 {} mm² {}
 Twin ferrules	이중 페룰
+Two connection points are named {}.	두 연결 지점의 이름이 {}입니다.
 Two connection symbols on page {} lie on the same point	페이지 {}의 두 연결 기호가 같은 지점에 있습니다
 Two-way switch (installation)	3로 스위치(옥내 배선)
 Type designation (%)	유형 지정(%)

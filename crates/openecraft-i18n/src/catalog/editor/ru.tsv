@@ -578,11 +578,11 @@ DC leads	Кабели DC
 DRAFT	ЧЕРНОВИК
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНОВИК, НА УТВЕРЖДЕНИЕ и УТВЕРЖДЕНО на текущем языке; после выпуска ничего
 DWG import failed: {}	Сбой импорта DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG импортирован как лист {}: линий: {}, текстов: {}
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG импортирован как лист {}: линий: {}, текстов: {} (не импортировано: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {}
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {} (не импортировано: {})
 DXF import failed: {}	Ошибка импорта DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF импортирован как лист {}: линий – {}, текстов – {}
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF импортирован как лист {}: линий – {}, текстов – {} (не импортировано: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {}
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
 Dash-dot	Штрихпунктирная
 Dashed	Штриховая
 Dead	Без напряжения
@@ -769,7 +769,7 @@ Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {
 Drawing as new page	Чертёж как новый лист
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками или кабели с их жилами вместо таблицы; столбцы формы не используются
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками, кабели с их жилами или медные шины для цеха вместо таблицы; столбцы формы не используются
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Рисует символ крупнее или мельче; его тексты сохраняют размер, подключенные провода следуют за ним
 Drilling list (CSV)	Список отверстий (CSV)
 Drilling list of this face (CSV)	Список сверления этой поверхности (CSV)

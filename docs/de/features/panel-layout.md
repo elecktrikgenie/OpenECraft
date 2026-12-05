@@ -229,6 +229,15 @@ Montageplatte; ihre Drähte werden über das Scharnier geführt; die Montageplan
 zeigt die Platte und jede Fläche mit Elementen (Tür, Seitenwände, Rückwand, Dach,
 Boden) nebeneinander.
 
+Ein Betriebsmittel auf der Montageplatte, dessen Artikel einen Frontausschnitt hat
+(Artikeldaten `Front cutout`, das erste weitere Bohrbild nur aus Ausschnitten eines
+EPLAN-Artikels), erhält ihn in der Tür vor sich, dort, wo der Artikel ihn hat, und mit
+dem Betriebsmittel gedreht: die Front eines Leistungsschalters, eines Zählers oder eines
+Motorschutzschalters, die durch die Tür reicht. Er steht in den Bohrbildern, den
+Bearbeitungsplänen und den NC-Daten der Tür wie die Ausschnitte der Türgeräte. Der
+Türausschnitt eines Artikels (`Door cutout`) ist sein Ausschnitt, wenn er in die Tür
+eingebaut wird, nicht vor ihm auf der Platte.
+
 Die Tür ist links oder rechts angeschlagen (*Türanschlag* in den Eigenschaften des
 Gehäuses, `door_hinge` von `add_enclosure` / `set_enclosure`, Artikeldaten
 `Door hinge: right` eines Hersteller-Gehäuseartikels): Die Türansicht zeigt die
@@ -268,9 +277,14 @@ und Größe), wo sie hinzugefügt, geändert und entfernt werden.
 ## Gehäusemodelle des Herstellers
 
 Ein Gehäuse, dessen Artikel ein Herstellerartikel ist (keiner des eingebauten Katalogs)
-mit einem 3D-Modell in der Breite und Höhe des Gehäuses, wie es die Gehäusepakete des
+mit einem 3D-Modell in der Größe des Gehäuses, wie es die Gehäusepakete des
 Rittal-Konfigurators mitbringen, zeigt in der 3D-Ansicht und den 3D-Exporten dieses
-Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Die Tür und
+Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Ein Modell, das
+größer als das Gehäuse ist, weil Teile aus seinem Korpus herausragen (Befestigungslaschen,
+Scharniere, Griffe, Schlösser), wird ebenfalls verwendet: verschoben, nie skaliert, sodass
+sein Korpus, an seinen Außenwänden erkannt, mit dem Gehäuse übereinstimmt; ein Modell
+anderer Größe wird nicht verwendet: Die Prüfung *Gehäusemodelle des Herstellers* warnt,
+und `add_enclosure` / `set_enclosure` sagen es (`model_not_used`). Die Tür und
 das, was auf ihr montiert ist (Scharnierflügel, Schlösser, Dichtungen), wie das Makro
 des Herstellers sie kennzeichnet, sind durchscheinend und öffnen sich mit der Tür; ein
 Modell ohne diese Kennzeichnung öffnet seine Front um 20 mm. Die übrigen Dreiecke gehen
@@ -296,7 +310,9 @@ den Langlöchern einer gelochten Schiene, die 3D-Ansicht zeigt die Schrauben- od
 Nietköpfe darin und die Stückliste die Schrauben, Muttern oder Blindniete. Die
 Auswertung *Bohrbild* listet jede Bohrung und jeden Ausschnitt jeder Fläche mit seinem
 Buchstaben, seinen Maßen von der linken unteren Ecke der Fläche (wie die NC-Daten),
-Größe, Gewinde und Bearbeitung. Eine Seite *Bohrbild* eines Gehäuses (*Neue
+Größe, Gewinde und Bearbeitung; eine Bohrung mit glattem Durchmesser
+(`Mounting holes: Ø6: …`), wo die Platte Gewindebohrungen bekommt, ist eine
+*Durchgangsbohrung*. Eine Seite *Bohrbild* eines Gehäuses (*Neue
 Bohrbild-Seite*, `add_page kind=drilling enclosure=+CAB1`) zeichnet seine Flächen mit
 ihren Bohrungen und Ausschnitten in einem Maßstab, bemaßt von dieser Ecke, daneben die
 Arten der Bohrungen und Ausschnitte mit ihrer Anzahl.

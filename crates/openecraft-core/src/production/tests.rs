@@ -73,6 +73,39 @@ fn device_holes_from_part_data() {
 }
 
 #[test]
+fn plain_holes_are_listed_as_through_holes() {
+    let mut prj = demo_project();
+    let plain = Part { number: "X.PLAIN".into(), width: 60.0, height: 100.0, tech_data: "Mounting holes: Ø6: 10,10; 50,90".into(), ..Default::default() };
+    let tapped = Part { number: "X.TAPPED".into(), tech_data: "Mounting holes: M4: 10,10; 50,90".into(), ..plain.clone() };
+    prj.parts.extend([plain, tapped]);
+    let e = &mut prj.layout.enclosures[0];
+    e.items.push(PanelItem { part: "X.PLAIN".into(), tag: "-X91".into(), ..item(9101, ItemKind::Device, 400.0, 600.0, 60.0, 100.0) });
+    e.items.push(PanelItem { part: "X.TAPPED".into(), tag: "-X92".into(), ..item(9102, ItemKind::Device, 500.0, 600.0, 60.0, 100.0) });
+    let faces = drilling(e, &prj.parts);
+    let plate = faces.iter().find(|f| f.face == Face::Plate).unwrap();
+    let kind_of = |id: u64| &plate.kinds[plate.features.iter().find(|x| x.item == id).unwrap().kind];
+    let plain = kind_of(9101);
+    assert_eq!((plain.size().as_str(), plain.thread().as_str(), plain.operation()), ("Ø6", "", "Through hole"));
+    let tapped = kind_of(9102);
+    assert_eq!((tapped.thread().as_str(), tapped.operation()), ("M4", "Tapped hole"));
+    // The NC data only drill it.
+    let csv = nc_csv(&prj, 0, Face::Plate);
+    let ops = |tag: &str| csv.lines().filter(|l| l.split(';').nth(2) == Some(tag)).map(|l| l.split(';').nth(3).unwrap_or("").to_string()).collect::<Vec<_>>();
+    assert_eq!((ops("-X91"), ops("-X92")), (vec!["Drill".to_string(); 2], vec!["Drill + tap".to_string(); 2]), "{csv}");
+    // The configurator is not asked to tap it either.
+    let config = crate::manufacturing::configurator::export(&prj, 0);
+    let fastening = |tag: &str| {
+        csv.lines().filter(|l| l.split(';').nth(2) == Some(tag)).map(|l| {
+            let c: Vec<f64> = l.split(';').skip(4).take(2).map(|v| v.parse().unwrap()).collect();
+            let near = |m: &serde_json::Value, k: &str, v: f64| (m[k].as_f64().unwrap() - v).abs() < 0.1;
+            let m = config["machining"].as_array().unwrap().iter().find(|m| m["face"] == "plate" && m["kind"] == "hole" && near(m, "x", c[0]) && near(m, "y", c[1])).unwrap();
+            m["fastening"].as_str().unwrap().to_string()
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!((fastening("-X91"), fastening("-X92")), (vec!["through".to_string(); 2], vec!["tapped".to_string(); 2]));
+}
+
+#[test]
 fn nothing_is_mounted_over_a_cutout() {
     let mut cut = item(1, ItemKind::Cutout, 100.0, 100.0, 50.0, 50.0);
     cut.z = -3.0;
@@ -283,6 +316,57 @@ fn door_cutouts_and_nc_data() {
     let part = Part { number: "D".into(), tech_data: "Door cutout: Ø30.5".into(), ..Default::default() };
     assert_eq!(shapes(Some(&part)), [Cutout::Round { d: 30.5 }]);
     assert_eq!(shapes(None), [Cutout::Rect { w: 92.0, h: 68.0 }]);
+}
+
+#[test]
+fn devices_on_the_plate_get_their_front_cutouts_in_the_door() {
+    // A circuit breaker on the mounting plate whose part has a front cutout 10 mm above
+    // its middle: the door in front of it gets the cutout, the plate does not.
+    let mut prj = demo_project();
+    let cutout = PlacedCutout { shape: Cutout::Rect { w: 95.0, h: 77.0 }, offset: [0.0, -10.0], angle: 0.0, radius: 0.0 };
+    let mut part = Part { number: "X.MCCB".into(), width: 105.0, height: 161.0, depth: 86.0, ..Default::default() };
+    part.mounting_data.front_cutouts = vec![cutout];
+    prj.parts.push(part);
+    // A door device (a meter with its door cutout, typed and in the technical data) put
+    // on the plate cuts nothing in the door.
+    let mut meter = Part { number: "X.METER".into(), width: 96.0, height: 96.0, tech_data: "Door cutout: 92 x 92 mm".into(), ..Default::default() };
+    meter.mounting_data.door_cutouts = vec![PlacedCutout { shape: Cutout::Rect { w: 92.0, h: 92.0 }, ..cutout }];
+    prj.parts.push(Part { number: "X.METER2".into(), mounting_data: Default::default(), ..meter.clone() });
+    prj.parts.push(meter);
+    let e = &mut prj.layout.enclosures[0];
+    let before = openings(e, &prj.parts, Face::Door).len();
+    e.items.push(PanelItem { part: "X.METER".into(), tag: "-P9".into(), ..item(9002, ItemKind::Device, 300.0, 200.0, 96.0, 96.0) });
+    e.items.push(PanelItem { part: "X.METER2".into(), tag: "-P8".into(), ..item(9003, ItemKind::Device, 300.0, 400.0, 96.0, 96.0) });
+    assert_eq!(openings(e, &prj.parts, Face::Door).len(), before, "no door cutouts for door devices on the plate");
+    e.items.push(PanelItem { part: "X.MCCB".into(), tag: "-Q9".into(), ..item(9001, ItemKind::Device, 100.0, 200.0, 105.0, 161.0) });
+    let door = openings(e, &prj.parts, Face::Door);
+    assert_eq!(door.len(), before + 1);
+    let o = door.iter().find(|o| o.item == 9001).unwrap();
+    let plate = e.face_offset(Face::Plate);
+    assert_eq!((o.center, o.w, o.h, o.round), (p(152.5 + plate.x, 270.5 + plate.y), 95.0, 77.0, false));
+    assert!(!openings(e, &prj.parts, Face::Plate).iter().any(|o| o.item == 9001));
+    // Within the front of the breaker: no warning that it reaches beyond it.
+    let findings = crate::panel::validate(&prj, &prj.layout.enclosures[0]);
+    assert!(!findings.iter().any(|f| f.items.contains(&9001) && f.message.contains("beyond its front")), "{:?}", findings.iter().map(|f| &f.message).collect::<Vec<_>>());
+}
+
+#[test]
+fn an_assembly_has_no_door_to_cut_for_front_cutouts() {
+    let mut part = Part { number: "X.MCCB".into(), width: 105.0, height: 161.0, depth: 86.0, ..Default::default() };
+    part.mounting_data.front_cutouts = vec![PlacedCutout::centered(Cutout::Rect { w: 95.0, h: 77.0 })];
+    let parts = [part];
+    let breaker = PanelItem { part: "X.MCCB".into(), ..item(1, ItemKind::Device, 100.0, 200.0, 105.0, 161.0) };
+    let mut e = Enclosure { items: vec![breaker], ..Default::default() };
+    assert_eq!(openings(&e, &parts, Face::Door).len(), 1);
+    assert!(drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    e.kind = crate::panel::EnclosureKind::Assembly;
+    assert!(openings(&e, &parts, Face::Door).is_empty());
+    assert!(!drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    let mut prj = demo_project();
+    prj.parts.extend(parts);
+    prj.layout.enclosures = vec![e];
+    let programs = crate::manufacturing::handoff::programs(&prj, 0).unwrap();
+    assert!(!programs.iter().any(|p| p.face == Some(Face::Door)), "{:?}", programs.iter().map(|p| &p.name).collect::<Vec<_>>());
 }
 
 #[test]

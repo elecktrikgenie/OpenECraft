@@ -66,11 +66,14 @@ pub static COMMANDS: &[Spec] = &[
             optional("width", Kind::Num, tr_const!("Paper width in mm (custom paper)")),
             optional("height", Kind::Num, tr_const!("Paper height in mm (custom paper)")),
             optional("margin", Kind::Num, tr_const!("Distance of the border from the paper edge in mm")),
+            optional("margin_y", Kind::Num, tr_const!("Distance of the border from the top and bottom paper edges in mm; null or equal to margin: margin on all sides")),
             optional("columns", Kind::Int, tr_const!("Number of columns")),
             optional("rows", Kind::Int, tr_const!("Number of rows")),
             optional("column_labels", Kind::Str, tr_const!("numbers or letters")),
             optional("row_labels", Kind::Str, tr_const!("numbers or letters")),
             optional("strips", Kind::Bool, tr_const!("Column and row strips")),
+            optional("right_strip", Kind::Bool, tr_const!("Row labels also on the right of the drawing area")),
+            optional("bottom_strip", Kind::Bool, tr_const!("Column labels also below the drawing area")),
             optional("artwork", Kind::Object, tr_const!("Frame drawing primitives in paper millimetres in an items array")),
             optional("title_block", Kind::Str, tr_const!("Title block of the pages with this frame that do not choose one; empty: the project default")),
             optional("title_height", Kind::Num, tr_const!("Height of the title block in mm on a 400 mm wide border; 0: the standard 32 mm")),
@@ -176,11 +179,14 @@ fn frame_json(f: &PlotFrame) -> Value {
         "width": w,
         "height": h,
         "margin": f.margin,
+        "margin_y": f.margin_y,
         "columns": f.columns,
         "rows": f.rows,
         "column_labels": snake(f.column_labels),
         "row_labels": snake(f.row_labels),
         "strips": f.strips,
+        "right_strip": f.right_strip,
+        "bottom_strip": f.bottom_strip,
         "artwork": f.artwork,
         "title_block": f.title_block,
         "title_height": f.title_height(),
@@ -229,6 +235,10 @@ fn set_frame(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(m) = num_in(a, "margin", 0.0, 50.0)? {
         f.margin = m;
     }
+    let margin_y = num_in(a, "margin_y", 0.0, 50.0)?;
+    if margin_y.is_some() || a.value("margin_y").is_some_and(Value::is_null) {
+        f.set_margin_y(margin_y);
+    }
     if let Some(c) = int_in(a, "columns", 1, 60)? {
         f.columns = c as usize;
     }
@@ -243,6 +253,12 @@ fn set_frame(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if let Some(st) = a.value("strips").and_then(Value::as_bool) {
         f.strips = st;
+    }
+    if let Some(st) = a.value("right_strip").and_then(Value::as_bool) {
+        f.right_strip = st;
+    }
+    if let Some(st) = a.value("bottom_strip").and_then(Value::as_bool) {
+        f.bottom_strip = st;
     }
     if let Some(t) = a.str("title_block") {
         if !t.is_empty() && !forms::names(prj).iter().any(|n| n == t) {

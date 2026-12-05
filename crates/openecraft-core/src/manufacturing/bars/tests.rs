@@ -116,6 +116,49 @@ fn holes_across_the_bar_and_slots() {
 }
 
 #[test]
+fn absurd_slots_are_not_punched_hit_by_hit() {
+    // Regression: a slot of 30 km (or of an infinite length) gave one row per hit.
+    let mut prj = Project::default();
+    let mut b = CopperBar { width: 100.0, thickness: 10.0, segments: vec![300.0], bends: Vec::new(), ..l_bar() };
+    b.holes.push(BarHole { segment: 0, at: 100.0, diameter: 9.0, slot: 30_000_000.0, ..Default::default() });
+    prj.layout.manufacturing.bars.push(b);
+    let mut m = crate::manufacturing::machines::find(&prj, crate::manufacturing::machines::DEFAULT_BAR).unwrap();
+    for slot in [30_000_000.0, f32::INFINITY] {
+        prj.layout.manufacturing.bars[0].holes[0].slot = slot;
+        let (text, found) = program(&prj, &m, None);
+        assert_eq!(text.lines().filter(|l| l.contains(";punch;")).count(), 1, "{text}");
+        assert!(found.iter().any(|p| p.contains("outside the bar")), "{found:?}");
+    }
+    // A slot inside the bar needing too many hits of a tiny punch is cut by hand.
+    prj.layout.manufacturing.bars[0].holes[0] = BarHole { segment: 0, at: 100.0, diameter: 0.01, slot: 100.0, ..Default::default() };
+    m.tools = crate::manufacturing::machines::parse_tools("R0.01 T1").unwrap();
+    let (text, found) = program(&prj, &m, None);
+    assert_eq!(text.lines().filter(|l| l.contains(";punch;")).count(), 1, "{text}");
+    assert!(found.iter().any(|p| p.contains("cut it by hand")), "{found:?}");
+}
+
+#[test]
+fn programs_without_holes_across_keep_their_columns() {
+    // Programs handed off before holes had a place across the bar stay the same.
+    let mut prj = Project::default();
+    let mut e = Enclosure::default();
+    e.items.push(PanelItem { id: 7, kind: ItemKind::Busbar, part: crate::panel::BUSBAR_PART.into(), w: 400.0, h: 75.0, ..Default::default() });
+    prj.layout.enclosures.push(e);
+    let mut b = l_bar();
+    b.holes.push(BarHole { segment: 0, at: 40.0, diameter: 9.0, ..Default::default() });
+    prj.layout.manufacturing.bars.push(b);
+    let m = crate::manufacturing::machines::find(&prj, crate::manufacturing::machines::DEFAULT_BAR).unwrap();
+    let text = program(&prj, &m, None).0;
+    assert!(text.starts_with("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise\n"), "{text}");
+    assert!(text.lines().all(|l| l.matches(';').count() == 8), "{text}");
+    prj.layout.manufacturing.bars[0].holes[0].across = 2.0;
+    let text = program(&prj, &m, None).0;
+    assert!(text.starts_with("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise;Across\n"), "{text}");
+    assert!(text.lines().all(|l| l.matches(';').count() == 9), "{text}");
+    assert!(text.contains(";punch;40;9;"), "{text}");
+}
+
+#[test]
 fn bends_are_made_from_the_ends_inwards() {
     let mut b = l_bar();
     b.segments = vec![50.0, 300.0, 300.0, 80.0];
@@ -189,6 +232,16 @@ fn standard_hole_patterns_keep_their_webs() {
 }
 
 #[test]
+fn geometry_text_keeps_the_bar_and_its_rules() {
+    let mut bar = l_bar();
+    bar.holes = vec![BarHole { segment: 1, at: 40.0, diameter: 11.0, across: 5.0, slot: 20.0 }];
+    let rules = BarRules { k_factor: 0.4, radius: 2.0, ..Default::default() };
+    assert_eq!(from_geometry_text(&geometry_text(&bar, &rules)), Some((bar, rules)));
+    assert_eq!(from_geometry_text("L1"), None);
+    assert_eq!(from_geometry_text("{}"), None);
+}
+
+#[test]
 fn parsing() {
     assert_eq!(parse_segments("200, 150;300").unwrap(), vec![200.0, 150.0, 300.0]);
     assert!(parse_segments("200, x").is_err());
@@ -201,5 +254,9 @@ fn parsing() {
     assert_eq!(parse_holes("1:40:13 a-25 S30").unwrap(), [BarHole { segment: 1, at: 40.0, diameter: 13.0, across: -25.0, slot: 30.0 }]);
     assert!(parse_holes("0:20:9 s5").is_err(), "a slot longer than it is wide");
     assert!(parse_holes("0:20:9 x3").is_err() && parse_holes("0:20:9 a").is_err());
+    for text in ["0:20:9 anan", "0:20:9 ainf", "0:20:9 a1e39", "0:20:9 sinf", "0:20:9 s1e39", "0:inf:9", "0:20:nan"] {
+        assert!(parse_holes(text).is_err(), "{text}: not a finite number");
+    }
+    assert!(parse_segments("200, inf").is_err() && parse_bends("90 rinf").is_err());
     assert!(parse_holes("0:20:9 ø5").is_err() && parse_holes("0:20:9 é").is_err() && parse_bends("90 ø").is_err(), "a word of a letter that is not ASCII");
 }

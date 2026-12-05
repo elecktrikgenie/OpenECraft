@@ -330,6 +330,7 @@ Conveyors	Dopravníky
 Coolant	Chladicí kapalina
 Cooler	Chladič
 Cooling method	Způsob chlazení
+Copper bar	Měděná přípojnice
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Měděná přípojnice {}: ohyb {} má poloměr {} mm, alespoň {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Měděná přípojnice {}: otvor Ø{} ve vzdálenosti {} mm leží mimo přípojnici
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Měděná přípojnice {}: otvor Ø{} ve vzdálenosti {} mm je příliš blízko ohybu {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Obecný digitální modul 8 vstupů 
 Generic digital output module 16 channels	Obecný modul digitálních výstupů 16 kanálů
 Generic digital output module 8 channels	Obecný modul digitálních výstupů 8 kanálů
 Generic function	Obecná funkce
+Geometry	Geometrie
 Gram	Gram
 Graphics A4 portrait	Grafika A4 na výšku
 Greenline	Greenline
@@ -953,6 +955,7 @@ Mains frequency	Síťová frekvence
 Mains voltage	Síťové napětí
 Maintenance	Údržba
 Maintenance interval	Interval údržby
+Maker's enclosure models	Modely skříní výrobce
 Manage project access	Spravovat přístup k projektu
 Manifold	Rozvodový blok
 Manual	Příručka
@@ -1423,6 +1426,7 @@ Production line 1	Výrobní linka 1
 Production of {}{} failed: {}	Výroba {}{} selhala: {}
 Production wire list (CSV)	Výrobní seznam vodičů (CSV)
 Project description	Popis projektu
+Project description on one line	Popis projektu na jednom řádku
 Project number	Číslo projektu
 Project property of the property database (by key)	Vlastnost projektu z databáze vlastností (podle klíče)
 Project revision	Revize projektu
@@ -1862,6 +1866,7 @@ The cable of {} needs at least {} cores	Kabel {} potřebuje alespoň {} žil
 The codes set class by class for this project; a project template passes them on	Kódy nastavené třídu po třídě pro tento projekt; šablona projektu je předává dál
 The comment does not end	Komentář není ukončen
 The configuration is not a JSON object	Konfigurace není objekt JSON
+The connection point at {} has no name.	Přípojný bod na {} nemá název.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Dopravník po prvním uvolnění: uvolněná a uzamčená revize, od té doby označené změny, komentáře z kontroly s červenými značkami, žádost o změnu, revize B ve schvalovacím procesu a základní stav k porovnání.
 The coordinates of the reference point must be numbers	Souřadnice referenčního bodu musí být čísla
 The coordinates of the reference point {} are not valid	Souřadnice referenčního bodu {} nejsou platné
@@ -1934,6 +1939,7 @@ Thermometer / pyrometer	Teploměr / pyrometr
 This format needs a page	Tento formát vyžaduje stránku
 This is subproject {} of {}	Toto je podprojekt {} projektu {}
 This project is not a subproject	Tento projekt není podprojekt
+Through hole	Průchozí otvor
 Through hole with nut	Průchozí otvor s maticí
 Through-beam receiver, 3-wire	Přijímač jednocestné závory, 3vodičový
 Through-beam receiver, 4-wire	Přijímač jednocestné závory, 4vodičový
@@ -2007,6 +2013,7 @@ Twin ferrule with (from)	Dvojitá dutinka s (od)
 Twin ferrule with (to)	Dvojitá dutinka s (do)
 Twin ferrule {} mm² {}	Dvojitá dutinka {} mm² {}
 Twin ferrules	Dvojité dutinky
+Two connection points are named {}.	Dva přípojné body se jmenují {}.
 Two connection symbols on page {} lie on the same point	Dva symboly spojení na straně {} leží v tomtéž bodě
 Two-way switch (installation)	Střídavý přepínač (instalace)
 Type designation (%)	Typové označení (%)
@@ -2435,6 +2442,7 @@ yellow	žlutá
 {}: terminal {} is on level {}, but no terminal block is before it	{}: svorka {} je na patře {}, ale před ní není žádný svorkový blok
 {}: terminal {} uses {} levels, its part {} has {}	{}: svorka {} používá {} pater, její artikl {} má {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: svorky {} jsou {} mm nad podlahou, vyžaduje se alespoň {} mm
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: 3D model {} má {} mm, skříň {} mm: nepoužije se, 3D pohled ukazuje jednoduché stěny
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: přípojnicový systém s {} přípojnicemi spojuje {} vodiče ({}): zkrat
 {}: the busbar {} of earth electrode {} does not exist	{}: přípojnice {} zemniče {} neexistuje
 {}: the class {} has the letter code {} in {}	{}: třída {} má písmenný kód {} v {}

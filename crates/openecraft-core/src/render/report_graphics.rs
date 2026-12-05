@@ -52,9 +52,9 @@ fn targets(d: &mut dyn Draw, t: &PageTable, pos: P, text: &str, h: Anchor) {
 }
 
 /// Draws a graphical report page; false if the report has no graphical form.
-pub fn draw(d: &mut dyn Draw, prj: &crate::model::Project, kind: ReportId, t: &PageTable, frame: &PlotFrame) -> bool {
+pub fn draw(d: &mut dyn Draw, kind: ReportId, t: &PageTable, frame: &PlotFrame) -> bool {
     if kind == ReportId::from(ReportKind::CopperBars) {
-        super::bar_drawing::draw(d, prj, t, frame);
+        super::bar_drawing::draw(d, t, frame);
     } else if kind == ReportId::from(ReportKind::TerminalDiagram) {
         terminal_diagram(d, t, frame);
     } else if kind == ReportId::from(ReportKind::CableDiagram) {

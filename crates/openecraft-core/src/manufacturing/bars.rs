@@ -290,7 +290,9 @@ pub fn cutting(pieces: &[Piece], rules: &BarRules) -> (Vec<StockBar>, Vec<Piece>
 /// punched holes (tool of the diameter) with their place along and across the bar, the
 /// slots (a rectangular punch of their size, otherwise hits of the round punch of
 /// their width at most half of it apart) and the bends in their order, then the cuts of
-/// the busbar systems' bars; one row per operation (per hit).
+/// the busbar systems' bars; one row per operation (per hit). The column `Across` is
+/// only written when a hole is off the middle of its bar, so that programs without such
+/// holes stay as they were.
 pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, Vec<String>) {
     let mine = |name: &str| enclosure.is_none_or(|e| e == name);
     let mf = &prj.layout.manufacturing;
@@ -299,7 +301,9 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
         problems.push(tr_fmt!("{} is not a busbar machine", m.name));
     }
     // `Across`: the place of a hole across the bar, mm from its middle.
-    let mut out = String::from("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise;Across\n");
+    let with_across = mf.bars.iter().filter(|b| mine(&b.enclosure)).any(|b| b.holes.iter().any(|h| h.across != 0.0));
+    let mut out = String::from("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise");
+    out.push_str(if with_across { ";Across\n" } else { "\n" });
     for b in mf.bars.iter().filter(|b| mine(&b.enclosure)) {
         let f = b.flat(&mf.bar_rules);
         problems.extend(f.problems.iter().cloned());
@@ -308,7 +312,8 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
         }
         let profile = format!("{}x{}", num(b.width), num(b.thickness));
         let row = |out: &mut String, op: &str, pos: f32, value: String, tool: String, edge: &str, across: String| {
-            let _ = writeln!(out, "{};{};{profile};{};{op};{};{value};{tool};{edge};{across}", b.name, b.enclosure, b.count.max(1), num(pos));
+            let _ = write!(out, "{};{};{profile};{};{op};{};{value};{tool};{edge}", b.name, b.enclosure, b.count.max(1), num(pos));
+            let _ = if with_across { writeln!(out, ";{across}") } else { writeln!(out) };
         };
         row(&mut out, "cut", f.length, String::new(), String::new(), "", String::new());
         for h in &f.holes {
@@ -320,14 +325,20 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
                     row(&mut out, "punch", h.at, format!("{}x{}", num(d), num(h.slot)), format!("T{}", t.number), "", across);
                     continue;
                 }
-                let Some(tool) = round else {
+                // A slot outside the bar (reported by `flat`) gets no hits.
+                if !(h.at - h.length() / 2.0 >= 0.0 && h.at + h.length() / 2.0 <= f.length) {
+                    row(&mut out, "punch", h.at, format!("{}x{}", num(d), num(h.slot)), String::new(), "", across);
+                    continue;
+                }
+                // Hits from end to end, at most half the width apart.
+                let run = h.slot - d;
+                let hits = (run / (d / 2.0)).ceil().max(1.0);
+                let (Some(tool), true) = (round, hits <= MAX_HITS) else {
                     problems.push(tr_fmt!("Copper bar {}: no punch for the slot {} x {} mm on {}, cut it by hand", b.name, num(d), num(h.slot), m.name));
                     row(&mut out, "punch", h.at, format!("{}x{}", num(d), num(h.slot)), String::new(), "", across);
                     continue;
                 };
-                // Hits from end to end, at most half the width apart.
-                let run = h.slot - d;
-                let hits = (run / (d / 2.0)).ceil().max(1.0) as usize;
+                let hits = hits as usize;
                 for k in 0..=hits {
                     row(&mut out, "punch", h.at - run / 2.0 + run * k as f32 / hits as f32, num(d), tool.clone(), "", across.clone());
                 }
@@ -345,10 +356,13 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
         }
     }
     for p in pieces(prj).iter().filter(|p| p.system && mine(&p.enclosure)) {
-        let _ = writeln!(out, "{};{};{}x{};1;cut;{};;;;", p.label, p.enclosure, num(p.width), num(p.thickness), num(p.length));
+        let _ = writeln!(out, "{};{};{}x{};1;cut;{};;;{}", p.label, p.enclosure, num(p.width), num(p.thickness), num(p.length), if with_across { ";" } else { "" });
     }
     (out, problems)
 }
+
+/// Most hits of the round punch for one slot; a longer slot is cut by hand.
+const MAX_HITS: f32 = 1000.0;
 
 /// Problems of all copper bars (project check).
 pub fn problems(prj: &Project) -> Vec<String> {
@@ -359,9 +373,24 @@ pub fn problems(prj: &Project) -> Vec<String> {
     v
 }
 
+/// A bar with the rules it is developed by, as one text (JSON): the copper bars report
+/// carries it for its drawing, so that a page output to another project draws the bars
+/// of the project it comes from.
+pub fn geometry_text(bar: &CopperBar, rules: &BarRules) -> String {
+    serde_json::json!({ "bar": bar, "rules": rules }).to_string()
+}
+
+/// The bar and its rules of a [`geometry_text`].
+pub fn from_geometry_text(text: &str) -> Option<(CopperBar, BarRules)> {
+    let mut v: serde_json::Value = serde_json::from_str(text).ok()?;
+    let bar = serde_json::from_value(v.get_mut("bar")?.take()).ok()?;
+    let rules = serde_json::from_value(v.get_mut("rules")?.take()).ok()?;
+    Some((bar, rules))
+}
+
 /// Parses segment lengths: `200, 150, 300`.
 pub fn parse_segments(text: &str) -> Result<Vec<f32>, String> {
-    text.split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse::<f32>().ok().filter(|v| *v > 0.0).ok_or_else(|| tr_fmt!("Invalid length {}", s))).collect()
+    text.split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse::<f32>().ok().filter(|v| *v > 0.0 && v.is_finite()).ok_or_else(|| tr_fmt!("Invalid length {}", s))).collect()
 }
 
 /// Parses bends: `90; -90 e; 45 r10` (angle, `e` edgewise, `r` inner radius).
@@ -375,7 +404,7 @@ pub fn parse_bends(text: &str) -> Result<Vec<Bend>, String> {
             let w = w.to_ascii_lowercase();
             if w == "e" {
                 b.edgewise = true;
-            } else if let Some(r) = w.strip_prefix('r').and_then(|r| r.parse().ok()) {
+            } else if let Some(r) = w.strip_prefix('r').and_then(|r| r.parse().ok()).filter(|r: &f32| r.is_finite()) {
                 b.radius = r;
             } else {
                 return Err(tr_fmt!("Invalid bend {}", entry));
@@ -389,6 +418,7 @@ pub fn parse_bends(text: &str) -> Result<Vec<Bend>, String> {
 /// Parses holes: `0:20:9; 2:30:11 a-25 s30` (segment, distance from its start,
 /// diameter; `a` the distance from the middle across the bar, `s` the length of a slot).
 pub fn parse_holes(text: &str) -> Result<Vec<BarHole>, String> {
+    let finite = |v: &str| v.parse::<f32>().ok().filter(|v| v.is_finite());
     text.split(';')
         .map(str::trim)
         .filter(|s| !s.is_empty())
@@ -397,15 +427,15 @@ pub fn parse_holes(text: &str) -> Result<Vec<BarHole>, String> {
             let v: Vec<&str> = words.next().unwrap_or("").split(':').map(str::trim).collect();
             let hole = || {
                 let mut h = match v[..] {
-                    [seg, at, d] => BarHole { segment: seg.parse().ok()?, at: at.parse().ok()?, diameter: d.parse().ok().filter(|d: &f32| *d > 0.0)?, ..Default::default() },
+                    [seg, at, d] => BarHole { segment: seg.parse().ok()?, at: finite(at)?, diameter: finite(d).filter(|d| *d > 0.0)?, ..Default::default() },
                     _ => return None,
                 };
                 for w in words {
                     let w = w.to_ascii_lowercase();
                     if let Some(v) = w.strip_prefix('a') {
-                        h.across = v.parse().ok()?;
+                        h.across = finite(v)?;
                     } else {
-                        h.slot = w.strip_prefix('s')?.parse().ok().filter(|l: &f32| *l > h.diameter)?;
+                        h.slot = finite(w.strip_prefix('s')?).filter(|l| *l > h.diameter)?;
                     }
                 }
                 Some(h)

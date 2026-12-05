@@ -330,6 +330,7 @@ Conveyors	Konveyörler
 Coolant	Soğutucu
 Cooler	Soğutucu
 Cooling method	Soğutma yöntemi
+Copper bar	Bakır bara
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Bakır bara {}: {} bükümünün yarıçapı {} mm, en az {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Bakır bara {0}: {2} mm'deki Ø{1} delik baranın dışında
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Bakır bara {0}: {2} mm'deki Ø{1} delik {3} bükümüne çok yakın
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Genel dijital modül 8 giriş / 8 ç
 Generic digital output module 16 channels	Genel dijital çıkış modülü 16 kanal
 Generic digital output module 8 channels	Genel dijital çıkış modülü 8 kanal
 Generic function	Genel fonksiyon
+Geometry	Geometri
 Gram	Gram
 Graphics A4 portrait	Grafik A4 dikey
 Greenline	Greenline
@@ -953,6 +955,7 @@ Mains frequency	Şebeke frekansı
 Mains voltage	Şebeke gerilimi
 Maintenance	Bakım
 Maintenance interval	Bakım aralığı
+Maker's enclosure models	Üreticinin pano modelleri
 Manage project access	Proje erişimini yönet
 Manifold	Manifold
 Manual	Kılavuz
@@ -1423,6 +1426,7 @@ Production line 1	Üretim hattı 1
 Production of {}{} failed: {}	{}{} üretimi başarısız oldu: {}
 Production wire list (CSV)	Üretim tel listesi (CSV)
 Project description	Proje açıklaması
+Project description on one line	Tek satırda proje açıklaması
 Project number	Proje numarası
 Project property of the property database (by key)	Özellik veritabanının proje özelliği (anahtara göre)
 Project revision	Proje revizyonu
@@ -1861,6 +1865,7 @@ The cable of {} needs at least {} cores	{} kablosu en az {} damar gerektirir
 The codes set class by class for this project; a project template passes them on	Bu proje için sınıf sınıf belirlenen kodlar; bir proje şablonu bunları aktarır
 The comment does not end	Açıklama sonlanmıyor
 The configuration is not a JSON object	Yapılandırma bir JSON nesnesi değil
+The connection point at {} has no name.	{} konumundaki bağlantı noktasının adı yok.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	İlk yayından sonra konveyör: yayınlanmış ve kilitlenmiş bir revizyon, o zamandan beri işaretlenen değişiklikler, kırmızı işaretlemeli inceleme yorumları, bir değişiklik talebi, onay sürecindeki B revizyonu ve karşılaştırma için bir temel durum.
 The coordinates of the reference point must be numbers	Referans noktasının koordinatları sayı olmalıdır
 The coordinates of the reference point {} are not valid	{} referans noktasının koordinatları geçerli değil
@@ -1933,6 +1938,7 @@ Thermometer / pyrometer	Termometre / pirometre
 This format needs a page	Bu biçim bir sayfa gerektirir
 This is subproject {} of {}	Bu, {1} projesinin {0} alt projesidir
 This project is not a subproject	Bu proje bir alt proje değil
+Through hole	Geçiş deliği
 Through hole with nut	Somunlu geçiş deliği
 Through-beam receiver, 3-wire	Karşılıklı tip alıcı, 3 telli
 Through-beam receiver, 4-wire	Karşılıklı tip alıcı, 4 telli
@@ -2006,6 +2012,7 @@ Twin ferrule with (from)	İkiz yüksük ile (başlangıç)
 Twin ferrule with (to)	İkiz yüksük ile (bitiş)
 Twin ferrule {} mm² {}	İkiz yüksük {} mm² {}
 Twin ferrules	İkiz yüksükler
+Two connection points are named {}.	İki bağlantı noktasının adı {}.
 Two connection symbols on page {} lie on the same point	Sayfa {} üzerinde iki bağlantı sembolü aynı noktada
 Two-way switch (installation)	Vaviyen anahtar (tesisat)
 Type designation (%)	Tip tanımı (%)
@@ -2434,6 +2441,7 @@ yellow	sarı
 {}: terminal {} is on level {}, but no terminal block is before it	{}: {} klemensi {} katında, ancak önünde klemens bloğu yok
 {}: terminal {} uses {} levels, its part {} has {}	{}: {} klemensi {} kat kullanıyor, {} parçasında {} var
 {}: terminals {} are {} mm above the floor, at least {} mm required	{0}: {1} klemensleri zeminden {2} mm yukarıda, en az {3} mm gerekli
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: {} için 3B model {} mm, pano {} mm: kullanılmıyor, 3B görünüm düz duvarlar gösteriyor
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: {} baralı bara sistemi {} iletkeni birleştiriyor ({}): kısa devre
 {}: the busbar {} of earth electrode {} does not exist	{0}: topraklama elektrodu {2} için {1} barası yok
 {}: the class {} has the letter code {} in {}	{}: {} sınıfının harf kodu {} ({})
