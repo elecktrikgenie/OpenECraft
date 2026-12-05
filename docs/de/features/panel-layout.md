@@ -243,9 +243,14 @@ und Größe), wo sie hinzugefügt, geändert und entfernt werden.
 ## Gehäusemodelle des Herstellers
 
 Ein Gehäuse, dessen Artikel ein Herstellerartikel ist (keiner des eingebauten Katalogs)
-mit einem 3D-Modell in der Breite und Höhe des Gehäuses, wie es die Gehäusepakete des
+mit einem 3D-Modell in der Größe des Gehäuses, wie es die Gehäusepakete des
 Rittal-Konfigurators mitbringen, zeigt in der 3D-Ansicht und den 3D-Exporten dieses
-Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Die Tür und
+Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Ein Modell, das
+größer als das Gehäuse ist, weil Teile aus seinem Korpus herausragen (Befestigungslaschen,
+Scharniere, Griffe, Schlösser), wird ebenfalls verwendet: verschoben, nie skaliert, sodass
+sein Korpus, an seinen Außenwänden erkannt, mit dem Gehäuse übereinstimmt; ein Modell
+anderer Größe wird nicht verwendet: Die Prüfung *Gehäusemodelle des Herstellers* warnt,
+und `add_enclosure` / `set_enclosure` sagen es (`model_not_used`). Die Tür und
 das, was auf ihr montiert ist (Scharnierflügel, Schlösser, Dichtungen), wie das Makro
 des Herstellers sie kennzeichnet, sind durchscheinend und öffnen sich mit der Tür; ein
 Modell ohne diese Kennzeichnung öffnet seine Front um 20 mm. Die übrigen Dreiecke gehen

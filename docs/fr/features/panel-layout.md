@@ -240,10 +240,15 @@ permis. L'éditeur d'article les liste sous *Données de montage › Zones inter
 ## Modèles d'armoires des fabricants
 
 Une armoire dont l'article est celui d'un fabricant (et non l'un de ceux du catalogue
-intégré) avec un modèle 3D à la largeur et à la hauteur de l'armoire, tel que
+intégré) avec un modèle 3D à la taille de l'armoire, tel que
 l'apportent les paquets d'armoires du configurateur Rittal, montre ce modèle dans la
 vue 3D et les exports 3D à la place du corps, des parois, de la porte et des plaques
-génériques. La porte et ce qui y est monté (lames de charnières, serrures, joints),
+génériques. Un modèle plus grand que l'armoire parce que des pièces dépassent de son
+corps (pattes de fixation, charnières, poignées, serrures) est utilisé aussi : déplacé,
+jamais mis à l'échelle, pour que son corps, reconnu à ses parois extérieures, coïncide
+avec l'armoire ; un modèle d'une autre taille n'est pas utilisé : la vérification
+*Modèles d'armoires des fabricants* avertit, et `add_enclosure` / `set_enclosure` le
+disent (`model_not_used`). La porte et ce qui y est monté (lames de charnières, serrures, joints),
 tels que la macro du fabricant les marque, sont translucides et s'ouvrent avec la
 porte ; un modèle sans cette marque ouvre sa face avant de 20 mm. Les autres triangles
 accompagnent la paroi dans le plan de laquelle ils se trouvent (masqués avec elle
