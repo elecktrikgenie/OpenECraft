@@ -17,10 +17,12 @@ const NUMBER: super::Param = param("number", Kind::Str, tr_const!("Part number")
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "import_eplan_symbols",
-        help: tr_const!("Imports EPLAN symbols from a file, a selected article in a folder or all window macros of a folder"),
+        help: tr_const!("Imports EPLAN symbols from a file, a selected article in a folder or all window macros of a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library like the command import_eplan_symbol_definitions, so that window macros get their connection points"),
         params: &[
-            param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML or vendor folder")),
+            param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML, vendor folder or project export (PXF)")),
             optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder (without one: all macros of the folder); for a 3D macro, the project part that gets its model")),
+            openecraft_api::builtin::drawing::EPLAN_SYMBOLS,
+            openecraft_api::builtin::drawing::EPLAN_REFRESH,
         ],
         needs_project: true,
         run: import_eplan_symbols,
@@ -726,6 +728,9 @@ fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = std::path::absolute(a.req("path")).map_err(|e| e.to_string())?;
     let part = a.str("part").filter(|n| !n.is_empty());
     let project = s.project_mut()?;
+    if path.is_file() && is_project_export(&path) {
+        return symbol_definitions(project, &path, a);
+    }
     if path.is_dir() && part.is_none() {
         return import_macro_folder(project, &path);
     }
@@ -844,6 +849,30 @@ fn import_macro_folder(project: &mut openecraft_core::model::Project, dir: &std:
         files.push(report);
     }
     Ok(json!({ "added": added, "files": files }))
+}
+
+/// The file is an EPLAN project export (`EplanPxfRoot` of the type `Project`), whatever
+/// its extension: by the root at its start.
+fn is_project_export(path: &std::path::Path) -> bool {
+    use std::io::Read;
+    let mut head = Vec::new();
+    let read = std::fs::File::open(path).and_then(|f| f.take(64 * 1024).read_to_end(&mut head));
+    read.is_ok() && openecraft_core::symlib::ema::definitions::is_project_export(&openecraft_edz::decode_text(&head))
+}
+
+/// The definitions of an EPLAN project export: the file read for the command
+/// `import_eplan_symbol_definitions` of the drawing plugin.
+fn symbol_definitions(project: &mut openecraft_core::model::Project, path: &std::path::Path, a: &Args) -> Result<Value, String> {
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    let text = String::from_utf8(bytes).unwrap_or_else(|e| openecraft_edz::decode_text(e.as_bytes()));
+    let mut args = serde_json::Map::new();
+    args.insert("xml".into(), text.into());
+    for key in ["symbols", "refresh"] {
+        if let Some(value) = a.value(key) {
+            args.insert(key.into(), value.clone());
+        }
+    }
+    openecraft_api::builtin::drawing::import_eplan_symbol_definitions(project, &Args(&args))
 }
 
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {

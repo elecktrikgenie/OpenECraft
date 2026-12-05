@@ -1372,6 +1372,7 @@ Production line 1	생산 라인 1
 Production of {}{} failed: {}	{}{}의 생산에 실패했습니다: {}
 Production wire list (CSV)	생산용 전선 목록(CSV)
 Project description	프로젝트 설명
+Project description on one line	한 줄 프로젝트 설명
 Project number	프로젝트 번호
 Project property of the property database (by key)	속성 데이터베이스의 프로젝트 속성(키 기준)
 Project revision	프로젝트 개정

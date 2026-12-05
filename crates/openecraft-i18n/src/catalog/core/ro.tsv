@@ -1424,6 +1424,7 @@ Production line 1	Linia de producție 1
 Production of {}{} failed: {}	Producția {}{} a eșuat: {}
 Production wire list (CSV)	Listă de conductoare pentru producție (CSV)
 Project description	Descrierea proiectului
+Project description on one line	Descrierea proiectului pe un singur rând
 Project number	Număr proiect
 Project property of the property database (by key)	Proprietate de proiect din baza de date de proprietăți (după cheie)
 Project revision	Revizia proiectului

@@ -397,9 +397,12 @@ Cooling method	Kühlart	Mode de refroidissement	Método de refrigeración
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kupferschiene {}: Biegung {} hat einen Radius von {} mm, mindestens {} mm	Barre de cuivre {} : le pliage {} a un rayon de {} mm, au moins {} mm	Pletina de cobre {}: el doblez {} tiene un radio de {} mm, al menos {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt außerhalb der Schiene	Barre de cuivre {} : le trou Ø{} à {} mm est hors de la barre	Pletina de cobre {}: el taladro Ø{} a {} mm está fuera de la pletina
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt zu nah an Biegung {}	Barre de cuivre {} : le trou Ø{} à {} mm est trop près du pliage {}	Pletina de cobre {}: el taladro Ø{} a {} mm está demasiado cerca del doblez {}
+Copper bar {}: hole Ø{} at {} mm, {} mm off the middle, is too close to the edge of the {} mm wide bar	Kupferschiene {}: Bohrung Ø{} bei {} mm, {} mm neben der Mitte, liegt zu nah am Rand der {} mm breiten Schiene	Barre de cuivre {} : le trou Ø{} à {} mm, à {} mm du milieu, est trop près du bord de la barre de {} mm de large	Pletina de cobre {}: el taladro Ø{} a {} mm, a {} mm del centro, está demasiado cerca del borde de la pletina de {} mm de ancho
 Copper bar {}: hole Ø{} is too large for a {} mm wide bar	Kupferschiene {}: Bohrung Ø{} ist zu groß für eine {} mm breite Schiene	Barre de cuivre {} : le trou Ø{} est trop grand pour une barre de {} mm de large	Pletina de cobre {}: el taladro Ø{} es demasiado grande para una pletina de {} mm de ancho
+Copper bar {}: no punch for the slot {} x {} mm on {}, cut it by hand	Kupferschiene {}: kein Stempel für das Langloch {} x {} mm auf {}, von Hand fertigen	Barre de cuivre {} : pas de poinçon pour le trou oblong {} x {} mm sur {}, le faire à la main	Pletina de cobre {}: no hay punzón para el agujero rasgado {} x {} mm en {}, hacerlo a mano
 Copper bar {}: no punch Ø{} on {}, drill by hand	Kupferschiene {}: kein Stempel Ø{} auf {}, von Hand bohren	Barre de cuivre {} : pas de poinçon Ø{} sur {}, percer à la main	Pletina de cobre {}: no hay punzón Ø{} en {}, taladrar a mano
 Copper bar {}: segment {} is {} mm straight, at least {} mm are needed for bending	Kupferschiene {}: Abschnitt {} ist {} mm gerade, zum Biegen sind mindestens {} mm nötig	Barre de cuivre {} : le segment {} est droit sur {} mm, au moins {} mm sont nécessaires pour plier	Pletina de cobre {}: el tramo {} es recto en {} mm, se necesitan al menos {} mm para doblar
+Copper bar {}: the holes at {} mm and {} mm are less than {} mm apart	Kupferschiene {}: Die Bohrungen bei {} mm und {} mm liegen weniger als {} mm auseinander	Barre de cuivre {} : les trous à {} mm et à {} mm sont à moins de {} mm l'un de l'autre	Pletina de cobre {}: los taladros a {} mm y a {} mm están a menos de {} mm entre sí
 Copper bar {}: {} mm are longer than the stock length of {} mm	Kupferschiene {}: {} mm sind länger als die Lagerlänge von {} mm	Barre de cuivre {} : {} mm dépassent la longueur de stock de {} mm	Pletina de cobre {}: {} mm superan la longitud de stock de {} mm
 Copper bar {}: {} mm are too thick for {}	Kupferschiene {}: {} mm sind zu dick für {}	Barre de cuivre {} : {} mm sont trop épais pour {}	Pletina de cobre {}: {} mm son demasiado gruesos para {}
 Copper bar {}: {} segments need {} bends	Kupferschiene {}: {} Abschnitte brauchen {} Biegungen	Barre de cuivre {} : {} segments nécessitent {} pliages	Pletina de cobre {}: {} tramos necesitan {} dobleces
@@ -1282,6 +1285,7 @@ No such object: {}	Kein solches Objekt: {}	Objet inexistant : {}	No existe el ob
 No such roof	Kein solches Dach	Toit introuvable	No existe esa cubierta
 No surge arrester in the main supply ({})	Kein Überspannungsableiter in der Hauptstromversorgung ({})	Pas de parafoudre dans l'alimentation principale ({})	Ningún descargador de sobretensiones en la alimentación principal ({})
 No surge protective device at the supply (IEC 60364-4-44)	Kein Überspannungsschutz an der Einspeisung (IEC 60364-4-44)	Pas de parafoudre à l'alimentation (IEC 60364-4-44)	Sin protector contra sobretensiones en la alimentación (IEC 60364-4-44)
+No symbol libraries in the EPLAN project export	Keine Symbolbibliotheken im EPLAN-Projektexport	Aucune bibliothèque de symboles dans l'export de projet EPLAN	No hay bibliotecas de símbolos en la exportación de proyecto de EPLAN
 No template of the user is named {}	Keine Vorlage des Benutzers heißt {}	Aucun modèle de l'utilisateur ne s'appelle {}	Ninguna plantilla del usuario se llama {}
 No terminal {}	Keine Klemme {}	Aucune borne {}	No hay borne {}
 No twin ferrule for {} at {} (wire to {})	Keine Zwillingsaderendhülse für {} an {} (Leitung nach {})	Aucun embout double pour {} en {} (fil vers {})	Ninguna puntera doble para {} en {} (cable hacia {})
@@ -1625,6 +1629,7 @@ Production line 1	Produktionslinie 1	Ligne de production 1	Línea de producción
 Production of {}{} failed: {}	Fertigung von {}{} fehlgeschlagen: {}	La production de {}{} a échoué : {}	La producción de {}{} ha fallado: {}
 Production wire list (CSV)	Produktions-Leitungsliste (CSV)	Liste de fils pour la production (CSV)	Lista de hilos para producción (CSV)
 Project description	Projektbeschreibung	Description du projet	Descripción del proyecto
+Project description on one line	Projektbeschreibung in einer Zeile	Description du projet sur une ligne	Descripción del proyecto en una línea
 Project number	Projektnummer	Numéro de projet	Número de proyecto
 Project property of the property database (by key)	Projekteigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de projet de la base de propriétés (par clé)	Propiedad de proyecto de la base de propiedades (por clave)
 Project revision	Projektrevision	Révision du projet	Revisión del proyecto
@@ -2082,6 +2087,7 @@ Termination (to)	Abschluss (nach)	Terminaison (à)	Terminación (hasta)
 Text file	Textdatei	Fichier texte	Archivo de texto
 Texts of symbols that show a parameter of the placed symbol	Texte von Symbolen, die einen Parameter des gesetzten Symbols zeigen	Textes de symboles qui montrent un paramètre du symbole placé	Textos de símbolos que muestran un parámetro del símbolo colocado
 The DXF file contains nothing that can be imported	Die DXF-Datei enthält nichts, was importiert werden kann	Le fichier DXF ne contient rien d'importable	El archivo DXF no contiene nada que se pueda importar
+The EPLAN project export lists {} symbol libraries but has {} library blocks	Der EPLAN-Projektexport führt {} Symbolbibliotheken auf, enthält aber {} Bibliotheksblöcke	L'export de projet EPLAN liste {} bibliothèques de symboles mais contient {} blocs de bibliothèque	La exportación de proyecto de EPLAN enumera {} bibliotecas de símbolos pero contiene {} bloques de biblioteca
 The FreeCAD document has no devices of OpenECraft (objects with the property OEC_Tag)	Das FreeCAD-Dokument enthält keine Geräte aus OpenECraft (Objekte mit der Eigenschaft OEC_Tag)	Le document FreeCAD ne contient aucun appareil d'OpenECraft (objets avec la propriété OEC_Tag)	El documento de FreeCAD no contiene dispositivos de OpenECraft (objetos con la propiedad OEC_Tag)
 The KiCad symbol library has no symbols	Die KiCad-Symbolbibliothek enthält keine Symbole	La bibliothèque de symboles KiCad ne contient aucun symbole	La biblioteca de símbolos de KiCad no contiene símbolos
 The PDF file has no pages	Die PDF-Datei hat keine Seiten	Le fichier PDF n'a pas de pages	El archivo PDF no tiene páginas
@@ -2322,6 +2328,7 @@ Unknown tool {}	Unbekanntes Werkzeug {}	Outil inconnu {}	Herramienta desconocida
 Unknown type {}	Unbekannter Typ {}	Type inconnu {}	Tipo desconocido {}
 Unknown variable {}	Unbekannte Variable {}	Variable inconnue {}	Variable desconocida {}
 Unsupported PDF filter {}	Nicht unterstützter PDF-Filter {}	Filtre PDF non pris en charge {}	Filtro PDF no compatible {}
+Unterminated symbol record	Unvollständiger Symboldatensatz	Enregistrement de symbole inachevé	Registro de símbolo sin terminar
 Unused connection points	Nicht belegte Anschlusspunkte	Points de connexion non utilisés	Puntos de conexión no utilizados
 Upper limit of the setting range	Obergrenze des Einstellbereichs	Limite supérieure de la plage de réglage	Límite superior del rango de ajuste
 Upstream	Vorgeschaltet	Amont	Aguas arriba

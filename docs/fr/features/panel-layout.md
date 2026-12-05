@@ -201,6 +201,15 @@ de l'appareil (une découpe qui la dépasse est signalée) et, en 3D, par rappor
 page d'implantation montre côte à côte la plaque et chaque face portant des éléments
 (porte, parois latérales, paroi arrière, toit, fond).
 
+Un appareil sur la plaque de montage dont l'article a une découpe frontale (données
+d'article `Front cutout`, le premier autre plan de perçage fait de découpes seulement
+d'un article EPLAN) la reçoit dans la porte devant lui, là où l'article l'a et tournée
+avec l'appareil : la face avant d'un disjoncteur, d'un compteur ou d'un
+disjoncteur-moteur qui passe à travers la porte. Elle figure dans les plans de perçage,
+les plans d'usinage et les données CN de la porte comme les découpes des appareils de
+porte. La découpe de porte d'un article (`Door cutout`) est sa découpe lorsqu'il est
+monté dans la porte, pas devant lui sur la plaque.
+
 La porte est articulée à gauche ou à droite (*Charnières de la porte* dans les
 propriétés de l'armoire, `door_hinge` de `add_enclosure` / `set_enclosure`, donnée
 d'article `Door hinge: right` de l'article d'armoire d'un fabricant) : la vue de la

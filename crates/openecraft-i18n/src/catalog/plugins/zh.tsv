@@ -378,7 +378,6 @@ Highest ambient temperature in °C	最高环境温度 (°C)
 Highest device above the floor (0: not checked)	设备最高离地高度（0：不检查）
 Highest inside temperature in °C	最高内部温度 (°C)
 Highest three-phase short-circuit current at the supply in kA	电源进线处的最大三相短路电流 (kA)
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	孔：段:距离:直径，例如 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	水平对齐：left, center 或 right
 Horizontal pitch of the pattern in mm	阵列的水平间距 (mm)
 Hose colour	软管颜色

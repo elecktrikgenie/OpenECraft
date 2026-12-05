@@ -398,6 +398,44 @@ fn eplan_uses_shared_pat_without_caching_it_or_requiring_a_token_argument() {
 }
 
 #[test]
+fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
+    let dir = temp_dir("eplan-definitions");
+    let export = |y: &str| {
+        format!(
+            r#"<EplanPxfRoot Name="Plant" Type="Project"><ESymLib Name="LAMPS" ID="0"/>
+<O46 A1="46/1"><O20 A1="20/1" A241="LMP" A242="5"><O45 A1="45/1"><S48x823 A861="0" A862="0/{y}" A863="1"/><S48x823 A861="1" A862="0/-4" A863="4"/></O45></O20></O46></EplanPxfRoot>"#
+        )
+    };
+    let file = dir.join("plant.epj");
+    std::fs::write(&file, export("4")).unwrap();
+    let mut s = new_session();
+    let path = file.to_str().unwrap();
+    // Without a list: the symbols the project names, here none.
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "symbols": "LAMPS/5,LAMPS/9" })).unwrap();
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(1), json!([])));
+    assert_eq!(r["keys"], json!(["user:eplan-lib:LAMPS:5:0"]));
+    assert_eq!(r["not_found"], json!(["LAMPS/9"]));
+    // The definitions of the project are kept unless they are read again on request; a
+    // changed definition then replaces the one of its key.
+    std::fs::write(&file, export("6")).unwrap();
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "refresh": true })).unwrap();
+    assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(["user:eplan-lib:LAMPS:5:0"])));
+    let symbols = &s.project_mut().unwrap().symbols;
+    let lamp: Vec<_> = symbols.iter().filter(|d| d.key == "user:eplan-lib:LAMPS:5:0").collect();
+    assert_eq!(lamp.len(), 1);
+    assert_eq!(lamp[0].pins[0].pos, openecraft_core::geom::p(0.0, -6.0));
+    assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path, "symbols": "LAMPS" })).is_err());
+    // Known by its content: the same export saved as XML, in UTF-16 as EPLAN writes it.
+    let xml = dir.join("plant.xml");
+    let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain(export("4").encode_utf16().flat_map(u16::to_le_bytes)).collect();
+    std::fs::write(&xml, utf16).unwrap();
+    let r = run(&mut s, "import_eplan_symbols", json!({ "path": xml.to_str().unwrap(), "symbols": "LAMPS/5" })).unwrap();
+    assert_eq!((r["replaced"].clone(), r["keys"].clone()), (json!(["user:eplan-lib:LAMPS:5:0"]), json!(["user:eplan-lib:LAMPS:5:0"])));
+}
+
+#[test]
 fn a_folder_of_eplan_macros_is_imported_file_by_file() {
     struct Remove(Vec<std::path::PathBuf>);
     impl Drop for Remove {

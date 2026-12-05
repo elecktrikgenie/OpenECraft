@@ -174,6 +174,14 @@ equipment of the mounting plate; their wires are routed over the hinge; the moun
 layout page shows the plate and every face with items (door, side walls, rear wall,
 roof, bottom) side by side.
 
+A device on the mounting plate whose part has a front cutout (part data `Front cutout`,
+the first further drilling pattern of cutouts only of an EPLAN part) gets it in the door
+in front of it, where the part has it and turned with the device: the front of a circuit
+breaker, a meter or a motor protection switch reaching through the door. It is in the
+drilling patterns, the machining plans and the NC data of the door like the cutouts of
+the door devices. A part's door cutout (`Door cutout`) is its cutout when it is mounted
+in the door, not in front of it on the plate.
+
 The door is hinged on the left or the right (*Door hinge* in the enclosure's
 properties, `door_hinge` of `add_enclosure` / `set_enclosure`, part data
 `Door hinge: right` of a maker's enclosure part): the door view shows the hinges and

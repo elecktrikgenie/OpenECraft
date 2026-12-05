@@ -282,7 +282,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("pdf_comments", &["geom", "model", "review"]),
     ("page_select", &["model", "structure"]),
     ("settings_scheme", &["model"]),
-    ("macro_boxes", &["geom", "macros", "model", "ops"]),
+    ("macro_boxes", &["geom", "macros", "model", "ops", "routing"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
     ("preplanning", &["index", "issue", "macros", "model", "structure"]),
     ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),

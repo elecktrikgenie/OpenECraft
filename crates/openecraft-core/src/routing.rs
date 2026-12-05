@@ -112,6 +112,12 @@ fn unobstructed(symbols: &Symbols, page: &Page, all: &[(u64, P, P)], a: P, b: P,
 /// of the selected connection symbols) with free connection points or arms lying
 /// straight ahead and facing them.
 pub fn autoconnect(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, max_len: f32) -> Vec<(P, P)> {
+    autoconnect_to(symbols, page, sel, None, max_len)
+}
+
+/// [`autoconnect`] with the other ends at the items `targets` only (`None`: any item of
+/// the page).
+pub fn autoconnect_to(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, targets: Option<&BTreeSet<u64>>, max_len: f32) -> Vec<(P, P)> {
     let all = pins(symbols, page);
     let mut out: Vec<(P, P)> = Vec::new();
     // (position, direction) of the points wired already.
@@ -123,7 +129,7 @@ pub fn autoconnect(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, max_len:
         }
         let mut best: Option<(f32, u64, P, P)> = None;
         for (osym, o, odir) in &all {
-            if osym == sym || !(odir.x == -dir.x && odir.y == -dir.y) || is_taken(&taken, *o, *odir) {
+            if osym == sym || targets.is_some_and(|t| !t.contains(osym)) || !(odir.x == -dir.x && odir.y == -dir.y) || is_taken(&taken, *o, *odir) {
                 continue;
             }
             let d = *o - *q;
@@ -164,12 +170,19 @@ pub fn autoconnect_placed(symbols: &Symbols, page: &Page, inst: SymbolInst) -> V
 
 /// Adds the wires found by [`autoconnect`]. Returns their number.
 pub fn apply_autoconnect(prj: &mut Project, page: usize, sel: &BTreeSet<u64>) -> usize {
-    let segs = autoconnect(&prj.symbol_table(), &prj.pages[page], sel, AUTOCONNECT_REACH);
-    for (a, b) in &segs {
+    apply_autoconnect_to(prj, page, sel, None).len()
+}
+
+/// Adds the wires found by [`autoconnect_to`]. Returns their ids.
+pub fn apply_autoconnect_to(prj: &mut Project, page: usize, sel: &BTreeSet<u64>, targets: Option<&BTreeSet<u64>>) -> Vec<u64> {
+    let segs = autoconnect_to(&prj.symbol_table(), &prj.pages[page], sel, targets, AUTOCONNECT_REACH);
+    let mut ids = Vec::new();
+    for (a, b) in segs {
         let id = prj.new_id();
-        prj.pages[page].wires.push(Wire { id, a: *a, b: *b, ..Default::default() });
+        prj.pages[page].wires.push(Wire { id, a, b, ..Default::default() });
+        ids.push(id);
     }
-    segs.len()
+    ids
 }
 
 /// A connection definition point on a wire: where it is and how far along the wire,

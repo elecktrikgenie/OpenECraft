@@ -372,9 +372,20 @@ pub fn door_cutouts(part: Option<&Part>, it: &PanelItem) -> Vec<PlacedCutout> {
     vec![PlacedCutout::centered(Cutout::Rect { w: (w - 4.0).max(1.0), h: (h - 4.0).max(1.0) })]
 }
 
-/// Openings of a face: cutout items, one per door device on the door, and the
-/// cutouts of accessories and devices whose parts have one (`Cutout: 177 x 177`, fans,
-/// cable glands).
+/// The cutouts in the door in front of a device on the mounting plate: the front cutouts
+/// of its part (typed, otherwise `Front cutout` of the technical data), none for most.
+/// Not its door cutouts: those are its cutout when it is mounted in the door.
+fn front_cutouts(part: &Part) -> Vec<PlacedCutout> {
+    match &part.mounting_data.front_cutouts {
+        typed if !typed.is_empty() => typed.clone(),
+        _ => part.tech_value("Front cutout").and_then(crate::parts::parse_cutouts).unwrap_or_default(),
+    }
+}
+
+/// Openings of a face: cutout items, one per door device on the door, the cutouts of
+/// accessories and devices whose parts have one (`Cutout: 177 x 177`, fans, cable
+/// glands), and in the door those of the devices on the mounting plate behind it whose
+/// parts have a front cutout.
 pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
     let mut v = Vec::new();
     // The sheet of a mounting plane: also what is cut into it from its other side.
@@ -392,6 +403,16 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
         let part = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
         let cutouts = if it.kind == ItemKind::Device && face == Face::Door { door_cutouts(part, it) } else { part.map(|p| p.cutouts(false)).unwrap_or_default() };
         v.extend(cutouts.iter().map(|c| place_cutout(it, part, c)));
+    }
+    // An assembly has no door.
+    if face == Face::Door && e.faces().contains(&Face::Door) {
+        let (plate, door) = (e.face_offset(Face::Plate), e.face_offset(Face::Door));
+        for it in e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device) {
+            let Some(part) = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part) else { continue };
+            // Where the device is, seen in the door.
+            let front = PanelItem { x: it.x + plate.x - door.x, y: it.y + plate.y - door.y, ..it.clone() };
+            v.extend(front_cutouts(part).iter().map(|c| place_cutout(&front, Some(part), c)));
+        }
     }
     v
 }
