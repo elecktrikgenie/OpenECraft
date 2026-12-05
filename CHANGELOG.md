@@ -14,7 +14,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   page, with its paper size and on the layers of the export, in a DXF or DWG of
   AutoCAD 2004 (AC1018) in millimetres that opens on the first page; model space stays
   empty. Texts keep characters beyond ASCII (`mm²`). Without it the pages stand side by
-  side in model space as before (DXF R12).
+  side in model space as before (DXF R12). In the editor the export asks for both: a
+  page left empty exports every page.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
