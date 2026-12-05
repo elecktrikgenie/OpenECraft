@@ -294,7 +294,9 @@ Las vistas previas de macro resuelven las definiciones incluidas antes de consul
 proyecto de destino.
 El
 comando `insert_macro` acepta una macro nativa como cadena JSON más `page`, `x`
-e `y`. El editor, la CLI y MCP exponen el mismo comando. Los objetos de parámetros grandes
+e `y`. Una macro con `autoconnect` (una macro de ventana de EPLAN, que no contiene
+cables) traza las conexiones automáticas entre sus propios objetos, que pertenecen a su
+caja de macro; el resultado las cuenta en `wires`. El editor, la CLI y MCP exponen el mismo comando. Los objetos de parámetros grandes
 de la CLI se pueden suministrar como `--json @parameters.json` para evitar los límites de
 argumentos del intérprete de comandos.
 Los pines de los símbolos de usuario pueden fijar `internal: true` para los nodos de
@@ -411,6 +413,8 @@ colocación existente en la página y los valores por defecto de los parámetros
 ### Macros de ventana de EPLAN
 
 El plugin de dibujo acepta XML de macros de ventana PXF con `import_ema` (parámetro `xml`). Su resultado lista las definiciones de símbolo nativas, los tipos de función, los identificadores de variante, las macros de varios dispositivos y las referencias sin resolver. Una reimportación conserva las definiciones editadas localmente. El comando `place_part` acepta una clave de símbolo `variant` opcional. La herramienta de archivos `import_eplan_symbols` de CLI y MCP lee un EMA, un EDZ, un XML de artículo acompañante o una carpeta de proveedor con un número de artículo seleccionado; sin número de artículo importa todas las macros de ventana bajo la carpeta, con un informe por archivo. La biblioteca de símbolos no contiene modelos 3D: una macro de ventana 3D sola da su modelo al artículo del proyecto indicado con `part`; si no, solo se informa de su tamaño. Una macro de ventana 2D no usa `part`.
+
+`import_eplan_symbol_definitions` (plugin de dibujo) lee las definiciones de símbolos `user:eplan-lib:LIBRARY:NUMBER:VARIANT` de una exportación de proyecto de EPLAN (parámetro `xml`, el texto PXF). `symbols` las indica (`IEC_symbol/20/0`, `IEC_symbol/20` para todas las variantes); sin ello, el comando lee los maestros que las macros de los artículos del proyecto no pudieron asignar y que aún no tienen definición, y con `refresh` también las definiciones del proyecto. Su resultado lista las `keys` leídas, el número `added`, las claves sustituidas `replaced` y los símbolos no encontrados `not_found`. `import_eplan_symbols` le pasa un archivo de exportación de proyecto.
 
 `product_designation_fields` anuncia la clase `{"Product":N}` de `Prim::Field`. Muestra los N últimos niveles de la designación de producto del identificador de la instancia actual, excluidos los aspectos de función y de ubicación; cero se comporta como uno. El campo se actualiza tras un renombrado y sobrevive a la serialización de la biblioteca de símbolos y del proyecto. El editor de símbolos expone el número de niveles; los plugins usan la misma primitiva serializada mediante las definiciones de símbolo. Los anfitriones sin esta característica no pueden cargar estas variantes de campo.
 

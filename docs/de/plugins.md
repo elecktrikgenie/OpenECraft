@@ -290,7 +290,9 @@ umbenannten Definitionen. Makrovorschauen lösen mitgelieferte Definitionen auf,
 sie das Zielprojekt befragen.
 Der
 Befehl `insert_macro` nimmt ein natives Makro als JSON-Zeichenkette sowie `page`, `x`
-und `y` an. Editor, CLI und MCP stellen denselben Befehl bereit. Große
+und `y` an. Ein Makro mit `autoconnect` (ein EPLAN-Fenstermakro, das keine Verbindungen
+enthält) zeichnet die automatischen Verbindungen zwischen seinen eigenen Objekten, die zu
+seinem Makrokasten gehören; das Ergebnis zählt sie in `wires`. Editor, CLI und MCP stellen denselben Befehl bereit. Große
 CLI-Parameterobjekte können als `--json @parameters.json` übergeben werden, um die
 Grenzen für Shell-Argumente zu umgehen.
 Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten von Brücken
@@ -404,6 +406,8 @@ bestehende Seitenplatzierung und die Standardwerte der Parameter bleiben unverä
 ### EPLAN-Fenstermakros
 
 Das Zeichnungs-Plugin nimmt PXF-Fenstermakro-XML mit `import_ema` an (Parameter `xml`). Sein Ergebnis listet native Symboldefinitionen, Funktionstypen, Varianten-IDs, Makros mit mehreren Betriebsmitteln und nicht aufgelöste Verweise. Ein erneuter Import erhält lokal bearbeitete Definitionen. Der Befehl `place_part` nimmt einen optionalen Symbolschlüssel `variant` an. Das Dateiwerkzeug `import_eplan_symbols` von CLI und MCP liest ein EMA, ein EDZ, ein begleitendes Artikel-XML oder einen Herstellerordner mit einer gewählten Artikelnummer; ohne Artikelnummer importiert es jedes Fenstermakro unterhalb des Ordners, mit einem Bericht je Datei. Die Symbolbibliothek enthält keine 3D-Modelle: Ein 3D-Fenstermakro allein gibt sein Modell dem mit `part` genannten Projektartikel, sonst wird nur seine Größe gemeldet. Ein 2D-Fenstermakro verwendet `part` nicht.
+
+`import_eplan_symbol_definitions` (Zeichnungs-Plugin) liest die Symboldefinitionen `user:eplan-lib:LIBRARY:NUMBER:VARIANT` eines EPLAN-Projektexports (Parameter `xml`, der PXF-Text). `symbols` nennt sie (`IEC_symbol/20/0`, `IEC_symbol/20` für alle Varianten); ohne Angabe liest der Befehl die Master, die die Makros der Artikel des Projekts nicht zuordnen konnten und die noch keine Definition haben, und mit `refresh` auch die Definitionen des Projekts. Sein Ergebnis nennt die gelesenen `keys`, die Anzahl `added`, die ersetzten Schlüssel `replaced` und die nicht gefundenen Symbole `not_found`. `import_eplan_symbols` gibt ihm eine Projektexportdatei weiter.
 
 `product_designation_fields` gibt die Art `{"Product":N}` von `Prim::Field` bekannt. Sie zeigt die letzten N Ebenen der Produktkennzeichnung des aktuellen Instanzkennzeichens, ohne Funktions- und Ortsaspekt; null verhält sich wie eins. Das Feld aktualisiert sich nach dem Umbenennen und übersteht die Serialisierung von Symbolbibliothek und Projekt. Der Symboleditor stellt die Anzahl der Ebenen bereit; Plugins verwenden dasselbe serialisierte Primitiv über Symboldefinitionen. Hosts ohne dieses Merkmal können diese Feldvarianten nicht laden.
 

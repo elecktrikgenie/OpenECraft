@@ -415,7 +415,8 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let rev = crate::revision::last_released(prj);
     let v = match name {
         "project" => info.name.clone(),
-        "project.description" => info.description.lines().collect::<Vec<_>>().join(" "),
+        "project.description" => info.description.clone(),
+        "project.description.line" => info.description.lines().collect::<Vec<_>>().join(" "),
         "company" => info.company.clone(),
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),
@@ -556,9 +557,10 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
 }
 
 /// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 40] = [
+pub const PLACEHOLDERS: [(&str, &str); 41] = [
     ("{project}", tr_const!("Project name")),
     ("{project.description}", tr_const!("Project description")),
+    ("{project.description.line}", tr_const!("Project description on one line")),
     ("{company}", tr_const!("Company")),
     ("{creator}", tr_const!("Created by")),
     ("{date}", tr_const!("Date")),

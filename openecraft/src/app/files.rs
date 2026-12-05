@@ -277,11 +277,9 @@ impl App {
             });
         });
         if run {
-            let params: Vec<openecraft_api::params::Param> = e.params.iter().filter(|p| p.name != "file").cloned().collect();
-            let shown: Vec<String> = e.params.iter().zip(&texts).filter(|(p, _)| p.name != "file").map(|(_, t)| t.clone()).collect();
-            match super::plugins_ui::form_args(&params, &shown) {
-                Ok(args) => {
-                    self.run_exporter_with(ctx, &e, lang.as_deref(), args);
+            match self.export_form_args(&e, lang.as_deref(), &texts) {
+                Ok((name, args)) => {
+                    self.start_export(ctx, &e, lang.as_deref(), name, args);
                     return;
                 }
                 Err(err) => self.notify_error(ctx, err),
@@ -295,8 +293,21 @@ impl App {
     /// Runs an export on another thread (with an analysis of its own, so that the
     /// editor goes on); the file is saved once it is ready.
     pub(super) fn run_exporter_with(&mut self, ctx: &egui::Context, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) {
+        let (name, args) = self.export_args(e, lang, extra, true);
+        self.start_export(ctx, e, lang, name, args);
+    }
+
+    /// File name and arguments of an export from the texts of its form; a page left
+    /// empty there stays empty (all pages where the page is optional).
+    fn export_form_args(&self, e: &openecraft_api::Exporter, lang: Option<&str>, texts: &[String]) -> Result<(String, Map<String, serde_json::Value>), String> {
+        let params: Vec<openecraft_api::params::Param> = e.params.iter().filter(|p| p.name != "file").cloned().collect();
+        let shown: Vec<String> = e.params.iter().zip(texts).filter(|(p, _)| p.name != "file").map(|(_, t)| t.clone()).collect();
+        let args = super::plugins_ui::form_args(&params, &shown)?;
+        Ok(self.export_args(e, lang, args, false))
+    }
+
+    fn start_export(&mut self, ctx: &egui::Context, e: &openecraft_api::Exporter, lang: Option<&str>, name: String, args: Map<String, serde_json::Value>) {
         let (title, extension) = (text(&e.title).to_string(), e.extension.clone());
-        let (name, args) = self.export_args(e, lang, extra);
         let mut snapshot = self.session.snapshot(&self.plugins);
         let (e, lang) = (e.clone(), lang.map(String::from));
         let label = tr_fmt!("Exporting {}", name);
@@ -315,7 +326,7 @@ impl App {
     /// File name and content of an export, made at once; exporters that take a page get
     /// the current one.
     pub(super) fn exporter_output(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) -> Result<(String, Vec<u8>), String> {
-        let (name, args) = self.export_args(e, lang, extra);
+        let (name, args) = self.export_args(e, lang, extra, true);
         let result = match lang {
             Some(l) => export_in(&self.session.prj, self.plugins.reports().cloned().collect(), e, l, &args),
             None => (e.run)(&self.session.prj, &self.session.analysis, &Args(&args)),
@@ -359,13 +370,17 @@ impl App {
     }
 
     /// File name and arguments of an export; exporters that take a page get the current
-    /// one.
-    fn export_args(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) -> (String, Map<String, serde_json::Value>) {
+    /// one when `current_page` and none is given. The file name names the page exported.
+    fn export_args(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>, current_page: bool) -> (String, Map<String, serde_json::Value>) {
         let takes = |n: &str| e.params.iter().any(|p| p.name == n);
-        let page = self.session.prj.pages[self.session.page].name.clone();
+        let mut args = extra;
+        if current_page && takes("page") && !args.contains_key("page") {
+            args.insert("page".into(), self.session.prj.pages[self.session.page].name.clone().into());
+        }
         let base = self.suggested_name("x");
         let base = base.trim_end_matches(".x");
-        let mut stem = if takes("page") {
+        let page = args.get("page").filter(|_| takes("page")).map(|p| p.as_str().map_or_else(|| p.to_string(), String::from));
+        let mut stem = if let Some(page) = page {
             format!("{base}_page_{page}")
         } else if e.extension == "csv" {
             format!("{base}_{}", e.name)
@@ -376,10 +391,6 @@ impl App {
             stem = format!("{stem}_{l}");
         }
         let name = format!("{stem}.{}", e.extension);
-        let mut args = extra;
-        if takes("page") && !args.contains_key("page") {
-            args.insert("page".into(), page.into());
-        }
         if takes("file") {
             args.insert("file".into(), name.clone().into());
         }
@@ -855,3 +866,6 @@ fn export_in(prj: &Project, reports: Vec<openecraft_api::Report>, e: &openecraft
         (e.run)(prj, &an, &Args(args))
     })
 }
+
+#[cfg(test)]
+mod tests;

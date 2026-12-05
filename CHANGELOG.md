@@ -79,6 +79,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
   lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
   the drawing's code page, were read as UTF-8. They are now read in the code page the
+  drawing names (`$DWGCODEPAGE`), characters beyond it included.
+- **DXF and DWG sheets** (#401): the DXF and DWG exports take the option *Sheets*
+  (`sheets`): every page becomes a paper space layout of its own, named after the
+  page, with its paper size and on the layers of the export, in a DXF or DWG of
+  AutoCAD 2004 (AC1018) in millimetres that opens on the first page; model space stays
+  empty. Texts keep characters beyond ASCII (`mm²`). Without it the pages stand side by
+  side in model space as before (DXF R12). In the editor the export asks for both: a
+  page left empty exports every page.
   drawing names (`$DWGCODEPAGE`), characters beyond it included. The same holds for
   DXF files of AutoCAD 2004 and older that are not UTF-8, and the DXF file the website
   converts a DWG drawing to keeps its texts in the code page it declares.

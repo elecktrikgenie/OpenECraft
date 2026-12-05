@@ -2515,7 +2515,8 @@ impl Editor {
                 if let (Some(sn), Some(clip)) = (click, click.and_then(|_| self.insert.take())) {
                     let ids = ops::paste(prj, page_i, &clip, sn);
                     if let Some((m, values)) = self.insert_macro.take() {
-                        openecraft_core::macro_boxes::record(prj, page_i, &m, &values, &ids);
+                        let id = openecraft_core::macro_boxes::record(prj, page_i, &m, &values, &ids);
+                        openecraft_core::macro_boxes::connect(prj, page_i, id, &m, &ids, self.autoconnect);
                     }
                     self.set_tool(Tool::Select);
                     self.selection = ids;
