@@ -319,6 +319,7 @@ Conveyors	컨베이어
 Coolant	냉각수
 Cooler	냉각기
 Cooling method	냉각 방식
+Copper bar	동바
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	동바 {}: 굽힘 {}의 반경은 {} mm이며, 최소 {} mm가 필요합니다
 Copper bar {}: hole Ø{} at {} mm is outside the bar	동바 {0}: {2} mm 위치의 구멍 Ø{1}이(가) 바 바깥에 있습니다
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	동바 {0}: {2} mm 위치의 구멍 Ø{1}이(가) 굽힘 {3}에 너무 가깝습니다
@@ -683,6 +684,7 @@ Generic digital module 8 inputs / 8 outputs	일반 디지털 모듈 입력 8점 
 Generic digital output module 16 channels	일반 디지털 출력 모듈 16채널
 Generic digital output module 8 channels	일반 디지털 출력 모듈 8채널
 Generic function	일반 기능
+Geometry	형상
 Gram	그램
 Graphics A4 portrait	그래픽 A4 세로
 Greenline	그린라인

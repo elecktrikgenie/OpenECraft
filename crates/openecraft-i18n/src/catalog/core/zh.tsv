@@ -316,6 +316,7 @@ Conveyors	输送机
 Coolant	冷却液
 Cooler	冷却器
 Cooling method	冷却方式
+Copper bar	铜排
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	铜排 {}：折弯 {} 的半径为 {} mm，至少需要 {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	铜排 {0}：{2} mm 处的孔 Ø{1} 超出铜排范围
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	铜排 {0}：{2} mm 处的孔 Ø{1} 距折弯 {3} 太近
@@ -681,6 +682,7 @@ Generic digital module 8 inputs / 8 outputs	通用数字量模块 8 输入 / 8 �
 Generic digital output module 16 channels	通用数字量输出模块 16 通道
 Generic digital output module 8 channels	通用数字量输出模块 8 通道
 Generic function	通用功能
+Geometry	几何
 Gram	克
 Graphics A4 portrait	图形 A4 纵向
 Greenline	绿线

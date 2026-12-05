@@ -330,6 +330,7 @@ Conveyors	Trasportatori
 Coolant	Refrigerante
 Cooler	Refrigeratore
 Cooling method	Metodo di raffreddamento
+Copper bar	Barra di rame
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Barra di rame {}: la piegatura {} ha un raggio di {} mm, almeno {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Barra di rame {}: il foro Ø{} a {} mm è al di fuori della barra
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Barra di rame {}: il foro Ø{} a {} mm è troppo vicino alla piegatura {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Modulo digitale generico 8 ingressi 
 Generic digital output module 16 channels	Modulo di uscite digitali generico 16 canali
 Generic digital output module 8 channels	Modulo di uscite digitali generico 8 canali
 Generic function	Funzione generica
+Geometry	Geometria
 Gram	Grammo
 Graphics A4 portrait	Grafica A4 verticale
 Greenline	Greenline

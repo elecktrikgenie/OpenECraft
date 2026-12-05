@@ -189,6 +189,16 @@ fn standard_hole_patterns_keep_their_webs() {
 }
 
 #[test]
+fn geometry_text_keeps_the_bar_and_its_rules() {
+    let mut bar = l_bar();
+    bar.holes = vec![BarHole { segment: 1, at: 40.0, diameter: 11.0, across: 5.0, slot: 20.0 }];
+    let rules = BarRules { k_factor: 0.4, radius: 2.0, ..Default::default() };
+    assert_eq!(from_geometry_text(&geometry_text(&bar, &rules)), Some((bar, rules)));
+    assert_eq!(from_geometry_text("L1"), None);
+    assert_eq!(from_geometry_text("{}"), None);
+}
+
+#[test]
 fn parsing() {
     assert_eq!(parse_segments("200, 150;300").unwrap(), vec![200.0, 150.0, 300.0]);
     assert!(parse_segments("200, x").is_err());

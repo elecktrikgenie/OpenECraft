@@ -330,6 +330,7 @@ Conveyors	Transportoare
 Coolant	Agent de răcire
 Cooler	Răcitor
 Cooling method	Metodă de răcire
+Copper bar	Bară de cupru
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Bara de cupru {}: îndoirea {} are o rază de {} mm, cel puțin {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Bara de cupru {}: gaura Ø{} la {} mm se află în afara barei
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Bara de cupru {}: gaura Ø{} la {} mm este prea aproape de îndoirea {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Modul digital generic, 8 intrări / 
 Generic digital output module 16 channels	Modul de ieșiri digitale generic, 16 canale
 Generic digital output module 8 channels	Modul de ieșiri digitale generic, 8 canale
 Generic function	Funcție generică
+Geometry	Geometrie
 Gram	Gram
 Graphics A4 portrait	Grafică A4 portret
 Greenline	Greenline

@@ -770,7 +770,7 @@ Drawing area {} x {} mm, column width {} mm	Zonă de desen {} x {} mm, lățime 
 Drawing as new page	Desen ca pagină nouă
 Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; traseul rămâne
 Drawn form	Formular desenat
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale sau cablurile cu firele lor, în locul unui tabel; coloanele formularului nu sunt folosite
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenează simbolul mai mare sau mai mic; textele lui își păstrează mărimea, iar conductoarele conectate îl urmează
 Drilling list (CSV)	Listă de găuri (CSV)
 Drilling list of this face (CSV)	Listă de găurire a acestei fețe (CSV)

@@ -6,9 +6,8 @@
 use super::{Draw, Ink, VAnchor};
 use crate::frame::PlotFrame;
 use crate::geom::{p, P, R};
-use crate::manufacturing::bars::{CopperBar, Flat, FlatBend};
+use crate::manufacturing::bars::{from_geometry_text, CopperBar, Flat, FlatBend};
 use crate::manufacturing::num;
-use crate::model::Project;
 use crate::parts::vec3::{add, scale, V3};
 use crate::report_blocks::{PageTable, BAR_DRAWINGS_PER_PAGE};
 use crate::symbols::Anchor;
@@ -18,18 +17,21 @@ use openecraft_i18n::tr_fmt;
 /// Text size of the dimensions and labels (mm).
 const TEXT: f32 = 2.2;
 
-/// Draws the bars of the rows of a report page (first columns: bar, enclosure).
-pub fn draw(d: &mut dyn Draw, prj: &Project, t: &PageTable, frame: &PlotFrame) {
+/// Column of the rows with the bar and its rules ([`crate::manufacturing::bars::geometry_text`]).
+const GEOMETRY: usize = 9;
+
+/// Draws the bars of the rows of a report page from the rows alone, so that a page
+/// output to another project shows the bars of the project it comes from.
+pub fn draw(d: &mut dyn Draw, t: &PageTable, frame: &PlotFrame) {
     let area = frame.area();
     let (x0, x1) = (area.min.x + 7.0, area.max.x - 7.0);
     d.text(p(x0, area.min.y + 9.0), &t.title, 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
-    let mf = &prj.layout.manufacturing;
     let top = area.min.y + 16.0;
-    let band = (area.max.y - top) / BAR_DRAWINGS_PER_PAGE as f32;
+    let band = (area.max.y - top) / t.rows.len().max(BAR_DRAWINGS_PER_PAGE) as f32;
     for (i, row) in t.rows.iter().enumerate() {
-        let Some(b) = mf.bars.iter().find(|b| row.first() == Some(&b.name) && row.get(1) == Some(&b.enclosure)) else { continue };
+        let Some((b, rules)) = row.get(GEOMETRY).and_then(|g| from_geometry_text(g)) else { continue };
         let y = top + i as f32 * band;
-        draw_bar(d, b, &b.flat(&mf.bar_rules), R { min: p(x0, y), max: p(x1, y + band - 4.0) });
+        draw_bar(d, &b, &b.flat(&rules), R { min: p(x0, y), max: p(x1, y + band - 4.0) });
     }
 }
 

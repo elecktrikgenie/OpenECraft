@@ -12,7 +12,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   sizes, dimensioned from the start of the bar and from its lower edge, the bent shape
   with the outer length of each segment, and the bends with angle, direction, radius and
   place in their bending order; a report form without `graphic` shows the list. Like
-  every report page it is in the PDF and DXF exports.
+  every report page it is in the PDF and DXF exports; a page output to another project
+  draws the bars of the project it comes from.
 - **Copper bars with hole patterns and slots** (#421): a hole of a copper bar has a place
   across the bar as well as along its segment, and may be a slot, so bolted joints with
   two or four holes across a wide bar and slots for adjustment can be entered

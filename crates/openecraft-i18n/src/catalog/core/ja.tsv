@@ -320,6 +320,7 @@ Conveyors	コンベヤー
 Coolant	冷却液
 Cooler	冷却器
 Cooling method	冷却方式
+Copper bar	銅バー
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	銅バー {}: 曲げ {} の半径は {} mm です。{} mm 以上必要です
 Copper bar {}: hole Ø{} at {} mm is outside the bar	銅バー {}: Ø{} の穴 ({} mm の位置) がバーの外側にあります
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	銅バー {}: Ø{} の穴 ({} mm の位置) が曲げ {} に近すぎます
@@ -687,6 +688,7 @@ Generic digital module 8 inputs / 8 outputs	汎用デジタルモジュール �
 Generic digital output module 16 channels	汎用デジタル出力モジュール 16 チャンネル
 Generic digital output module 8 channels	汎用デジタル出力モジュール 8 チャンネル
 Generic function	汎用機能
+Geometry	ジオメトリ
 Gram	グラム
 Graphics A4 portrait	図形 A4 縦
 Greenline	グリーンライン

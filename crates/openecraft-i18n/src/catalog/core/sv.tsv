@@ -330,6 +330,7 @@ Conveyors	Transportörer
 Coolant	Kylmedel
 Cooler	Kylare
 Cooling method	Kylmetod
+Copper bar	Kopparskena
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kopparskena {}: bockning {} har en radie på {} mm, minst {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kopparskena {}: hålet Ø{} vid {} mm ligger utanför skenan
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kopparskena {}: hålet Ø{} vid {} mm ligger för nära bockning {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Generisk digital modul 8 ingångar /
 Generic digital output module 16 channels	Generisk digital utgångsmodul 16 kanaler
 Generic digital output module 8 channels	Generisk digital utgångsmodul 8 kanaler
 Generic function	Allmän funktion
+Geometry	Geometri
 Gram	Gram
 Graphics A4 portrait	Grafik A4 stående
 Greenline	Greenline

@@ -770,7 +770,7 @@ Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířk
 Drawing as new page	Výkres jako nová stránka
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami nebo kabely s jejich žílami; sloupce formuláře se nepoužijí
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Vykreslí symbol větší nebo menší; jeho texty si zachovají velikost a připojené vodiče se přizpůsobí
 Drilling list (CSV)	Seznam vrtání (CSV)
 Drilling list of this face (CSV)	Seznam otvorů této plochy (CSV)

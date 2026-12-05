@@ -779,7 +779,7 @@ Drawing area {} x {} mm, column width {} mm	Piirustusalue {} x {} mm, sarakkeen 
 Drawing as new page	Piirustus uutena sivuna
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen tai kaapelit johtimineen taulukon sijaan; lomakkeen sarakkeita ei käytetä
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen, kaapelit johtimineen tai kuparikiskot työpajaa varten taulukon sijaan; lomakkeen sarakkeita ei käytetä
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Piirtää symbolin suurempana tai pienempänä; sen tekstit säilyttävät kokonsa ja liitetyt johdot seuraavat
 Drilling list (CSV)	Porausluettelo (CSV)
 Drilling list of this face (CSV)	Tämän pinnan porausluettelo (CSV)

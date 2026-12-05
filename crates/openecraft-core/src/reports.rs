@@ -149,12 +149,12 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
 }
 
 /// The copper bars: profile, count, developed length, the number of bends, holes and
-/// slots, and the problems of each (its graphical form draws them, first columns bar
-/// and enclosure).
+/// slots, and the problems of each; its graphical form draws each bar from its geometry
+/// (the bar and the rules it is developed by, the last column).
 fn copper_bars(prj: &Project) -> Table {
     use crate::manufacturing::num;
     let mut t = Table::with_widths(&[
-        (tr_const!("Bar"), 1.0),
+        (tr_const!("Copper bar"), 1.0),
         (tr_const!("Enclosure"), 0.7),
         (tr_const!("Profile (mm)"), 0.7),
         (tr_const!("Count"), 0.4),
@@ -163,6 +163,7 @@ fn copper_bars(prj: &Project) -> Table {
         (tr_const!("Holes"), 0.4),
         (tr_const!("Slotted holes"), 0.5),
         (tr_const!("Problems"), 2.6),
+        (tr_const!("Geometry"), 1.0),
     ]);
     let mf = &prj.layout.manufacturing;
     for b in &mf.bars {
@@ -178,6 +179,7 @@ fn copper_bars(prj: &Project) -> Table {
             (f.holes.len() - slots).to_string(),
             slots.to_string(),
             f.problems.join("; "),
+            crate::manufacturing::bars::geometry_text(b, &mf.bar_rules),
         ];
         t.push(row, None);
     }

@@ -330,6 +330,7 @@ Conveyors	Szállítóberendezések
 Coolant	Hűtőközeg
 Cooler	Hűtő
 Cooling method	Hűtési mód
+Copper bar	Rézsín
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	{} rézsín: a(z) {} hajlítás sugara {} mm, legalább {} mm szükséges
 Copper bar {}: hole Ø{} at {} mm is outside the bar	{0} rézsín: a(z) {2} mm-nél lévő Ø{1} furat kívül esik a sínen
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	{0} rézsín: a(z) {2} mm-nél lévő Ø{1} furat túl közel van a(z) {3} hajlításhoz
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Általános digitális modul, 8 beme
 Generic digital output module 16 channels	Általános digitális kimeneti modul, 16 csatorna
 Generic digital output module 8 channels	Általános digitális kimeneti modul, 8 csatorna
 Generic function	Általános funkció
+Geometry	Geometria
 Gram	Gramm
 Graphics A4 portrait	Grafika, A4 álló
 Greenline	Greenline

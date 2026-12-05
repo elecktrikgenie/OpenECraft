@@ -141,7 +141,6 @@ Auxiliary function: main contact	Hilfsfunktion: Hauptkontakt	Fonction auxiliaire
 Auxiliary relay coil R (JIS)	Spule Hilfsrelais R (JIS)	Bobine de relais auxiliaire R (JIS)	Bobina de relé auxiliar R (JIS)
 B10d	B10d	B10d	B10d
 Ball valve	Kugelhahn	Vanne à boisseau sphérique	Válvula de bola
-Bar	Schiene	Barre	Pletina
 Bar	Bar	Bar	Bar
 Bare conductor	Blanker Leiter	Conducteur dénudé	Conductor desnudo
 Bars needed	Benötigte Stangen	Barres nécessaires	Barras necesarias
@@ -399,6 +398,7 @@ Cooker	Herd	Cuisinière	Cocina
 Coolant	Kühlmittel	Liquide de refroidissement	Refrigerante
 Cooler	Kühler	Refroidisseur	Refrigerador
 Cooling method	Kühlart	Mode de refroidissement	Método de refrigeración
+Copper bar	Kupferschiene	Barre de cuivre	Pletina de cobre
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kupferschiene {}: Biegung {} hat einen Radius von {} mm, mindestens {} mm	Barre de cuivre {} : le pliage {} a un rayon de {} mm, au moins {} mm	Pletina de cobre {}: el doblez {} tiene un radio de {} mm, al menos {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt außerhalb der Schiene	Barre de cuivre {} : le trou Ø{} à {} mm est hors de la barre	Pletina de cobre {}: el taladro Ø{} a {} mm está fuera de la pletina
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kupferschiene {}: Bohrung Ø{} bei {} mm liegt zu nah an Biegung {}	Barre de cuivre {} : le trou Ø{} à {} mm est trop près du pliage {}	Pletina de cobre {}: el taladro Ø{} a {} mm está demasiado cerca del doblez {}
@@ -803,6 +803,7 @@ Generic digital output module 16 channels	Generische Digitalausgabebaugruppe 16 
 Generic digital output module 8 channels	Generische Digitalausgabebaugruppe 8 Kanäle	Module de sorties TOR générique 8 voies	Módulo de salidas digitales genérico 8 canales
 Generic function	Allgemeine Funktion	Fonction générique	Función genérica
 Generic parts where the chosen manufacturer has none: {}	Generische Artikel, wo der gewählte Hersteller keinen hat: {}	Articles génériques là où le fabricant choisi n'en a pas : {}	Artículos genéricos donde el fabricante elegido no tiene ninguno: {}
+Geometry	Geometrie	Géométrie	Geometría
 Gram	Gramm	Gramme	Gramo
 Graphic (no electrical function)	Grafik (ohne elektrische Funktion)	Graphique (sans fonction électrique)	Gráfico (sin función eléctrica)
 Graphics A4 portrait	Grafik A4 hoch	Graphique A4 portrait	Gráfico A4 vertical

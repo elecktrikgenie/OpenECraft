@@ -330,6 +330,7 @@ Conveyors	Transportører
 Coolant	Kølemiddel
 Cooler	Køler
 Cooling method	Kølemetode
+Copper bar	Kobberskinne
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kobberskinne {}: bukning {} har en radius på {} mm, mindst {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kobberskinne {}: hul Ø{} ved {} mm ligger uden for skinnen
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kobberskinne {}: hul Ø{} ved {} mm er for tæt på bukning {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Generisk digitalt modul 8 indgange /
 Generic digital output module 16 channels	Generisk digitalt udgangsmodul 16 kanaler
 Generic digital output module 8 channels	Generisk digitalt udgangsmodul 8 kanaler
 Generic function	Generisk funktion
+Geometry	Geometri
 Gram	Gram
 Graphics A4 portrait	Grafik A4 stående
 Greenline	Greenline

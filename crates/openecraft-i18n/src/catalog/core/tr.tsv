@@ -330,6 +330,7 @@ Conveyors	Konveyörler
 Coolant	Soğutucu
 Cooler	Soğutucu
 Cooling method	Soğutma yöntemi
+Copper bar	Bakır bara
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Bakır bara {}: {} bükümünün yarıçapı {} mm, en az {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Bakır bara {0}: {2} mm'deki Ø{1} delik baranın dışında
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Bakır bara {0}: {2} mm'deki Ø{1} delik {3} bükümüne çok yakın
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Genel dijital modül 8 giriş / 8 ç
 Generic digital output module 16 channels	Genel dijital çıkış modülü 16 kanal
 Generic digital output module 8 channels	Genel dijital çıkış modülü 8 kanal
 Generic function	Genel fonksiyon
+Geometry	Geometri
 Gram	Gram
 Graphics A4 portrait	Grafik A4 dikey
 Greenline	Greenline

@@ -331,6 +331,7 @@ Conveyors	Przenośniki
 Coolant	Chłodziwo
 Cooler	Chłodnica
 Cooling method	Sposób chłodzenia
+Copper bar	Szyna miedziana
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Szyna miedziana {}: gięcie {} ma promień {} mm, co najmniej {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Szyna miedziana {}: otwór Ø{} na {} mm znajduje się poza szyną
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Szyna miedziana {}: otwór Ø{} na {} mm jest zbyt blisko gięcia {}
@@ -702,6 +703,7 @@ Generic digital module 8 inputs / 8 outputs	Uniwersalny moduł cyfrowy 8 wejść
 Generic digital output module 16 channels	Uniwersalny moduł wyjść cyfrowych 16 kanałów
 Generic digital output module 8 channels	Uniwersalny moduł wyjść cyfrowych 8 kanałów
 Generic function	Funkcja ogólna
+Geometry	Geometria
 Gram	Gram
 Graphics A4 portrait	Grafika A4 pionowo
 Greenline	Greenline

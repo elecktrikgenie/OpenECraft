@@ -330,6 +330,7 @@ Conveyors	Конвеєри
 Coolant	Охолоджувальна рідина
 Cooler	Охолоджувач
 Cooling method	Спосіб охолодження
+Copper bar	Мідна шина
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Мідна шина {}: згин {} має радіус {} мм, щонайменше {} мм
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Мідна шина {}: отвір Ø{} на {} мм знаходиться поза шиною
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Мідна шина {}: отвір Ø{} на {} мм надто близько до згину {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Універсальний диск�
 Generic digital output module 16 channels	Універсальний модуль дискретних виходів, 16 каналів
 Generic digital output module 8 channels	Універсальний модуль дискретних виходів, 8 каналів
 Generic function	Загальна функція
+Geometry	Геометрія
 Gram	Грам
 Graphics A4 portrait	Графіка A4 книжкова
 Greenline	Зелена розмітка

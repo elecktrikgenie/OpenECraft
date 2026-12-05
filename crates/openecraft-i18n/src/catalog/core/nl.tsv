@@ -330,6 +330,7 @@ Conveyors	Transporteurs
 Coolant	Koelmiddel
 Cooler	Koeler
 Cooling method	Koelmethode
+Copper bar	Koperrail
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Koperrail {}: buiging {} heeft een radius van {} mm, minimaal {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Koperrail {}: boring Ø{} bij {} mm ligt buiten de rail
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Koperrail {}: boring Ø{} bij {} mm ligt te dicht bij buiging {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Generieke digitale module 8 ingangen
 Generic digital output module 16 channels	Generieke digitale uitgangsmodule 16 kanalen
 Generic digital output module 8 channels	Generieke digitale uitgangsmodule 8 kanalen
 Generic function	Generieke functie
+Geometry	Geometrie
 Gram	Gram
 Graphics A4 portrait	Grafiek A4 staand
 Greenline	Greenline

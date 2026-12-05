@@ -378,9 +378,12 @@ impl App {
                 ui.add(egui::TextEdit::singleline(&mut form.title).hint_text(kind_title.clone()).desired_width(320.0));
                 ui.end_row();
                 ui.label(tr("Rows per page"));
-                let default_rows = openecraft_core::report_blocks::rows_per_page(kind, None);
-                let mut rows = if form.rows == 0 { default_rows } else { form.rows };
-                if ui.add(egui::DragValue::new(&mut rows).range(5..=80).clamp_existing_to_range(false)).changed() {
+                // The default of the form being edited, as a table or as its graphic.
+                let graphic = form.graphic && form.layout.is_none() && openecraft_core::report_blocks::has_graphic(kind);
+                let default_rows = openecraft_core::report_blocks::page_rows(kind, None, graphic);
+                let fixed = openecraft_core::report_blocks::fixed_rows(kind, graphic);
+                let mut rows = fixed.unwrap_or(if form.rows == 0 { default_rows } else { form.rows });
+                if ui.add_enabled(fixed.is_none(), egui::DragValue::new(&mut rows).range(5..=80).clamp_existing_to_range(false)).changed() {
                     form.rows = if rows == default_rows { 0 } else { rows };
                 }
                 ui.end_row();
@@ -417,7 +420,7 @@ impl App {
                 if openecraft_core::report_blocks::has_graphic(kind) && form.layout.is_none() {
                     ui.label("");
                     ui.checkbox(&mut form.graphic, tr("Graphical form"))
-                        .on_hover_text(tr("Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used"));
+                        .on_hover_text(tr("Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used"));
                     ui.end_row();
                 }
             });

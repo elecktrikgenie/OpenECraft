@@ -361,6 +361,21 @@ pub fn problems(prj: &Project) -> Vec<String> {
     v
 }
 
+/// A bar with the rules it is developed by, as one text (JSON): the copper bars report
+/// carries it for its drawing, so that a page output to another project draws the bars
+/// of the project it comes from.
+pub fn geometry_text(bar: &CopperBar, rules: &BarRules) -> String {
+    serde_json::json!({ "bar": bar, "rules": rules }).to_string()
+}
+
+/// The bar and its rules of a [`geometry_text`].
+pub fn from_geometry_text(text: &str) -> Option<(CopperBar, BarRules)> {
+    let mut v: serde_json::Value = serde_json::from_str(text).ok()?;
+    let bar = serde_json::from_value(v.get_mut("bar")?.take()).ok()?;
+    let rules = serde_json::from_value(v.get_mut("rules")?.take()).ok()?;
+    Some((bar, rules))
+}
+
 /// Parses segment lengths: `200, 150, 300`.
 pub fn parse_segments(text: &str) -> Result<Vec<f32>, String> {
     text.split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse::<f32>().ok().filter(|v| *v > 0.0).ok_or_else(|| tr_fmt!("Invalid length {}", s))).collect()

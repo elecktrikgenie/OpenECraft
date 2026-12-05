@@ -330,6 +330,7 @@ Conveyors	Transportadores
 Coolant	Líquido de arrefecimento
 Cooler	Resfriador
 Cooling method	Método de refrigeração
+Copper bar	Barra de cobre
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Barra de cobre {}: a dobra {} tem um raio de {} mm, no mínimo {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Barra de cobre {}: o furo Ø{} em {} mm está fora da barra
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Barra de cobre {}: o furo Ø{} em {} mm está muito próximo da dobra {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Módulo digital genérico 8 entradas
 Generic digital output module 16 channels	Módulo de saída digital genérico 16 canais
 Generic digital output module 8 channels	Módulo de saída digital genérico 8 canais
 Generic function	Função genérica
+Geometry	Geometria
 Gram	Grama
 Graphics A4 portrait	Gráficos A4 retrato
 Greenline	Greenline

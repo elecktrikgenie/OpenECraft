@@ -87,9 +87,10 @@ pub fn rows_per_page(kind: impl Into<ReportId>, form: Option<&ReportForm>) -> us
 
 /// Rows per page of a report page drawn graphically or as a table.
 pub fn page_rows(kind: ReportId, form: Option<&ReportForm>, graphic: bool) -> usize {
-    let default = if graphic && kind == ReportId::from(ReportKind::CopperBars) {
-        BAR_DRAWINGS_PER_PAGE
-    } else if graphic {
+    if let Some(rows) = fixed_rows(kind, graphic) {
+        return rows;
+    }
+    let default = if graphic {
         GRAPHIC_ROWS_PER_PAGE
     } else if kind == ReportId::from(ReportKind::TerminalLineup) {
         LINEUP_ROWS_PER_PAGE
@@ -97,6 +98,12 @@ pub fn page_rows(kind: ReportId, form: Option<&ReportForm>, graphic: bool) -> us
         ROWS_PER_PAGE
     };
     form.map(|f| f.rows).filter(|r| *r > 0).unwrap_or(default)
+}
+
+/// Rows per page no report form changes: the drawing of the copper bars has room for
+/// [`BAR_DRAWINGS_PER_PAGE`] bars.
+pub fn fixed_rows(kind: ReportId, graphic: bool) -> Option<usize> {
+    (graphic && kind == ReportId::from(ReportKind::CopperBars)).then_some(BAR_DRAWINGS_PER_PAGE)
 }
 
 /// Rows per page of graphical report pages.
@@ -134,11 +141,14 @@ pub fn graphic_columns(kind: impl Into<ReportId>) -> &'static [&'static str] {
 }
 
 /// The columns of a report only its graphic reads (the jumper kind and conductor as
-/// codes, the devices wired directly): the table form leaves them out unless its report
-/// form names them.
+/// codes, the devices wired directly, the geometry of a copper bar): the table form
+/// leaves them out unless its report form names them.
 pub fn helper_columns(kind: impl Into<ReportId>) -> &'static [&'static str] {
-    if kind.into() == ReportId::from(ReportKind::TerminalDiagram) {
+    let kind = kind.into();
+    if kind == ReportId::from(ReportKind::TerminalDiagram) {
         &["Jumper kind", "Conductor kind", "External wired", "Internal wired"]
+    } else if kind == ReportId::from(ReportKind::CopperBars) {
+        &["Geometry"]
     } else {
         &[]
     }

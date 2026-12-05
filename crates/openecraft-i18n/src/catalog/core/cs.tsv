@@ -330,6 +330,7 @@ Conveyors	Dopravníky
 Coolant	Chladicí kapalina
 Cooler	Chladič
 Cooling method	Způsob chlazení
+Copper bar	Měděná přípojnice
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Měděná přípojnice {}: ohyb {} má poloměr {} mm, alespoň {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Měděná přípojnice {}: otvor Ø{} ve vzdálenosti {} mm leží mimo přípojnici
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Měděná přípojnice {}: otvor Ø{} ve vzdálenosti {} mm je příliš blízko ohybu {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Obecný digitální modul 8 vstupů 
 Generic digital output module 16 channels	Obecný modul digitálních výstupů 16 kanálů
 Generic digital output module 8 channels	Obecný modul digitálních výstupů 8 kanálů
 Generic function	Obecná funkce
+Geometry	Geometrie
 Gram	Gram
 Graphics A4 portrait	Grafika A4 na výšku
 Greenline	Greenline
