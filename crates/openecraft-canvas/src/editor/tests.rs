@@ -1721,11 +1721,94 @@ fn paste_on_another_page_keeps_the_coordinates() {
     assert_eq!(ed.paste_at(&prj, 0, &other, &other_text), p(100.0, 100.0));
     other.wires[0].b = p(100.0, 900.0);
     assert_eq!(ed.paste_at(&prj, 0, &other, &other.to_text()), p(200.0, 200.0));
-    // Pasted, it is the clip from then on: on that page again at the pointer.
+    // Pasted, it lies there: on that page again at the pointer.
     other.wires[0].b = p(100.0, 120.0);
     ed.paste(&mut prj, c, &other, &other_text);
     assert_eq!(ed.paste_at(&prj, c, &other, &other_text), p(200.0, 200.0));
     assert_eq!(ed.paste_at(&prj, b, &other, &other_text), p(100.0, 100.0));
+}
+
+#[test]
+fn paste_after_undo_goes_to_the_coordinates_again() {
+    let mut prj = Project::default();
+    let b = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    prj.pages[0].wires.push(Wire { id: 500, a: p(100.0, 100.0), b: p(100.0, 140.0), ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor::default();
+    let clip = ops::copy(&prj.pages[0], &BTreeSet::from([500]));
+    let text = clip.to_text();
+    ed.copied(clip.clone(), text.clone(), prj.pages[0].id);
+    ed.hover = Some(p(200.0, 200.0));
+    let before = prj.clone();
+    ed.paste(&mut prj, b, &clip, &text);
+    assert_eq!(ed.paste_at(&prj, b, &clip, &text), p(200.0, 200.0));
+    // Undo restores the project as it was: the page holds no copy of the clip any more.
+    prj = before;
+    assert_eq!(ed.paste_at(&prj, b, &clip, &text), p(100.0, 100.0));
+    let ids = ed.paste(&mut prj, b, &clip, &text);
+    assert!(prj.pages[b].wires.iter().any(|w| ids.contains(&w.id) && w.a == p(100.0, 100.0)));
+    // Deleted by hand: the same.
+    ops::delete(&mut prj.pages[b], &ids);
+    assert_eq!(ed.paste_at(&prj, b, &clip, &text), p(100.0, 100.0));
+}
+
+#[test]
+fn the_page_copied_from_is_forgotten_with_its_project() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 500, a: p(100.0, 100.0), b: p(100.0, 140.0), ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor::default();
+    let clip = ops::copy(&prj.pages[0], &BTreeSet::from([500]));
+    let text = clip.to_text();
+    ed.copied(clip.clone(), text.clone(), prj.pages[0].id);
+    ed.hover = Some(p(200.0, 200.0));
+    assert_eq!(ed.paste_at(&prj, 0, &clip, &text), p(200.0, 200.0));
+    // Another project, its first page with the same id.
+    let other = Project::default();
+    assert_eq!(other.pages[0].id, prj.pages[0].id);
+    ed.project_replaced();
+    assert_eq!(ed.paste_at(&other, 0, &clip, &text), p(100.0, 100.0));
+}
+
+#[test]
+fn a_symbol_whose_graphic_leaves_the_drawing_area_is_pasted_at_the_pointer() {
+    let mut prj = Project::default();
+    let b = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    let area = openecraft_core::frame::of_page(&prj, b).area();
+    let graphic = prj.symbol("coil").expect("coil").bounds;
+    assert!(graphic.max.x > 1.0);
+    let mut ed = Editor::default();
+    ed.hover = Some(p(200.0, 200.0));
+    let place = |prj: &mut Project, x: f32| {
+        prj.pages[0].symbols = vec![coil(500, p(x, area.min.y + 100.0), "-K1")];
+        ops::copy(&prj.pages[0], &BTreeSet::from([500]))
+    };
+    // Its insertion point lies in the drawing area, its graphic beyond the border.
+    let over = place(&mut prj, area.max.x - graphic.max.x / 2.0);
+    assert_eq!(ed.paste_at(&prj, b, &over, &over.to_text()), p(200.0, 200.0));
+    let inside = place(&mut prj, area.max.x - graphic.max.x - 1.0);
+    assert_eq!(ed.paste_at(&prj, b, &inside, &inside.to_text()), inside.bounds().min);
+}
+
+#[test]
+fn ctrl_c_and_ctrl_v_paste_on_another_page_at_the_coordinates() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    let b = ops::add_page(&mut prj, PageKind::Schematic, 1);
+    let (a, z) = (p(100.0, 100.0), p(100.0, 140.0));
+    prj.pages[0].wires.push(Wire { id: 500, a, b: z, ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor::default();
+    ed.selection = BTreeSet::from([500]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Copy]);
+    let text = ed.clip_text.clone();
+    assert!(!text.is_empty());
+    frame(&mut ed, &ctx, &mut prj, b, vec![Event::Paste(format!("{text}\r\n"))]);
+    assert_eq!(prj.pages[b].wires.iter().map(|w| (w.a, w.b)).collect::<Vec<_>>(), [(a, z)]);
+    // Once more on that page: not on top of the first copy.
+    frame(&mut ed, &ctx, &mut prj, b, vec![Event::Paste(text)]);
+    assert_eq!(prj.pages[b].wires.len(), 2);
+    assert_ne!((prj.pages[b].wires[1].a, prj.pages[b].wires[1].b), (a, z));
 }
 
 #[test]

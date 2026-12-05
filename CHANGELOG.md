@@ -8,9 +8,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Paste on another page at the same place** (#413): elements copied or cut on one
   page and pasted on another went to the pointer or the last point clicked, so a
   circuit moved to another page lost its place in the columns and rows. On another
-  page Paste now puts them at the coordinates they had, as long as they lie in the
-  drawing area of the page; on their own page, when pasted there again, or when they
-  do not fit, they go to the pointer as before.
+  page Paste now puts them at the coordinates they had, as long as they and the
+  graphics of their symbols lie in the drawing area of the page; on their own page, on
+  a page that already holds them at that place, or when they do not fit, they go to
+  the pointer as before.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
