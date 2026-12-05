@@ -953,6 +953,7 @@ Mains frequency	Hálózati frekvencia
 Mains voltage	Hálózati feszültség
 Maintenance	Karbantartás
 Maintenance interval	Karbantartási időköz
+Maker's enclosure models	A gyártó szekrénymodelljei
 Manage project access	Projekthozzáférés kezelése
 Manifold	Elosztóblokk
 Manual	Kézikönyv
@@ -2435,6 +2436,7 @@ yellow	sárga
 {}: terminal {} is on level {}, but no terminal block is before it	{}: a(z) {} sorkapocs a(z) {}. szinten van, de nincs előtte sorkapocsblokk
 {}: terminal {} uses {} levels, its part {} has {}	{}: a(z) {} sorkapocs {} szintet használ, a(z) {} alkatrésze {} szintes
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: a(z) {} sorkapcsok {} mm-rel vannak a padló felett, legalább {} mm szükséges
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: {} 3D-modellje {} mm, a szekrény {} mm: nincs használva, a 3D-nézet egyszerű falakat mutat
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: a(z) {} sínes gyűjtősín-rendszer {} vezetőt köt össze ({}): rövidzárlat
 {}: the busbar {} of earth electrode {} does not exist	{}: a(z) {} sín a(z) {} földelőhöz nem létezik
 {}: the class {} has the letter code {} in {}	{}: a(z) {} osztály betűkódja {} itt: {}

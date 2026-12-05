@@ -237,9 +237,14 @@ tamaño), donde se añaden, se modifican y se quitan.
 ## Modelos de envolventes de fabricante
 
 Una envolvente cuyo artículo es de un fabricante (no uno del catálogo integrado) con un
-modelo 3D de la anchura y la altura de la envolvente, como lo aportan los paquetes de
+modelo 3D del tamaño de la envolvente, como lo aportan los paquetes de
 envolventes del configurador de Rittal, muestra ese modelo en la vista 3D y en las
-exportaciones 3D en lugar del cuerpo, las paredes, la puerta y las placas genéricos. La
+exportaciones 3D en lugar del cuerpo, las paredes, la puerta y las placas genéricos. Un
+modelo mayor que la envolvente porque hay piezas que sobresalen de su cuerpo (pestañas de
+fijación, bisagras, manetas, cerraduras) también se usa: desplazado, nunca escalado, de
+modo que su cuerpo, reconocido por sus paredes exteriores, coincide con la envolvente; un
+modelo de otro tamaño no se usa: la comprobación *Modelos de envolventes de fabricante*
+avisa, y `add_enclosure` / `set_enclosure` lo indican (`model_not_used`). La
 puerta y lo que va montado en ella (hojas de bisagra, cerraduras, juntas), tal como los
 marca la macro del fabricante, son translúcidos y se abren con la puerta; un modelo sin
 esa marca abre su frente 20 mm. Los demás triángulos acompañan a la pared en cuyo plano

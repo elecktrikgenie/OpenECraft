@@ -953,6 +953,7 @@ Mains frequency	Frequência da rede
 Mains voltage	Tensão da rede
 Maintenance	Manutenção
 Maintenance interval	Intervalo de manutenção
+Maker's enclosure models	Modelos de gabinetes do fabricante
 Manage project access	Gerenciar acesso ao projeto
 Manifold	Bloco distribuidor
 Manual	Manual
@@ -2435,6 +2436,7 @@ yellow	amarelo
 {}: terminal {} is on level {}, but no terminal block is before it	{}: o borne {} está no nível {}, mas não há bloco de bornes antes dele
 {}: terminal {} uses {} levels, its part {} has {}	{}: o borne {} usa {} níveis, sua peça {} tem {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: os bornes {} estão a {} mm acima do piso, são necessários pelo menos {} mm
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: o modelo 3D de {} mede {} mm, o gabinete {} mm: não é usado, a vista 3D mostra paredes simples
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: o sistema de barramentos com {} barras une {} condutores ({}): curto-circuito
 {}: the busbar {} of earth electrode {} does not exist	{}: o barramento {} do eletrodo de aterramento {} não existe
 {}: the class {} has the letter code {} in {}	{}: a classe {} tem o código de letras {} em {}

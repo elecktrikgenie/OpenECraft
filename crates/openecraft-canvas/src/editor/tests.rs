@@ -650,6 +650,44 @@ fn connection_point_designation_is_dragged_into_place() {
 }
 
 #[test]
+fn designation_of_poles_on_one_point_is_dragged_together() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
+    prj.symbols.push(UserSymbol {
+        key: "user:poles".into(),
+        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false }],
+        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        ..Default::default()
+    });
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "user:poles".into(), pos: p(100.0, 100.0), tag: "-Q1".into(), pins: (1..=6).map(|i| i.to_string()).collect(), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.selection.insert(7);
+    let def = prj.symbol("user:poles").unwrap();
+    let idx = Index::build(&prj);
+    // Every pin of the point leads to the one place drawn for it.
+    let label = pin_place(&prj, &idx, 0, &prj.pages[0].symbols[0], 5).unwrap();
+    assert_eq!((label.pin, label.text.as_str()), (1, "2/4/6"));
+    let from = ed.w2s(SCREEN, label.bounds.center());
+    let to = ed.w2s(SCREEN, label.bounds.center() + p(3.0, -2.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(from)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(from, true)]);
+    for i in 1..=5 {
+        let t = i as f32 / 5.0;
+        frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(from + (to - from) * t)]);
+    }
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(to, false)]);
+    let s = &prj.pages[0].symbols[0];
+    assert_eq!(s.pin_placement(1).side, Some(label.side), "stored on the first pin of the point");
+    assert!([0, 2, 3, 4, 5].iter().all(|&i| s.pin_placement(i).is_auto()));
+    let moved = render::pin_label_places(&prj, &Index::build(&prj), 0, &def, s).into_iter().find(|l| l.pin == 1).unwrap();
+    assert!((moved.pos - label.pos).dist(p(3.0, -2.0)) < 0.6, "{moved:?}");
+}
+
+#[test]
 fn interruption_name_and_cross_reference_are_dragged_on_their_own() {
     let mut prj = Project::default();
     let id = prj.new_id();

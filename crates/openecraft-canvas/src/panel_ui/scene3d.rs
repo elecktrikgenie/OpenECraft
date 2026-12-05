@@ -1684,7 +1684,7 @@ impl PanelUi {
             }
             // Wires inside the ducts; the selected one is drawn on top of everything.
             // Wires routed in 3D are drawn with the routing below, cores of a cable routed
-            // in 3D with their cable.
+            // in 3D with their cable; links of one device only when selected.
             let routed_3d = |w: &panel::RoutedWire| openecraft_core::routing3d::wire_in_3d(&prj.layout, w);
             // What stands on the plate in the way of the wires along it (by item), down to
             // the plate: no wire passes behind a device on its rail.
@@ -1699,7 +1699,7 @@ impl PanelUi {
                 .collect();
             let in_cable = |w: &panel::RoutedWire| !w.cable.is_empty() && an.routing.item(&w.cable).is_some_and(|c| c.routed());
             let duct_boxes: Vec<(V3, V3)> = e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).map(|i| up_box(panel::item_box(e, i))).collect();
-            for (wi, wire) in an.wiring.iter().enumerate().filter(|(_, wire)| wire.in_enclosure(k) && !routed_3d(wire)) {
+            for (wi, wire) in an.wiring.iter().enumerate().filter(|(_, wire)| wire.in_enclosure(k) && !routed_3d(wire) && (!wire.links_one_device() || Some(*wi) == selected_wire)) {
                 let selected = Some(wi) == selected_wire;
                 if in_cable(wire) && !selected {
                     continue;

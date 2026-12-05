@@ -208,9 +208,13 @@ face, place and size), where they are added, changed and removed.
 ## Maker's enclosure models
 
 An enclosure whose part is a maker's part (not one of the built-in catalog) with a 3D
-model of the enclosure's width and height, as the enclosure packages of the Rittal
+model of the enclosure's size, as the enclosure packages of the Rittal
 configurator bring it, shows that model in the 3D view and the 3D exports instead of
-the generic body, walls, door and plates. The door and what is mounted on it (hinge
+the generic body, walls, door and plates. A model larger than the enclosure because
+parts stand out of its body (fixing lugs, hinges, handles, locks) is used too: moved,
+never scaled, so that its body, found by its outer walls, lines up with the enclosure;
+a model of another size is not used: the check *Maker's enclosure models* warns, and
+`add_enclosure` / `set_enclosure` say so (`model_not_used`). The door and what is mounted on it (hinge
 leaves, locks, seals), as the maker's macro marks them, are translucent and open with
 the door; a model without that mark opens its front 20 mm. The other triangles go
 with the wall whose plane they lie in (hidden with it when the walls in front are
