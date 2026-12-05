@@ -8,7 +8,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
   lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
   the drawing's code page, were read as UTF-8. They are now read in the code page the
-  drawing names (`$DWGCODEPAGE`), characters beyond it included.
+  drawing names (`$DWGCODEPAGE`), characters beyond it included. The same holds for
+  DXF files of AutoCAD 2004 and older that are not UTF-8, and the DXF file the website
+  converts a DWG drawing to keeps its texts in the code page it declares.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
