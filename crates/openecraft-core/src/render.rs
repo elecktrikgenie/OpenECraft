@@ -1233,23 +1233,22 @@ pub fn pin_label_bounds(def: &SymbolDef, s: &SymbolInst) -> Option<R> {
     Some(R::from_points(p(x0, y0), p(x0 + w, y0 + ht)))
 }
 
-/// The tag of a symbol is not written: a terminal continuing its strip, a device
-/// connection point on the box of its device (the box shows it).
+/// The tag of a symbol is not written: a terminal or plug pin continuing its strip or
+/// plug, a device connection point on the box of its device (the box shows it).
 pub fn hides_tag(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
     continues_strip(prj, page_i, def, s) || (def.func == Func::Connection && crate::device_boxes::on_own_box(prj, &prj.pages[page_i], s))
 }
 
-/// A terminal right beside the one before it of the same strip (same row, at most
-/// 20 mm apart): the strip tag is shown once, at the first terminal of the row, or it
-/// would run into the terminal numbers.
+/// A terminal or plug pin right beside the one before it of the same strip or plug
+/// (same row, at most 20 mm apart): the tag is shown once, at the first of the row, or
+/// it would run into the terminal and pin numbers.
 pub fn continues_strip(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> bool {
-    let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
-    is_terminal(def)
+    def.func.is_feedthrough()
         && s.tag_offset.is_none()
         && s.rot.is_multiple_of(2)
         && prj.pages[page_i].symbols.iter().any(|o| {
             let dx = s.pos.x - o.pos.x;
-            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| is_terminal(&d))
+            o.id != s.id && o.tag == s.tag && (o.pos.y - s.pos.y).abs() < 0.1 && dx > 0.0 && dx <= 20.0 && o.rot == s.rot && prj.symbol(&o.sym).is_some_and(|d| d.func.is_feedthrough())
         })
 }
 
