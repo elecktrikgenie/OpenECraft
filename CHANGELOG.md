@@ -9,7 +9,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   diameter (`Mounting holes: Ø6: …`, an EPLAN drilling position of type 1) where the
   plate takes tapped holes was listed as *Tapped hole* with an empty thread, and as
   `Drill + tap` in the NC data (CSV), although it is only drilled. The drilling pattern
-  report and page now call it *Through hole*, the NC data `Drill`.
+  report and page now call it *Through hole*, the NC data `Drill` and the enclosure
+  configurator export `through`.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
