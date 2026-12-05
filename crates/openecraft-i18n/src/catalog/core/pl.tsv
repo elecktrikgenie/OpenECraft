@@ -954,6 +954,7 @@ Mains frequency	Częstotliwość sieci
 Mains voltage	Napięcie sieci
 Maintenance	Konserwacja
 Maintenance interval	Interwał konserwacji
+Maker's enclosure models	Modele obudów producenta
 Manage project access	Zarządzanie dostępem do projektów
 Manifold	Blok rozdzielczy
 Manual	Instrukcja
@@ -1938,6 +1939,7 @@ Thermometer / pyrometer	Termometr / pirometr
 This format needs a page	Ten format wymaga strony
 This is subproject {} of {}	To jest podprojekt {} projektu {}
 This project is not a subproject	Ten projekt nie jest podprojektem
+Through hole	Otwór przelotowy
 Through hole with nut	Otwór przelotowy z nakrętką
 Through-beam receiver, 3-wire	Odbiornik bariery jednodrożnej, 3-przewodowy
 Through-beam receiver, 4-wire	Odbiornik bariery jednodrożnej, 4-przewodowy
@@ -2439,6 +2441,7 @@ yellow	żółty
 {}: terminal {} is on level {}, but no terminal block is before it	{}: zacisk {} znajduje się na piętrze {}, ale przed nim nie ma bloku zacisków
 {}: terminal {} uses {} levels, its part {} has {}	{}: zacisk {} wykorzystuje {} pięter, jego artykuł {} ma {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: zaciski {} znajdują się {} mm nad podłogą, wymagane co najmniej {} mm
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: model 3D {} ma {} mm, obudowa {} mm: nie jest używany, widok 3D pokazuje proste ściany
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: system szyn zbiorczych z {} szynami łączy {} przewody ({}): zwarcie
 {}: the busbar {} of earth electrode {} does not exist	{}: szyna {} uziomu {} nie istnieje
 {}: the class {} has the letter code {} in {}	{}: klasa {} ma kod literowy {} w {}

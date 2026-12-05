@@ -114,7 +114,10 @@ réservés (`{project}`, `{page}`, `{sheet}`, `{page.previous}` / `{page.next}`,
 utilisateur `{prop:Name}` …) et d'images, modifiées dans l'éditeur de cartouches et
 partagées sous forme de fichiers ; un par projet avec un remplacement par page
 (intégrés : Standard, Compact, None). Les textes peuvent être en gras, en italique et
-pivotés (par exemple de 90° pour des textes allant vers le haut). Un élément image garde
+pivotés (par exemple de 90° pour des textes allant vers le haut) et avoir un facteur de
+largeur (0,8 : l'écriture étroite des cartouches de CAO) ; une largeur maximale réduit les
+valeurs plus longues, mesurées avec les largeurs des lettres telles que les exports PDF et
+SVG les dessinent. Un élément image garde
 sa propre image (PNG, JPEG, par exemple le logo de l'entreprise, qui voyage avec le
 fichier de cartouche) ou montre le logo du projet de *Propriétés du projet › Logo* (par
 exemple celui du client, différent dans chaque projet), ajusté dans son rectangle avec
@@ -137,6 +140,11 @@ page*), de son cadre (par exemple un plus étroit pour l'A4 portrait), celui par
 projet. `{rev.status}`,
 `{rev.approved_by}` et `{rev.approved_date}` montrent l'état du circuit d'approbation des
 révisions et qui a approuvé la dernière révision.
+**Cadres de traçage** : ils fixent le papier, la distance du cadre au bord du papier (à
+gauche et à droite, en haut et en bas séparément si besoin), les colonnes et les lignes
+des renvois et leurs bandes, aussi répétées à droite de la zone de dessin et en dessous
+(*Repères de lignes aussi à droite*, *Repères de colonnes aussi en bas* ; `set_frame` avec
+`margin_y`, `right_strip`, `bottom_strip`).
 **Tampon** : un grand texte en travers de chaque page qui suit le circuit d'approbation
 des révisions, par exemple BROUILLON pendant qu'une révision est préparée, POUR
 APPROBATION en relecture, rien (ou TEL QUE CONSTRUIT) une fois validée (*Formulaires ›

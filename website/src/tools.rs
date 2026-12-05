@@ -260,6 +260,7 @@ fn drawing(bytes: &[u8]) -> Result<Value, String> {
     let mut facts = vec![
         json!([tr("Format"), if dwg::is_dwg(bytes) { "DWG" } else { "DXF" }]),
         json!([tr("Lines"), import.lines]),
+        json!([tr("Drawing elements"), import.shapes]),
         json!([tr("Texts"), import.texts]),
         json!([tr("Size of the drawing"), format!("{} × {} mm", decimal(size.0 as f64, 1), decimal(size.1 as f64, 1))]),
         json!([tr("Scale on the page"), decimal(import.scale as f64, 3)]),

@@ -154,7 +154,7 @@ pub static TABS: &[Tab] = &[
             g("pages", tr_const!("Pages"), &[S(C::PreviousPage), S(C::NextPage), S(C::NextPageTab), S(C::ClosePageTab)]),
             g("show", tr_const!("Show"), &[S(C::Grid), S(C::GridSize), S(C::ConnectionPoints), S(C::RevisionMarks), S(C::MacroBoxes), S(C::WireColours)]),
             g("panes", tr_const!("Panes"), &[L(C::Panes), S(C::NextPane), S(C::PreviousPane), S(C::ResetLayout)]),
-            g("windows", tr_const!("Windows"), &[S(C::View3dInWindow), S(C::PageBeside3d), S(C::CrossSelect), S(C::GatherWindows), S(C::FullScreen)]),
+            g("windows", tr_const!("Windows"), &[S(C::View3dInWindow), S(C::PageInWindow), S(C::PageToMainWindow), S(C::OpenInNewWindow), S(C::NewInNewWindow), S(C::PageBeside3d), S(C::CrossSelect), S(C::GatherWindows), S(C::FullScreen)]),
             g(
                 "workspaces",
                 tr_const!("Workspaces"),
@@ -446,7 +446,7 @@ impl Page {
         match self {
             Page::Start => &[C::NewProject, C::ProjectWizard, C::Open, C::OpenDemo, C::NewFromTemplateFile, C::OpenExample, C::StartPage],
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
-            Page::Open => &[C::Open, C::ProjectServer, C::Vault, C::ProjectManagement],
+            Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
             Page::Import => &[C::ImportProject, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates],
             Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault],
             Page::Print => &[C::PrintAll, C::PrintPage],
