@@ -14,7 +14,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   `copper_bar_rules`, a multiple of the thickness: 0.5, at least 1 mm), and keep slots
   out of the bending zones over their whole length;
   `copper_bars` lists `across` and `slot`; the busbar machine program punches each hole
-  where it is across the bar (new last column `Across`, mm from the middle of the bar)
+  where it is across the bar (new last column `Across`, mm from the middle of the bar,
+  only when a hole is off the middle, so programs handed off before stay the same)
   and a slot with a
   punch of its size, otherwise with hits of the round punch of its width at most half
   of it apart.
