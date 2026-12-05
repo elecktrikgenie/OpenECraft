@@ -271,7 +271,7 @@ pub fn part(number: &str, group: &str) -> Part {
 
 /// Session connected to `server` (with the write token).
 pub fn session_with(server: &FakeServer) -> Session {
-    Session::new(Server { endpoint: Endpoint { url: URL.into(), token: TOKEN.into() }, kind: PortalKind::OpenECraft, credentials: Box::new(NoCredentials), transport: Box::new(server.clone()) })
+    Session::new(Server { endpoint: Endpoint { url: URL.into(), token: TOKEN.into() }, kind: PortalKind::OpenECraft, chosen: true, credentials: Box::new(NoCredentials), transport: Box::new(server.clone()) })
 }
 
 pub fn session() -> Session {

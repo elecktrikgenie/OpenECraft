@@ -2201,12 +2201,17 @@ impl TextItem {
     /// The width factor of its letters, 1 when it is not one a text can have (see
     /// [`WIDTH_FACTOR`]).
     pub fn factor(&self) -> f32 {
-        Some(self.width_factor).filter(|f| WIDTH_FACTOR.contains(f)).unwrap_or(1.0)
+        width_factor(self.width_factor)
     }
 }
 
 /// The width factors a text can have.
 pub const WIDTH_FACTOR: std::ops::RangeInclusive<f32> = 0.1..=10.0;
+
+/// The width factor `f` of letters, 1 when it is not one a text can have.
+pub fn width_factor(f: f32) -> f32 {
+    Some(f).filter(|f| WIDTH_FACTOR.contains(f)).unwrap_or(1.0)
+}
 
 fn is_unit(v: &f32) -> bool {
     *v == 1.0

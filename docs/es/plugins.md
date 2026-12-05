@@ -410,7 +410,7 @@ colocación existente en la página y los valores por defecto de los parámetros
 
 ### Macros de ventana de EPLAN
 
-El plugin de dibujo acepta XML de macros de ventana PXF con `import_ema` (parámetro `xml`). Su resultado lista las definiciones de símbolo nativas, los tipos de función, los identificadores de variante, las macros de varios dispositivos y las referencias sin resolver. Una reimportación conserva las definiciones editadas localmente. El comando `place_part` acepta una clave de símbolo `variant` opcional. La herramienta de archivos `import_eplan_symbols` de CLI y MCP lee un EMA, un EDZ, un XML de artículo acompañante o una carpeta de proveedor con un número de artículo seleccionado.
+El plugin de dibujo acepta XML de macros de ventana PXF con `import_ema` (parámetro `xml`). Su resultado lista las definiciones de símbolo nativas, los tipos de función, los identificadores de variante, las macros de varios dispositivos y las referencias sin resolver. Una reimportación conserva las definiciones editadas localmente. El comando `place_part` acepta una clave de símbolo `variant` opcional. La herramienta de archivos `import_eplan_symbols` de CLI y MCP lee un EMA, un EDZ, un XML de artículo acompañante o una carpeta de proveedor con un número de artículo seleccionado; sin número de artículo importa todas las macros de ventana bajo la carpeta, con un informe por archivo. La biblioteca de símbolos no contiene modelos 3D: una macro de ventana 3D sola da su modelo al artículo del proyecto indicado con `part`; si no, solo se informa de su tamaño. Una macro de ventana 2D no usa `part`.
 
 `product_designation_fields` anuncia la clase `{"Product":N}` de `Prim::Field`. Muestra los N últimos niveles de la designación de producto del identificador de la instancia actual, excluidos los aspectos de función y de ubicación; cero se comporta como uno. El campo se actualiza tras un renombrado y sobrevive a la serialización de la biblioteca de símbolos y del proyecto. El editor de símbolos expone el número de niveles; los plugins usan la misma primitiva serializada mediante las definiciones de símbolo. Los anfitriones sin esta característica no pueden cargar estas variantes de campo.
 
@@ -806,7 +806,8 @@ Sin `picture` el elemento muestra `info.logo` (la misma forma que `picture`), el
 del proyecto que también muestra la portada: encima del nombre del proyecto, o ajustado a
 `info.cover_logo` (`x`, `y`, `width`, `height` en mm desde la esquina superior izquierda
 del área de dibujo; comando `set_cover_logo`). Los elementos `Text` admiten `bold`,
-`italic` y `angle` opcionales (grados, en sentido antihorario). Los marcadores de posición
+`italic`, `angle` (grados, en sentido antihorario) y `width_factor` (0,1 … 10, omitido: 1)
+opcionales. Los marcadores de posición
 `{page.previous}`, `{page.next}` y
 `{rev.N.name|date|author|description}` (la N-ésima última revisión liberada) se rellenan
 como los demás. Los comandos compartidos `list_title_blocks`, `set_title_block` (elementos
@@ -831,6 +832,11 @@ Los anfitriones que anuncian `form_customization` aceptan estos campos adicional
   `forms.frames[].title_height` es la altura que el marco reserva para su cajetín, en mm
   para un marco de 400 mm de ancho (ausente o 0: 32 mm), p. ej. 16 para un cajetín de
   una sola fila.
+  `forms.frames[].margin_y` es la distancia del marco a los bordes superior e inferior
+  del papel (ausente: `margin`, que es entonces la distancia en todos los lados);
+  `right_strip` y `bottom_strip` repiten los rótulos de filas a la derecha del área de
+  dibujo y los rótulos de columnas debajo de ella (ausentes: false). `set_frame` no guarda
+  `margin_y` con null o el valor de `margin`, y `list_frames` da null para un marco sin él.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   es un texto dibujado sobre cada página según el estado del flujo de revisión; los
   marcadores de posición `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` y
@@ -840,7 +846,7 @@ Los anfitriones que anuncian `form_customization` aceptan estos campos adicional
   congeladas los mantienen en `totals`, `shade_rows` y `align` de su tabla.
 
 Comandos: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`); `set_title_block` admite los nuevos campos de elemento. La biblioteca de
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`); `set_title_block` admite los nuevos campos de elemento. La biblioteca de
 formularios (el archivo y la biblioteca `forms` del servidor de artículos, `GET` /
 `PUT /api/v1/libraries/forms`) lleva también `frames`; la línea de comandos la carga y la
 publica con `parts_company_forms` (con `publish`).

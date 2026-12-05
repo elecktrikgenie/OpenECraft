@@ -419,21 +419,30 @@ impl Reader<'_> {
             self.unresolved(el, f, "mapping has artwork but no pin anchors");
             return;
         }
-        if !symbol.pins.is_empty() && labels.len() != symbol.pins.len() {
+        // A single-line placement names every pole on the drawn points: designation i
+        // goes to point i % k (1 top, 2 bottom, 3 top, ...). Stacked in any other
+        // drawing (multi-line, contact image, ...) they would short the poles or hide a
+        // wrong mapping.
+        let k = symbol.pins.len();
+        let poles = labels.len() / k.max(1);
+        if k > 0 && (labels.len() != k * poles || (poles > 1 && self.result.function_type != 2)) {
             self.result.warnings.insert(format!("pin count {}", symbol.key));
             self.unresolved(el, f, "supplied mapping has a different pin count");
             return;
         }
         let base = target.pins.len();
         let plug = plug(el);
-        for (pin, label) in symbol.pins.iter().zip(labels) {
+        for (i, label) in labels.into_iter().enumerate().take(k * poles) {
+            let pin = &symbol.pins[i % k];
             let name = if label.is_empty() { pin.label.as_str() } else { label };
             let label = if plug.is_empty() { name.to_string() } else { format!("{plug}.{name}") };
             target.pins.push(UserPin { pos: pt(pin.pos), label, internal: false });
         }
-        for &(a, b) in &symbol.bridges {
-            if a < symbol.pins.len() && b < symbol.pins.len() {
-                target.bridges.push((base + a, base + b));
+        for pole in 0..poles {
+            for &(a, b) in &symbol.bridges {
+                if a < k && b < k {
+                    target.bridges.push((base + pole * k + a, base + pole * k + b));
+                }
             }
         }
     }
