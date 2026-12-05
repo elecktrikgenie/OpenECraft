@@ -579,11 +579,11 @@ DC leads	Cavi DC
 DRAFT	BOZZA
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	BOZZA, PER APPROVAZIONE e APPROVATO nella lingua corrente; nulla una volta rilasciato
 DWG import failed: {}	Importazione DWG non riuscita: {}
-DWG imported as page {}: {} lines, {} texts	DWG importato come pagina {}: {} linee, {} testi
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importato come pagina {}: {} linee, {} testi (non importati: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importato come pagina {}: {} elementi di disegno, {} testi
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
 DXF import failed: {}	Importazione DXF non riuscita: {}
-DXF imported as page {}: {} lines, {} texts	DXF importato come pagina {}: {} linee, {} testi
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importato come pagina {}: {} linee, {} testi (non importati: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importato come pagina {}: {} elementi di disegno, {} testi
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
 Dash-dot	Tratto-punto
 Dashed	Tratteggiato
 Dead	Fuori tensione

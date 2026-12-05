@@ -573,11 +573,11 @@ DC leads	直流电缆
 DRAFT	草稿
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	当前语言的“草稿”“待批准”“已批准”；发布后不显示
 DWG import failed: {}	DWG 导入失败：{}
-DWG imported as page {}: {} lines, {} texts	已将 DWG 导入为页 {}：{} 条直线，{} 个文本
-DWG imported as page {}: {} lines, {} texts (not imported: {})	已将 DWG 导入为页 {}：{} 条直线，{} 个文本（未导入：{}）
+DWG imported as page {}: {} drawing elements, {} texts	已将 DWG 导入为页 {}：{} 个图形元素，{} 个文本
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DWG 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 DXF import failed: {}	DXF 导入失败：{}
-DXF imported as page {}: {} lines, {} texts	已将 DXF 导入为页 {}：{} 条线，{} 个文本
-DXF imported as page {}: {} lines, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 条线，{} 个文本（未导入：{}）
+DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 Dash-dot	点划线
 Dashed	虚线
 Dead	不带电

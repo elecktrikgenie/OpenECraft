@@ -573,11 +573,11 @@ DC leads	直流ケーブル
 DRAFT	ドラフト
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	現在の言語の「ドラフト」「承認前」「承認済み」。リリース後は表示しません
 DWG import failed: {}	DWG のインポートに失敗しました: {}
-DWG imported as page {}: {} lines, {} texts	DWG をページ {} としてインポートしました: 線 {} 本、テキスト {} 件
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG をページ {} としてインポートしました: 線 {} 本、テキスト {} 件 (インポートされなかったもの: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 件
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 件 (インポートされなかったもの: {})
 DXF import failed: {}	DXF のインポートに失敗しました: {}
-DXF imported as page {}: {} lines, {} texts	DXF をページ {} としてインポートしました: 線 {} 本、テキスト {} 個
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 線 {} 本、テキスト {} 個 (インポートされなかったもの: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個 (インポートされなかったもの: {})
 Dashed	破線
 Dead	無電圧
 Decimals	小数点以下の桁数

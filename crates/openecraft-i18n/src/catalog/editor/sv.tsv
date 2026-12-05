@@ -579,11 +579,11 @@ DC leads	DC-ledare
 DRAFT	UTKAST
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	UTKAST, FÖR GODKÄNNANDE och GODKÄND på det aktuella språket; inget när det har släppts
 DWG import failed: {}	DWG-importen misslyckades: {}
-DWG imported as page {}: {} lines, {} texts	DWG importerad som sida {}: {} linjer, {} texter
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importerad som sida {}: {} linjer, {} texter (inte importerat: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importerad som sida {}: {} ritelement, {} texter
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 DXF import failed: {}	DXF-importen misslyckades: {}
-DXF imported as page {}: {} lines, {} texts	DXF importerad som sida {}: {} linjer, {} texter
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importerad som sida {}: {} linjer, {} texter (inte importerat: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {}: {} ritelement, {} texter
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 Dash-dot	Streckprickad
 Dashed	Streckad
 Dead	Spänningslös

@@ -571,11 +571,11 @@ DC leads	직류 케이블
 DRAFT	초안
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	현재 언어의 '초안', '승인 대기', '승인됨'. 릴리스 후에는 없음
 DWG import failed: {}	DWG 가져오기 실패: {}
-DWG imported as page {}: {} lines, {} texts	DWG를 {} 페이지로 가져왔습니다: 선 {}개, 텍스트 {}개
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG를 {} 페이지로 가져왔습니다: 선 {}개, 텍스트 {}개(가져오지 않음: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
 DXF import failed: {}	DXF 가져오기 실패: {}
-DXF imported as page {}: {} lines, {} texts	DXF를 페이지 {}(으)로 가져옴: 선 {}개, 텍스트 {}개
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF를 페이지 {}(으)로 가져옴: 선 {}개, 텍스트 {}개(가져오지 않음: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
 Dash-dot	일점쇄선
 Dashed	파선
 Dead	무전압

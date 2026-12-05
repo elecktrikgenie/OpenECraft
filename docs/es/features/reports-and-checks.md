@@ -126,7 +126,10 @@ tablas de revisiones con `{rev.1.name}`, `{rev.2.name}` …, propiedades de usua
 `{prop:Name}` …) e imágenes, editados en el editor de cajetines y compartidos como
 archivos; uno por proyecto con una sustitución por página (integrados: Standard,
 Compact, None). Los textos pueden estar en negrita, en cursiva y girados (p. ej. 90°
-para textos que van hacia arriba). Un elemento de imagen conserva su propia imagen
+para textos que van hacia arriba) y tener un factor de anchura (0,8: la letra estrecha de
+los cajetines de CAD); una anchura máxima reduce los valores más largos, medidos con las
+anchuras de las letras tal como las dibujan las exportaciones PDF y SVG. Un elemento de
+imagen conserva su propia imagen
 (PNG, JPEG, p. ej. el logotipo de la empresa, que viaja con el archivo de cajetines) o
 muestra el logotipo del proyecto de *Propiedades del proyecto › Logotipo* (p. ej. el del
 cliente, distinto en cada proyecto), ajustado a su rectángulo con su relación de
@@ -148,6 +151,11 @@ propio, si no el de su tipo de página (*Cajetín por tipo de página*), el de s
 (p. ej. uno más estrecho para A4 vertical) o el predeterminado del proyecto.
 `{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
 de trabajo de revisiones y quién aprobó la última revisión.
+**Marcos de impresión**: fijan el papel, la distancia del marco al borde del papel
+(izquierda y derecha, arriba y abajo por separado si hace falta), las columnas y filas de
+las referencias cruzadas y sus bandas, también repetidas a la derecha del área de dibujo
+y debajo de ella (*Rótulos de filas también a la derecha*, *Rótulos de columnas también
+abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`).
 **Sello**: un texto grande que cruza cada página y sigue el flujo de trabajo de
 revisiones, p. ej. BORRADOR mientras se prepara una revisión, PARA APROBACIÓN en
 revisión, nada (o SEGÚN CONSTRUCCIÓN) cuando está liberada (*Formularios › Cajetines ›

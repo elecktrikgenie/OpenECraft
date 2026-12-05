@@ -579,11 +579,11 @@ DC leads	DC-kabels
 DRAFT	CONCEPT
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	CONCEPT, TER GOEDKEURING en GOEDGEKEURD in de huidige taal; niets na vrijgave
 DWG import failed: {}	DWG-import mislukt: {}
-DWG imported as page {}: {} lines, {} texts	DWG geïmporteerd als pagina {}: {} lijnen, {} teksten
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG geïmporteerd als pagina {}: {} lijnen, {} teksten (niet geïmporteerd: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG geïmporteerd als pagina {}: {} tekenelementen, {} teksten
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
 DXF import failed: {}	DXF importeren mislukt: {}
-DXF imported as page {}: {} lines, {} texts	DXF geïmporteerd als pagina {}: {} lijnen, {} teksten
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} lijnen, {} teksten (niet geïmporteerd: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
 Dash-dot	Streep-punt
 Dashed	Gestreept
 Dead	Spanningsloos

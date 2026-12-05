@@ -579,11 +579,11 @@ DC leads	Cabos CC
 DRAFT	RASCUNHO
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	RASCUNHO, PARA APROVAÇÃO e APROVADO no idioma atual; nada depois de liberado
 DWG import failed: {}	Falha na importação DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG importado como página {}: {} linhas, {} textos
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importado como página {}: {} linhas, {} textos (não importado: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importado como página {}: {} elementos de desenho, {} textos
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importado como página {}: {} elementos de desenho, {} textos (não importado: {})
 DXF import failed: {}	Falha na importação do DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF importado como página {}: {} linhas, {} textos
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importado como página {}: {} linhas, {} textos (não importado: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importado como página {}: {} elementos de desenho, {} textos
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importado como página {}: {} elementos de desenho, {} textos (não importado: {})
 Dash-dot	Traço-ponto
 Dashed	Tracejado
 Dead	Desenergizado

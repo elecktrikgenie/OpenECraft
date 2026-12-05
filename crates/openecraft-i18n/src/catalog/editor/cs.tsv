@@ -579,11 +579,11 @@ DC leads	Vodiče DC
 DRAFT	NÁVRH
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	NÁVRH, KE SCHVÁLENÍ a SCHVÁLENO v aktuálním jazyce; po uvolnění nic
 DWG import failed: {}	Import DWG selhal: {}
-DWG imported as page {}: {} lines, {} texts	DWG importován jako stránka {}: čáry {}, texty {}
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importován jako stránka {}: čáry {}, texty {} (neimportováno: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importován jako stránka {}: prvky výkresu {}, texty {}
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importován jako stránka {}: prvky výkresu {}, texty {} (neimportováno: {})
 DXF import failed: {}	Import DXF se nezdařil: {}
-DXF imported as page {}: {} lines, {} texts	DXF importováno jako stránka {}: čáry: {}, texty: {}
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importováno jako stránka {}: čáry: {}, texty: {} (neimportováno: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {}
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {} (neimportováno: {})
 Dash-dot	Čerchovaná
 Dashed	Čárkovaná
 Dead	Bez napětí

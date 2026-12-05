@@ -579,11 +579,11 @@ DC leads	DC vezetékek
 DRAFT	TERVEZET
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	TERVEZET, JÓVÁHAGYÁSRA és JÓVÁHAGYVA az aktuális nyelven; kiadás után semmi
 DWG import failed: {}	A DWG-importálás sikertelen: {}
-DWG imported as page {}: {} lines, {} texts	DWG importálva {} oldalként: {} vonal, {} szöveg
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importálva {} oldalként: {} vonal, {} szöveg (nem importált: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importálva {} oldalként: {} rajzelem, {} szöveg
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importálva {} oldalként: {} rajzelem, {} szöveg (nem importált: {})
 DXF import failed: {}	Sikertelen DXF-importálás: {}
-DXF imported as page {}: {} lines, {} texts	DXF importálva {}. oldalként: {} vonal, {} szöveg
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importálva {}. oldalként: {} vonal, {} szöveg (nem importált: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importálva {}. oldalként: {} rajzelem, {} szöveg
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importálva {}. oldalként: {} rajzelem, {} szöveg (nem importált: {})
 Dash-dot	Pontvonalas
 Dashed	Szaggatott
 Dead	Feszültségmentes

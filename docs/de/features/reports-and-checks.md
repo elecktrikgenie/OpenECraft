@@ -128,7 +128,10 @@ Revisionstabellen mit `{rev.1.name}`, `{rev.2.name}` …, Benutzereigenschaften
 und Bildern, im Schriftfeldeditor bearbeitet und als Dateien weitergegeben; eines je
 Projekt mit einer
 Abweichung je Seite (mitgeliefert: Standard, Compact, None). Texte können fett, kursiv und
-gedreht sein (z. B. 90° für aufwärts laufende Texte). Ein Bildelement behält sein eigenes
+gedreht sein (z. B. 90° für aufwärts laufende Texte) und einen Breitenfaktor haben (0,8:
+die schmale Schrift von CAD-Schriftfeldern); eine größte Breite verkleinert längere Werte,
+gemessen mit den Breiten der Buchstaben, wie die PDF- und SVG-Exporte sie zeichnen. Ein
+Bildelement behält sein eigenes
 Bild
 (PNG, JPEG, z. B. das Firmenlogo, das mit der Schriftfelddatei mitwandert) oder zeigt das
 Projektlogo aus *Projekteigenschaften › Logo* (z. B. das des Kunden, in jedem
@@ -154,6 +157,11 @@ eigenes, sonst das ihres Seitentyps (*Schriftfeld nach Seitentyp*), ihres Plotra
 (z. B. ein schmaleres für A4 hoch), die Projektvorgabe. `{rev.status}`,
 `{rev.approved_by}` und `{rev.approved_date}` zeigen den Stand des Revisionsablaufs
 und wer die letzte Revision genehmigt hat.
+**Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
+bei Bedarf oben und unten eigens), die Spalten und Zeilen der Querverweise und ihre
+Leisten fest, auch rechts der Zeichenfläche und darunter wiederholt (*Zeilenbeschriftung
+auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
+`right_strip`, `bottom_strip`).
 **Stempel**: ein großer Text quer über jede Seite, der dem Revisionsablauf folgt, z. B.
 ENTWURF, während eine Revision vorbereitet wird, ZUR FREIGABE in der Prüfung, nichts
 (oder WIE GEBAUT) nach der

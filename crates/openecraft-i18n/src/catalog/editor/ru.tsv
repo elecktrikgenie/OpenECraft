@@ -578,11 +578,11 @@ DC leads	Кабели DC
 DRAFT	ЧЕРНОВИК
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНОВИК, НА УТВЕРЖДЕНИЕ и УТВЕРЖДЕНО на текущем языке; после выпуска ничего
 DWG import failed: {}	Сбой импорта DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG импортирован как лист {}: линий: {}, текстов: {}
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG импортирован как лист {}: линий: {}, текстов: {} (не импортировано: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {}
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {} (не импортировано: {})
 DXF import failed: {}	Ошибка импорта DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF импортирован как лист {}: линий – {}, текстов – {}
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF импортирован как лист {}: линий – {}, текстов – {} (не импортировано: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {}
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
 Dash-dot	Штрихпунктирная
 Dashed	Штриховая
 Dead	Без напряжения

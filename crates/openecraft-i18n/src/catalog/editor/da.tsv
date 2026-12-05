@@ -579,11 +579,11 @@ DC leads	DC-ledninger
 DRAFT	UDKAST
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	UDKAST, TIL GODKENDELSE og GODKENDT på det aktuelle sprog; intet når det er frigivet
 DWG import failed: {}	DWG-import mislykkedes: {}
-DWG imported as page {}: {} lines, {} texts	DWG importeret som side {}: {} linjer, {} tekster
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importeret som side {}: {} linjer, {} tekster (ikke importeret: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importeret som side {}: {} tegneelementer, {} tekster
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importeret som side {}: {} tegneelementer, {} tekster (ikke importeret: {})
 DXF import failed: {}	DXF-importen mislykkedes: {}
-DXF imported as page {}: {} lines, {} texts	DXF importeret som side {}: {} linjer, {} tekster
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importeret som side {}: {} linjer, {} tekster (ikke importeret: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importeret som side {}: {} tegneelementer, {} tekster
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importeret som side {}: {} tegneelementer, {} tekster (ikke importeret: {})
 Dash-dot	Streg-punkt
 Dashed	Stiplet
 Dead	Spændingsløs

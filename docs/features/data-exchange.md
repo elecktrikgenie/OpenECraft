@@ -34,7 +34,13 @@ their parts.
 **DXF / DWG import** (*File › Import › Import DXF / DWG as page…*): old drawings as graphics
 on a new schematic page – lines, polylines, circles, arcs, ellipses, splines, texts,
 MTEXT, block references and dimensions, in their units, scaled down to the drawing
-area when they are larger. DWG files of AutoCAD R12 … 2018 are read (and written)
+area when they are larger. Circles, arcs and full ellipses stay such shapes, a
+polyline one polyline (its bulges arcs), splines and parts of ellipses polylines along
+the curve; the layers of the drawing become layers of the project with their state
+(off or frozen: hidden, locked, not plotted) and colour, layer 0 the default layer;
+elements on layer 0 of a block take the layer of the block reference, and a layer of
+the project of the same name in another case takes its elements. A drawing exported by
+OpenECraft brings its elements back to the layers of the project they came from. DWG files of AutoCAD R12 … 2018 are read (and written)
 with the pure Rust [acadrust](https://crates.io/crates/acadrust) crate, also in the
 browser. EDZ files of the EPLAN Data Portal are read as parts (see [parts management](parts.md)); their 2D window macros become symbols and their 3D macros the 3D
 models of the parts.

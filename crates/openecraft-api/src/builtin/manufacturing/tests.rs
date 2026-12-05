@@ -89,6 +89,28 @@ fn copper_bars_and_configurator() {
 }
 
 #[test]
+fn copper_bar_holes_across_slots_and_webs() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let args = json!({ "enclosure": "+CAB1", "name": "L9", "segments": "300, 300", "bends": "90", "width": 80, "thickness": 10, "holes": "0:40:13.5 a-25; 1:50:11 s30" });
+    let b = run(&p, &mut prj, "add_copper_bar", args).unwrap();
+    let holes = b["holes"].as_array().unwrap();
+    assert_eq!((holes[0]["across"].as_f64(), holes[0]["slot"].as_f64()), (Some(-25.0), Some(0.0)));
+    assert_eq!((holes[1]["across"].as_f64(), holes[1]["slot"].as_f64()), (Some(0.0), Some(30.0)));
+    assert!(b["problems"].as_array().unwrap().is_empty(), "{b}");
+    assert!(run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L9", "segments": "300", "holes": "0:20:9 anan" })).is_err());
+    let prog = run(&p, &mut prj, "copper_bar_program", json!({ "enclosure": "+CAB1" })).unwrap();
+    let text = prog["content"].as_str().unwrap();
+    assert!(text.starts_with("Bar;Enclosure;Profile;Count;Operation;Position;Value;Tool;Edgewise;Across\n") && text.contains(";punch;40;13.5;"), "{text}");
+    // A web of twice the thickness, 20 mm: the hole 25 mm off the middle is too close to the edge.
+    let rules = run(&p, &mut prj, "copper_bar_rules", json!({ "min_web": 2 })).unwrap();
+    assert_eq!(rules["min_web"], 2.0);
+    let list = run(&p, &mut prj, "copper_bars", json!({})).unwrap();
+    let bar = list["bars"].as_array().unwrap().iter().find(|b| b["name"] == "L9").unwrap();
+    assert!(bar["problems"].as_array().unwrap().iter().any(|m| m.as_str().unwrap().contains("too close to the edge")), "{bar}");
+}
+
+#[test]
 fn handoff_feedback_and_status() {
     let p = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();

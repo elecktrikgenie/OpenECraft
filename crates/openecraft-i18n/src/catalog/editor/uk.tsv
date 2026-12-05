@@ -578,11 +578,11 @@ DC leads	Кабелі DC
 DRAFT	ЧЕРНЕТКА
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНЕТКА, НА ЗАТВЕРДЖЕННЯ і ЗАТВЕРДЖЕНО поточною мовою; після випуску нічого
 DWG import failed: {}	Помилка імпорту DWG: {}
-DWG imported as page {}: {} lines, {} texts	DWG імпортовано як сторінку {}: ліній: {}, текстів: {}
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG імпортовано як сторінку {}: ліній: {}, текстів: {} (не імпортовано: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG імпортовано як сторінку {}: елементів креслення: {}, текстів: {}
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG імпортовано як сторінку {}: елементів креслення: {}, текстів: {} (не імпортовано: {})
 DXF import failed: {}	Помилка імпорту DXF: {}
-DXF imported as page {}: {} lines, {} texts	DXF імпортовано як сторінку {}: ліній – {}, текстів – {}
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF імпортовано як сторінку {}: ліній – {}, текстів – {} (не імпортовано: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {}
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {} (не імпортовано: {})
 Dash-dot	Штрихпунктирна
 Dashed	Штрихова
 Dead	Без напруги

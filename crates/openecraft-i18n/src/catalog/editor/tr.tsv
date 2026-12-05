@@ -579,11 +579,11 @@ DC leads	DC kabloları
 DRAFT	TASLAK
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	Geçerli dilde TASLAK, ONAY İÇİN ve ONAYLANDI; yayımlandıktan sonra hiçbir şey
 DWG import failed: {}	DWG içe aktarımı başarısız oldu: {}
-DWG imported as page {}: {} lines, {} texts	DWG, {} sayfası olarak içe aktarıldı: {} çizgi, {} metin
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG, {} sayfası olarak içe aktarıldı: {} çizgi, {} metin (içe aktarılmayan: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
 DXF import failed: {}	DXF içe aktarma başarısız oldu: {}
-DXF imported as page {}: {} lines, {} texts	DXF, {} sayfası olarak içe aktarıldı: {} çizgi, {} metin
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizgi, {} metin (içe aktarılmayan: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
 Dash-dot	Çizgi-nokta
 Dashed	Kesik çizgili
 Dead	Gerilimsiz
