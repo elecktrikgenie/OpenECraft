@@ -1424,6 +1424,7 @@ Production line 1	1. gyártósor
 Production of {}{} failed: {}	{}{} gyártása sikertelen: {}
 Production wire list (CSV)	Gyártási vezetéklista (CSV)
 Project description	Projektleírás
+Project description on one line	Projektleírás egy sorban
 Project number	Projektszám
 Project property of the property database (by key)	Projekt tulajdonsága a tulajdonság-adatbázisból (kulcs alapján)
 Project revision	Projektrevízió

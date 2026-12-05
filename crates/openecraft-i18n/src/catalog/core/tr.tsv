@@ -1424,6 +1424,7 @@ Production line 1	Üretim hattı 1
 Production of {}{} failed: {}	{}{} üretimi başarısız oldu: {}
 Production wire list (CSV)	Üretim tel listesi (CSV)
 Project description	Proje açıklaması
+Project description on one line	Tek satırda proje açıklaması
 Project number	Proje numarası
 Project property of the property database (by key)	Özellik veritabanının proje özelliği (anahtara göre)
 Project revision	Proje revizyonu

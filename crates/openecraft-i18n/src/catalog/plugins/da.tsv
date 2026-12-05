@@ -380,7 +380,6 @@ Highest ambient temperature in °C	Højeste omgivelsestemperatur i °C
 Highest device above the floor (0: not checked)	Højeste enhed over gulvet (0: kontrolleres ikke)
 Highest inside temperature in °C	Højeste indvendige temperatur i °C
 Highest three-phase short-circuit current at the supply in kA	Højeste trefasede kortslutningsstrøm ved forsyningen i kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Huller: afsnit:afstand:diameter, f.eks. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Vandret justering: left, center eller right
 Horizontal pitch of the pattern in mm	Mønstrets vandrette afstand i mm
 Hose colour	Slangefarve

@@ -1424,6 +1424,7 @@ Production line 1	Výrobní linka 1
 Production of {}{} failed: {}	Výroba {}{} selhala: {}
 Production wire list (CSV)	Výrobní seznam vodičů (CSV)
 Project description	Popis projektu
+Project description on one line	Popis projektu na jednom řádku
 Project number	Číslo projektu
 Project property of the property database (by key)	Vlastnost projektu z databáze vlastností (podle klíče)
 Project revision	Revize projektu

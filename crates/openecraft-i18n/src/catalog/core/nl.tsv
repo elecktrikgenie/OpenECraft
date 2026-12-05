@@ -1425,6 +1425,7 @@ Production line 1	Productielijn 1
 Production of {}{} failed: {}	Productie van {}{} mislukt: {}
 Production wire list (CSV)	Productiedraadlijst (CSV)
 Project description	Projectbeschrijving
+Project description on one line	Projectbeschrijving op één regel
 Project number	Projectnummer
 Project property of the property database (by key)	Projecteigenschap van de eigenschappendatabase (via de sleutel)
 Project revision	Projectrevisie

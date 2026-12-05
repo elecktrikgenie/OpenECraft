@@ -19,6 +19,27 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   they belong to its macro box, so updating and saving the box keep them. `place_part`
   turns and mirrors its connection symbols with the devices. With *Auto-connect* on, the
   editor also connects the connection points still free with the page.
+- **Project description on several lines** (#420): `{project.description}` joined the
+  lines of the project description into one, while `{page.description}` and
+  `{prop:project.description}` kept them. It now keeps them too, so a job title of
+  site, board and tag stands on three lines in a title block, a drawn form or a
+  special text. A cell sized for one line takes the new `{project.description.line}`,
+  which joins the lines as `{project.description}` did before: change own title
+  blocks whose description cell has room for one line only.
+- **Copper bars with hole patterns and slots** (#421): a hole of a copper bar has a place
+  across the bar as well as along its segment, and may be a slot, so bolted joints with
+  two or four holes across a wide bar and slots for adjustment can be entered
+  (`add_copper_bar --holes "0:40:13.5 a-25; 0:40:13.5 a25; 1:200:11 s30"`: `a` the
+  distance from the middle across the bar, `s` the length of the slot). The checks keep
+  a web to the edges and between the holes and slots (the new rule `min_web` of
+  `copper_bar_rules`, a multiple of the thickness: 0.5, at least 1 mm), and keep slots
+  out of the bending zones over their whole length;
+  `copper_bars` lists `across` and `slot`; the busbar machine program punches each hole
+  where it is across the bar (new last column `Across`, mm from the middle of the bar,
+  only when a hole is off the middle, so programs handed off before stay the same)
+  and a slot with a
+  punch of its size, otherwise with hits of the round punch of its width at most half
+  of it apart.
 - **Texts of DWG drawings keep their characters**: a DWG drawing imported as a page
   lost every character beyond ASCII (`mm²` became `mm�`), because its texts, written in
   the drawing's code page, were read as UTF-8. They are now read in the code page the
