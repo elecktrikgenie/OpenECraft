@@ -2276,6 +2276,10 @@ pub struct RoutedWire {
     /// Further stretches through cable passages into neighbouring enclosures of the
     /// line-up; empty if the wire stays in `enclosure`.
     pub legs: Vec<Leg>,
+    /// The wire links two connection points of one device placed as one item (two
+    /// contacts of a contactor).
+    #[serde(default)]
+    pub link: bool,
 }
 
 /// Where a routed wire end comes from.
@@ -2290,6 +2294,12 @@ pub enum EndKind {
 }
 
 impl RoutedWire {
+    /// The wire links two connection points of one device: it is in the wiring with its
+    /// length, but not laid in 3D, and drawn there only when selected.
+    pub fn links_one_device(&self) -> bool {
+        self.link
+    }
+
     /// How the wire is laid, for lists.
     pub fn routing(&self) -> &'static str {
         if !self.legs.is_empty() {
@@ -2412,20 +2422,28 @@ pub fn virtual_wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, 
     let mut open = Vec::new();
     let mut points: HashMap<u64, Vec<PlacedPoint>> = HashMap::new();
     let pos = positions(&prj.layout);
+    // The links of one device made already (a schematic may run through one twice).
+    let mut linked: HashSet<(String, String)> = HashSet::new();
     for c in conns {
         let sa = &prj.pages[c.a.page].symbols[c.a.sym];
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
         let from = crate::netlist::pin_designation(prj, c.a);
         let to = crate::netlist::pin_designation(prj, c.b);
-        if sa.tag == sb.tag && (sa.terminal_key()==sb.terminal_key() || prj.symbol(&sa.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)
-            || prj.symbol(&sb.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)) {
-            continue; // internal connection (e.g. bridged on the device)
+        let terminal = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| d.func == crate::symbols::Func::Terminal);
+        let terminals = terminal(sa) && terminal(sb);
+        // The same connection point, or two bridged inside the symbol: no wire. Two
+        // points of one device (contacts of a contactor) are linked by a wire, once.
+        let bridged = c.a.page == c.b.page && c.a.sym == c.b.sym
+            && prj.symbol(&sa.sym).is_some_and(|d| d.bridges.iter().any(|&(x, y)| (x, y) == (c.a.pin, c.b.pin) || (y, x) == (c.a.pin, c.b.pin)));
+        let pair = || if from < to { (from.clone(), to.clone()) } else { (to.clone(), from.clone()) };
+        if sa.tag == sb.tag && (from == to || bridged || (!terminals && !linked.insert(pair()))) {
+            continue;
         }
         let (Some((ea, ia)), Some((eb, ib))) = (locate_symbol(prj, sa), locate_symbol(prj, sb)) else {
             open.push(OpenWire { from, to, net: c.net.clone(), reason: "device not placed" });
             continue;
         };
-        if sa.tag==sb.tag && ia.id==ib.id {continue;}
+        if terminals && sa.tag==sb.tag && ia.id==ib.id {continue;}
         if busbar_system(&prj.layout, &pos, ea, ia).is_some_and(|system| busbar_system(&prj.layout, &pos, eb, ib) == Some(system)) {
             continue; // connected by the bars of the busbar system both are mounted on
         }
@@ -2497,6 +2515,7 @@ pub fn virtual_wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, 
             terminals: (ta, tb),
             axes: (xa, xb),
             legs,
+            link: sa.tag == sb.tag && ia.id == ib.id,
         });
     }
     reroute_overfull(prj, &mut routed, &ends);
