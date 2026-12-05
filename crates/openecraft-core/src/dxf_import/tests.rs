@@ -290,3 +290,34 @@ fn layers_are_matched_in_any_case() {
     assert_eq!((prj.layers.len(), r.layers.clone()), (1, vec!["Wires".to_string()]));
     assert!(prj.pages[r.page].shapes.iter().all(|s| s.layer == "Wires"));
 }
+
+#[test]
+fn white_layers_keep_the_default_colour() {
+    let color = |pairs: &[(i32, &str)]| layer_color(&pairs.iter().map(|(c, v)| (*c, v.to_string())).collect());
+    // White would vanish on the white page, as black or white (7) does.
+    assert_eq!((color(&[(62, "7")]), color(&[(62, "255")]), color(&[(62, "250"), (420, "16777215")])), (None, None, None));
+    assert_eq!((color(&[(62, "251")]), color(&[(62, "254")])), (Some([80, 80, 80]), Some([190, 190, 190])));
+    assert_eq!(color(&[(62, "7"), (420, "16711680")]), Some([255, 0, 0]));
+}
+
+#[test]
+fn layers_of_an_own_export_come_back() {
+    let mut prj = demo_project();
+    let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    prj.layers.push(crate::model::graphics::Layer { name: "My wires".into(), visible: true, locked: false, print: true, color: None });
+    let id = prj.new_id();
+    prj.pages[page].shapes.push(Shape { id, kind: ShapeKind::Line, a: p(30.0, 30.0), b: p(80.0, 30.0), layer: "My wires".into(), ..Default::default() });
+    let before = prj.layers.clone();
+    let text = crate::dxf::pages_dxf(&prj, &[page]);
+    for _ in 0..2 {
+        let r = import_page(&mut prj, &text, "Again", page, DxfOptions::default()).unwrap();
+        // The layers by kind of the export are the default layer, a project layer
+        // comes back to itself.
+        assert_eq!(prj.layers, before);
+        assert_eq!(r.layers, ["My wires"]);
+        let shapes = &prj.pages[r.page].shapes;
+        assert_eq!(shapes.iter().filter(|s| s.layer == "My wires").count(), 1);
+        assert!(shapes.iter().all(|s| s.layer.is_empty() || s.layer == "My wires"));
+        assert!(prj.pages[r.page].texts.iter().all(|t| t.layer.is_empty()));
+    }
+}

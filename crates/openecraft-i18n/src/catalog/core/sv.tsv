@@ -330,6 +330,7 @@ Conveyors	Transportörer
 Coolant	Kylmedel
 Cooler	Kylare
 Cooling method	Kylmetod
+Copper bar	Kopparskena
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	Kopparskena {}: bockning {} har en radie på {} mm, minst {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	Kopparskena {}: hålet Ø{} vid {} mm ligger utanför skenan
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	Kopparskena {}: hålet Ø{} vid {} mm ligger för nära bockning {}
@@ -701,6 +702,7 @@ Generic digital module 8 inputs / 8 outputs	Generisk digital modul 8 ingångar /
 Generic digital output module 16 channels	Generisk digital utgångsmodul 16 kanaler
 Generic digital output module 8 channels	Generisk digital utgångsmodul 8 kanaler
 Generic function	Allmän funktion
+Geometry	Geometri
 Gram	Gram
 Graphics A4 portrait	Grafik A4 stående
 Greenline	Greenline
@@ -953,6 +955,7 @@ Mains frequency	Nätfrekvens
 Mains voltage	Nätspänning
 Maintenance	Underhåll
 Maintenance interval	Underhållsintervall
+Maker's enclosure models	Tillverkarens kapslingsmodeller
 Manage project access	Hantera projektåtkomst
 Manifold	Fördelarblock
 Manual	Handbok
@@ -1423,6 +1426,7 @@ Production line 1	Produktionslinje 1
 Production of {}{} failed: {}	Tillverkningen av {}{} misslyckades: {}
 Production wire list (CSV)	Tillverkningsledningslista (CSV)
 Project description	Projektbeskrivning
+Project description on one line	Projektbeskrivning på en rad
 Project number	Projektnummer
 Project property of the property database (by key)	Projektegenskap i egenskapsdatabasen (via nyckeln)
 Project revision	Projektrevision
@@ -1862,6 +1866,7 @@ The cable of {} needs at least {} cores	Kabeln för {} behöver minst {} ledare
 The codes set class by class for this project; a project template passes them on	Koderna som angetts klass för klass för detta projekt; en projektmall för dem vidare
 The comment does not end	Kommentaren avslutas inte
 The configuration is not a JSON object	Konfigurationen är inte ett JSON-objekt
+The connection point at {} has no name.	Anslutningspunkten vid {} har inget namn.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Transportören efter första frisläppningen: en frisläppt och låst revision, ändringar markerade sedan dess, granskningskommentarer med rödmarkering, en ändringsbegäran, revision B i godkännandeflödet och en baslinje att jämföra med.
 The coordinates of the reference point must be numbers	Referenspunktens koordinater måste vara tal
 The coordinates of the reference point {} are not valid	Referenspunktens {} koordinater är ogiltiga
@@ -1934,6 +1939,7 @@ Thermometer / pyrometer	Termometer / pyrometer
 This format needs a page	Det här formatet kräver en sida
 This is subproject {} of {}	Det här är delprojekt {} av {}
 This project is not a subproject	Det här projektet är inte ett delprojekt
+Through hole	Genomgående hål
 Through hole with nut	Genomgående hål med mutter
 Through-beam receiver, 3-wire	Envägsfotocell, mottagare, 3-tråds
 Through-beam receiver, 4-wire	Envägsfotocell, mottagare, 4-tråds
@@ -2007,6 +2013,7 @@ Twin ferrule with (from)	Dubbel ändhylsa med (från)
 Twin ferrule with (to)	Dubbel ändhylsa med (till)
 Twin ferrule {} mm² {}	Dubbel ändhylsa {} mm² {}
 Twin ferrules	Dubbla ändhylsor
+Two connection points are named {}.	Två anslutningspunkter heter {}.
 Two connection symbols on page {} lie on the same point	Två förbindelsesymboler på sida {} ligger i samma punkt
 Two-way switch (installation)	Trappströmställare (installation)
 Type designation (%)	Typbeteckning (%)
@@ -2435,6 +2442,7 @@ yellow	gul
 {}: terminal {} is on level {}, but no terminal block is before it	{}: plint {} ligger på våning {}, men det finns inget plintblock före den
 {}: terminal {} uses {} levels, its part {} has {}	{}: plint {} använder {} våningar, dess artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: plintarna {} ligger {} mm över golvet, minst {} mm krävs
+{}: the 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	{}: 3D-modellen av {} är {} mm, kapslingen {} mm: den används inte, 3D-vyn visar enkla väggar
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: skensystemet med {} skenor förbinder {} ledare ({}): kortslutning
 {}: the busbar {} of earth electrode {} does not exist	{}: skenan {} för jordtag {} finns inte
 {}: the class {} has the letter code {} in {}	{}: klassen {} har bokstavskoden {} i {}

@@ -94,7 +94,7 @@ fn long_values_shrink_to_their_width() {
     let mut d = Sizes(Vec::new());
     draw(&mut d, &Form { name: "x".into(), items: vec![item] }, &prj, 0);
     assert!(d.0[0] < 4.0);
-    assert!(text_width(&prj.info.name, d.0[0]) <= 20.01);
+    assert!(text_width(&prj.info.name, d.0[0], false) <= 20.01);
 }
 
 #[test]
@@ -561,6 +561,28 @@ fn the_cover_logo_goes_where_the_project_puts_it() {
 }
 
 #[test]
+fn the_project_description_keeps_its_lines() {
+    let mut prj = demo_project();
+    prj.info.description = "Plant room\nMain switchboard\n-Q1".into();
+    prj.pages[0].description = "Feeders\nPumps".into();
+    // Like the page description and the property of the project.
+    assert_eq!(fill("{project.description}", &prj, 0), "Plant room\nMain switchboard\n-Q1");
+    assert_eq!(fill("{page.description}", &prj, 0), "Feeders\nPumps");
+    assert_eq!(fill("{project.description}", &prj, 0), fill("{prop:project.description}", &prj, 0));
+    // A cell sized for one line keeps the joined form.
+    assert_eq!(fill("{project.description.line}", &prj, 0), "Plant room Main switchboard -Q1");
+    assert!(PLACEHOLDERS.iter().any(|(p, _)| *p == "{project.description.line}"));
+    // A title block draws its lines below each other.
+    let mut d = Record::default();
+    let mut item = FormItem::text(p(10.0, 5.0), "{project.description}", 2.0, Anchor::Left);
+    if let FormItem::Text { bold, .. } = &mut item {
+        *bold = true;
+    }
+    draw_at(&mut d, &Form { name: "x".into(), items: vec![item] }, &prj, 0, p(0.0, 0.0), 1.0);
+    assert_eq!(d.styled.iter().map(|(t, _)| t.as_str()).collect::<Vec<_>>(), ["Plant room", "Main switchboard", "-Q1"]);
+}
+
+#[test]
 fn narrow_lettering_and_widths_of_the_drawn_font() {
     let prj = demo_project();
     let text = |s: &str, max_width: f32, width_factor: f32| {
@@ -572,7 +594,7 @@ fn narrow_lettering_and_widths_of_the_drawn_font() {
     };
     // Capitals are measured as wide as the exports draw them (Helvetica): 15.7 mm,
     // not 13 letters × 0.62 × 1.5 = 12.1 mm, so a limit of 13.5 mm shrinks the text.
-    assert!((text_width("DRAWING SCALE", 1.5) - 15.73).abs() < 0.01, "{}", text_width("DRAWING SCALE", 1.5));
+    assert!((text_width("DRAWING SCALE", 1.5, false) - 15.73).abs() < 0.01, "{}", text_width("DRAWING SCALE", 1.5, false));
     let mut d = Record::default();
     draw_at(&mut d, &Form { name: "x".into(), items: vec![text("DRAWING SCALE", 13.5, 1.0)] }, &prj, 0, p(0.0, 0.0), 1.0);
     assert!(d.styled.is_empty());
@@ -587,7 +609,19 @@ fn narrow_lettering_and_widths_of_the_drawn_font() {
     }
     let mut sizes = Sizes(Vec::new());
     draw_at(&mut sizes, &Form { name: "x".into(), items: vec![text("DRAWING SCALE", 13.5, 1.0)] }, &prj, 0, p(0.0, 0.0), 1.0);
-    assert!(sizes.0[0] < 1.5 && text_width("DRAWING SCALE", sizes.0[0]) <= 13.51, "{:?}", sizes.0);
+    assert!(sizes.0[0] < 1.5 && text_width("DRAWING SCALE", sizes.0[0], false) <= 13.51, "{:?}", sizes.0);
+    // Bold texts are measured in Helvetica-Bold: 16.0 mm, so a limit of 15.8 mm that
+    // the regular letters fit shrinks them.
+    assert!((text_width("DRAWING SCALE", 1.5, true) - 16.04).abs() < 0.01, "{}", text_width("DRAWING SCALE", 1.5, true));
+    let mut bold = text("DRAWING SCALE", 15.8, 1.0);
+    if let FormItem::Text { bold: b, .. } = &mut bold {
+        *b = true;
+    }
+    let mut drawn = Record::default();
+    draw_at(&mut drawn, &Form { name: "x".into(), items: vec![text("DRAWING SCALE", 15.8, 1.0), bold.clone()] }, &prj, 0, p(0.0, 0.0), 1.0);
+    let s = &drawn.styled[0].1;
+    assert!(s.bold && s.size < 1.5 && text_width("DRAWING SCALE", s.size, true) <= 15.81, "{s:?}");
+    assert!(items_bounds(&[bold]).unwrap().1.x > 15.9);
     // Narrow lettering is drawn with its width factor and fits without shrinking.
     let narrow = text("DRAWING SCALE", 13.5, 0.8);
     draw_at(&mut d, &Form { name: "x".into(), items: vec![narrow.clone()] }, &prj, 0, p(0.0, 0.0), 2.0);

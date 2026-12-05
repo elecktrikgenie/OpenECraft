@@ -42,6 +42,18 @@ también los sistemas de pletinas. Los formularios de informe los filtran por
 cualquier columna, p. ej. un aspecto (`report --kind structure_overview`, `cable_totals`,
 `ducts_rails_totals` en la línea de comandos).
 
+**Pletinas de cobre**: el informe *Pletinas de cobre* (`copper_bars`) lista las pletinas
+de cobre dobladas y taladradas de la distribución (`add_copper_bar`) con su perfil, su
+número, su longitud desarrollada, el número de pliegues, taladros y agujeros rasgados, y
+sus problemas. En una página de informe es un dibujo para el taller, dos pletinas por
+página: de cada pletina su desarrollo con el contorno, las líneas de pliegue, los
+taladros y agujeros rasgados con sus tamaños, acotados desde el inicio de la pletina y
+desde su borde inferior, la forma doblada con la longitud exterior de cada tramo, y los pliegues con su ángulo, su sentido
+(hacia arriba o abajo, de canto hacia el borde superior o inferior), su radio y su
+posición en el orden en que se hacen; un formulario de informe sin *graphic* muestra la
+lista en su lugar. La página figura en las exportaciones PDF y DXF como toda página de
+informe.
+
 El cable vendido por metros necesita una longitud positiva para su cantidad de material.
 Una longitud que falta se muestra como `?`; si otros cables de ese artículo tienen
 longitudes, la fila muestra la cantidad conocida más `?`. Los precios y la suma del
@@ -148,6 +160,11 @@ propio, si no el de su tipo de página (*Cajetín por tipo de página*), el de s
 (p. ej. uno más estrecho para A4 vertical) o el predeterminado del proyecto.
 `{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
 de trabajo de revisiones y quién aprobó la última revisión.
+**Marcos de impresión**: fijan el papel, la distancia del marco al borde del papel
+(izquierda y derecha, arriba y abajo por separado si hace falta), las columnas y filas de
+las referencias cruzadas y sus bandas, también repetidas a la derecha del área de dibujo
+y debajo de ella (*Rótulos de filas también a la derecha*, *Rótulos de columnas también
+abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`).
 **Sello**: un texto grande que cruza cada página y sigue el flujo de trabajo de
 revisiones, p. ej. BORRADOR mientras se prepara una revisión, PARA APROBACIÓN en
 revisión, nada (o SEGÚN CONSTRUCCIÓN) cuando está liberada (*Formularios › Cajetines ›

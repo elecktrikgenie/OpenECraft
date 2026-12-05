@@ -588,7 +588,11 @@ DC leads	DC-johtimet
 DRAFT	LUONNOS
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	LUONNOS, HYVÄKSYTTÄVÄNÄ ja HYVÄKSYTTY nykyisellä kielellä; ei mitään julkaisun jälkeen
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
+DWG imported as page {}: {} drawing elements, {} texts	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
 DXF import failed: {}	DXF-tuonti epäonnistui: {}
+DXF imported as page {}: {} drawing elements, {} texts	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
 Dash-dot	Pistekatkoviiva
 Dashed	Katkoviiva
 Dead	Jännitteetön
@@ -775,7 +779,7 @@ Drawing area {} x {} mm, column width {} mm	Piirustusalue {} x {} mm, sarakkeen 
 Drawing as new page	Piirustus uutena sivuna
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen tai kaapelit johtimineen taulukon sijaan; lomakkeen sarakkeita ei käytetä
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen, kaapelit johtimineen tai kuparikiskot työpajaa varten taulukon sijaan; lomakkeen sarakkeita ei käytetä
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Piirtää symbolin suurempana tai pienempänä; sen tekstit säilyttävät kokonsa ja liitetyt johdot seuraavat
 Drilling list (CSV)	Porausluettelo (CSV)
 Drilling list of this face (CSV)	Tämän pinnan porausluettelo (CSV)

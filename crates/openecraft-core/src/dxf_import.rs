@@ -208,11 +208,13 @@ fn clean_text(s: &str) -> String {
 }
 
 /// The colour of a layer: its true colour (420), else the colours of the AutoCAD colour
-/// index 1 to 6, 8 and 9 and the greys 250 to 255; 7 (black or white on the screen)
-/// and the other indices keep the default colour.
+/// index 1 to 6, 8 and 9 and the greys 250 to 254; 7 (black or white on the screen),
+/// white (255 or a true colour of white, invisible on the page) and the other indices
+/// keep the default colour.
 fn layer_color(e: &Entity) -> Option<[u8; 3]> {
     if let Some(rgb) = get(e, 420).and_then(|v| v.trim().parse::<u32>().ok()) {
-        return Some([(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8]);
+        let rgb = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
+        return (rgb != [255, 255, 255]).then_some(rgb);
     }
     match (num(e, 62, 7.0) as i32).abs() {
         1 => Some([255, 0, 0]),
@@ -223,8 +225,8 @@ fn layer_color(e: &Entity) -> Option<[u8; 3]> {
         6 => Some([255, 0, 255]),
         8 => Some([128, 128, 128]),
         9 => Some([192, 192, 192]),
-        n @ 250..=255 => {
-            let g = [51, 91, 132, 173, 214, 255][(n - 250) as usize];
+        n @ 250..=254 => {
+            let g = [51, 80, 105, 130, 190][(n - 250) as usize];
             Some([g, g, g])
         }
         _ => None,
@@ -638,14 +640,16 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
     let to_page = |q: P| p(area.0 + (q.x - min.x) * scale, area.1 + (max.y - q.y) * scale);
     // The layers of the drawing, with the state the drawing gives them; layer 0 is the
     // page's default layer. Layer names are the same in any case, as in CAD programs:
-    // a layer the project has already takes the elements.
+    // a layer the project has already takes the elements. The layers of an export of
+    // OpenECraft go back to the layers they were written from.
+    let exported = crate::dxf::exported_layers(prj);
     let mut names: HashMap<String, String> = HashMap::new();
     for (name, _) in &geo {
         let key = name.to_lowercase();
         if name.is_empty() || name == "0" || names.contains_key(&key) {
             continue;
         }
-        let known = prj.layers.iter().find(|l| l.name.to_lowercase() == key).map(|l| l.name.clone());
+        let known = exported.get(&key).or_else(|| prj.layers.iter().find(|l| l.name.to_lowercase() == key).map(|l| &l.name)).cloned();
         let name = known.unwrap_or_else(|| {
             let own = d.layers.iter().find(|l| l.name.to_lowercase() == key);
             let (visible, locked, print, color) = own.map_or((true, false, true, None), |l| (l.visible, l.locked, l.print, l.color));
@@ -654,7 +658,7 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
         });
         names.insert(key, name);
     }
-    let used: BTreeSet<String> = names.values().cloned().collect();
+    let used: BTreeSet<String> = names.values().filter(|n| !n.is_empty()).cloned().collect();
     let at = crate::ops::add_page(prj, PageKind::Schematic, after + 1);
     prj.pages[at].description = description.to_string();
     let (mut lines, mut shapes, mut texts) = (0, 0, 0);

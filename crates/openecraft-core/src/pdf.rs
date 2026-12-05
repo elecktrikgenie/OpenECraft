@@ -369,7 +369,7 @@ impl Draw for PdfDraw {
                     * fs
                     / K
             }
-            None => crate::text::drawn_width(text, st.size * K) / K,
+            None => crate::text::drawn_width(text, st.size * K, st.bold) / K,
         } * st.width;
         // Narrow or wide letters: the horizontal scaling of the text state.
         let tz = if st.width != 1.0 { format!("{:.1} Tz ", st.width * 100.0) } else { String::new() };

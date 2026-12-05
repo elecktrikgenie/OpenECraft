@@ -65,6 +65,82 @@ fn a_part_file_of_an_unpacked_edz_is_read_with_its_points_drilling_and_picture()
 }
 
 #[test]
+fn further_drilling_patterns_are_found_by_their_names() {
+    // A breaker part whose further patterns are in files named after them.
+    let root = std::env::temp_dir().join(format!("openecraft-edz-patterns-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let write = |name: &str, text: &str| std::fs::write(root.join(name), text).unwrap();
+    write(
+        "ACME.CB.part.xml",
+        r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.CB" P_ARTICLE_WIDTH="90" P_ARTICLE_HEIGHT="150" P_ARTICLE_REF_CONSTRUCTION_NAME="ACME.CB">
+            <constructionPosition offsetx="0" offsety="0" pos="1"/><constructionPosition name="CB TURNED" offsetx="0" offsety="0" pos="2"/>
+            <constructionPosition name="CB FRONT" offsetx="0" offsety="0" pos="3"/></part></partsmanagement>"#,
+    );
+    write("ACME.CB.construction.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="ACME.CB"><drillingPosition dimension1="5" type="1" xpos="10" ypos="10"/></construction></partsmanagement>"#);
+    write("CB TURNED.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="CB TURNED"><drillingPosition dimension1="5" type="1" xpos="140" ypos="10"/></construction></partsmanagement>"#);
+    write("CB FRONT.xml", r#"<partsmanagement><construction P_PART_CONSTRUCTION_NAME="CB FRONT"><drillingPosition dimension1="40" dimension2="50" type="3" xpos="45" ypos="75"/></construction></partsmanagement>"#);
+    let path = std::path::absolute(root.join("ACME.CB.part.xml")).unwrap();
+    let edz = read_file(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let md = &edz.parts[0].mounting_data;
+    assert_eq!(md.holes, [[10.0, 140.0]]);
+    assert_eq!(md.patterns.iter().map(|p| (p.name.as_str(), p.holes.clone())).collect::<Vec<_>>(), [("CB TURNED", vec![[140.0, 140.0]])]);
+    assert_eq!(md.front_cutouts.len(), 1);
+    assert_eq!(pattern_refs(r#"<a><constructionPosition name="X 1" pos="2"/><b filename="y"/><constructionPosition pos="1"/><constructionPosition name="" pos="3"/></a>"#), ["X 1"]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_3d_macro_that_is_not_found_is_reported() {
+    let root = std::env::temp_dir().join(format!("openecraft-edz-missing-3d-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let ema = r#"<EplanPxfRoot Name="Relay" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0"><O4><O26><S31x5 A532="4/0"/></O26></O4></MacroVariant></EplanPxfRoot>"#;
+    std::fs::write(root.join("relay.ema"), ema).unwrap();
+    let path = std::path::absolute(root.join("parts.xml")).unwrap();
+    std::fs::write(
+        &path,
+        r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.RELAY" P_ARTICLE_GROUPSYMBOLMACRO="$(MD_MACROS)\ACME\relay.ema" P_ARTICLE_MACRO="$(MD_MACROS)\ACME\Relays\relay_3D.ema"/></partsmanagement>"#,
+    )
+    .unwrap();
+    let missing = serde_json::json!({"source": r"$(MD_MACROS)\ACME\Relays\relay_3D.ema", "error": r"Missing EMA $(MD_MACROS)\ACME\Relays\relay_3D.ema"});
+    let edz = read_file(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let variants = &edz.parts[0].eplan_variants;
+    assert!(variants[0]["symbol"].is_object(), "the 2D macro is read: {variants:?}");
+    assert_eq!(variants.last().map(|v| v.as_ref()), Some(&missing));
+    let none: openecraft_core::symlib::FrontViews = Box::new(|_| None);
+    let facts = crate::report::PartFacts::of(&edz.parts[0], crate::report::Kind::EplanXml, &none);
+    assert!(facts.problems.iter().any(|p| matches!(p, crate::report::Problem::Macro { error, .. } if error.contains("relay_3D.ema"))), "{:?}", facts.problems);
+    // The same when the part is picked from the indexed folder.
+    let single = index(&root).unwrap().part("ACME.RELAY").unwrap();
+    assert_eq!(single.parts[0].eplan_variants.last().map(|v| v.as_ref()), Some(&missing));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_part_with_only_a_missing_3d_macro_has_no_representations() {
+    let root = std::env::temp_dir().join(format!("openecraft-edz-only-3d-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let path = std::path::absolute(root.join("parts.xml")).unwrap();
+    std::fs::write(&path, r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.BOX" P_ARTICLE_MACRO="$(MD_MACROS)\ACME\box_3D.ema"/></partsmanagement>"#).unwrap();
+    let edz = read_file(&path, &std::fs::read(&path).unwrap()).unwrap();
+    let part = &edz.parts[0];
+    assert_eq!(part.eplan_variants.len(), 1, "the missing 3D macro is noted: {:?}", part.eplan_variants);
+    assert!(!part.has_eplan_representations());
+    // A project copy with representations of an earlier import keeps them.
+    let mut prj = openecraft_core::model::Project::default();
+    let symbol = serde_json::json!({"symbol": {"key": "user:ema:acme:1:0"}});
+    let mut old = openecraft_parts::Part { number: "ACME.BOX".into(), ..Default::default() };
+    old.eplan_variants.push(symbol.into());
+    prj.parts.push(old);
+    assert!(openecraft_core::parts::refresh_in_project(&mut prj, part));
+    assert!(prj.parts[0].has_eplan_representations());
+    assert_eq!(prj.parts[0].eplan_variants.len(), 2);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_catalog_above_the_macros_finds_them_by_their_path() {
     let root = std::env::temp_dir().join(format!("openecraft-edz-above-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);

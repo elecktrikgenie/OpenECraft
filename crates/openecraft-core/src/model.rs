@@ -468,10 +468,12 @@ pub enum ReportKind {
     /// The devices of each distribution board the user operates (protective, residual
     /// current and surge protective devices, switches) as a tree.
     BoardOverview,
+    /// The copper bars developed flat; its graphical form draws each bar.
+    CopperBars,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 52] = [
+    pub const ALL: [ReportKind; 53] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -496,6 +498,7 @@ impl ReportKind {
         ReportKind::HarnessData,
         ReportKind::DuctFill,
         ReportKind::DuctsRailsTotals,
+        ReportKind::CopperBars,
         ReportKind::PanelLegend,
         ReportKind::DrillingPattern,
         ReportKind::Climate,
@@ -581,6 +584,7 @@ impl ReportKind {
             ReportKind::CableTotals => tr_const!("Cable totals per type"),
             ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
             ReportKind::BoardOverview => tr_const!("Distribution board overview"),
+            ReportKind::CopperBars => tr_const!("Copper bars"),
         }
     }
 
@@ -644,6 +648,7 @@ impl ReportKind {
             ReportKind::CableTotals => "cable_totals",
             ReportKind::DuctsRailsTotals => "ducts_rails_totals",
             ReportKind::BoardOverview => "board_overview",
+            ReportKind::CopperBars => "copper_bars",
         }
     }
 

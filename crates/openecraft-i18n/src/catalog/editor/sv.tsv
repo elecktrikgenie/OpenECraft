@@ -579,7 +579,11 @@ DC leads	DC-ledare
 DRAFT	UTKAST
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	UTKAST, FÖR GODKÄNNANDE och GODKÄND på det aktuella språket; inget när det har släppts
 DWG import failed: {}	DWG-importen misslyckades: {}
+DWG imported as page {}: {} drawing elements, {} texts	DWG importerad som sida {}: {} ritelement, {} texter
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 DXF import failed: {}	DXF-importen misslyckades: {}
+DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {}: {} ritelement, {} texter
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 Dash-dot	Streckprickad
 Dashed	Streckad
 Dead	Spänningslös
@@ -766,7 +770,7 @@ Drawing area {} x {} mm, column width {} mm	Ritområde {} x {} mm, kolumnbredd {
 Drawing as new page	Ritning som ny sida
 Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dragningen behålls
 Drawn form	Ritat formulär
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, eller kablarna med deras ledare, i stället för en tabell; formulärets kolumner används inte
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, kablarna med deras ledare, eller kopparskenorna för verkstaden, i stället för en tabell; formulärets kolumner används inte
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Ritar symbolen större eller mindre; dess texter behåller sin storlek och anslutna ledningar följer med
 Drilling list (CSV)	Borrlista (CSV)
 Drilling list of this face (CSV)	Borrlista för den här ytan (CSV)

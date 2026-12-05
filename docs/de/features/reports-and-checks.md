@@ -42,6 +42,17 @@ Stück, das länger als eine Stange ist, nimmt ganze Stangen. Mit der Aufbaurege
 sie nach jeder Spalte, z. B. einem Aspekt (`report --kind structure_overview`,
 `cable_totals`, `ducts_rails_totals` auf der Befehlszeile).
 
+**Kupferschienen**: Die Auswertung *Kupferschienen* (`copper_bars`) listet die gebogenen
+und gebohrten Kupferschienen des Aufbaus (`add_copper_bar`) mit Profil, Anzahl,
+gestreckter Länge, der Zahl der Biegungen, Bohrungen und Langlöcher und ihren Problemen.
+Auf einer Auswertungsseite ist sie eine Zeichnung für die Werkstatt, zwei Schienen je
+Seite: je Schiene ihre Abwicklung mit dem Umriss, den Biegelinien, den Bohrungen und
+Langlöchern mit ihren Größen, bemaßt vom Anfang der Schiene und von ihrer unteren Kante,
+die gebogene Form mit der Außenlänge jedes Abschnitts und die Biegungen mit Winkel, Richtung (nach oben oder unten, hochkant
+zur oberen oder unteren Kante), Radius und Lage in der Reihenfolge, in der sie gebogen
+werden; ein Auswertungsformular ohne *graphic* zeigt stattdessen die Liste. Die Seite
+steht wie jede Auswertungsseite im PDF- und DXF-Export.
+
 Kabel, das als Meterware verkauft wird, braucht für seine Materialmenge eine positive
 Länge. Eine fehlende
 Länge wird als `?` gezeigt; haben andere Kabel dieses Artikels Längen, zeigt die Zeile
@@ -155,6 +166,11 @@ eigenes, sonst das ihres Seitentyps (*Schriftfeld nach Seitentyp*), ihres Plotra
 (z. B. ein schmaleres für A4 hoch), die Projektvorgabe. `{rev.status}`,
 `{rev.approved_by}` und `{rev.approved_date}` zeigen den Stand des Revisionsablaufs
 und wer die letzte Revision genehmigt hat.
+**Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
+bei Bedarf oben und unten eigens), die Spalten und Zeilen der Querverweise und ihre
+Leisten fest, auch rechts der Zeichenfläche und darunter wiederholt (*Zeilenbeschriftung
+auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
+`right_strip`, `bottom_strip`).
 **Stempel**: ein großer Text quer über jede Seite, der dem Revisionsablauf folgt, z. B.
 ENTWURF, während eine Revision vorbereitet wird, ZUR FREIGABE in der Prüfung, nichts
 (oder WIE GEBAUT) nach der

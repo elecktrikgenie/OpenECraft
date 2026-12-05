@@ -114,6 +114,7 @@ Control voltage	제어 전압
 Controller	컨트롤러
 Cooling	냉각
 Copper	구리
+Copper bars	동바
 Core	심선
 Cores	심선
 Corner	모서리
@@ -767,6 +768,7 @@ Warning	경고
 Warnings	경고
 Weight	무게
 Width	너비
+Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
 Width in mm	너비(mm)
 Window	창문
 Wire	전선

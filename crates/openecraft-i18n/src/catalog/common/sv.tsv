@@ -117,6 +117,7 @@ Control voltage	Manöverspänning
 Controller	Styrenhet
 Cooling	Kylning
 Copper	Koppar
+Copper bars	Kopparskenor
 Core	Ledare
 Cores	Ledare
 Corner	Hörn
@@ -772,6 +773,7 @@ Warning	Varning
 Warnings	Varningar
 Weight	Vikt
 Width	Bredd
+Width and height must be greater than 0	Bredd och höjd måste vara större än 0
 Width in mm	Bredd i mm
 Window	Fönster
 Wire	Ledning

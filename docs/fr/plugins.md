@@ -294,7 +294,9 @@ Les aperçus de macros résolvent les définitions fournies avant de consulter l
 destination.
 La
 commande `insert_macro` accepte une macro native sous forme de chaîne JSON ainsi que `page`,
-`x` et `y`. L'éditeur, la CLI et MCP exposent la même commande. Les grands objets de
+`x` et `y`. Une macro avec `autoconnect` (une macro de fenêtre EPLAN, qui ne contient
+pas de fils) trace les liaisons automatiques entre ses propres objets, qui appartiennent à
+sa boîte de macro ; le résultat les compte dans `wires`. L'éditeur, la CLI et MCP exposent la même commande. Les grands objets de
 paramètres de la CLI peuvent être fournis comme `--json @parameters.json` pour éviter les
 limites d'arguments du shell.
 Les broches de symboles utilisateur peuvent régler `internal: true` pour des noeuds de
@@ -408,7 +410,9 @@ sur la page et les valeurs par défaut des paramètres restent inchangés.
 
 ### Macros de fenêtre EPLAN
 
-Le plugin de dessin accepte le XML de macro de fenêtre PXF avec `import_ema` (paramètre `xml`). Son résultat liste les définitions de symboles natives, les types de fonction, les identifiants de variantes, les macros à plusieurs appareils et les références non résolues. Une réimportation préserve les définitions modifiées localement. La commande `place_part` accepte une clé de symbole `variant` facultative. L'outil de fichiers `import_eplan_symbols` de la CLI et de MCP lit un EMA, un EDZ, un XML d'article d'accompagnement ou un dossier de fabricant avec un numéro d'article sélectionné.
+Le plugin de dessin accepte le XML de macro de fenêtre PXF avec `import_ema` (paramètre `xml`). Son résultat liste les définitions de symboles natives, les types de fonction, les identifiants de variantes, les macros à plusieurs appareils et les références non résolues. Une réimportation préserve les définitions modifiées localement. La commande `place_part` accepte une clé de symbole `variant` facultative. L'outil de fichiers `import_eplan_symbols` de la CLI et de MCP lit un EMA, un EDZ, un XML d'article d'accompagnement ou un dossier de fabricant avec un numéro d'article sélectionné ; sans numéro d'article, il importe toutes les macros de fenêtre sous le dossier, avec un rapport par fichier. La bibliothèque de symboles ne contient pas de modèles 3D : une macro de fenêtre 3D seule donne son modèle à l'article du projet nommé par `part`, sinon seule sa taille est signalée. Une macro de fenêtre 2D n'utilise pas `part`.
+
+`import_eplan_symbol_definitions` (plugin de dessin) lit les définitions de symboles `user:eplan-lib:LIBRARY:NUMBER:VARIANT` d'un export de projet EPLAN (paramètre `xml`, le texte PXF). `symbols` les nomme (`IEC_symbol/20/0`, `IEC_symbol/20` pour toutes les variantes) ; sans cela, la commande lit les maîtres que les macros des articles du projet n'ont pas pu associer et qui n'ont pas encore de définition, et avec `refresh` aussi les définitions du projet. Son résultat liste les `keys` lues, le nombre `added`, les clés remplacées `replaced` et les symboles introuvables `not_found`. `import_eplan_symbols` lui transmet un fichier d'export de projet.
 
 `product_designation_fields` annonce le type `{"Product":N}` de `Prim::Field`. Il affiche les N derniers niveaux de la désignation de produit du repère de l'instance courante, sans les aspects fonction et emplacement ; zéro se comporte comme un. Le champ se met à jour après un renommage et survit à la sérialisation de la bibliothèque de symboles et du projet. L'éditeur de symboles expose le nombre de niveaux ; les plugins utilisent la même primitive sérialisée par les définitions de symboles. Les hôtes sans cette fonctionnalité ne peuvent pas charger ces variantes de champ.
 
@@ -821,6 +825,12 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   `forms.frames[].title_height` est la hauteur que le cadre réserve à son cartouche, en
   mm pour un cadre de 400 mm de large (absente ou 0 : 32 mm), p. ex. 16 pour un
   cartouche d'une seule ligne.
+  `forms.frames[].margin_y` est la distance du cadre aux bords supérieur et inférieur du
+  papier (absente : `margin`, alors la distance de tous les côtés) ; `right_strip` et
+  `bottom_strip` répètent les repères de lignes à droite de la zone de dessin et les
+  repères de colonnes en dessous (absents : false). `set_frame` n'enregistre pas de
+  `margin_y` pour null ou la valeur de `margin`, et `list_frames` donne null pour un cadre
+  qui n'en a pas.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   est un texte dessiné en travers de chaque page selon l'état du flux de révision ; les
   espaces réservés `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` et
@@ -830,7 +840,7 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   rapport figées les gardent dans `totals`, `shade_rows` et `align` de leur tableau.
 
 Commandes : `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
 formulaires (fichier et bibliothèque `forms` du serveur d'articles, `GET` /
 `PUT /api/v1/libraries/forms`) porte aussi `frames` ; la ligne de commande la charge et la
 publie avec `parts_company_forms` (avec `publish`).
