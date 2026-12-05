@@ -11,7 +11,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   the two points it is no longer refused for a different pin count: every point gets one
   pin per pole in the order of the designations (`1` top, `2` bottom, `3` top, …), so
   one definition serves every pole count. The designations of the pins on one point are
-  written once, as `1/3/5`, instead of on top of each other (on every symbol).
+  written once, as `1/3/5`, instead of on top of each other (on every symbol), and are
+  placed together (Property placement shows one row for them).
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with

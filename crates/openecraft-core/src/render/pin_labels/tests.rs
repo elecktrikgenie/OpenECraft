@@ -172,6 +172,10 @@ fn pins_on_one_point_are_written_as_one_designation() {
     // A pin further down a stack is placed with the first of it.
     let def = kit.prj.symbol("user:poles").unwrap();
     assert_eq!([2, 3, 5].map(|i| stack_head(&def, kit.prj.pages[0].symbols.iter().find(|s| s.id == q).unwrap(), i)), [0, 1, 1]);
+    // The placement dialog shows one row per place, with the designations of the place.
+    let stacks = pin_label_stacks(&def, kit.prj.pages[0].symbols.iter().find(|s| s.id == q).unwrap());
+    assert_eq!(stacks, [(0, "1/3/5".to_string()), (1, "2/4/6".to_string())]);
     sym(&mut kit, q).pins[0].clear();
     assert_eq!(places(&kit, q).iter().map(|l| (l.pin, l.text.as_str())).collect::<Vec<_>>(), [(1, "2/4/6"), (2, "3/5")]);
+    assert_eq!(pin_label_stacks(&def, kit.prj.pages[0].symbols.iter().find(|s| s.id == q).unwrap()), [(1, "2/4/6".to_string()), (2, "3/5".to_string())]);
 }

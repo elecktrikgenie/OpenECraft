@@ -7,7 +7,6 @@ use crate::geom::{p, P, R};
 use crate::index::Index;
 use crate::model::{LabelSide, Project, SymbolInst, VAnchor};
 use crate::symbols::{Anchor, Prim, SymbolDef};
-use std::collections::HashMap;
 
 /// Clearance kept between a designation and lines around it.
 const CLEARANCE: f32 = 0.15;
@@ -177,6 +176,23 @@ pub fn stack_head(def: &SymbolDef, s: &SymbolInst, i: usize) -> usize {
     (0..def.pins.len().min(s.pins.len())).find(|&j| !s.pins[j].is_empty() && def.pins[j].pos.key() == at).unwrap_or(i)
 }
 
+/// The designation places of a placed symbol in pin order: the pin each belongs to
+/// ([`stack_head`]) and the designations of the pins on its point, joined as `1/3/5`.
+pub fn pin_label_stacks(def: &SymbolDef, s: &SymbolInst) -> Vec<(usize, String)> {
+    let mut out: Vec<(usize, String)> = Vec::new();
+    for i in (0..def.pins.len().min(s.pins.len())).filter(|&i| !s.pins[i].is_empty()) {
+        let head = stack_head(def, s, i);
+        match out.iter_mut().find(|(h, _)| *h == head) {
+            Some((_, text)) => {
+                text.push('/');
+                text.push_str(&s.pins[i]);
+            }
+            None => out.push((head, s.pins[i].clone())),
+        }
+    }
+    out
+}
+
 /// Where the connection point designations of a placed symbol are drawn: one entry
 /// per pin with a designation, in pin order; pins on one point share the entry of the
 /// first ([`stack_head`]).
@@ -188,15 +204,8 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
     let center = s.bounds(def).center();
     let mut obstacles: Option<Obstacles> = None;
     // Pins on one point (the poles of a single-line symbol) share one designation.
-    let mut stacked: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
-    for (i, text) in s.pins.iter().enumerate().take(def.pins.len()) {
-        if !text.is_empty() {
-            stacked.entry(def.pins[i].pos.key()).or_default().push(i);
-        }
-    }
-    for i in 0..def.pins.len().min(s.pins.len()) {
-        let Some(group) = stacked.get(&def.pins[i].pos.key()).filter(|g| g[0] == i) else { continue };
-        let text = &group.iter().map(|&j| s.pins[j].as_str()).collect::<Vec<_>>().join("/");
+    for (i, text) in pin_label_stacks(def, s) {
+        let text = &text;
         let (q, vertical, inward) = lead(def, s, i, center);
         let hand = s.pin_placement(i);
         // Page shift of a place `depth` inside instead of the usual one.
