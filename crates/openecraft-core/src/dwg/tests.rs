@@ -80,6 +80,31 @@ fn texts_of_a_dwg_keep_their_characters() {
     let dwg = dwg_with_text(r"\U+041A\U+043B\U+0435\U+043C\U+043C\U+0430", "ANSI_1251");
     let dxf = to_dxf(&dwg).unwrap();
     assert!(dxf.contains("\nКлемма\n") && !dxf.contains('\u{FFFD}'), "{dxf}");
+    // As a DXF file the texts stay in the code page the file declares.
+    let file = dxf_bytes(&dwg).unwrap();
+    assert!(std::str::from_utf8(&file).is_err());
+    assert!(file.windows(9).any(|w| w == b"ANSI_1251") && file.windows(6).any(|w| w == b"\xCA\xEB\xE5\xEC\xEC\xE0"));
+    assert!(dxf_text(&file).contains("\nКлемма"));
+}
+
+/// A DXF file of the version `version` in the code page `code_page`, with one text.
+fn legacy_dxf(version: &str, code_page: &str, text: &[u8]) -> Vec<u8> {
+    let mut dxf = format!("0\r\nSECTION\r\n2\r\nHEADER\r\n9\r\n$ACADVER\r\n1\r\n{version}\r\n9\r\n$DWGCODEPAGE\r\n3\r\n{code_page}\r\n0\r\nENDSEC\r\n").into_bytes();
+    dxf.extend_from_slice(b"0\r\nSECTION\r\n2\r\nENTITIES\r\n0\r\nTEXT\r\n8\r\n0\r\n10\r\n10\r\n20\r\n10\r\n40\r\n2.5\r\n1\r\n");
+    dxf.extend_from_slice(text);
+    dxf.extend_from_slice(b"\r\n0\r\nENDSEC\r\n0\r\nEOF\r\n");
+    dxf
+}
+
+#[test]
+fn texts_of_a_dxf_of_a_code_page_keep_their_characters() {
+    let mut prj = Project::default();
+    let r = import_drawing(&mut prj, &legacy_dxf("AC1018", "ANSI_1252", b"Ferrule 0.75 mm\xB2"), "x", 0, DxfOptions::default()).unwrap();
+    assert!(prj.pages[r.page].texts.iter().any(|t| t.text == "Ferrule 0.75 mm²"), "{:?}", prj.pages[r.page].texts);
+    assert!(dxf_text(&legacy_dxf("AC1018", "ANSI_1251", b"\xCA\xEB\xE5\xEC\xEC\xE0")).contains("\nКлемма\r\n"));
+    // UTF-8 files stay UTF-8 whatever their header says, and so do files of AutoCAD 2007 on.
+    assert!(dxf_text(&legacy_dxf("AC1018", "ANSI_1252", "mm²".as_bytes())).contains("\nmm²\r\n"));
+    assert!(dxf_text(&legacy_dxf("AC1021", "ANSI_1252", b"mm\xB2")).contains("\nmm\u{FFFD}\r\n"));
 }
 
 /// The layouts of a drawing besides model space with the number of their entities.

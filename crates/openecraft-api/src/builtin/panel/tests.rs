@@ -315,3 +315,23 @@ fn mounting_planes_are_added_changed_listed_and_removed() {
     run(&mut s, "add_room", json!({ "name": "+R1", "width": 4000, "depth": 3000 })).unwrap();
     assert!(run(&mut s, "add_mounting_plane", json!({ "enclosure": "+R1" })).is_err());
 }
+
+#[test]
+fn an_enclosure_says_when_the_model_of_its_part_is_not_used() {
+    // A maker's enclosure of 400 × 500 × 200 mm whose 3D model is 600 mm high.
+    let mut s = demo();
+    let mut part = openecraft_core::parts::Part { number: "MAKER.BOX".into(), width: 400.0, height: 500.0, depth: 200.0, ..Default::default() };
+    part.tech_data = "Enclosure system: compact".into();
+    let mut mesh = openecraft_core::parts::Mesh3d::default();
+    for tri in openecraft_core::parts::vec3::box_triangles([0.0; 3], [400.0, 600.0, 200.0]) {
+        let base = mesh.vertices.len() as u32;
+        mesh.vertices.extend(tri);
+        mesh.triangles.push([base, base + 1, base + 2]);
+    }
+    part.model_3d = Some(mesh.into());
+    s.project_mut().unwrap().parts.push(part);
+    let e = run(&mut s, "add_enclosure", json!({ "name": "+BOX", "part": "MAKER.BOX" })).unwrap();
+    assert_eq!(e["model_not_used"], "The 3D model of MAKER.BOX is 400 x 600 x 200 mm, the enclosure 400 x 500 x 200 mm: it is not used, the 3D view shows plain walls");
+    let e = run(&mut s, "set_enclosure", json!({ "enclosure": "+BOX", "height": 600 })).unwrap();
+    assert!(e["model_not_used"].is_null());
+}

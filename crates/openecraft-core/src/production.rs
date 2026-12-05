@@ -105,6 +105,13 @@ pub fn part_holes(part: &Part) -> Option<(String, Vec<P>)> {
     (!pts.is_empty()).then(|| (thread.trim().to_string(), pts))
 }
 
+impl Hole {
+    /// A hole of a plain diameter where a tapped one would be: it is only drilled.
+    pub fn only_drilled(&self) -> bool {
+        self.fastening == Fastening::Tapped && self.thread.is_empty()
+    }
+}
+
 fn hole_with(item: u64, pos: P, thread: &str, fastening: Fastening) -> Hole {
     let size = crate::parts::mechanics::thread(thread).unwrap_or("").to_string();
     let diameter = fastening.hole_diameter(thread).or_else(|| drill_diameter(thread)).unwrap_or(4.2);
@@ -584,9 +591,12 @@ impl DrillKind {
         }
     }
 
-    /// How it is made, in the current language: the fastening of a hole, `Cutout`.
+    /// How it is made, in the current language: the fastening of a hole (a hole of a
+    /// plain diameter where a tapped one would be is only drilled: `Through hole`),
+    /// `Cutout`.
     pub fn operation(&self) -> &'static str {
         match &self.hole {
+            Some(h) if h.only_drilled() => tr("Through hole"),
             Some(h) => h.fastening.title(),
             None => tr("Cutout"),
         }
@@ -701,7 +711,7 @@ pub fn nc_csv(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
     let name = |id: u64| e.item(id).map(|i| if i.kind == ItemKind::Device { i.tag.clone() } else { i.kind.title().to_string() }).or_else(|| crate::panel::plane(e, id).map(|pl| pl.name.clone())).unwrap_or_default();
     let mut out = String::from("Enclosure;Face;Item;Operation;X;Y;Diameter;Thread;Width;Height;Angle;Radius\n");
     for h in sheet_holes(e, &prj.parts, sheet) {
-        let op = h.fastening.operation();
+        let op = if h.only_drilled() { "Drill" } else { h.fastening.operation() };
         let thread = if h.fastening == Fastening::Tapped { &h.thread } else { &h.thread_size };
         let _ = writeln!(out, "{};{title};{};{op};{};{};{};{};;;;", e.name, name(h.item), csv_num(h.pos.x), csv_num(fh - h.pos.y), csv_num(h.diameter), thread);
     }

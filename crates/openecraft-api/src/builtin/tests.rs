@@ -453,3 +453,30 @@ fn report_pages_show_groups_columns_tags_and_continue() {
     let v = run(&mut prj, "set_report_page", serde_json::json!({ "page": "P1", "hidden_columns": "Weight" })).unwrap();
     assert_eq!(v["hidden_columns"], serde_json::json!(["Weight"]));
 }
+
+#[test]
+fn frames_take_strips_on_all_sides_and_margins_of_their_own() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::model::Project::default();
+    let mut run = |name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), &mut prj, args.as_object().unwrap());
+    let f = run("set_frame", serde_json::json!({ "name": "Company", "margin": 10.0, "margin_y": 8.5, "right_strip": true, "bottom_strip": true })).unwrap();
+    assert_eq!((f["margin"].as_f64(), f["margin_y"].as_f64()), (Some(10.0), Some(8.5)));
+    assert_eq!((f["right_strip"].as_bool(), f["bottom_strip"].as_bool()), (Some(true), Some(true)));
+    let f = run("set_frame", serde_json::json!({ "name": "Plain" })).unwrap();
+    assert_eq!((f["margin_y"].is_null(), f["right_strip"].as_bool()), (true, Some(false)));
+    assert!(run("set_frame", serde_json::json!({ "name": "Plain", "margin_y": 80.0 })).is_err());
+    // Null or the value of margin makes the frame use one margin on all sides again.
+    let f = run("set_frame", serde_json::json!({ "name": "Plain", "margin_y": 8.0 })).unwrap();
+    assert_eq!(f["margin_y"].as_f64(), Some(8.0));
+    let f = run("set_frame", serde_json::json!({ "name": "Plain", "margin_y": null, "margin": 12.0 })).unwrap();
+    assert_eq!((f["margin"].as_f64(), f["margin_y"].is_null()), (Some(12.0), true));
+    run("set_frame", serde_json::json!({ "name": "Plain", "margin_y": 8.0 })).unwrap();
+    let f = run("set_frame", serde_json::json!({ "name": "Plain", "margin": 9.0, "margin_y": 9.0 })).unwrap();
+    assert!(f["margin_y"].is_null());
+    // A frame read and sent back unchanged keeps following its margin.
+    let listed = run("set_frame", serde_json::json!({ "name": "Plain" })).unwrap();
+    let f = run("set_frame", serde_json::json!({ "name": "Plain", "margin": 11.0, "margin_y": listed["margin_y"] })).unwrap();
+    assert!(f["margin_y"].is_null());
+    let frame = prj.forms.frames.iter().find(|f| f.name == "Company").unwrap();
+    assert_eq!((frame.border().min.y, frame.area().max.x), (8.5, 405.0));
+}

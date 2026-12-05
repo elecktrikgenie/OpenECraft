@@ -31,14 +31,16 @@ impl App {
     }
 
     pub(super) fn save(&mut self, ctx: &egui::Context, save_as: bool) {
-        if self.remote.shared.is_some() && !save_as {
+        // The server and the vault belong to the main project.
+        let main = self.current == crate::projects::MAIN;
+        if main && self.remote.shared.is_some() && !save_as {
             if !self.save_remote(Vec::new()) {
                 self.notify_warning(ctx, self.remote.status.clone());
             }
             return;
         }
         // A project opened from the vault (and not saved locally since) goes back to it.
-        if self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
+        if main && self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
             self.check_in_project();
             return;
         }
@@ -96,7 +98,9 @@ impl App {
                     *known = files;
                 }
                 self.session.mark_saved_at(state);
-                self.recovery = None;
+                if self.current == crate::projects::MAIN {
+                    self.recovery = None;
+                }
                 let name = self.session.file_name.clone().unwrap_or_default();
                 self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&name)));
             }
@@ -146,7 +150,7 @@ impl App {
     /// The project was saved to a file (none: the user cancelled). With files of a
     /// split project that another program changed meanwhile (git), the project is
     /// read again: it then holds their changes next to those just saved.
-    fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
+    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
         match result {
             Ok(Some((path, foreign))) => {
                 self.remember_recent(&path);
@@ -162,7 +166,9 @@ impl App {
                 self.web_saving = None;
                 self.release_handles();
                 // Saved locally: no longer a copy of the server project.
-                self.recovery = None;
+                if self.current == crate::projects::MAIN {
+                    self.recovery = None;
+                }
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                     return;
@@ -434,9 +440,10 @@ impl App {
     pub(super) fn poll_loaded(&mut self, ctx: &egui::Context) {
         let Some(loaded) = self.io.poll() else { return };
         match loaded.purpose {
-            Purpose::Project => {
+            Purpose::Project | Purpose::ProjectInWindow => {
                 let mut loaded = loaded;
-                self.open_loaded_project(ctx, &mut loaded);
+                let new_window = matches!(loaded.purpose, Purpose::ProjectInWindow);
+                self.open_loaded_project(ctx, &mut loaded, new_window);
                 self.release_handles();
             }
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
@@ -527,6 +534,7 @@ impl App {
             Purpose::Document => self.load_document(ctx, &loaded),
             Purpose::Image => self.load_image(ctx, &loaded),
             Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => self.picture_loaded(ctx, &loaded),
+            Purpose::SymbolImage => self.symbol_image_loaded(ctx, io::short_name(&loaded.name), &loaded.bytes),
             Purpose::PageTemplates => match openecraft_core::page_templates::Library::from_json(&loaded.text()) {
                 Ok(lib) => {
                     let n = openecraft_core::page_templates::merge(&mut self.session.prj, lib);
@@ -681,7 +689,7 @@ impl App {
 
     /// A project file or archive replaces the open project; the file of another
     /// program an importer reads is imported.
-    pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &mut Loaded) {
+    pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &mut Loaded, new_window: bool) {
         if self.plugins.importer_for(io::short_name(&loaded.name)).is_some() {
             return self.import_project(ctx, loaded);
         }
@@ -717,10 +725,14 @@ impl App {
                 // An archive is opened like a new project: saving writes a project file.
                 // Opened in the browser with a handle, saving writes it back.
                 let file = (!is_archive).then(|| loaded.name.clone());
-                self.replace_project(prj, file);
-                if let Some(handle) = loaded.handle {
-                    self.session.file_name = Some(loaded.name.clone());
-                    self.web_target = Some(io::WebTarget::File { handle, archive: is_archive });
+                if new_window {
+                    self.open_project_window(prj, file);
+                } else {
+                    self.replace_project(prj, file);
+                    if let Some(handle) = loaded.handle {
+                        self.session.file_name = Some(loaded.name.clone());
+                        self.web_target = Some(io::WebTarget::File { handle, archive: is_archive });
+                    }
                 }
                 let note = conv.message().unwrap_or_else(|| tr_fmt!("Opened {}", io::short_name(&loaded.name)));
                 self.notify_ok(ctx, note);
@@ -805,10 +817,10 @@ impl App {
                 self.goto(r.page, 0);
                 let page = self.session.prj.pages[r.page].name.clone();
                 let msg = match (is_dwg, r.skipped.is_empty()) {
-                    (false, true) => tr_fmt!("DXF imported as page {}: {} lines, {} texts", page, r.lines, r.texts),
-                    (false, false) => tr_fmt!("DXF imported as page {}: {} lines, {} texts (not imported: {})", page, r.lines, r.texts, r.skipped.join(", ")),
-                    (true, true) => tr_fmt!("DWG imported as page {}: {} lines, {} texts", page, r.lines, r.texts),
-                    (true, false) => tr_fmt!("DWG imported as page {}: {} lines, {} texts (not imported: {})", page, r.lines, r.texts, r.skipped.join(", ")),
+                    (false, true) => tr_fmt!("DXF imported as page {}: {} drawing elements, {} texts", page, r.shapes, r.texts),
+                    (false, false) => tr_fmt!("DXF imported as page {}: {} drawing elements, {} texts (not imported: {})", page, r.shapes, r.texts, r.skipped.join(", ")),
+                    (true, true) => tr_fmt!("DWG imported as page {}: {} drawing elements, {} texts", page, r.shapes, r.texts),
+                    (true, false) => tr_fmt!("DWG imported as page {}: {} drawing elements, {} texts (not imported: {})", page, r.shapes, r.texts, r.skipped.join(", ")),
                 };
                 self.notify(ctx, msg);
             }

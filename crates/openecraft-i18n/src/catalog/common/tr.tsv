@@ -772,6 +772,7 @@ Warning	Uyarı
 Warnings	Uyarılar
 Weight	Ağırlık
 Width	Genişlik
+Width and height must be greater than 0	Genişlik ve yükseklik 0'dan büyük olmalıdır
 Width in mm	mm cinsinden genişlik
 Window	Pencere
 Wire	Tel
