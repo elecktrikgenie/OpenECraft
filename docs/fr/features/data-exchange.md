@@ -47,7 +47,8 @@ courbe ; les calques du dessin deviennent des calques du projet avec leur état
 (désactivé ou gelé : masqué, verrouillé, non tracé) et leur couleur, le calque 0 le
 calque par défaut ; les éléments sur le calque 0 d'un bloc prennent le calque de la
 référence de bloc, et un calque du projet du même nom dans une autre casse reçoit ses
-éléments. Les fichiers DWG d'AutoCAD R12 … 2018 sont
+éléments. Un dessin exporté par OpenECraft ramène ses éléments sur les calques du
+projet dont ils viennent. Les fichiers DWG d'AutoCAD R12 … 2018 sont
 lus (et écrits) avec la crate en pur Rust [acadrust](https://crates.io/crates/acadrust),
 également dans le navigateur. Les fichiers EDZ de l'EPLAN Data Portal sont lus comme articles (voir [gestion des articles](parts.md)) ; leurs macros de fenêtre 2D deviennent des symboles et leurs macros 3D les
 modèles 3D des articles.

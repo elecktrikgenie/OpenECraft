@@ -14,7 +14,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   layers of the drawing become layers of the project with their state (off or frozen:
   hidden, locked, not plotted) and colour; layer 0 is the page's default layer, and
   elements on layer 0 of a block take the layer of the block reference. A layer of the
-  project of the same name in another case takes the elements of a drawing's layer. The import tells
+  project of the same name in another case takes the elements of a drawing's layer; a
+  drawing exported by OpenECraft brings its elements back to the layers they came from
+  (white layers keep the default colour). The import tells
   the drawing elements and the layers (`shapes`, `layers` of `import_dxf` /
   `import_dwg`).
 - **Wire processing machine formats:** the wire processing list of a harness is also

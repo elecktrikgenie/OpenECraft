@@ -44,7 +44,8 @@ splines y las partes de elipses se convierten en polilíneas a lo largo de la cu
 capas del dibujo pasan a ser capas del proyecto con su estado (desactivada o congelada:
 oculta, bloqueada, sin trazar) y su color, la capa 0 la capa predeterminada; los
 elementos en la capa 0 de un bloque toman la capa de la referencia de bloque, y una capa
-del proyecto con el mismo nombre en otras mayúsculas y minúsculas recibe sus elementos. Los archivos DWG de AutoCAD R12 … 2018 se leen
+del proyecto con el mismo nombre en otras mayúsculas y minúsculas recibe sus elementos. Un dibujo exportado por OpenECraft devuelve sus elementos a
+las capas del proyecto de las que vienen. Los archivos DWG de AutoCAD R12 … 2018 se leen
 (y se escriben) con el crate [acadrust](https://crates.io/crates/acadrust), escrito en
 Rust puro, también en el navegador. Los archivos EDZ del EPLAN Data Portal se leen como artículos (véase [gestión de artículos](parts.md)); sus macros de ventana 2D se convierten en símbolos y sus macros 3D en los modelos 3D
 de los artículos.
