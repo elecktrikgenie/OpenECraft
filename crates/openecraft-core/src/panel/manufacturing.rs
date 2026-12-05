@@ -82,13 +82,14 @@ pub(super) fn check(prj: &Project, e: &Enclosure, push: &mut impl FnMut(CheckKin
     let mut faces: Vec<Face> = crate::production::sheets(e).into_iter().map(|s| s.face).collect();
     faces.dedup();
     for face in faces {
-        if !e.items.iter().any(|i| i.face == face || matches!((i.face, face), (Face::Plane(a, _), Face::Plane(b, _)) if a == b)) {
+        // A door with nothing in it is still cut for the devices on the plate behind it.
+        let opens = openings(e, &prj.parts, face);
+        if opens.is_empty() && !e.items.iter().any(|i| i.face == face || matches!((i.face, face), (Face::Plane(a, _), Face::Plane(b, _)) if a == b)) {
             continue;
         }
         let title = super::plane_of(e, face).map_or_else(|| face.title().to_string(), |pl| pl.name.clone());
         let (fw, fh) = e.face_size(face);
         let holes = holes_on(e, &prj.parts, face);
-        let opens = openings(e, &prj.parts, face);
         let edge = |q: crate::geom::P| q.x.min(q.y).min(fw - q.x).min(fh - q.y);
         let mut reported = BTreeSet::new();
         for (i, h) in holes.iter().enumerate() {

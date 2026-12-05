@@ -397,7 +397,8 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
         let cutouts = if it.kind == ItemKind::Device && face == Face::Door { door_cutouts(part, it) } else { part.map(|p| p.cutouts(false)).unwrap_or_default() };
         v.extend(cutouts.iter().map(|c| place_cutout(it, part, c)));
     }
-    if face == Face::Door {
+    // An assembly has no door.
+    if face == Face::Door && e.faces().contains(&Face::Door) {
         let (plate, door) = (e.face_offset(Face::Plate), e.face_offset(Face::Door));
         for it in e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device) {
             let Some(part) = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part) else { continue };

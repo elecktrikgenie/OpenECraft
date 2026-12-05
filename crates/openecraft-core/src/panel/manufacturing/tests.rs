@@ -107,6 +107,25 @@ fn cutouts_beyond_the_front_or_in_the_door_edge() {
 }
 
 #[test]
+fn front_cutouts_in_an_empty_door_are_checked() {
+    use crate::parts::{Cutout, PlacedCutout};
+    // Two breakers side by side on the plate, nothing in the door: their front cutouts
+    // in the door are 2 mm apart.
+    let mut part = Part { number: "MCCB".into(), width: 100.0, height: 160.0, ..Default::default() };
+    part.mounting_data.front_cutouts = vec![PlacedCutout::centered(Cutout::Rect { w: 98.0, h: 77.0 })];
+    let breaker = |id, x| PanelItem { part: "MCCB".into(), ..item(id, ItemKind::Device, x, 200.0, 100.0, 160.0) };
+    let mut prj = project(vec![breaker(1, 100.0), breaker(2, 200.0)]);
+    prj.parts.push(part);
+    assert!(!prj.layout.enclosures[0].items.iter().any(|i| i.face == Face::Door));
+    let f = findings(&prj);
+    assert!(f.iter().any(|f| f.items == vec![1, 2] && f.message.contains("cutouts of") && f.message.contains("too close")), "{f:#?}");
+    // Moved apart: no warning.
+    prj.layout.enclosures[0].items[1].x = 220.0;
+    let f = findings(&prj);
+    assert!(!f.iter().any(|f| f.message.contains("cutouts of")), "{f:#?}");
+}
+
+#[test]
 fn restricted_areas_of_the_enclosure() {
     use crate::parts::{RestrictedArea, Restriction};
     let mut prj = project(vec![item(1, ItemKind::Cutout, 100.0, 100.0, 50.0, 50.0), PanelItem { part: SCREWED.into(), ..item(2, ItemKind::Device, 300.0, 100.0, 40.0, 40.0) }]);

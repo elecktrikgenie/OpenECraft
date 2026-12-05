@@ -318,6 +318,25 @@ fn devices_on_the_plate_get_their_front_cutouts_in_the_door() {
 }
 
 #[test]
+fn an_assembly_has_no_door_to_cut_for_front_cutouts() {
+    let mut part = Part { number: "X.MCCB".into(), width: 105.0, height: 161.0, depth: 86.0, ..Default::default() };
+    part.mounting_data.front_cutouts = vec![PlacedCutout::centered(Cutout::Rect { w: 95.0, h: 77.0 })];
+    let parts = [part];
+    let breaker = PanelItem { part: "X.MCCB".into(), ..item(1, ItemKind::Device, 100.0, 200.0, 105.0, 161.0) };
+    let mut e = Enclosure { items: vec![breaker], ..Default::default() };
+    assert_eq!(openings(&e, &parts, Face::Door).len(), 1);
+    assert!(drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    e.kind = crate::panel::EnclosureKind::Assembly;
+    assert!(openings(&e, &parts, Face::Door).is_empty());
+    assert!(!drilling(&e, &parts).iter().any(|d| d.face == Face::Door));
+    let mut prj = demo_project();
+    prj.parts.extend(parts);
+    prj.layout.enclosures = vec![e];
+    let programs = crate::manufacturing::handoff::programs(&prj, 0).unwrap();
+    assert!(!programs.iter().any(|p| p.face == Some(Face::Door)), "{:?}", programs.iter().map(|p| &p.name).collect::<Vec<_>>());
+}
+
+#[test]
 fn the_leaves_of_a_double_door_are_drilled_apart() {
     let mut e = Enclosure { width: 800.0, height: 1000.0, ..Default::default() };
     crate::panel::doors::split(&mut e, Some(300.0));

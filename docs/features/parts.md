@@ -40,7 +40,7 @@ in the app storage (desktop) / local storage (browser).
   *Accessories*, CSV column `Components`: `NUM:2|NUM2`); the bill of materials lists
   them under the assembly (nested assemblies resolved, priced as included).
 - **Typed mounting data** per part (tab *Mounting*): clearances (top, bottom, left,
-  right, front, EMC, service space), mounting holes with thread, door and face cutouts
+  right, front, EMC, service space), mounting holes with thread, door, front and face cutouts
   (several per part, each round or rectangular with its centre from the middle of the
   front view, a turn and a corner radius: table and preview in the tab, text form
   `197 x 141 @ 0/-6.5 R3 15°; Ø16 @ 80/60`), power loss, how far an accessory sticks out, fastening, faces, collision class and

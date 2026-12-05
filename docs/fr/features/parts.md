@@ -50,7 +50,7 @@ enregistrée dans le stockage de l'application (bureau) / le stockage local (nav
   liste sous l'ensemble (ensembles imbriqués résolus, prix considéré comme inclus).
 - **Données de montage typées** par article (onglet *Montage*) : distances (haut, bas,
   gauche, droite, avant, CEM, espace de service), trous de fixation avec filetage,
-  découpes de porte et de face (plusieurs par article, chacune ronde ou rectangulaire
+  découpes de porte, frontales et de face (plusieurs par article, chacune ronde ou rectangulaire
   avec son centre à partir du milieu de la vue de face, une rotation et un rayon de
   coin : tableau et aperçu dans l'onglet, forme textuelle
   `197 x 141 @ 0/-6.5 R3 15°; Ø16 @ 80/60`), puissance dissipée, dépassement d'un

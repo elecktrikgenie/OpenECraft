@@ -45,7 +45,7 @@ im App-Speicher (Desktop) / lokalen Speicher (Browser) gespeichert.
   (Registerkarte *Zubehör*, CSV-Spalte `Components`: `NUM:2|NUM2`); die Stückliste führt
   sie unter der Baugruppe auf (verschachtelte Baugruppen aufgelöst, im Preis enthalten).
 - **Typisierte Montagedaten** je Artikel (Registerkarte *Montage*): Abstände (oben, unten,
-  links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür- und
+  links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür-, Front- und
   Flächenausschnitte (mehrere je Artikel, jeder rund oder rechteckig mit seiner Mitte ab
   der Mitte der Frontansicht, einer Drehung und einem Eckenradius: Tabelle und Vorschau
   in der Registerkarte, Textform

@@ -13,8 +13,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   (`patterns`), also when their definitions are in files of their own beside the parts
   XML. A device on the mounting plate whose part has a front cutout gets it in the door
   in front of it, so `drilling_pattern`, `machining_plan --face door` and `cnc_program`
-  of the door include the front of a circuit breaker on the plate; a part's door cutout
-  stays its cutout when it is mounted in the door.
+  of the door include the front of a circuit breaker on the plate (not for an assembly,
+  which has no door), and the manufacturing checks cover them also in a door with
+  nothing mounted in it; a part's door cutout stays its cutout when it is mounted in the
+  door. The part editor draws the front cutouts in its preview and has a table of them.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with

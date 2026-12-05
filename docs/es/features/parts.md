@@ -49,7 +49,7 @@ almacenamiento de la aplicación (escritorio) / almacenamiento local (navegador)
   incluido).
 - **Datos de montaje tipificados** por artículo (pestaña *Montaje*): distancias (arriba,
   abajo, izquierda, derecha, frente, CEM, espacio de servicio), taladros de montaje con
-  rosca, recortes de puerta y de cara (varios por artículo, cada uno redondo o
+  rosca, recortes de puerta, frontales y de cara (varios por artículo, cada uno redondo o
   rectangular con su centro desde el medio de la vista frontal, un giro y un radio de
   esquina: tabla y vista previa en la pestaña, forma de texto
   `197 x 141 @ 0/-6.5 R3 15°; Ø16 @ 80/60`), potencia disipada, cuánto sobresale un
