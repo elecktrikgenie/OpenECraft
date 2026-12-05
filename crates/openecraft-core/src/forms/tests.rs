@@ -563,18 +563,15 @@ fn the_cover_logo_goes_where_the_project_puts_it() {
 #[test]
 fn the_project_description_keeps_its_lines() {
     let mut prj = demo_project();
-    prj.info.description = "Plant room
-Main switchboard
--Q1".into();
-    prj.pages[0].description = "Feeders
-Pumps".into();
+    prj.info.description = "Plant room\nMain switchboard\n-Q1".into();
+    prj.pages[0].description = "Feeders\nPumps".into();
     // Like the page description and the property of the project.
-    assert_eq!(fill("{project.description}", &prj, 0), "Plant room
-Main switchboard
--Q1");
-    assert_eq!(fill("{page.description}", &prj, 0), "Feeders
-Pumps");
+    assert_eq!(fill("{project.description}", &prj, 0), "Plant room\nMain switchboard\n-Q1");
+    assert_eq!(fill("{page.description}", &prj, 0), "Feeders\nPumps");
     assert_eq!(fill("{project.description}", &prj, 0), fill("{prop:project.description}", &prj, 0));
+    // A cell sized for one line keeps the joined form.
+    assert_eq!(fill("{project.description.line}", &prj, 0), "Plant room Main switchboard -Q1");
+    assert!(PLACEHOLDERS.iter().any(|(p, _)| *p == "{project.description.line}"));
     // A title block draws its lines below each other.
     let mut d = Record::default();
     let mut item = FormItem::text(p(10.0, 5.0), "{project.description}", 2.0, Anchor::Left);

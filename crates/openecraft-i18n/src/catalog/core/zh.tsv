@@ -1364,6 +1364,7 @@ Production line 1	生产线 1
 Production of {}{} failed: {}	{}{} 的生产失败：{}
 Production wire list (CSV)	生产导线列表 (CSV)
 Project description	项目描述
+Project description on one line	单行项目描述
 Project number	项目编号
 Project property of the property database (by key)	属性数据库中的项目属性（按键）
 Project revision	项目修订

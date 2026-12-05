@@ -9,7 +9,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   lines of the project description into one, while `{page.description}` and
   `{prop:project.description}` kept them. It now keeps them too, so a job title of
   site, board and tag stands on three lines in a title block, a drawn form or a
-  special text.
+  special text. A cell sized for one line takes the new `{project.description.line}`,
+  which joins the lines as `{project.description}` did before: change own title
+  blocks whose description cell has room for one line only.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
