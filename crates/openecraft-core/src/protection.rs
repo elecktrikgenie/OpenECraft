@@ -254,16 +254,19 @@ impl Protection {
     /// Band of the standard at `m` times the rated current.
     fn band(&self, m: f32) -> (f32, f32) {
         let curve = |t: f32, m0: f32, m: f32, cap: f32| if m > m0 { (t * ((2.55 - m0) / (m - m0)).powi(2)).min(cap) } else { NO_TRIP };
-        let fuse = |t: f32| t.clamp(FUSE_MIN_TIME, 3600.0);
+        // Beyond the band of a fuse its longest time is the band's end and its shortest
+        // one is unknown (0: no selectivity is counted there).
+        let fuse_min = |t: f32| if t < FUSE_MIN_TIME { 0.0 } else { t.min(3600.0) };
+        let fuse_max = |t: f32| t.clamp(FUSE_MIN_TIME, 3600.0);
         let (lo, hi) = self.instantaneous;
         match self.characteristic {
             Characteristic::Gg => (
-                if m > 1.25 { fuse(10.0 * (2.06 / m).powf(4.87)) } else { NO_TRIP },
-                if m > 1.6 { fuse(5.0 * (4.06 / m).powf(4.66)) } else { NO_TRIP },
+                if m > 1.25 { fuse_min(10.0 * (2.06 / m).powf(4.87)) } else { NO_TRIP },
+                if m > 1.6 { fuse_max(5.0 * (4.06 / m).powf(4.66)) } else { NO_TRIP },
             ),
             Characteristic::Am => (
-                if m > 4.0 { fuse(10.0 * (4.0 / m).powf(4.87)) } else { NO_TRIP },
-                if m > 6.3 { fuse(5.0 * (8.0 / m).powf(4.66)) } else { NO_TRIP },
+                if m > 4.0 { fuse_min(10.0 * (4.0 / m).powf(4.87)) } else { NO_TRIP },
+                if m > 6.3 { fuse_max(5.0 * (8.0 / m).powf(4.66)) } else { NO_TRIP },
             ),
             Characteristic::Motor => {
                 let thermal = |t: f32, m0: f32| if m > m0 { (t * ((7.2 - m0) / (m - m0)).powi(2)).min(7200.0) } else { NO_TRIP };

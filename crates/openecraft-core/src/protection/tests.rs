@@ -114,16 +114,19 @@ fn electronic_trip_unit() {
 
 #[test]
 fn fuse_times_stay_within_their_curves() {
-    // Far beyond the band a gG fuse gives the shortest time of the band, not an
-    // extrapolated nanosecond value.
+    // Far beyond the band a gG fuse gives the shortest time of the band as its longest
+    // time, not an extrapolated nanosecond value; its shortest time is unknown there.
     let f = Protection::of_part(&part("X.F", "", "10 A", ""), FnKind::Fuse).unwrap();
-    assert_eq!(f.trip_time(3958.9), (FUSE_MIN_TIME, FUSE_MIN_TIME));
+    assert_eq!(f.trip_time(3958.9), (0.0, FUSE_MIN_TIME));
     assert!(f.beyond_curve(3958.9) && !f.beyond_curve(100.0));
     assert!(f.trip_time(100.0).1 > FUSE_MIN_TIME);
     assert_eq!(f.shortest_time(), Some(FUSE_MIN_TIME));
     assert_eq!(f.energy(3958.9), Some(3958.9 * 3958.9 * FUSE_MIN_TIME));
     let am = Protection::of_part(&part("X.F", "Fuse 63 A aM", "63 A", ""), FnKind::Fuse3).unwrap();
-    assert_eq!(am.trip_time(63.0 * 500.0), (FUSE_MIN_TIME, FUSE_MIN_TIME));
+    assert_eq!(am.trip_time(63.0 * 500.0), (0.0, FUSE_MIN_TIME));
+    // Within the band the shortest time is the band's.
+    let (lo, hi) = f.trip_time(100.0);
+    assert!(lo > FUSE_MIN_TIME && lo < hi, "{lo} {hi}");
     // A fault current beyond the band still disconnects within the limits.
     assert!(f.current_for(0.4) < 3958.9 && f.current_for(5.0) < f.current_for(0.4));
     // The manufacturer's curve ends at its last time.

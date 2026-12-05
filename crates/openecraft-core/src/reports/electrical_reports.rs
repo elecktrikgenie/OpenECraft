@@ -37,7 +37,8 @@ pub(super) fn short_circuit(prj: &Project, nl: &Netlist, conns: &[Connection]) -
         let disconnection = if f.residual.is_some() {
             tr_fmt!("RCD {} mA", f.residual.unwrap_or(0.0))
         } else if f.beyond_curve {
-            format!("< {}", num(f.time, 3))
+            // Rounded up to whole ms: a manufacturer's curve may end below 0.5 ms.
+            format!("< {}", num((f.time * 1000.0 - 1e-3).ceil() / 1000.0, 3))
         } else {
             num(f.time, 2)
         };
