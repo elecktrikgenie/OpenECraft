@@ -459,11 +459,11 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     let symbols = prj.symbol_table();
     let pg = prj.pages.get(page).ok_or_else(|| tr_fmt!("No page {}", page + 1))?;
     let s = pg.symbols.iter().find(|s| s.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
-    let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
-    let new = symbols.get(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     if s.sym == key {
         return Ok(());
     }
+    let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
+    let new = symbols.get(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     if crate::device_boxes::is_box(s) || key == crate::symbols::DEVICE_BOX {
         return Err(tr("A device box is not exchanged for another symbol, nor a symbol for a device box").to_string());
     }
