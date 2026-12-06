@@ -1803,8 +1803,9 @@ fn nothing_drawn_in_3d_clips_anything() {
 
 #[test]
 fn twice_the_wires_in_the_ducts_of_a_cabinet_clip_nothing() {
-    // Every wire the ducts of +CC2 of the building carry drawn twice: half as many wires
-    // again in the ducts of its line-up, and a second wire on each connection point (two
+    // Every wire the ducts of +CC2 of the building carry drawn twice, but the 16 mm² wires of
+    // the incoming fuse switch (as thick as the rows of a duct this full are high): half
+    // as many wires again in the ducts of its line-up, and a second wire on each connection point (two
     // wires on one terminal), the terminals of the bus coupler just beside a duct among
     // them. No wire leaves its duct (through a wall or the cover), passes through
     // another one or anything else.
@@ -1815,6 +1816,7 @@ fn twice_the_wires_in_the_ducts_of_a_cabinet_clip_nothing() {
         .wiring
         .iter()
         .filter(|w| w.in_enclosure(cc2) && w.route.via_ducts && !openecraft_core::routing3d::wire_in_3d(&prj.layout, w))
+        .filter(|w| openecraft_core::harness::outer_diameter(&w.cross_section) < 7.0)
         .map(|w| openecraft_core::panel::RoutedWire { from: format!("{} (2)", w.from), ..w.clone() })
         .collect();
     assert!(twins.len() > 50 && twins.iter().any(|w| w.to.ends_with("-A10:Us") || w.from.starts_with("=CTL+CC2-A10:Up")), "{}", twins.len());
