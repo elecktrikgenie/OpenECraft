@@ -1,4 +1,4 @@
-- **Function texts of PLC inputs and outputs** (#424): the PLC inputs and outputs of the
+- **Function texts of PLC inputs and outputs (#424):** the PLC inputs and outputs of the
   library show their function text, which they did not draw before. It is in their tag
   block, left of an upright point, placed like that of the other symbols: clear of the
   neighbouring symbols, dragged by hand, and with *Property placement* in the properties
