@@ -93,9 +93,13 @@ Ein platziertes Symbol lässt sich durch ein anderes Symbol der Bibliothek **ers
 Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
 Funktionstext, seine Anschlussbezeichnungen, die platzierten Eigenschaften und die
 Artikel bleiben, und die Leitungen an seinen Anschlusspunkten folgen denen des neuen
-Symbols in ihrer Reihenfolge. Anschlusspunkte, die das neue Symbol nicht hat, lassen
-ihre Leitungen offen; eine Funktionsdefinition, die nicht zum neuen Symbol passt, wird
-entfernt; Geräteboxen werden nicht getauscht.
+Symbols in ihrer Reihenfolge. Ein Symbol der Bibliothek übernimmt den Maßstab des
+alten, sofern sein Schlüssel keinen anderen angibt (`user:x@0.5`). Anschlusspunkte, die
+das neue Symbol nicht hat, lassen ihre Leitungen offen; eine Funktionsdefinition, die
+nicht zum neuen Symbol passt, wird entfernt. Potenziale, Unterbrechungsstellen,
+Verbindungsknoten und Grafiken werden nur mit Symbolen ihrer eigenen Art getauscht, da
+ihre Bezeichnung das Netz benennt; Geräteboxen und Symbole, deren eigenes
+Bibliothekssymbol fehlt, werden nicht getauscht.
 Der Wert einer Zeile eines Attributblocks kann berechnet werden: Eine **Blockeigenschaft**
 des Projekts hat ein Format. **Format…** (in der Zeile des Attributblocks, in der
 **Eigenschaftsdatenbank** oder im Menüband) bearbeitet es als Text oder, auf der

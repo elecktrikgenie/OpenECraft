@@ -453,19 +453,29 @@ pub fn set_symbol_scale(prj: &mut Project, page: usize, id: u64, factor: f32) ->
 /// designations, properties and so its parts stay. The wire ends and junctions at its
 /// connection points move to those of the new symbol, in their order; connection points
 /// the new symbol has in addition get its designations, those it lacks leave their
-/// wires open. A function definition the new symbol does not fit is cleared (an unknown
-/// one is kept). Device boxes are drawn to their size and are not exchanged.
+/// wires open. A library symbol given without a scale factor is drawn at the scale of
+/// the old one. A function definition the new symbol does not fit is cleared (an unknown
+/// one is kept). Potentials, interruption points, junctions and graphics are only
+/// exchanged with symbols of their own kind (their designation names nets); device
+/// boxes are drawn to their size and are not exchanged.
 pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Result<(), String> {
     let symbols = prj.symbol_table();
     let pg = prj.pages.get(page).ok_or_else(|| tr_fmt!("No page {}", page + 1))?;
     let s = pg.symbols.iter().find(|s| s.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let key = match crate::symlib::scale_of(key) {
+        (base, _) if base != key => key.to_string(),
+        _ => crate::symlib::scaled_key(key, crate::symlib::scale_of(&s.sym).1),
+    };
     if s.sym == key {
         return Ok(());
     }
     let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
-    let new = symbols.get(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
+    let new = symbols.get(&key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     if crate::device_boxes::is_box(s) || key == crate::symbols::DEVICE_BOX {
         return Err(tr("A device box is not exchanged for another symbol, nor a symbol for a device box").to_string());
+    }
+    if (!old.func.has_tag() || !new.func.has_tag()) && old.func != new.func {
+        return Err(tr("Potentials, interruption points, junctions and graphics are only exchanged with symbols of their own kind").to_string());
     }
     let moves: Vec<(P, P)> = (0..old.pins.len().min(new.pins.len()))
         .map(|i| (old.pin_world(i, s.pos, s.rot, s.mirror), new.pin_world(i, s.pos, s.rot, s.mirror)))
@@ -474,7 +484,7 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     let pg = &mut prj.pages[page];
     follow_points(pg, &moves);
     let Some(s) = pg.symbols.iter_mut().find(|s| s.id == id) else { return Ok(()) };
-    s.sym = key.into();
+    s.sym = key;
     s.pins.truncate(new.pins.len());
     s.pins.extend(new.pins.iter().skip(s.pins.len()).map(|pin| pin.label.to_string()));
     s.pin_placements.truncate(new.pins.len());

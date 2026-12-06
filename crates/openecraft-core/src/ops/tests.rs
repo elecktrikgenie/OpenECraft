@@ -1065,6 +1065,49 @@ fn a_symbol_whose_own_definition_is_missing_is_not_replaced() {
 }
 
 #[test]
+fn symbols_that_name_nets_or_have_no_tag_are_only_replaced_by_their_own_kind() {
+    let mut prj = Project::default();
+    for (id, sym, tag, label) in [(1, "plc_in", "-A1", "I0.0"), (2, "intr", "", "1"), (3, "pot_24", "", "+24V")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), pos: p(60. * id as f32, 180.), tag: tag.into(), label: label.into(), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let before = prj.pages[0].symbols.clone();
+    // A PLC address would become the name of an interruption point or a potential.
+    assert!(replace_symbol(&mut prj, 0, 1, "intr").is_err());
+    assert!(replace_symbol(&mut prj, 0, 1, "pot").is_err());
+    // An interruption point or a potential would become a device without a tag.
+    assert!(replace_symbol(&mut prj, 0, 2, "plc_in").is_err());
+    assert!(replace_symbol(&mut prj, 0, 3, "intr").is_err());
+    assert_eq!(prj.pages[0].symbols, before);
+    // One potential for another keeps its name.
+    replace_symbol(&mut prj, 0, 3, "pot").unwrap();
+    assert_eq!((prj.pages[0].symbols[2].sym.as_str(), prj.pages[0].symbols[2].label.as_str()), ("pot", "+24V"));
+}
+
+#[test]
+fn a_replaced_library_symbol_keeps_its_scale() {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    for key in ["user:di", "user:di2"] {
+        prj.symbols.push(UserSymbol { key: key.into(), func: Func::Plc, plc_point: Some(crate::symbols::PlcPoint::DigitalInput),
+            pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false }], ..Default::default() });
+    }
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:di@0.5".into(), pos: p(60., 180.), tag: "-A1".into(), ..Default::default() });
+    let pin = prj.symbol_table().get("user:di@0.5").unwrap().pin_world(0, p(60., 180.), 0, false);
+    prj.pages[0].wires = vec![Wire { id: 2, a: p(60., 120.), b: pin, ..Default::default() }];
+    prj.fix_next_id();
+
+    replace_symbol(&mut prj, 0, 1, "user:di2").unwrap();
+    assert_eq!(prj.pages[0].symbols[0].sym, "user:di2@0.5");
+    assert_eq!(prj.pages[0].wires[0].b, pin, "the connection point stays where the scaled one was");
+    // A factor given with the key is taken as it is; a built-in symbol has its own size.
+    replace_symbol(&mut prj, 0, 1, "user:di@2").unwrap();
+    assert_eq!(prj.pages[0].symbols[0].sym, "user:di@2");
+    replace_symbol(&mut prj, 0, 1, "plc_in").unwrap();
+    assert_eq!(prj.pages[0].symbols[0].sym, "plc_in");
+}
+
+#[test]
 fn a_replaced_symbol_drops_a_function_definition_it_does_not_fit() {
     use crate::functions::{define, FunctionDef};
     let mut prj = Project::default();

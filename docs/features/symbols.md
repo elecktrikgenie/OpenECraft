@@ -81,9 +81,12 @@ A placed symbol can be **replaced** by another symbol of the library (`update_sy
 with `symbol`; in the editor from the *Plugin commands* pane): its device tag,
 designation (PLC address, terminal number), function text, connection point
 designations, placed properties and parts stay, and the wires at its connection points
-follow those of the new symbol in their order. Connection points the new symbol does
-not have leave their wires open; a function definition that does not fit the new
-symbol is cleared; device boxes are not exchanged.
+follow those of the new symbol in their order. A symbol of the library takes the scale
+of the old one, unless its key gives another (`user:x@0.5`). Connection points the new
+symbol does not have leave their wires open; a function definition that does not fit
+the new symbol is cleared. Potentials, interruption points, junctions and graphics are
+only exchanged with symbols of their own kind, since their designation names the net;
+device boxes and symbols whose own library symbol is missing are not exchanged.
 The value of a row of an attribute block can be computed: a **block property** of the
 project has a format. **Format…** (in the row of the attribute block, in the **Property
 database** or on the ribbon) edits it as text or, on the tab **Elements**, as a list of
