@@ -106,11 +106,9 @@ fn project_index(db: &Db, _: ()) -> Result<Index, Error> {
             e.boxes.extend(d.boxes.iter().map(at));
         }
     }
-    // Same stable contact image and list of references as `Index::build`.
+    // Same order as `Index::build`.
     for dev in idx.devices.values_mut() {
-        for locs in [&mut dev.auxs, &mut dev.plc_points] {
-            locs.sort_by(|a, b| a.page.cmp(&b.page).then(a.pos.x.total_cmp(&b.pos.x)).then(a.pos.y.total_cmp(&b.pos.y)));
-        }
+        dev.sort_by_place();
     }
     Ok(idx)
 }

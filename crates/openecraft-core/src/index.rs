@@ -65,6 +65,16 @@ pub struct DeviceEntry {
     pub boxes: Vec<Loc>,
 }
 
+impl DeviceEntry {
+    /// Sorts the aux functions and PLC points by page and position, for a stable
+    /// contact image and list of references.
+    pub(crate) fn sort_by_place(&mut self) {
+        for locs in [&mut self.auxs, &mut self.plc_points] {
+            locs.sort_by(|a, b| a.page.cmp(&b.page).then(a.pos.x.total_cmp(&b.pos.x)).then(a.pos.y.total_cmp(&b.pos.y)));
+        }
+    }
+}
+
 /// Interruption point (symbol id) -> (symbol index, pin) of the connection point its
 /// conductor lands on, for one page.
 pub(crate) type Landings = HashMap<u64, (usize, usize)>;
@@ -135,14 +145,8 @@ impl Index {
                 }
             }
         }
-        // Sort aux functions and PLC points by page and position for a stable contact
-        // image and list of references.
         for dev in idx.devices.values_mut() {
-            for locs in [&mut dev.auxs, &mut dev.plc_points] {
-                locs.sort_by(|a, b| {
-                    a.page.cmp(&b.page).then(a.pos.x.total_cmp(&b.pos.x)).then(a.pos.y.total_cmp(&b.pos.y))
-                });
-            }
+            dev.sort_by_place();
         }
         idx
     }

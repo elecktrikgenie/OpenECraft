@@ -166,6 +166,19 @@ fn the_card_shows_its_plc_points_in_its_tag_block() {
 }
 
 #[test]
+fn a_card_with_a_contact_image_draws_the_plc_points_it_lists() {
+    let mut prj = plc_card();
+    prj.symbols.push(UserSymbol { key: "user:card".into(), func: Func::Main { mirror: true }, ..Default::default() });
+    prj.pages[0].symbols[0].sym = "user:card".into();
+    let idx = Index::build(&prj);
+    let s = &prj.pages[0].symbols[0];
+    let def = prj.symbol(&s.sym).unwrap();
+    assert_eq!(of_symbol(&prj, &idx, 0, &def, s).iter().map(|r| r.page).collect::<Vec<_>>(), [Some(1), Some(1)]);
+    let links = crate::render::symbol_links(&prj, &idx, 0, &def, s);
+    assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [1, 1]);
+}
+
+#[test]
 fn a_plc_point_draws_its_reference_to_the_page_of_the_card() {
     let prj = plc_card();
     let idx = Index::build(&prj);

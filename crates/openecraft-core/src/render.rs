@@ -1405,6 +1405,12 @@ fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
                 refs.extend(dev.auxs.iter().chain(&dev.plc_points).chain(dev.boxes.iter().filter(|b| b.page != page_i)).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
             }
         }
+        // Its contacts are in the contact image, its PLC points here.
+        Func::Main { mirror: true } => {
+            if let Some(dev) = dev {
+                refs.extend(dev.plc_points.iter().map(|p| (p.reference_from(prj, page_i), Some(p.page))));
+            }
+        }
         _ => {}
     }
     if matches!(def.func, Func::Main { .. }) && !s.tag.is_empty() {
