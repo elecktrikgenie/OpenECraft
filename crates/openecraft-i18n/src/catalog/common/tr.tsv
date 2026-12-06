@@ -21,6 +21,7 @@ Add	Ekle
 Add a PDF of all pages	Tüm sayfaların PDF'ini ekle
 Add an item	Madde ekle
 Add cable glands for new cables	Yeni kablolar için kablo rakorları ekle
+Add link	Bağlantı ekle
 Add to favorites	Sık kullanılanlara ekle
 Address	Adres
 Administrator	Yönetici
@@ -36,6 +37,7 @@ At rest	Durağan durumda
 Automatic	Otomatik
 Automation	Otomasyon
 Aux	Yrd.
+Barrier	Bariyer
 Below	Altta
 Bill of materials	Malzeme listesi
 Bold	Kalın
@@ -66,6 +68,7 @@ Catalog	Katalog
 Catalog id	Katalog kimliği
 Category	Kategori
 Category, e.g. Motors	Kategori, ör. Motorlar
+Centre point	Merkez
 Centred	Ortalanmış
 Certificates	Sertifikalar
 Change	Değişiklik
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Verileri v
 Channel	Kanal
 Characteristic	Karakteristik
 Check settings	Kontrol ayarları
+Check {} failed: {}	{} kontrolü başarısız oldu: {}
 Checks	Kontroller
 Circuit	Devre
 Circuit breaker	Minyatür devre kesici
@@ -116,6 +120,7 @@ Control voltage	Kumanda gerilimi
 Controller	Kontrolör
 Cooling	Soğutma
 Copper	Bakır
+Copper bars	Bakır baralar
 Core	Damar
 Cores	Damarlar
 Corner	Köşe
@@ -140,6 +145,8 @@ Dark	Koyu
 Data portal	Veri portalı
 Data type	Veri tipi
 Date	Tarih
+Default value	Varsayılan değer
+Degree of protection	Koruma derecesi
 Delete	Sil
 Deny	Reddet
 Depth	Derinlik
@@ -219,6 +226,8 @@ Fluid device	Akışkan cihazı
 Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
 Format	Format
+Frame	Çerçeve
+Frequency	Frekans
 Frequency converter	Frekans konvertörü
 From	Başlangıç
 Full page name	Tam sayfa adı
@@ -255,6 +264,7 @@ Identifier	Tanımlayıcı
 Identifying letter	Tanıtıcı harf
 Image	Görüntü
 Import	İçe aktar
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML'den (ör. TIA Portal'dan dışa aktarılmış) bir PLC donanım yapılandırmasını içe aktarır: istasyonlar, modüller, adresler, alt ağlar, port bağlantıları ve değişken açıklamaları
 Incomplete	Eksik
 Input	Giriş
 Insert after this page (default: at the end)	Bu sayfadan sonra ekle (varsayılan: sona)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Yalıtım direnci (MΩ)
 Insulation test voltage (V)	Yalıtım test gerilimi (V)
 Integration	Entegrasyon
 Internal (bottom)	Dahili (alt)
+Internal separation	İç ayırma
 Interruption point	Kesinti noktası
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Bu adların sahipleriyle bağlantılı değildir, onlar tarafından onaylanmamış ve desteklenmemiştir.
 Italic	İtalik
@@ -290,6 +301,7 @@ Languages	Diller
 Last change	Son değişiklik
 Last changed	Son değişiklik
 Last changed by	Son değiştiren
+Layer	Katman
 Layers	Katmanlar
 Leave out stored baselines and wiring marks	Kaydedilmiş referans sürümleri ve kablolama işaretlerini dahil etme
 Left	Sol
@@ -307,8 +319,11 @@ Limit (%)	Sınır (%)
 Limits	Sınırlar
 Line	Çizgi
 Linear motor	Lineer motor
+Lines	Çizgiler
 Link	Bağlantı
 Linked	İlişkilendirilmiş
+Links	Bağlantılar
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Üreticinin sayfa ve dosyalarına bağlantılar: ürün sayfası, kılavuzlar, sertifikalar, 3D modeller, EPLAN verileri (EDZ), cihaz açıklamaları. Dosyalar üreticinin sitesinde kalır ve her zaman günceldir.
 Load	Yük
 Loaded circuits bunched together	Bir arada gruplanmış yüklü devreler
 Loading…	Yükleniyor…
@@ -400,6 +415,7 @@ No such section	Böyle bir bölüm yok
 No symbol with id {}	{} kimlikli sembol yok
 No terminal {} on strip {}	{1} şeridinde {0} klemensi yok
 No title block of the project named {}	Projede {} adında antet yok
+No user defined property {}	{} kullanıcı tanımlı özelliği yok
 Nominal size	Nominal çap
 None	Yok
 Not OK	Tamam değil
@@ -424,6 +440,7 @@ OK	Tamam
 Off	Kapalı
 On	Açık
 Only rows containing this text	Yalnızca bu metni içeren satırlar
+Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft garantisiz sunulur. Hesapları ve kontrolleri planlamayı destekler; sonuçları geçerli standartlara ve yönetmeliklere göre yetkin bir kişinin doğrulaması gerekir.
 Operating pressure	Çalışma basıncı
@@ -456,7 +473,6 @@ Page properties	Sayfa özellikleri
 Page templates	Sayfa şablonları
 Page type	Sayfa tipi
 Page {}	Sayfa {}
-Page {} is locked	Sayfa {} kilitli
 Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar
@@ -465,6 +481,7 @@ Panel layout	Pano yerleşimi
 Parameter {} has the wrong type	{} parametresinin tipi yanlış
 Part	Parça
 Part data	Parça verileri
+Part data is maintained in the parts management	Parça verileri parça yönetiminde tutulur
 Part number	Parça numarası
 Part number already exists	Parça numarası zaten var
 Part picture	Parça resmi
@@ -549,8 +566,11 @@ Rack	Modül rafı
 Rail	Ray
 Range	Aralık
 Rated current	Anma akımı
+Rated diversity factor	Anma eş zamanlılık faktörü
 Rated power	Anma gücü
 Rated voltage	Anma gerilimi
+Read only	Salt okunur
+Rear	Arka
 Rear wall	Arka duvar
 Reason for the test	Test nedeni
 Rectangle	Dikdörtgen
@@ -622,6 +642,7 @@ Section	Bölüm
 Segment	Segment
 Select	Seç
 Select a part in the tree or create a new one.	Ağaçta bir parça seçin veya yeni bir parça oluşturun.
+Selection list	Seçim listesi
 Sensor	Sensör
 Sensors, switches, pushbuttons	Sensörler, şalterler, butonlar
 Server	Sunucu
@@ -688,6 +709,7 @@ Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
 Technical data	Teknik veriler
+Temperature-rise verification (IEC 61439-1)	Sıcaklık artışı doğrulaması (IEC 61439-1)
 Terminal	Klemens
 Terminal diagram	Klemens şeması
 Terminal level	Klemens katı
@@ -702,11 +724,13 @@ Tested by	Test eden
 Text	Metin
 Text to find	Aranacak metin
 Texts	Metinler
+The PLC plugin is switched off	PLC eklentisi kapalı
+The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
 The identifier must not be empty	Tanımlayıcı boş olamaz
 The long side of the modules along the rows	Modüllerin uzun kenarı sıralar boyunca
 The macro needs a name	Makronun bir ada ihtiyacı var
-The page is released	Sayfa yayımlanmış
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Toplam genişlik ve yükseklik ölçülendirilir (üstten görünüşte derinlik; izometrik görünüşte değil)
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The sign-in was cancelled	Oturum açma iptal edildi
@@ -714,6 +738,7 @@ The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Bu sayfa çerez kullanmaz, izleme yapmaz ve başka sunuculardan hiçbir şey yüklemez.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Bu proje daha yeni bir sürüm tarafından yazıldı (biçim {}) ve kaydedilemez: o sürümle açın
 Thyristor, triac, transistor	Tristör, triyak, transistör
 Time	Zaman
 Title block	Antet
@@ -731,6 +756,7 @@ Undo	Geri al
 Unexpected argument: {}	Beklenmeyen bağımsız değişken: {}
 Unit	Birim
 Unknown column: {}	Bilinmeyen sütun: {}
+Unknown command: {}	Bilinmeyen komut: {}
 Unknown connector: {}	Bilinmeyen bağlayıcı: {}
 Unknown device: {}	Bilinmeyen cihaz: {}
 Unknown enclosure system: {}	Bilinmeyen pano sistemi: {}
@@ -769,6 +795,7 @@ Warning	Uyarı
 Warnings	Uyarılar
 Weight	Ağırlık
 Width	Genişlik
+Width and height must be greater than 0	Genişlik ve yükseklik 0'dan büyük olmalıdır
 Width in mm	mm cinsinden genişlik
 Window	Pencere
 Wire	Tel
@@ -813,10 +840,13 @@ yes	evet
 {} exists already	{} zaten var
 {} exists already: pass overwrite to replace it	{} zaten var: değiştirmek için overwrite verin
 {} is not a PNG or JPEG image	{} bir PNG veya JPEG görüntüsü değil
+{} is not defined	{} tanımlı değil
 {} mm	{} mm
+{} must not be negative	{} negatif olamaz
 {} parts	{} parça
 {} symbols	{} sembol
 {} users	{} kullanıcı
+{} was written by a newer version (format {}): open it with that version	{} daha yeni bir sürüm tarafından yazıldı (biçim {}): o sürümle açın
 {} wires	{} tel
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} zemine konmaz, zemine konan bir parça seçin

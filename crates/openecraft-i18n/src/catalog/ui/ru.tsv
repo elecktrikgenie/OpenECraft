@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Фильтр (номер, тип, 
 Filter criteria	Критерии фильтра
 Fits these parts	Подходит к этим изделиям
 Floor mounting	Напольный монтаж
+Front cutout	Фронтальный вырез
+Front cutouts	Фронтальные вырезы
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Функции, которые предоставляет изделие. Используются для выбора устройства, зеркала контактов (резервные контакты), проверки проекта и назначения обозначений подключений. Обозначения перечисляются в порядке подключений символа через пробел.
 Generate from function template	Создать из шаблона функций
 Group by	Группировать по
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Буквенный �
 Import STL / OBJ / STEP / IGES / IFC / JT…	Импортировать STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Импортировать SVG…
 Import its model…	Импортировать её модель…
+In the door in front of the part when it is mounted on the mounting plate	В двери перед изделием, когда оно установлено на монтажной панели
 In the door, when they differ from the cutouts	В двери, если они отличаются от вырезов
 Internal values of the EPLAN part exchange (0: undefined)	Внутренние значения обмена изделиями EPLAN (0: не определено)
 Isometric view, everything shown	Изометрический вид, всё видно
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Подключение выполняется только к серверу изделий, который вы указываете; он получает ваши запросы, ваши данные для входа и изделия, которые вы сохраняете. У его оператора есть собственное уведомление о конфиденциальности.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Работает только на одном из изделий, к которым подходит; проверка проекта сообщает о нём в устройстве без такого изделия
 Largest conductor the clamp takes (0: not known)	Наибольший проводник, который принимает клемма (0: неизвестно)
+Links of the catalog {}	Ссылки каталога {}
 Loaded the library {}	Библиотека {} загружена
 Loaded {} parts (revision {})	Загружено изделий: {} (ревизия {})
 Loading catalogs…	Загрузка каталогов…
@@ -108,7 +112,6 @@ Personal access token	Персональный маркер доступа
 Place by clicking into the view	Разместите щелчком в виде
 Placing	Размещение
 Prices / other	Цены / прочее
-Rear	Сзади
 Remember sign-in	Запомнить вход
 Remove all	Удалить все
 Remove picture	Удалить изображение

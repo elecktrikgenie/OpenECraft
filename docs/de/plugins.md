@@ -29,7 +29,21 @@ Benutzers geschrieben. Das eingebaute Plugin `assistant_prompts` hat `review_pro
 
 Namen sind snake_case und unter allen Plugins eindeutig; Befehle dürfen nicht den Namen
 eines eingebauten Werkzeugs tragen. Änderungen, die ein Befehl am Projekt vornimmt, sind
-ein Rückgängig-Schritt. `openecraft-cli plugins` listet die geladenen Plugins,
+ein Rückgängig-Schritt: Jede Oberfläche führt einen Befehl als Transaktion des
+Operationsprotokolls des Projekts aus (mit dem Namen des Befehls und der Oberfläche),
+ein fehlgeschlagener Befehl ändert nichts, und die Nacharbeiten danach (Geräte folgen
+Strukturrahmen, Kabelverschraubungen) gehören zum selben Schritt. Das Projekt, das ein
+externes Plugin zurückgibt, wird als Unterschied zu dem Projekt aufgezeichnet, das es
+bekommen hat.
+
+Ein Rust-Plugin kann einen Befehl mit `reg.command_ctx(name, help, params, body)`
+statt `reg.command(…)` registrieren: Der Rumpf bekommt einen `Ctx` (`project`, `set`,
+`create`, `delete`, `edit`) statt eines `&mut Project`, und was er ändert, wird als
+typisierte Operationen aufgezeichnet, sodass Rückgängig und Wiederholen die Ids der
+Dinge behalten, die der Befehl angelegt, gelöscht und verschoben hat. `Command` hat ein
+neues öffentliches Feld `ctx` (`None` bei den anderen Befehlen) und wird von der
+Registry gebaut; Code, der ein `Command { … }`-Literal baut, muss es ergänzen.
+`openecraft-cli plugins` listet die geladenen Plugins,
 *Werkzeuge › Plugins verwalten* im Editor aktiviert und deaktiviert sie (vom Editor
 gemerkt).
 
@@ -90,6 +104,8 @@ impl Plugin for Spares {
 in seinem Titel wie gezeigt, seinem Namen oder einem Schlüsselwort, ohne Rücksicht auf
 Groß- und Kleinschreibung, Leerzeichen und Satzzeichen (`Report::matches`), sodass
 `VDE 0100 600` das Prüfprotokoll über `DIN VDE 0100-600` findet.
+
+Die Tabellen der Berichte sind Abfragen (`openecraft_core::report_queries`): Sie bleiben erhalten, solange Projekt und Sprache unverändert sind. Ein mit `reg.report(…)` hinzugefügter Bericht liest alles, seine Tabelle wird daher wie bisher bei jeder Analyse neu berechnet. Ein Bericht kann angeben, was er liest: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::Netlist], stamp, |rd| …)` (oder `Report::reads` und `Report::areas` eines eingebauten) gibt eine Funktion eines `Reader`, dessen `view(&[Area::Pages, Area::Rest])` das Projekt mit nur diesen Bereichen liefert (der Rest ist leer) und dessen `netlist()`, `open()`, `connections()`, `index()` und `ends()` liefern, was die Analyse abgeleitet hat; seine Tabelle bleibt dann erhalten, solange diese Bereiche, die Sprache und der optionale `stamp` (eine Zahl für das, was der Bericht außerdem liest, etwa die Gerätemodelle der Simulation) unverändert sind. Das Lesen eines nicht deklarierten Bereichs nennt `Analysis::reports_undeclared`; die Tests der Berichte prüfen, dass nichts genannt wird. Prüfungen sind ebenso Abfragen: `reg.check(…)` liest alles und läuft bei jeder Analyse; `reg.check(…).check_reads(&[Area::Pages, Area::Rest, Area::Netlist], |rd| …)` (oder `Check::reading` einer eingebauten) findet die Meldungen über denselben `Reader`, und `Check::declared` vergleicht stattdessen einen Ausschnitt des Projekts; ihre Meldungen bleiben in den `CheckQueries` der `QueryDb` der Sitzung erhalten, solange das Gelesene und die Sprache unverändert sind. `Area::Ends` (die Aderenden der Analyse), `Area::Forms` und `Area::Template` dienen Berichten und Prüfungen gleichermaßen. Das Lesen eines Bereichs, den eine Prüfung nicht deklariert hat, nennt `CheckQueries::undeclared`. Ein Eintrag der Registry ist die Einheit der Abfrage; kein Frontend hält daneben einen eigenen Cache. Ein Bericht eines externen Plugins gibt mit `reads` in seinem Eintrag von `describe` an, was er liest: eine Liste aus `layout`, `parts`, `pages` und `rest`. Die Anfrage `report` enthält dann das Projekt mit nur diesen Bereichen, und die Tabelle bleibt erhalten, solange sie unverändert sind; ohne `reads` oder mit einem Namen, den der Host nicht kennt, liest der Bericht alles. Ein externes Plugin hat keinen `stamp`. Eine Prüfung eines externen Plugins gibt ebenso mit `reads` in ihrem Eintrag von `describe` an, was sie liest: Die Anfrage `check` enthält dann das Projekt mit nur diesen Bereichen, und ihre Meldungen bleiben erhalten, solange diese unverändert sind.
 
 Als `&'static str` angegebene Texte sind englische Katalogeinträge (`tr_const!`, siehe
 AGENTS.md) und werden übersetzt gezeigt. Meldungen einer Prüfung tragen entweder einen
@@ -206,7 +222,7 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten ebenfalls; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, eines je Zeile (`null`: keines): wohin die Zeile führt, ein Link auf der Auswertungsseite und im PDF; `item` optional, eine Seite, die das Projekt nicht hat, führt nirgendwohin |
@@ -235,6 +251,8 @@ nicht findet, bleibt den anderen Modellen überlassen; es folgt keine Anfrage.
 Ein Befehl, der mit einem Fehler antwortet, lässt das Projekt unverändert, auch im
 Editor und im MCP-Server.
 
+Die Strukturkennzeichen stehen in `project.structures` in der Textform (`entries` je Aspekt, wie in einer Strukturvorlage), ohne die versteckten IDs ihrer Ebenen. Der Host überträgt die IDs auf das Projekt, mit dem ein Befehl antwortet, nach Aspekt und Kennzeichen; ein Projekt mit `segments`-Zeilen funktioniert ebenfalls. Ein Eintrag kann einen `sort_key` haben, den manuellen Platz des Kennzeichens unter denen seiner Ebene (`move_structure`): optional, Base-62-Zeichen (`0-9A-Za-z`), die nicht auf `0` enden, verglichen in einfacher Byte-Reihenfolge (`"10"` kommt vor `"2"`); Kennzeichen mit Schlüssel kommen vor denen ohne, die nach Text folgen, und eine Ebene mit einem Schlüssel, der diese Regeln verletzt, erhält bei ihrer nächsten Verschiebung neue Schlüssel. Ein Plugin, das die Schlüssel weglässt, behält die Reihenfolge des Hosts. `API_VERSION` bleibt gleich.
+
 Jede Seite von `project` hat eine Art `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` oder `"Document"`, und eine Seite, die etwas vom Projekt zeigt, dazu, was sie
 zeigt: `{"Report": "terminal_diagram"}` (eine Auswertung mit ihrem Namen in
@@ -261,8 +279,18 @@ ist), `add` (er fügt dem Projekt nur etwas hinzu) oder `change` (er kann änder
 oder entfernen, was da ist; der Standard). Der MCP-Server gibt es als Annotationen des
 Werkzeugs weiter (`readOnlyHint`, `destructiveHint`), nach denen ein Client entscheidet,
 ob er seinen Benutzer vor einem Aufruf fragt; ein Plugin in Rust sagt es mit
-`.effect(Effect::Read)` nach `reg.command(…)`. Der Titel eines Werkzeugs ist sein Name
+`.effect(Effect::Read)` nach `reg.command(…)`; `.scope(Scope::Local)` nach `reg.check(…)`
+sagt, dass eine Prüfung nur liest, was in ihrer Nähe ist, und `Check::declared(name, title,
+read, run)` macht eine Prüfung, die nur neu läuft, wenn sich ihr Ausschnitt des Projekts
+(was `read` liefert) ändert; `.check_reads(areas, run)` nach `reg.check(…)` macht eine, die nur neu
+läuft, wenn sich diese Bereiche ändern. Der Titel eines Werkzeugs ist sein Name
 in Wörtern (`set_spares`: *Set spares*).
+
+Jeder eingebaute Befehl mit der Wirkung `change` hat den Parameter `start_revision` (`openecraft_api::START_REVISION`, in der
+Beschreibung des Befehls): Würde die Änderung freigegebene Seiten bearbeiten, startet der Host die nächste Revision genau
+für diese Seiten und führt den Befehl noch einmal aus, im selben Undo-Schritt; ohne ihn schlägt der Befehl mit einem Fehler
+fehl, der die Seiten und den Parameter nennt. Ein Befehl weist freigegebene Seiten mit `openecraft_core::model::released::Refusal`
+ab (`refuse()` ist der Fehlertext); ein Plugin in Rust oder ein externes Plugin hat den Parameter nur, wenn es ihn selbst deklariert.
 
 `describe` wird einmal gefragt, wenn das Plugin geladen wird; Prüfungen laufen im Editor
 nach jeder Änderung des Projekts, sollten also schnell antworten. Die
@@ -290,9 +318,20 @@ umbenannten Definitionen. Makrovorschauen lösen mitgelieferte Definitionen auf,
 sie das Zielprojekt befragen.
 Der
 Befehl `insert_macro` nimmt ein natives Makro als JSON-Zeichenkette sowie `page`, `x`
-und `y` an. Editor, CLI und MCP stellen denselben Befehl bereit. Große
+und `y` an. Ein Makro mit `autoconnect` (ein EPLAN-Fenstermakro, das keine Verbindungen
+enthält) zeichnet die automatischen Verbindungen zwischen seinen eigenen Objekten, die zu
+seinem Makrokasten gehören; das Ergebnis zählt sie in `wires`. Editor, CLI und MCP stellen denselben Befehl bereit. Große
 CLI-Parameterobjekte können als `--json @parameters.json` übergeben werden, um die
 Grenzen für Shell-Argumente zu umgehen.
+Ein Makro kann `properties` tragen, die benutzerdefinierten Eigenschaftsdefinitionen,
+die seine Werte verwenden (optional; ältere Makros haben keine). Beim Einfügen eines
+Makros entscheidet die Projekteinstellung `accept_properties_from_macros` (`ask`,
+`always`, `never`), ob Definitionen, die dem Projekt fehlen, in seine Eigenschaftsdatenbank
+übernommen werden (nach ID, dann Schlüssel, wie `import_property_library`). `insert_macro`
+behandelt `ask` wie `always`; nur der Editor fragt. Eine Definition, deren ID schon eine
+andere Definition des Projekts hat, erhält eine neue ID. `set_accept_properties_from_macros`
+(`value`: `ask`, `always` oder `never`; ohne `value` meldet es die Einstellung) ändert
+die Einstellung.
 Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten von Brücken
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss
@@ -403,7 +442,9 @@ bestehende Seitenplatzierung und die Standardwerte der Parameter bleiben unverä
 
 ### EPLAN-Fenstermakros
 
-Das Zeichnungs-Plugin nimmt PXF-Fenstermakro-XML mit `import_ema` an (Parameter `xml`). Sein Ergebnis listet native Symboldefinitionen, Funktionstypen, Varianten-IDs, Makros mit mehreren Betriebsmitteln und nicht aufgelöste Verweise. Ein erneuter Import erhält lokal bearbeitete Definitionen. Der Befehl `place_part` nimmt einen optionalen Symbolschlüssel `variant` an. Das Dateiwerkzeug `import_eplan_symbols` von CLI und MCP liest ein EMA, ein EDZ, ein begleitendes Artikel-XML oder einen Herstellerordner mit einer gewählten Artikelnummer.
+Das Zeichnungs-Plugin nimmt PXF-Fenstermakro-XML mit `import_ema` an (Parameter `xml`). Sein Ergebnis listet native Symboldefinitionen, Funktionstypen, Varianten-IDs, Makros mit mehreren Betriebsmitteln und nicht aufgelöste Verweise. Ein erneuter Import erhält lokal bearbeitete Definitionen. Der Befehl `place_part` nimmt einen optionalen Symbolschlüssel `variant` an. Das Dateiwerkzeug `import_eplan_symbols` von CLI und MCP liest ein EMA, ein EDZ, ein begleitendes Artikel-XML oder einen Herstellerordner mit einer gewählten Artikelnummer; ohne Artikelnummer importiert es jedes Fenstermakro unterhalb des Ordners, mit einem Bericht je Datei. Die Symbolbibliothek enthält keine 3D-Modelle: Ein 3D-Fenstermakro allein gibt sein Modell dem mit `part` genannten Projektartikel, sonst wird nur seine Größe gemeldet. Ein 2D-Fenstermakro verwendet `part` nicht.
+
+`import_eplan_symbol_definitions` (Zeichnungs-Plugin) liest die Symboldefinitionen `user:eplan-lib:LIBRARY:NUMBER:VARIANT` eines EPLAN-Projektexports (Parameter `xml`, der PXF-Text). `symbols` nennt sie (`IEC_symbol/20/0`, `IEC_symbol/20` für alle Varianten); ohne Angabe liest der Befehl die Master, die die Makros der Artikel des Projekts nicht zuordnen konnten und die noch keine Definition haben, und mit `refresh` auch die Definitionen des Projekts. Sein Ergebnis nennt die gelesenen `keys`, die Anzahl `added`, die ersetzten Schlüssel `replaced` und die nicht gefundenen Symbole `not_found`. `import_eplan_symbols` gibt ihm eine Projektexportdatei weiter.
 
 `product_designation_fields` gibt die Art `{"Product":N}` von `Prim::Field` bekannt. Sie zeigt die letzten N Ebenen der Produktkennzeichnung des aktuellen Instanzkennzeichens, ohne Funktions- und Ortsaspekt; null verhält sich wie eins. Das Feld aktualisiert sich nach dem Umbenennen und übersteht die Serialisierung von Symbolbibliothek und Projekt. Der Symboleditor stellt die Anzahl der Ebenen bereit; Plugins verwenden dasselbe serialisierte Primitiv über Symboldefinitionen. Hosts ohne dieses Merkmal können diese Feldvarianten nicht laden.
 
@@ -466,6 +507,8 @@ Das Merkmal `individual_panel_terminals` fügt `PanelItem.terminal` hinzu: Eine 
 Das Merkmal `explicit_panel_geometry` behält `PanelItem.single_part`: Die Grundfläche stellt nur ihren eigenen Katalogartikel dar, auch ohne Klemmenbezeichnung. Fehlende Katalogabmessungen können mit der Grundfläche der Instanz nicht exakte Anschlusspunkte erzeugen, ohne den Katalog umzuschreiben. Mehrere physische Ansichten werden nur dann über den gewählten Artikel aufgelöst, wenn er eindeutig ist. `Enclosure.no_implicit_plate` unterdrückt die Standardplatte, während `mounting_origin: [x,y,z]` einen expliziten Bezugspunkt der Montagefläche in Gehäusekoordinaten angibt. Offene Baugruppen haben standardmäßig den Bezugspunkt null und die volle Ausdehnung der Fläche; ihre Verlegeräume haben keine Schaltschrankwände. Die Befehle zum Hinzufügen/Setzen von Gehäusen stellen `implicit_plate`, `mounting_origin` (Objekt mit x/y/z; leer setzt zurück), `mounting_size` (Objekt mit width/height für eine Platte, die nicht zentriert ist; leer setzt zurück) und `door_hinge` (`left` oder `right`, die Kante, an der die Tür von vorn gesehen angeschlagen ist) bereit, und die Befehle zum Platzieren/Bearbeiten von Betriebsmitteln stellen `single_part` bereit. Explizite Platten tragen ihren eigenen Artikel zur Materialliste bei.
 
 Das Merkmal `mounting_planes` behält `Enclosure.planes`, die Montageebenen eines Schaltschranks (`id`, `name`, `kind` `plate`, `partition` oder `swing_frame`, die Fläche `base`, zu der sie parallel liegen, `x`, `y`, `w`, `h`, `distance`, `thickness`, `part`, `standoff` (leer: der Katalog-Abstandsbolzen in der Länge von `distance`), `hinge`), und den Flächenwert `{"Plane":[id, side]}` der Elemente auf Seite 0 oder 1 einer solchen Ebene; ihre Koordinaten werden auf dem Blech gemessen, wie diese Seite gesehen wird. Verwenden Sie `add_mounting_plane`, `set_mounting_plane`, `remove_mounting_plane` und `list_mounting_planes` sowie die Flächenschlüssel `plane1a`, `plane1b`, … überall, wo ein Befehl eine `face` annimmt; `mount_in_rack` nimmt `side` `rear` für die hinteren Schienen eines 19-Zoll-Racks an. Ein Host ohne das Merkmal kann ein Projekt mit Montageebenen nicht lesen.
+
+Das Merkmal `internal_separation` ergänzt die Ebenenart `barrier` (eine Abdeckung aus Isolierstoff, die den Schrank wie eine `partition` unterteilt) und `Enclosure.separation`, die Form der inneren Unterteilung eines Schranks nach IEC 61439-2 (`Form1`, `Form2a`, `Form2b`, `Form3a`, `Form3b`, `Form4a`, `Form4b`; fehlt: nicht angegeben). Dazu dienen `set_enclosure` mit `separation` (`2b`, leer zum Entfernen) und `list_compartments`; die Prüfung `separation` meldet, was die Form nicht zulässt. Ein Host ohne das Merkmal kann ein Projekt mit Abdeckungen nicht lesen.
 
 
 Das Merkmal `cached_impossible_routes` fügt `layout.routing.reuse_failed_searches` hinzu (Standard false), das auch der Befehl `routing_rules` bereitstellt. Ein Projekt kann unmögliche Ergebnisse der Vorabsuche nach Änderungen der Kanalfüllung ausdrücklich behalten, statt erschöpfende Suchen zu wiederholen. Gewöhnliche Projekte behalten das bisherige Wiederholungsverhalten. Erfolgreiche zwischengespeicherte Wege erfordern weiterhin Kapazitäts- und Abstandsprüfungen.
@@ -788,14 +831,16 @@ Seitenverhältnisses in das Rechteck `a`..`b` eingepasst wird. Ohne `picture` ze
 Element `info.logo` (gleiche Form wie `picture`), das Projektlogo, das auch das
 Deckblatt zeigt: über dem Projektnamen oder eingepasst in `info.cover_logo` (`x`, `y`,
 `width`, `height` in mm von der oberen linken Ecke der Zeichenfläche; Befehl
-`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic` und `angle` an
-(Grad, gegen den Uhrzeigersinn). Die Platzhalter `{page.previous}`, `{page.next}` und
+`set_cover_logo`). Elemente `Text` nehmen optional `bold`, `italic`, `angle` (Grad,
+gegen den Uhrzeigersinn) und `width_factor` an (0,1 … 10, weggelassen: 1). Die Platzhalter `{page.previous}`, `{page.next}` und
 `{rev.N.name|date|author|description}` (N-letzte freigegebene Revision) werden wie die
 anderen gefüllt. Die gemeinsamen Befehle `list_title_blocks`, `set_title_block`
 (Elemente als `items: {"items": [...]}`), `delete_title_block`,
-`set_default_title_block` und `set_page` (`title_block`) bearbeiten sie; die
-Kommandozeile fügt `add_title_block_image` und `set_project_info` (`logo`) für
-Bilddateien hinzu.
+`set_default_title_block`, `title_block_from_dxf` (gelesen aus dem `content` einer
+DXF-Zeichnung) und `set_page` (`title_block`) bearbeiten sie; die Kommandozeile fügt
+`add_title_block_image` und `set_project_info` (`logo`) für Bilddateien und
+`title_block_from_file` für ein aus einer DXF- oder DWG-Datei gelesenes Schriftfeld
+hinzu.
 
 ### Formularbedingungen, Stile, QR-Codes und Stempel
 
@@ -816,6 +861,11 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   `forms.frames[].title_height` ist die Höhe, die der Rahmen für sein Schriftfeld
   freihält, in mm bei 400 mm Rahmenbreite (fehlt oder 0: 32 mm), z. B. 16 für ein
   einzeiliges Schriftfeld.
+  `forms.frames[].margin_y` ist der Abstand des Rahmens vom oberen und unteren
+  Papierrand (fehlt: `margin`, dann der Abstand auf allen Seiten); `right_strip` und
+  `bottom_strip` wiederholen die Zeilenbeschriftung rechts der Zeichenfläche und die
+  Spaltenbeschriftung darunter (fehlt: false). `set_frame` speichert für null oder den
+  Wert von `margin` kein `margin_y`, und `list_frames` gibt für einen Rahmen ohne es null an.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   ist ein Text, der je nach Zustand des Revisionsablaufs quer über jede Seite gezeichnet
   wird; die Platzhalter `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` und
@@ -826,7 +876,7 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   Berichtsseiten behalten sie in `totals`, `shade_rows` und `align` ihrer Tabelle.
 
 Befehle: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`); `set_title_block` nimmt die neuen Elementfelder an. Die
+(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`); `set_title_block` nimmt die neuen Elementfelder an. Die
 Formularbibliothek (Datei und die Bibliothek `forms` des Artikelservers, `GET` /
 `PUT /api/v1/libraries/forms`) trägt auch `frames`; die Kommandozeile lädt und
 veröffentlicht sie mit `parts_company_forms` (mit `publish`).
@@ -848,3 +898,15 @@ Der gemeinsame Befehl `list_cross_references` liefert für jede Funktion `id`, `
 Ziele). Die optionalen Filter `id` und `page` verwenden native Symbol-IDs und
 Seitennamen. Die Eigenschaft ist auch über `get_properties` und Eigenschaftsauswahlen
 verfügbar; `set_properties` weist Versuche zurück, ihren berechneten Wert einzufrieren.
+
+### Eigenschaftspfade und Abfragen
+
+Ein Eigenschaftspfad benennt eine Eigenschaft eines Objekts: `device.rated_power` (vollständiger Name), `rated_power` (Kurzname innerhalb der Objektart), `device.supplementary[2]` (Index) oder `device.part.manufacturer` (Sprünge `.part.` und `.device.` zum zugehörigen Artikel oder Gerät). Eine fehlende Beziehung hat keinen Wert; ein Name, den keine Eigenschaft hat, ist ein Fehler.
+
+`query_property` liefert die Objekte einer `kind` (Vorgabe: der erste Name des `path`), deren Eigenschaft einen Wert hat oder `compare` erfüllt: ein Operator (`=`, `!=`, `<`, `<=`, `>`, `>=`, `~` für enthält) und ein Wert, der im Typ der Eigenschaft gelesen wird. Eine Größe nimmt eine Einheit ihrer Gruppe (`> 5 kW`; ohne Einheit die SI-Basiseinheit) und wird in SI verglichen; eine Einheit einer anderen Gruppe ist ein Fehler.
+
+```json
+{"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
+```
+
+Jedes Ergebnis hat `object` (wie `get_properties` es liest), `title` und `value`. `define_property` nimmt auch `id` (diese Eigenschaft ändern), `kinds` (Objektklassen durch Kommas getrennt), `unit_group` (z. B. `power`), `bounds` (`min..max`) und `pattern` sowie den Typ `quantity`; `list_property_definitions` zeigt `id`, `kinds` und `unit_group`; `rename_property` gibt einer Benutzereigenschaft einen neuen Schlüssel und behält `id`, Werte und Platzierungen. Die Erweiterungen sind abwärtskompatibel; `API_VERSION` bleibt gleich. Später ergänzt: `define_property` nimmt `overrides` (die Ebenen, auf denen ein Wert gesetzt werden darf, durch Kommas getrennt: `project`, `function`, `object`; standardmäßig alle, `library` für keine), `set_properties` und `define_function` weisen einen Wert auf einer nicht erlaubten Ebene zurück, `set_project_defaults` setzt Werte für das ganze Projekt (die Ebene zwischen Teil und Vorgabe der Definition; `get_properties` zeigt `origin` `project` und `overridden`), und `reset_property` entfernt den Wert eines Objekts, sodass wieder der geerbte angezeigt wird. Blockeigenschaften: `define_property` nimmt `format` (den Text eines Formats, das den Wert berechnet, in der Formatsprache; eine neue Definition ohne `format` behält das Format, ein leerer Text entfernt es), `list_property_definitions` zeigt es, `get_properties` zeigt `error`, wo ein Format fehlschlägt (der Wert ist dann `#ERR`), und der Befehl `eval_format` (`object`, `text`) liefert den Wert als `text`, seinen `type`, die benötigten `steps`, die gelesenen Eigenschaften `reads` und die `errors`. Der Befehl `check_format` (`text`, `class` der Eigenschaft, standardmäßig `device`) prüft den Text eines Formats, ohne es auszuwerten: `ok`, die `errors` (ein Syntaxfehler mit seiner Stelle, ein Name, den keine Eigenschaft hat), die gelesenen Eigenschaften `reads` und seine `cost`, die geschätzten Schritte (der aufwendigste Weg durch das übersetzte Format, ein Pfad durch eine Menge zählt mit der Größe, die die Menge im Projekt haben kann); `expensive` sagt, dass die Kosten über dem `limit` von 2000 Schritten liegen, was die Prüfung `expensive_formats` für die Formate der Eigenschaftsdefinitionen meldet. Jedes Format läuft übersetzt, und sein Programm wird nach dem gebundenen Text aufbewahrt. Ein Wert auf einer Überschreibungsebene, die die Definition erlaubt, gilt vor dem Format; ohne eine solche (`overrides` `library`) lehnt `set_properties` ihn ab. Formate, die einander lesen, teilen ein Budget von 10000 Schritten und schachteln höchstens 16 tief; ein Zyklus gibt jeder Eigenschaft darin einen Fehler. Reguläre Ausdrücke und Ersetzungstabellen: Formate haben `regex_match`, `regex_find`, `regex_find_all`, `regex_replace`, `regex_split` und `regex_captures` (auch Muster mit Rückverweisen und Look-arounds; ein Muster, das über die verbleibenden Schritte hinaus zurückläuft, gibt den Fehler eines Formats über seinem Budget) und `replace(value, table)`. Die Befehle `define_replacement_table` (`name`, `entries` als Objekt aus Werten und den Texten, die sie ersetzen, `level` `project` oder `global`, `fallback`) und `remove_replacement_table` (`name`, `level`) verwalten die Tabellen: die globalen werden mit der Eigenschaftsbibliothek exportiert und importiert, die des Projekts nicht. Eine Tabelle, die ein Format nennt, lässt sich nicht entfernen, solange sie die letzte ihres Namens ist, und `check_format` meldet ein Format, das eine Tabelle nennt, die keine Ebene hat. Die Ergänzungen sind abwärtskompatibel. Formaterweiterungen: Die Adressfunktionen `address_byte`, `address_bit`, `address_add(a, bits[, startbit, bitsize])`, `address_byte_add`, `address_word_add` und `address_next_even_byte` arbeiten mit SPS-Adressen der Form `byte.bit` (`2.3`, auch nach einem Operanden wie `I0.6` oder `%IX1.7`, den das Ergebnis behält; eine Zahl nur, wenn sie ganz ist; das Ergebnis ist eine Adresse als Text), `error(text)` beendet ein Format mit einem Fehlerwert (`#ERR`, der Text als Fehler der Eigenschaft: ihr Tooltip im Eigenschaftenfenster und `error` in `get_properties`; `on_error` fängt ihn ab), und der Befehl `freeze_property` (`object`, `keys`) schreibt den Wert, den das Format einer Eigenschaft berechnet, in einem Rückgängig-Schritt als eigenen Wert des Objekts, wo die Definition einen eigenen Wert an einem Objekt erlaubt und kein Wert des Objekts oder des Projekts Vorrang vor dem Format hat (`reset_property` lässt das Format wieder gelten). Die Ergänzungen sind abwärtskompatibel.

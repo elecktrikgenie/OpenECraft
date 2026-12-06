@@ -24,7 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Sağ komşuya bir kablo geçişi ekler: her iki yan duvarda karşılıklı yuvarlak kesimler; panolar arasındaki teller buradan geçer
 Adds a configurator rule: insert a page macro when the condition holds	Bir yapılandırıcı kuralı ekler: koşul sağlandığında bir sayfa makrosu ekle
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Bir telin, kablonun veya tüpün güzergâhına, verilen noktaya en yakın geçtiği yerde bir ara nokta ekler: güzergâh ara noktalarından geçer, bükme yarıçapını korur ve her şeyden uzak kalır
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Bir panoya montaj düzlemi ekler: her iki tarafında cihaz, ray ve kablo kanalı taşıyan mesafe parçalı bir plaka, bir bölme veya bir döner çerçeve (yüzeyler plane1a, plane1b, ...)
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Bir panoya montaj düzlemi ekler: her iki tarafında cihaz, ray ve kablo kanalı taşıyan mesafe parçalı bir plaka, bir bölme, bir bariyer veya bir döner çerçeve (yüzeyler plane1a, plane1b, ...); bölmeler ve bariyerler onu bölmelere ayırır
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Saha güzergâh ağına bir düğüm ekler (kavşak, geçiş, bir panoya veya cihaza ulaşılan nokta)
 Adds a page	Bir sayfa ekler
 Adds a planned device to a segment or changes it	Bir segmente planlanmış bir cihaz ekler veya değiştirir
@@ -70,6 +70,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Yerleştirilmiş bir sembole fonksiyon tanımı atar (tanımlar ve şema alınır)
 Asynchronous motors add to the short-circuit current	Asenkron motorlar kısa devre akımına katkıda bulunur
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Otomatik donanım yapılandırması: CPU'lar ve bus kuplörleri için istasyonlar, bus sistemleri, kartların istasyonlara atanması, slotlar, başlangıç adresleri, nokta adresleri, IP adresleri ve hat topolojisi
+AutomationML content	AutomationML içeriği
 Back to the default rules first	Önce varsayılan kurallara dön
 Back to the default strategy first	Önce varsayılan stratejiye dön
 Back to the place above the project name	Proje adının üstündeki yere geri dön
@@ -122,7 +123,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Bir montaj düzleminin adını, yerini, boyutunu, türünü veya parçalarını değiştirir; üzerine monte edilenler onunla birlikte taşınır
 Changes the properties of a wire	Bir telin özelliklerini değiştirir
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Bir panonun sistemini, boyutunu ve bileşenlerini (kaide, yan yana bağlı taraflar, rakor plakası) değiştirir; ankrajlı öğeler izler
-Check {} failed: {}	{} kontrolü başarısız oldu: {}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Pano yerleşimini kontrol eder: çakışmalar, mesafeler (montaj, havalandırma, EMC), servis alanı, zeminden yükseklikler, çakışma sınıfları, sıcaklıklar ve üretilebilirlik
 Checks the project (errors, warnings, hints)	Projeyi kontrol eder (hatalar, uyarılar, ipuçları)
 Checks the project and explains its errors and warnings	Projeyi kontrol eder ve hatalarını ve uyarılarını açıklar
@@ -156,7 +156,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Öğeleri sabit aralıkla birkaç kez kopyalar; cihazlar yeni etiketler, klemensler yeni numaralar alır
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Öğeleri üzerlerine monte edilmiş öğelerle birlikte bir yüzeyde x / y konumuna, başka bir panoya da kopyalar; cihazlar atlanır (bir cihaz yalnızca bir kez yerleştirilir)
 Copper bar cutting list	Bakır bara kesim listesi
-Copper bars	Bakır baralar
 Corner points in metres	Metre cinsinden köşe noktaları
 Corner points on the mounting plate in mm	mm cinsinden montaj plakası üzerindeki köşe noktaları
 Correction of the time estimate	Süre tahmini düzeltmesi
@@ -201,7 +200,6 @@ Date (YYYY-MM-DD)	Tarih (YYYY-AA-GG)
 Date of the acceptance	Kabul tarihi
 Default property values	Varsayılan özellik değerleri
 Default symbol key	Varsayılan sembol anahtarı
-Default value	Varsayılan değer
 Define the identifiers in use (default: true)	Kullanılan tanımlayıcıları tanımla (varsayılan: true)
 Defines a reusable project function definition or changes it	Yeniden kullanılabilir bir proje fonksiyon tanımı tanımlar veya değiştirir
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Bir yapı tanımlayıcısını veya bir sayfa yönünün kodunu (belge türü) tanımlar ya da açıklamasını değiştirir
@@ -314,7 +312,7 @@ Figure	Gösterge
 File to write (xlsx)	Yazılacak dosya (xlsx)
 Files cannot be written here: leave out the path to get the content	Burada dosya yazılamaz: içeriği almak için yolu boş bırakın
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Tüm (filtrelenmiş) satırların bir sütunundaki metni bulur ve değiştirir; aranan metin yoksa sütun yeni değerle doldurulur
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Tüm projede metin arar: sayfalar, cihaz etiketleri, fonksiyon metinleri, serbest metinler, tel numaraları, klemensler, kablolar, parçalar, açıklamalar
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Tüm projede metin arar: sayfalar, cihaz etiketleri, fonksiyon metinleri, serbest metinler, tel numaraları, klemensler, kablolar, parçalar, açıklamalar ve tanımlı özelliklerin değerleri
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Bir pano sisteminin yerleşimi alan en küçük standart boyutunu bulur ve uygular
 Fingerprint of the message as shown by check	check tarafından gösterildiği gibi mesajın parmak izi
 First address of the subnet, e.g. 192.168.0.0	Alt ağın ilk adresi, ör. 192.168.0.0
@@ -380,7 +378,6 @@ Highest ambient temperature in °C	°C cinsinden en yüksek ortam sıcaklığı
 Highest device above the floor (0: not checked)	Zeminden en yüksek cihaz (0: kontrol edilmez)
 Highest inside temperature in °C	°C cinsinden en yüksek iç sıcaklık
 Highest three-phase short-circuit current at the supply in kA	kA cinsinden beslemedeki en yüksek üç fazlı kısa devre akımı
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Delikler: segment:mesafe:çap, ör. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Yatay hizalama: left, center veya right
 Horizontal pitch of the pattern in mm	mm cinsinden desenin yatay aralığı
 Hose colour	Hortum rengi
@@ -389,6 +386,7 @@ Hose number prefix, e.g. H	Hortum numarası öneki, ör. H
 Hoses / pipes: length in m	Hortumlar / borular: m cinsinden uzunluk
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Hortumlar / borular: ortam (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; boş = proje varsayılanı)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Hortumlar, akışkan ağları ve grupları, elektro-akışkan bağlantıları ve PCT döngüleri
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Kontak görüntülerinin çizilme biçimi: mirror (bağlantı noktalarıyla kontaklar, varsayılan) veya cross (bir NA ve bir NK kontağın altındaki çapraz referanslar)
 Hyperlink (URL)	Köprü (URL)
 IP address or bus address	IP adresi veya bus adresi
 IT system with distributed neutral	Nötrü dağıtılmış IT sistemi
@@ -397,6 +395,7 @@ Id of the door or window (as listed by list_rooms)	Kapı veya pencerenin kimliğ
 Id of the panel item (from mounting_list)	Pano öğesinin kimliği (mounting_list çıktısından)
 Id of the path or reservation	Yolun veya ayrılmış alanın kimliği
 Id of the text	Metnin kimliği
+Identifier or code of the same level to put it before; empty: at the end	Önüne konacağı aynı seviyedeki tanımlayıcı veya kod; boş: sona
 Identifier, e.g. A1 or CAB1	Tanımlayıcı, ör. A1 veya CAB1
 Ids of interruption points	Kesinti noktalarının kimlikleri
 Ids of page items	Sayfa öğelerinin kimlikleri
@@ -564,6 +563,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	Montaj d�
 Mounting plate size as width and height; empty object restores the centred plate	Montaj plakası boyutu genişlik ve yükseklik olarak; boş nesne ortalanmış plakayı geri getirir
 Mounting size must contain a positive width and height	Montaj boyutu pozitif bir genişlik ve yükseklik içermelidir
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Bir telin, kablonun veya tüpün güzergâhındaki bir ara noktayı taşır; güzergâh ondan geçirilemiyorsa yönlendirme hata bildirir
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Bir yapı tanımlayıcısını kendi seviyesindeki tanımlayıcılar arasında veya bir sayfa yönünün kodunu kodlar arasında taşır; hiçbir şey yeniden numaralandırılmaz
 Moves an air-termination rod, changes its height, renames or removes it	Bir paratoner çubuğunu taşır, yüksekliğini değiştirir, yeniden adlandırır veya kaldırır
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Bir panoyu veya odayı pano ve oda ağacının sırasında başka birinin önüne veya arkasına taşır (yan yana dizilmiş bir panoyu dizilimi içinde yeniden dizerek ya da dizilimiyle birlikte; bir odayı odalar arasında, diğerinin katına)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Bir telin bir ucunu taşır: bağlı olduğu yerden ayrılır ve karşılaştığı şeye bağlanır; tel dik açılı kalır
@@ -685,7 +685,7 @@ Only shows the package, no job is recorded	Yalnızca paketi gösterir, iş emri 
 Only shows what would change	Yalnızca nelerin değişeceğini gösterir
 Only the pages of this work area (list_structure)	Yalnızca bu çalışma alanının sayfaları (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Yalnızca bu tanıtıcı harfler (virgülle ayrılmış, ör. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Yalnızca bu türler, virgülle ayrılmış: page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Yalnızca bu türler, virgülle ayrılmış: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Yalnızca bu türler, virgülle ayrılmış: page, function_text, text, description
 Only these pages (names separated by commas)	Yalnızca bu sayfalar (adlar virgülle ayrılmış)
 Only this part number	Yalnızca bu parça numarası
@@ -720,7 +720,6 @@ Page name (default: next number)	Sayfa adı (varsayılan: sonraki numara)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Hedefin sayfası: full (varsayılan) veya local (iki sayfa aynı bölümdeyse bölüm içindeki numara)
 Page template (list_page_templates) instead of kind	kind yerine sayfa şablonu (list_page_templates)
 Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
-Page {} is out in subproject {}: insert or discard the subproject first	Sayfa {}, {} alt projesine çıkarıldı: önce alt projeyi geri ekleyin veya vazgeçin
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Ekli sayfalar (3.a) önceki sayfanın alt sayfaları olarak kalır (varsayılan true)
 Panel layout checks	Pano yerleşimi kontrolleri
 Panel manufacturing	Pano üretimi
@@ -1066,6 +1065,7 @@ The message text, kept for the list of accepted messages	Kabul edilen mesajlar l
 The name must not be empty	Ad boş olamaz
 The number of copies must be between 1 and 100	Kopya sayısı 1 ile 100 arasında olmalıdır
 The number of cores must be from 1 to 60	Damar sayısı 1 ile 60 arasında olmalıdır
+The page is released	Sayfa yayımlanmış
 The plinth height must not be negative	Kaide yüksekliği negatif olamaz
 The plot frame {} is in use	Çizim çerçevesi {} kullanımda
 The plugin program did not answer within {} s and was stopped	Eklenti programı {} sn içinde yanıt vermedi ve durduruldu
@@ -1245,7 +1245,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers veya letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (çatı kancaları üzerinde), tilted (eğimli) veya east_west (doğu-batı, düz çatılar); arazi tipi: ground (direkler üzerinde)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (varsayılan: bölüm başına bir kez numara) veya per_designation (&EFS/1 ve &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate (mesafe parçalı), partition veya swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate (mesafe parçalı), partition, barrier veya swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof veya bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom veya bir montaj düzleminin bir tarafı (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle veya wire
@@ -1257,7 +1257,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc veya xlpe
 sequential, page_column, potential or format	sequential, page_column, potential veya format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium veya plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date veya link (varsayılan text)
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link veya quantity (varsayılan text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt veya it
 too long	çok uzun
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (varsayılan), ladder, trunking, conduit, drag_chain, buried veya free
@@ -1284,12 +1284,10 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} is not a language of the project	{} projenin bir dili değil
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{}, check tarafından gösterilen bir mesaj kodu değil (ör. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{}, check tarafından gösterilen bir mesaj parmak izi değil (code:hash:item)
-{} is not defined	{} tanımlı değil
 {} is not in that section	{} o bölümde değil
 {} is the source language	{} kaynak dildir
 {} must be at least {}	{} en az {} olmalıdır
 {} must be between {} and {}	{}, {} ile {} arasında olmalıdır
-{} must not be negative	{} negatif olamaz
 {} of job {} changed since the hand-off	{1} iş emrinin {0} öğesi teslimden bu yana değişti
 {} segments need {} bends	{} segment için {} büküm gerekli
 {} would stand outside the room {}	{}, {} odasının dışında kalır

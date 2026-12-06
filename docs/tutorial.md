@@ -29,6 +29,19 @@ panel layout. Most steps below can be tried on it.
   For version control (git) the desktop version also saves it as a split project
   (*File › Save as split project…*): a folder with the index `<name>.oecp` and one
   small file per page, device and part, so a change touches only the files it concerns.
+- The first *File › Save* of a new project on the desktop writes a **project folder** `Name.oecproj` (the folder holds the file `Name.oecproj` with the name, file format, project ID and
+  standards, `project.json`, the folders `pages`, `data`, `documents` for embedded
+  files, `models` and, once the project uses them, `library` with one file per part, symbol, title block, plot frame, report scheme and macro in `library/general/<kind>/`). From then on a project folder is saved on every change, also undo and redo: there is nothing more to save, and *File › Save as…* writes a new folder. That folder is a project of its own with a new project ID. A folder copied by hand (in the file manager) keeps the ID of its original: opened while the original is still where this computer last opened it, the editor asks whether the copy gets a new project ID (*Give new ID*) or keeps it (*Keep*, for a copy that is to go on as the same project); *File › Project information › New project ID* gives one later. A moved folder is not asked about, nor is any folder inside a git work tree, where a copy cannot be told from a clone. The folder this computer opened first counts as the original. *Archive project…* (`.oecz`) packs the folder, with its
+  `library` files, into one file to send. Limits: a save writes several files one after
+  the other and is not journaled across them yet, so a crash in the middle of a save can
+  leave a mix of old and new files; keep a copy or use git. Before the first change of a
+  day the folder keeps one backup of its project files, `backup.oecz` (opened like any
+  archive; one taken by another version is kept for seven days). A folder in which a git
+  merge left a file with both versions, or a file that is no valid JSON, is not opened:
+  the message names the file and the date of the backup. When files changed since the app
+  last wrote them (a merge, a pull) and the project data has errors, opening warns;
+  *Projects › Verification › Verify project* shows and repairs them. The
+  web version keeps its single file.
 - *File › Close project* (Ctrl+Shift+F4) closes the project, asks to save unsaved
   changes and closes its schematic pages, panel layouts and tools: only *File › Start*
   is left until a project is opened or started.
@@ -84,7 +97,8 @@ panel layout. Most steps below can be tried on it.
   the end; Space switches the corner direction, Enter or a double click ends the wire,
   Esc or a right click ends the tool. A wire ending in empty space is reported by the
   check *Open wire ends*. With *Edit › Auto-connect* on, symbols placed in line with
-  others are connected automatically.
+  others are connected automatically. A symbol placed or moved onto a straight wire is
+  inserted into it: the wire is cut at its connection points.
 - Potentials (`L1`, `+24V`, `0V`, …) are potential symbols (*Insert › Potential* or the
   *Potentials* library); *Connections › Potentials* defines their kind, voltage, wire
   colour and cross-section. The *Unplaced* navigator lists defined potentials not on

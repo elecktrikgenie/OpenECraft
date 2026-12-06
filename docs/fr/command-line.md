@@ -24,6 +24,8 @@ openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --pa
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path drive.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part BEC.EK1100
+openecraft-cli --project drawing.oec import_eplan_symbols --path Macros
+openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --part ACME.RELAY
 ```
 
 - En ligne de commande, chaque modification est aussitôt réécrite dans `--project`. Dans une
@@ -43,6 +45,32 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   d'un modèle fourni prend sa place. `new_project --edit` ouvre un modèle lui-même,
   `get_template`, `set_template_parameter`, `set_template_formula` et `set_page
   --condition` le modifient ([modèles de projet](features/schematic.md#modèles-de-projet)).
+- Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
+  le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json`
+  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport et macro dans `library/general/<kind>/`). Indiquez un
+  fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
+  écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
+  `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
+  fichiers `library`, `--format oec` l'exporte. Un `new_project` avec un chemin sans
+  extension crée un dossier de projet. `save_project --path` avec un nouveau `.oecproj` écrit un projet à part entière avec un nouvel ID de projet. Un dossier copié à la main garde l'ID de son original : tant que l'original se trouve encore là où cet ordinateur l'a ouvert la dernière fois, `open_project` et une commande lancée avec `--project` nomment l'original dans `copy_of` avec une note (`copy_note`) ; `new_project_id` donne au dossier son propre ID de projet, `new_project_id --keep` garde l'ID et met fin à la note. Un dossier déplacé continue comme le même projet, et un dossier dans un arbre de travail git n'est jamais signalé, car une copie ne s'y distingue pas d'un clone ; le dossier que cet ordinateur a ouvert en premier compte comme l'original. Un serveur MCP limité à un dossier (`OPENECRAFT_MCP_ROOT`) ne nomme pas un original situé hors de celui-ci. Un enregistrement écrit un `.gitattributes` et un `.gitignore` dans le dossier s'ils n'existent pas : le `.gitignore` laisse de côté `/journal/`, `/.cache/`, `/.session/`, `/.save/`, `.lock`, `*.tmp`, `/output/` et `/backup.oecz` (`history/` est versionné), et le pilote de fusion s'applique à `project.json`, `pages/` et `data/`. Limites : les fichiers d'une modification sont
+  écrits l'un après l'autre et pas encore journalisés d'un fichier à l'autre (un plantage
+  entre deux peut laisser un mélange, contrairement à un projet fractionné).
+- **Intégrité et sauvegardes d'un dossier de projet :** chaque écriture note les hachages
+  des fichiers dans `journal/folded.json` (hors de git). `open_project` vérifie les fichiers
+  qui en diffèrent : un fichier que git a fusionné comme texte avec les deux versions, ou un
+  fichier qui n'est pas du JSON valide, est nommé et le projet n'est pas ouvert. Si des
+  fichiers ont changé depuis que cette application a écrit le dossier pour la dernière fois
+  (une fusion, un pull), la réponse de `open_project`, de `save_project` qui les a relus et
+  d'une commande lancée avec `--project` les liste (`changed_files`) et contient la
+  vérification des données de `check_project_data` (`data_check` : ID, références, options,
+  sous-projets, sans les autres contrôles ; rien n'est écrit) ; ils sont listés à chaque
+  ouverture jusqu'à ce que le dossier soit de nouveau écrit. `--repair` renumérote les ID
+  utilisés deux fois. Avant la première modification d'un jour, le dossier reçoit une
+  sauvegarde de ses fichiers de projet, `backup.oecz`, remplacée à la première modification
+  d'un jour suivant ; la sauvegarde prise quand une autre version (une mise à niveau ou un
+  retour en arrière) ou la première version avec sauvegardes modifie le projet est gardée
+  sept jours. Un dossier de plus de 1 Go n'a pas de sauvegarde. Elle s'ouvre comme toute
+  archive (`open_project`).
 - Un **projet fractionné** conserve le projet sous forme de nombreux petits fichiers pour la
   gestion de versions (git) : l'index `<name>.oecp` avec, à côté de lui, un dossier `pages`
   (un fichier par page), `data` (un fichier par appareil, article, câble … et par domaine
@@ -52,8 +80,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `.oec` : `convert_project --path plant.oec --format oecp` écrit
   `plant/plant.oecp`, `--format oec` ou `--format oecz` reconvertissent, et `--project
   plant/plant.oecp` y travaille comme sur un fichier de projet – une modification ne réécrit
-  que les fichiers qu'elle concerne. Chaque fichier est une ligne de JSON et ne dépend que
-  du contenu du projet, de sorte qu'enregistrer un projet inchangé ne modifie rien. Un
+  que les fichiers qu'elle concerne. Chaque fichier est du JSON avec une propriété par
+  ligne (un point reste sur une ligne) et ne dépend que du contenu du projet, de sorte qu'enregistrer un projet inchangé ne modifie rien. Le premier
+  enregistrement ou la première validation après l'ouverture d'un dossier de projet ou
+  d'un projet fractionné d'une version antérieure réécrit chaque fichier sous cette
+  forme, et les versions antérieures ne peuvent plus ouvrir le résultat : mettez à jour
+  toutes les copies en une fois, par exemple dans un seul commit sur la branche
+  principale. Un
   projet fractionné a besoin d'un dossier à lui ; les autres fichiers qui s'y trouvent (un
   README, `.gitattributes`) ne sont pas touchés. Un dossier qui n'a pas d'index mais
   contient déjà des fichiers JSON dans `pages`, `data` ou `files` est refusé : ils
@@ -82,27 +115,42 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   Lorsque les deux côtés ont modifié la même valeur, le fichier garde la valeur de la
   branche courante, la commande nomme les endroits et git marque le fichier comme étant en
   conflit : ouvrez le projet, réglez ce qui est juste et faites `git add` sur le fichier.
-  Sans le pilote, git fusionne les fichiers comme du texte et y écrit les deux versions ;
-  un tel fichier est nommé à l'ouverture du projet : prenez une version
+  Sans le pilote, git fusionne les fichiers comme du texte, ligne par ligne : des
+  modifications sur des lignes distinctes fusionnent sans avertissement, même quand
+  ensemble elles sont fausses (deux objets avec le même identifiant), et des
+  modifications sur la même ligne ou des lignes voisines laissent les deux versions
+  dans le fichier ; un tel fichier est nommé à l'ouverture du projet : prenez une version
   (`git checkout --ours` ou `--theirs`) et configurez le pilote.
-- **Identifiants des nouveaux objets.** Chaque copie d'un projet fractionné fait commencer
-  les identifiants de ses nouveaux objets à un endroit aléatoire au-dessus des identifiants
-  utilisés, afin que deux personnes qui ajoutent des objets sur leurs branches ne leur
-  donnent pas les mêmes identifiants (les identifiants croissent donc par pas, jusqu'à 67
-  millions par session d'édition qui ajoute des objets). C'est un garde-fou qui a ses
-  limites, non une garantie :
-  - La probabilité d'environ 1 sur 30 000 pour deux copies modifiées en même temps vaut tant
-    que chacune ajoute moins de 1 024 objets. Une session qui importe une grande macro ou
-    copie de nombreuses pages couvre beaucoup des endroits où commencent les identifiants :
-    deux copies qui ajoutent chacune environ 50 000 objets se rencontrent à peu près 1 fois
-    sur 650.
-  - `openecraft-cli -p plant/plant.oecp check_project_data` signale les identifiants utilisés
-    plus d'une fois et `--repair` les renumérote : lancez-le après une fusion. Une référence
-    à un tel identifiant (une connexion à un objet) ne peut pas dire lequel des deux objets
-    elle désignait et peut aboutir au mauvais : regardez donc ce que la réparation nomme.
-  - Seule la session qui modifie un projet fait repartir ses identifiants ; le lire (la
-    comparaison, un modèle, la base de données des projets) ne le fait pas, et un projet
-    créé à partir d'un modèle continue de compter.
+- **Identifiants des nouveaux objets.** Chaque ordinateur qui modifie un projet fractionné
+  ou un dossier de projet crée ses objets sous un numéro de client qui lui est propre, de
+  sorte que deux personnes qui ajoutent des objets sur leurs branches ne leur donnent pas
+  les mêmes identifiants. Le numéro est tiré au hasard parmi ceux de 1 à 63 qui sont
+  libres la première fois qu'un ordinateur modifie le projet et inscrit dans
+  `data/clients/<n>.json` avec un identifiant formé d'un identifiant aléatoire de
+  l'ordinateur et du projet, de sorte qu'un nouveau clone sur le même ordinateur le
+  reprend. Le compteur des identifiants d'une copie de travail ne fait pas partie des
+  fichiers du projet : chaque ordinateur le tient dans `computer.json` dans son dossier de
+  données local (sous Windows `%LOCALAPPDATA%`, qu'un profil itinérant n'emporte pas), que
+  l'éditeur et la ligne de commande partagent, de sorte qu'aucun identifiant n'est donné
+  deux fois, même après un changement de branche ou une annulation. Là où ce fichier ne
+  peut pas être écrit (pas de dossier de données, un navigateur qui ne garde rien), une
+  exécution prend un numéro libre pour elle seule et n'en inscrit aucun.
+  - Deux ordinateurs qui ont tiré le même numéro avant que l'un d'eux ait poussé (environ
+    1 sur 63 pour deux copies) se rencontrent dans un conflit de fusion de
+    `data/clients/<n>.json`. La copie locale n'est pas encore renumérotée : fermez le
+    projet dans l'éditeur et terminez toute session MCP qui l'utilise, abandonnez la fusion
+    (`git merge --abort`), ramenez la branche à celle qui a été tirée, rouvrez le projet et
+    refaites les modifications locales ; l'ordinateur prend alors un autre numéro.
+  - Deux copies d'un projet modifiées en même temps sur un même ordinateur (deux clones ou
+    worktrees ouverts dans deux éditeurs, ou l'éditeur et une session MCP) partagent son
+    numéro et peuvent donner les mêmes identifiants. Lancez
+    `openecraft-cli -p plant/plant.oecp check_project_data` après les avoir fusionnées : il
+    signale les identifiants utilisés plus d'une fois et `--repair` les renumérote.
+  - Seule la session qui modifie un projet prend un numéro ; le lire (la comparaison, un
+    modèle, la base de données des projets) ne le fait pas. Un projet créé à partir d'un
+    modèle continue de compter comme client 0 jusqu'à ce qu'il soit enregistré comme
+    dossier de projet ou projet fractionné ; il prend alors le numéro de l'ordinateur comme
+    toute copie de travail. Un fichier de projet unique reste client 0.
 - **Modifications d'un autre programme pendant que le projet est ouvert** (un `git pull`, un
   second éditeur) : l'enregistrement n'écrit que les fichiers que ce côté a modifiés et
   garde les autres ; l'éditeur et une session MCP relisent ensuite le projet, de sorte
@@ -118,6 +166,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   espaces. Les valeurs hors de leur plage sont refusées avec l'indication de la plage
   admise, non ramenées à la limite, et une commande qui échoue laisse le projet inchangé.
   Les nombres des réponses sont arrondis à la précision avec laquelle ils sont stockés.
+- Une commande qui modifie le projet accepte le paramètre `start_revision` (`--start_revision true`) :
+  quand la modification changerait des pages libérées, la révision suivante est démarrée dans la
+  même étape (comme brouillon, elle garde l'état des pages libérées ; seules les pages que le refus
+  nomme sont déverrouillées) et la commande s'exécute de nouveau, en une étape d'annulation. Sans
+  lui, la commande est refusée avec les noms des pages et le paramètre. Les pages qu'un sous-projet
+  détient ne sont jamais déverrouillées.
 - Les paramètres renommés depuis des versions antérieures sont encore acceptés sous leurs
   anciens noms : `rename_device` `old` / `new` (désormais `tag` / `new_tag`), `rename` de
   `set_potential`, `set_fluid_group` et `set_pct_loop` (désormais `new_name`),
@@ -125,7 +179,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
 - Serveur d'articles : `--server` / `--token`, les variables d'environnement
   `OPENECRAFT_SERVER` / `OPENECRAFT_TOKEN` ou l'outil `parts_connect` (aussi avec `user` /
   `password`) ; par défaut le serveur d'articles public `https://parts-server.openecraft.org`
-  ([serveur d'articles public](parts-server.md#serveur-darticles-public)). `parts_connect` avec `kind: Eplan` lit à la
+  ([serveur d'articles public](parts-server.md#serveur-darticles-public)), en lecture seule :
+  les modifications (`parts_import`, `parts_save`, `parts_attach`, …) ne vont qu'à un
+  serveur indiqué par `--server`, `OPENECRAFT_SERVER` ou `parts_connect` / `parts_sign_in_access` avec son `url`,
+  pour que le fichier d'articles d'une entreprise n'aboutisse jamais par erreur sur le
+  serveur public. Les données de connexion (`--token`, `parts_connect` avec `user` ou
+  `token`) ne vont aussi que là. `parts_connect` avec `kind: Eplan` lit à la
   place l'EPLAN Data Portal (le jeton est le jeton d'accès personnel ; uniquement la
   recherche, `parts_get`, `parts_file` et `parts_check_updates`). Les outils du portail de
   données recherchent avec des facettes (`parts_search`), gèrent les catalogues, les

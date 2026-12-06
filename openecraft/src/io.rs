@@ -4,8 +4,11 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
-use openecraft_core::storage::folder::{self, Tracked};
-use openecraft_i18n::tr;
+use openecraft_core::store::layout::{self, ProjectFolderStore};
+use openecraft_core::store::ProjectStore as _;
+use openecraft_core::store::split_folder::{self as folder, Tracked};
+use openecraft_core::verify;
+use openecraft_i18n::{tr, tr_fmt};
 use std::path::Path;
 use openecraft_ui::io::{FileKind, Guard, Handle, Write};
 use openecraft_core::storage::Files;
@@ -15,6 +18,8 @@ use openecraft_ui::part_editor::ModelKind;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
     Project,
+    /// A project to open in a window of its own beside the open ones.
+    ProjectInWindow,
     /// Import into the parts database.
     Parts,
     /// 2D / 3D model of a part.
@@ -57,6 +62,8 @@ pub enum Purpose {
     FormImage,
     /// The fallback image of the part picture selected in the symbol editor.
     SymbolPicture,
+    /// A picture or SVG drawing to make a new user symbol of in the symbol editor.
+    SymbolImage,
     /// The logo of the project.
     Logo,
     /// Page templates (JSON) to add to the project.
@@ -73,6 +80,8 @@ pub enum Purpose {
     CheckScheme,
     /// Settings scheme (JSON) of a project.
     SettingsScheme,
+    /// Plot style table (.ctb, .stb) of AutoCAD.
+    PlotStyles,
     /// Customer rule sets (JSON) to add to the project.
     RuleSets,
     /// Property library (JSON) to merge into the project.
@@ -94,15 +103,16 @@ impl FileKind for Purpose {
 
     fn filter(self) -> (&'static str, &'static [&'static str]) {
         match self {
-            Purpose::Project => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
-            Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
-            Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, "json"]),
+            Purpose::Project | Purpose::ProjectInWindow => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
+            Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
+            Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, "json"]),
             Purpose::OutputTarget => (tr("OpenECraft project"), &[PROJECT_EXT, "json"]),
             Purpose::ChangeRequests => (tr("Change requests (CSV, JSON)"), &["csv", "json", "txt"]),
             Purpose::PdfComments => (tr("PDF with comments"), &["pdf"]),
             Purpose::Preplanning => (tr("Pre-planning (CSV, Excel)"), &["csv", "xlsx", "txt"]),
             Purpose::CheckScheme => (tr("Check scheme (JSON)"), &["json"]),
             Purpose::SettingsScheme => (tr("Settings scheme (JSON)"), &["json"]),
+            Purpose::PlotStyles => (tr("Plot style table (CTB, STB)"), &["ctb", "stb"]),
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
             Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "edz"]),
@@ -114,6 +124,7 @@ impl FileKind for Purpose {
             Purpose::RuleSets => (tr("OpenECraft rule sets (JSON)"), &["json"]),
             Purpose::PropertyLibrary => (tr("OpenECraft property library (JSON)"), &["json"]),
             Purpose::Image | Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => (tr("Images (PNG, JPEG)"), &["png", "jpg", "jpeg"]),
+            Purpose::SymbolImage => (tr("Images (PNG, JPEG, SVG)"), &["png", "jpg", "jpeg", "svg"]),
             Purpose::Document => (tr("Documents"), &["pdf", "docx", "doc", "xlsx", "xls", "pptx", "odt", "ods", "png", "jpg", "jpeg", "txt", "*"]),
             Purpose::Table(_) => (tr("CSV or Excel"), &["csv", "txt", "xlsx"]),
             Purpose::Dictionary => ("CSV", &["csv", "txt"]),
@@ -137,6 +148,28 @@ pub type Loaded = openecraft_ui::io::Loaded<Purpose>;
 pub const PROJECT_EXT: &str = "oec";
 pub use openecraft_core::storage::INDEX_EXT;
 
+/// Puts the record of this computer's working copies in place
+/// ([`openecraft_core::working_copy`]), made with a new computer ID the first time: on
+/// the desktop the file in the local data folder the command line shares, in the browser
+/// its storage. Where it cannot be kept (no folder, a browser that keeps no storage), a
+/// record of this run alone, which registers no client number.
+pub fn install_computer() {
+    use openecraft_core::working_copy::{self, Computer, Store, FILE};
+    use openecraft_ui::io::{read_setting, write_setting};
+    if openecraft_ui::io::has_file_system() {
+        if let Err(e) = working_copy::install_file(openecraft_client::places::machine_data_dir("OpenECraft").map(|d| d.join(FILE))) {
+            log::error!("{e}");
+        }
+        return;
+    }
+    let stored = Computer::parse(read_setting(FILE).as_deref());
+    let kept = stored.is_some();
+    let computer = stored.unwrap_or_else(|| Computer::new(openecraft_ui::io::random));
+    let store = (kept || write_setting(FILE, &computer.to_json()).is_ok())
+        .then(|| Store { read: Box::new(|| read_setting(FILE)), write: Box::new(|c| write_setting(FILE, &c.merged(read_setting(FILE).as_deref()))) });
+    working_copy::install(computer, store);
+}
+
 /// The path names the index file of a split project.
 pub fn is_split(path: &str) -> bool {
     folder::is_index(Path::new(path))
@@ -145,21 +178,52 @@ pub fn is_split(path: &str) -> bool {
 /// The project of a file the user opened: a project file or an archive (`true`)
 /// from its content, a split project from the folder of its index file.
 pub fn read_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bool), String> {
-    open_project(name, bytes).map(|(prj, conv, archive, _)| (prj, conv, archive))
+    open_project(name, bytes).map(|o| (o.project, o.conversion, o.archive))
+}
+
+/// A project opened to edit ([`open_project`]).
+pub struct Opened {
+    pub project: Project,
+    pub conversion: Conversion,
+    /// Read from an archive: saving writes a project file.
+    pub archive: bool,
+    /// The files of a split project as they were read, for saving it.
+    pub tracked: Option<Tracked>,
+    /// Files of a project folder changed since this app last wrote it (a merge, a pull).
+    pub changed: Vec<String>,
 }
 
 /// Like [`read_project`], for the project to edit: with the files of a split
 /// project as they were read, for saving it.
-pub fn open_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bool, Option<Tracked>), String> {
+pub fn open_project(name: &str, bytes: &[u8]) -> Result<Opened, String> {
+    if layout::is_manifest(Path::new(name)) {
+        if !openecraft_ui::io::has_file_system() {
+            return Err(tr("A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.").into());
+        }
+        let loaded = ProjectFolderStore::open(Path::new(name))?.load()?;
+        return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, changed: loaded.changed });
+    }
     if !is_split(name) {
-        let (prj, conv) = archive::read_project(bytes)?;
-        return Ok((prj, conv, archive::is_archive(bytes), None));
+        let (project, conversion) = archive::read_project(bytes)?;
+        return Ok(Opened { project, conversion, archive: archive::is_archive(bytes), tracked: None, changed: Vec::new() });
     }
     if !openecraft_ui::io::has_file_system() {
         return Err(tr("A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.").into());
     }
-    let (prj, conv, tracked) = folder::open_tracked(Path::new(name))?;
-    Ok((prj, conv, false, Some(tracked)))
+    let (project, conversion, tracked) = folder::open_tracked(Path::new(name))?;
+    Ok(Opened { project, conversion, archive: false, tracked: Some(tracked), changed: Vec::new() })
+}
+
+/// The note for a project folder whose files changed since this app last wrote them (a
+/// merge, a pull): the data check of `check_project_data` ([`verify`] without the other
+/// checks) runs on them, as the command line's `open_project` (`data_check` of
+/// `openecraft_api::builtin::management`); none when it finds no error.
+pub fn changed_note(prj: &Project, changed: &[String]) -> Option<String> {
+    if changed.is_empty() {
+        return None;
+    }
+    let found = verify::verify_data(prj).count(openecraft_core::issue::Severity::Error);
+    (found > 0).then(|| tr_fmt!("{} files of the project changed since it was last saved here (a merge?) and the project data check found {} errors: verify the project to see and repair them", changed.len(), found))
 }
 
 /// The project of a folder picked in the browser: the split project of the index
@@ -220,10 +284,15 @@ impl WebTarget {
 /// write is refused while the journal of a stopped save is there, and when another
 /// program changed a file that it writes or removes since the project was read
 /// (the guards); files others changed and the project did not are left as they are.
+/// So are the files of an older layout the project did not change: written again only in
+/// the form of this version, they would refuse the save for any change another program made
+/// (not those of an older format: a conversion is written whole, `folder::reformed`).
 fn folder_write(dir: &str, index: &str, old: &Files, new: Files) -> (Write, Files) {
     use openecraft_core::storage::{EMBEDDED, INDEX};
     let path = |name: &str| if name == INDEX { format!("{dir}{index}") } else { format!("{dir}{name}") };
-    let (mut writes, removes) = folder::changes(old, &new);
+    let (writes, removes) = folder::changes(old, &new);
+    let reformed = folder::reformed(old);
+    let (unchanged, mut writes): (Vec<String>, Vec<String>) = writes.into_iter().partition(|name| old.contains_key(name) && reformed.get(name) == new.get(name));
     writes.sort_by_key(|name| name == INDEX);
     let removes: Vec<String> = removes.into_iter().filter(|name| !name.starts_with(EMBEDDED)).collect();
     let mut guards = vec![Guard { path: format!("{dir}{}", folder::JOURNAL), was: None }];
@@ -231,6 +300,9 @@ fn folder_write(dir: &str, index: &str, old: &Files, new: Files) -> (Write, File
     guards.extend(writes.iter().chain(&removes).filter(|name| !name.starts_with(EMBEDDED)).map(|name| Guard { path: path(name), was: old.get(name).cloned() }));
     let write = Write::Folder { writes: writes.iter().map(|name| (path(name), new[name].clone())).collect(), removes: removes.iter().map(|name| path(name)).collect(), guards };
     let mut after = new;
+    for name in unchanged {
+        after.insert(name.clone(), old[&name].clone());
+    }
     for (name, content) in old {
         if name.starts_with(EMBEDDED) && !after.contains_key(name) {
             after.insert(name.clone(), content.clone());
@@ -262,7 +334,12 @@ pub fn folder_files(index: &str, paths: &[String]) -> Vec<usize> {
 /// see [`folder::save_tracked`]). Returns the number of files of the folder another
 /// program changed meanwhile: they were kept and are not in `prj`.
 pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>) -> Result<usize, String> {
-    if is_split(path) {
+    if layout::is_manifest(Path::new(path)) {
+        let file = Path::new(path);
+        // A manifest that is not there yet makes a project folder.
+        let saved = ProjectFolderStore::save_to(file, prj)?;
+        Ok(saved.foreign)
+    } else if is_split(path) {
         folder::save_tracked(Path::new(path), prj, tracked).map(|saved| saved.foreign)
     } else {
         io.save_to(path, &prj.to_json()).map(|_| 0)

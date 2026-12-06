@@ -24,7 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Adiciona uma passagem de cabos para o vizinho à direita: recortes redondos frente a frente nas duas paredes laterais; os fios entre os gabinetes passam por ela
 Adds a configurator rule: insert a page macro when the condition holds	Adiciona uma regra do configurador: inserir uma macro de página quando a condição for atendida
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Adiciona um ponto de passagem à rota de um fio, cabo ou tubo onde ela passa mais perto do ponto dado: a rota passa pelos seus pontos de passagem, mantendo o seu raio de curvatura e livre de tudo
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Adiciona um plano de montagem a um armário: uma placa sobre espaçadores, uma divisória ou um quadro basculante que leva dispositivos, trilhos e canaletas dos dois lados (faces plane1a, plane1b, ...)
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Adiciona um plano de montagem a um armário: uma placa sobre espaçadores, uma divisória, uma barreira ou um quadro basculante que leva dispositivos, trilhos e canaletas dos dois lados (faces plane1a, plane1b, ...); divisórias e barreiras o dividem em compartimentos
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Adiciona um nó da rede de rotas de campo (derivação, passagem, ponto onde um gabinete ou dispositivo é alcançado)
 Adds a page	Adiciona uma página
 Adds a planned device to a segment or changes it	Adiciona um dispositivo planejado a um segmento ou o altera
@@ -70,6 +70,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Atribui uma definição de função a um símbolo posicionado (as designações e o esquema são aplicados)
 Asynchronous motors add to the short-circuit current	Motores assíncronos contribuem para a corrente de curto-circuito
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Configuração automática de hardware: estações para CPUs e acopladores de barramento, sistemas de barramento, cartões para estações, slots, endereços iniciais, endereços dos pontos, endereços IP e uma topologia em linha
+AutomationML content	Conteúdo AutomationML
 Back to the default rules first	Voltar primeiro às regras padrão
 Back to the default strategy first	Voltar primeiro à estratégia padrão
 Back to the place above the project name	Voltar ao lugar acima do nome do projeto
@@ -122,7 +123,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Altera o nome, a posição, o tamanho, o tipo ou os artigos de um plano de montagem; o que está montado nele move-se com ele
 Changes the properties of a wire	Altera as propriedades de um fio
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Altera o sistema, o tamanho e os componentes de um gabinete (base, lados acoplados, placa de entrada de cabos); os itens ancorados acompanham
-Check {} failed: {}	A verificação {} falhou: {}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Verifica o layout do painel: colisões, distâncias (montagem, ventilação, EMC), espaço de serviço, alturas acima do piso, classes de colisão, temperaturas e fabricabilidade
 Checks the project (errors, warnings, hints)	Verifica o projeto (erros, avisos, dicas)
 Checks the project and explains its errors and warnings	Verifica o projeto e explica seus erros e avisos
@@ -156,7 +156,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Copia itens várias vezes a uma distância fixa; os dispositivos recebem novos identificadores, os bornes, novos números
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Copia elementos com os elementos montados neles para x / y numa face, também de outro gabinete; os dispositivos são omitidos (um dispositivo é posicionado uma única vez)
 Copper bar cutting list	Lista de corte de barras de cobre
-Copper bars	Barras de cobre
 Corner points in metres	Pontos de canto em metros
 Corner points on the mounting plate in mm	Pontos de canto na placa de montagem em mm
 Correction of the time estimate	Correção da estimativa de tempo
@@ -201,7 +200,6 @@ Date (YYYY-MM-DD)	Data (AAAA-MM-DD)
 Date of the acceptance	Data da aceitação
 Default property values	Valores padrão das propriedades
 Default symbol key	Chave do símbolo padrão
-Default value	Valor padrão
 Define the identifiers in use (default: true)	Definir os identificadores em uso (padrão: true)
 Defines a reusable project function definition or changes it	Define uma definição de função de projeto reutilizável ou a altera
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Define um identificador de estrutura ou um código de um aspecto de página (tipo de documento) ou altera sua descrição
@@ -314,7 +312,7 @@ Figure	Indicador
 File to write (xlsx)	Arquivo a gravar (xlsx)
 Files cannot be written here: leave out the path to get the content	Não é possível gravar arquivos aqui: omita o caminho para obter o conteúdo
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Localiza e substitui texto em uma coluna de todas as linhas (filtradas); sem texto a localizar, a coluna é preenchida com a substituição
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Localiza texto em todo o projeto: páginas, identificadores de dispositivo, textos de função, textos livres, números de fio, bornes, cabos, peças, descrições
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Localiza texto em todo o projeto: páginas, identificadores de dispositivo, textos de função, textos livres, números de fio, bornes, cabos, peças, descrições e os valores das propriedades definidas
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Localiza o menor tamanho padrão de um sistema de gabinete que comporta o layout e o aplica
 Fingerprint of the message as shown by check	Impressão digital da mensagem conforme mostrada por check
 First address of the subnet, e.g. 192.168.0.0	Primeiro endereço da sub-rede, por exemplo, 192.168.0.0
@@ -380,7 +378,6 @@ Highest ambient temperature in °C	Temperatura ambiente máxima em °C
 Highest device above the floor (0: not checked)	Dispositivo mais alto acima do piso (0: não verificado)
 Highest inside temperature in °C	Temperatura interna máxima em °C
 Highest three-phase short-circuit current at the supply in kA	Maior corrente de curto-circuito trifásica na alimentação em kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Furos: trecho:distância:diâmetro, por exemplo, 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Alinhamento horizontal: left, center ou right
 Horizontal pitch of the pattern in mm	Passo horizontal do padrão em mm
 Hose colour	Cor da mangueira
@@ -389,6 +386,7 @@ Hose number prefix, e.g. H	Prefixo dos números de mangueira, por exemplo, H
 Hoses / pipes: length in m	Mangueiras / tubulações: comprimento em m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Mangueiras / tubulações: meio (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; vazio = padrão do projeto)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Mangueiras, redes e grupos de fluidos, vínculos eletrofluídicos e malhas PCT
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Como os espelhos de contatos são desenhados: mirror (os contatos com seus pontos de conexão, padrão) ou cross (as referências cruzadas abaixo de um contato NA e um contato NF)
 Hyperlink (URL)	Hiperlink (URL)
 IP address or bus address	Endereço IP ou endereço de barramento
 IT system with distributed neutral	Sistema IT com neutro distribuído
@@ -397,6 +395,7 @@ Id of the door or window (as listed by list_rooms)	Id da porta ou janela (como l
 Id of the panel item (from mounting_list)	ID do item do painel (de mounting_list)
 Id of the path or reservation	ID do caminho ou da reserva
 Id of the text	ID do texto
+Identifier or code of the same level to put it before; empty: at the end	Identificador ou código do mesmo nível antes do qual colocá-lo; vazio: no final
 Identifier, e.g. A1 or CAB1	Identificador, por exemplo, A1 ou CAB1
 Ids of interruption points	IDs dos pontos de interrupção
 Ids of page items	IDs de itens de página
@@ -564,6 +563,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	Plano de 
 Mounting plate size as width and height; empty object restores the centred plate	Tamanho da placa de montagem como largura e altura; um objeto vazio restaura a placa centralizada
 Mounting size must contain a positive width and height	O tamanho de montagem deve conter largura e altura positivas
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Move um ponto de passagem da rota de um fio, cabo ou tubo; o roteamento informa um erro onde a rota não pode passar por ele
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Move um identificador de estrutura entre os identificadores do seu nível, ou um código de um aspecto de página entre os códigos; nada é renumerado
 Moves an air-termination rod, changes its height, renames or removes it	Move um captor tipo haste, altera a sua altura, renomeia-o ou remove-o
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Move um gabinete ou uma sala na ordem da árvore de gabinetes e salas: antes ou depois de outro (um gabinete acoplado dentro da sua fileira, acoplado de novo, ou com a sua fileira; uma sala entre as salas, para o pavimento da outra)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Move uma extremidade de um fio: ela deixa aquilo a que está conectada e se conecta ao que encontra; o fio continua ortogonal
@@ -685,7 +685,7 @@ Only shows the package, no job is recorded	Somente mostra o pacote, nenhuma orde
 Only shows what would change	Somente mostra o que mudaria
 Only the pages of this work area (list_structure)	Apenas as páginas desta área de trabalho (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Somente estas letras de identificação (separadas por vírgulas, por exemplo, K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Somente estes tipos, separados por vírgulas: page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Somente estes tipos, separados por vírgulas: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Somente estes tipos, separados por vírgulas: page, function_text, text, description
 Only these pages (names separated by commas)	Somente estas páginas (nomes separados por vírgulas)
 Only this part number	Somente este número de peça
@@ -720,7 +720,6 @@ Page name (default: next number)	Nome da página (padrão: próximo número)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Página do destino: full (padrão) ou local (número na seção se ambas as páginas estiverem na mesma seção)
 Page template (list_page_templates) instead of kind	Modelo de página (list_page_templates) em vez de kind
 Page {} is generated and cannot be edited	A página {} é gerada e não pode ser editada
-Page {} is out in subproject {}: insert or discard the subproject first	A página {} está fora no subprojeto {}: insira ou descarte primeiro o subprojeto
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Páginas com sufixo (3.a) continuam subpáginas da página anterior (padrão true)
 Panel layout checks	Verificações do layout do painel
 Panel manufacturing	Fabricação de painéis
@@ -1066,6 +1065,7 @@ The message text, kept for the list of accepted messages	O texto da mensagem, ma
 The name must not be empty	O nome não pode ficar vazio
 The number of copies must be between 1 and 100	O número de cópias deve estar entre 1 e 100
 The number of cores must be from 1 to 60	O número de veias deve estar entre 1 e 60
+The page is released	A página está liberada
 The plinth height must not be negative	A altura da base não pode ser negativa
 The plot frame {} is in use	A moldura de plotagem {} está em uso
 The plugin program did not answer within {} s and was stopped	O programa do plug-in não respondeu em {} s e foi interrompido
@@ -1245,7 +1245,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers ou letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (sobre ganchos de telhado), tilted (inclinado) ou east_west (leste-oeste, telhados planos); no solo: ground (sobre estacas)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (padrão: um número uma vez por seção) ou per_designation (&EFS/1 e &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate (sobre espaçadores), partition ou swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate (sobre espaçadores), partition, barrier ou swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof ou bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom ou um lado de um plano de montagem (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle ou wire
@@ -1257,7 +1257,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc ou xlpe
 sequential, page_column, potential or format	sequential, page_column, potential ou format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium ou plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date ou link (padrão text)
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link ou quantity (padrão text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt ou it
 too long	longo demais
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (padrão), ladder, trunking, conduit, drag_chain, buried ou free
@@ -1284,12 +1284,10 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {} is not a language of the project	{} não é um idioma do projeto
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} não é um código de mensagem como o mostrado por check (por exemplo, wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} não é uma impressão digital de mensagem como a mostrada por check (code:hash:item)
-{} is not defined	{} não está definido
 {} is not in that section	{} não está nessa seção
 {} is the source language	{} é o idioma de origem
 {} must be at least {}	{} deve ser pelo menos {}
 {} must be between {} and {}	{} deve estar entre {} e {}
-{} must not be negative	{} não pode ser negativo
 {} of job {} changed since the hand-off	{} da ordem {} foi alterado desde a entrega
 {} segments need {} bends	{} trechos precisam de {} dobras
 {} would stand outside the room {}	{} ficaria fora da sala {}

@@ -12,7 +12,7 @@ impl App {
     pub(super) fn status_bar(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         // Without an open project (File › Close project) no document is worked in.
-        let on_page = self.active_doc == Pane::Page && !self.closed;
+        let on_page = self.active_doc.is_page() && !self.closed;
         let in_layout = self.active_doc == Pane::LayoutView && !self.closed;
         // The hint fills the space between the left and the right segments; a tool
         // other than Select keeps its hint before what is under the pointer.
@@ -71,6 +71,17 @@ impl App {
                     self.editor.fit_pending = true;
                 }
                 ui.separator();
+            }
+            if width > 700.0 {
+                self.command_line_field(ui);
+                ui.separator();
+            } else {
+                // Narrow windows: the field opens from a button, also for Ctrl + Shift + K.
+                let r = icons::button(ui, Icon::Terminal, tr("Command…"));
+                if self.search.line_focus {
+                    egui::Popup::open_id(ui.ctx(), egui::Popup::default_response_id(&r));
+                }
+                egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| self.command_line_field(ui));
             }
             if in_layout {
                 if let Some(z) = self.panel_ui.zoom_percent() {
@@ -134,8 +145,24 @@ impl App {
                     }
                 }
                 self.update_status(ui);
-                for label in self.jobs_running() {
-                    ui.label(RichText::new(label).small());
+                for job in self.jobs_running() {
+                    let progress = job.progress();
+                    let text = if progress.label.is_empty() { job.label.clone() } else { format!("{}: {}", job.label, progress.label) };
+                    ui.label(RichText::new(text).small());
+                    if progress.fraction > 0.0 {
+                        ui.add(egui::ProgressBar::new(progress.fraction).desired_width(60.0).desired_height(8.0));
+                    } else {
+                        ui.add(egui::Spinner::new().size(12.0));
+                    }
+                    if job.is_cancelled() {
+                        ui.label(RichText::new(tr("Cancelling")).small().weak());
+                    } else if job.cancellable && ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stop this job at its next step")).clicked() {
+                        job.cancel();
+                    }
+                    ui.separator();
+                }
+                if self.session.checking() {
+                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(tr("The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done."));
                     ui.add(egui::Spinner::new().size(12.0));
                     ui.separator();
                 }
@@ -224,7 +251,7 @@ impl App {
 }
 
 /// The tools of the panel layout whose tooltip says what they expect.
-const LAYOUT_TOOLS: [Cmd; 20] = [
+const LAYOUT_TOOLS: [Cmd; 21] = [
     Cmd::LayoutPlotBoundary,
     Cmd::LayoutReferencePoint,
     Cmd::LayoutMeasure,
@@ -235,6 +262,7 @@ const LAYOUT_TOOLS: [Cmd; 20] = [
     Cmd::LayoutCutout,
     Cmd::LayoutPlatePlane,
     Cmd::LayoutPartition,
+    Cmd::LayoutBarrier,
     Cmd::LayoutSwingFrame,
     Cmd::LayoutRoutingPath,
     Cmd::LayoutReservation,

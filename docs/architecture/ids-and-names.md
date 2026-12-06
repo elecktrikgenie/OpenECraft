@@ -23,15 +23,50 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
   same counter (kind blocks, [plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)). The counter and
   the open block of each kind are kept per computer, project and client in the user's settings folder, so a new
   editing session or a run of the command line continues them instead of starting new blocks.
-- **A new project** made on a computer gets that computer's client number like any working copy (below); a project
-  from before 3.28 keeps client 0, registered in `data/clients/0.json`.
+- **A new project** made on a computer (also from a template) is client 0 until it is saved as a project folder or
+  split project; then it takes that computer's client number like any working copy (below). A project from before
+  3.28 keeps the client-0 IDs it holds, registered in `data/clients/0.json`, but a working copy of it creates its new
+  objects under a number of its own; a single project file stays client 0.
+- **Save as and copies made by hand** ([3.18](../roadmap/phase-3-project-file.md#3-18)): a project folder written by
+  Save as (also `save_project --path` of the command line) gets a new project ID and is written as client 0, so it
+  takes a number of its own under that ID and nothing of the counter it came from. `computer.json` also keeps where
+  each project ID was opened (`Computer::folders`, canonical manifest paths): a folder whose ID another of those places
+  still holds is a copy made by hand and is offered a new ID (`layout::recognise`, the editor's question,
+  `new_project_id`). A place counts as gone only when its manifest is not there while its drive or share is (on
+  Windows the root of the path exists, elsewhere the nearest folder above it that exists is not empty and is no folder
+  removable media are mounted in), so also when the folders around it moved or were deleted, or when it names another
+  project; then the folder opened now is where the project moved, also beside a copy that was kept. A place that cannot
+  be read (a share offline, a drive not mounted, a mount point without its file system, a locked or damaged file) is
+  kept, and the folder opened meanwhile is not recorded. Before a folder is called a copy, a file with a random name
+  written beside it is looked for beside the other place: one folder reached by two names (a share by its short and
+  its full name) is recorded under both and is no copy of itself. The record on disk counts: a program adds the
+  places it recorded and takes out those it forgot, a counter it keeps changes none. A folder in a git work tree is
+  never told: a copy made by hand there cannot be told from a clone, and taking it for one is the safer error (a new ID
+  for a clone would split the project). Known limit: the folder of an ID that this computer opened first counts as the
+  original, also when it was a copy made before this version (its places start empty), so the real original can be
+  the one called a copy.
 - **Why the client number comes first:** the IDs of each client form one continuous range, so new objects always
   come at the end of their range, records of one client are grouped in their own files and the order of the files
   stays stable.
 - **Working copies without a server** (git clones, copies on a share): each computer picks a random unused client
   number, one of the 65,536 the 16-bit client number allows, and records it in `data/clients/<n>.json`, mapped to a
   random computer ID in the user's settings folder, so a reclone on the same computer reuses it
-  ([ADR 0001](../adr/0001-object-ids.md), item [3.28](../roadmap/phase-3-project-file.md#3-28)).
+  ([ADR 0001](../adr/0001-object-ids.md), item [3.28](../roadmap/phase-3-project-file.md#3-28)). Built in
+  `openecraft_core::working_copy`, with these limits for now: the number is one of 1 to 63, so that every ID stays
+  below 2⁵³ while the files and protocols write IDs as JSON numbers (the full range waits for the `"client.counter"`
+  strings of plan 3.25), and two copies that pick at the same time meet about once in 63; the client file names an
+  ID made from the computer ID and the project (`Computer::id_in`), so projects of one computer cannot be linked by
+  it, and the name `working copy`. The record is `computer.json` in the computer's local data folder (on Windows
+  `%LOCALAPPDATA%`, which roaming profiles do not copy to other computers), which the editor and the command line
+  share under a lock (the browser's local storage for the web editor); it is read again when a project is opened and
+  written before the files that hold new IDs, which are not written when it cannot be. A run whose record cannot be
+  kept at all takes an unused number for itself and registers none. A working copy never takes client 0, so two
+  computers that open a project from before 3.28 do not clash; a single project file and a subproject stay client 0,
+  and the split files of a client-0 project (also in an archive) keep its counter in `data/next_id.json`. The open block of each kind is added with kind blocks (3.25a), the renumbering of a
+  clash with the second pull request of 3.28; until then a clash shows as a conflict of the client file in the merge.
+  Copies on one computer share its number and counter: two copies edited at the same time (two worktrees open in
+  two editors) each go on from the counter the record held when they were opened, so their new objects can get the
+  same IDs; this too waits for the second pull request.
 - **A clash** (two working copies picked the same number before either pushed) is found when a pull or merge brings
   in a `data/clients/<n>.json` with another computer ID. Before merging, the editor, `openecraft-cli` or the merge
   driver gives the local copy a new client number and renumbers its objects that were not pushed yet, with every

@@ -134,6 +134,14 @@ fn projects_of_other_programs_are_imported() {
 }
 
 #[test]
+fn a_new_project_without_a_file_extension_is_a_project_folder() {
+    let dir = temp_dir("project-new-folder");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "name": "Plant", "path": dir.join("plant").to_str().unwrap() })).unwrap();
+    assert!(dir.join("plant.oecproj").is_file() || dir.join("plant").join("plant.oecproj").is_file(), "{:?}", std::fs::read_dir(&dir).map(|d| d.flatten().map(|e| e.path()).collect::<Vec<_>>()));
+}
+
+#[test]
 fn new_project_from_the_wizard() {
     let mut s = session();
     let info = run(&mut s, "new_project", json!({ "wizard": { "building": "two_family", "units": 2, "general": true, "operator": "de-stromnetz-berlin", "site": { "street": "Unter den Linden 1" } } })).unwrap();
@@ -141,4 +149,111 @@ fn new_project_from_the_wizard() {
     assert_eq!(s.project().unwrap().grid.operator, "de-stromnetz-berlin");
     assert_eq!(s.project().unwrap().layout.enclosures.len(), 1);
     assert!(run(&mut s, "new_project", json!({ "wizard": { "units": "many" }, "discard": true })).unwrap_err().contains("wizard"));
+}
+
+#[test]
+fn opening_a_merged_project_folder_checks_the_project_data() {
+    let dir = temp_dir("project-merged");
+    let mut s = session();
+    let manifest = dir.join("plant").join("plant.oecproj");
+    let path = manifest.to_str().unwrap();
+    run(&mut s, "new_project", json!({ "demo": true, "path": path })).unwrap();
+    let quiet = run(&mut s, "open_project", json!({ "path": path })).unwrap();
+    assert!(quiet.get("changed_files").is_none() && quiet.get("data_check").is_none(), "{quiet}");
+    // A merge gives a page the id of another one.
+    let mut pages: Vec<_> = walk_files(&dir.join("plant").join("pages"));
+    pages.sort();
+    let id = |text: &str| text.split(',').next().unwrap().to_string();
+    let (first, second) = (std::fs::read_to_string(&pages[0]).unwrap(), std::fs::read_to_string(&pages[1]).unwrap());
+    std::fs::write(&pages[1], second.replacen(&id(&second), &id(&first), 1)).unwrap();
+    let before = folder_bytes(&dir.join("plant"));
+    let out = run(&mut s, "open_project", json!({ "path": path })).unwrap();
+    assert_eq!(folder_bytes(&dir.join("plant")), before, "the check on open writes nothing into the folder");
+    assert_eq!(out["changed_files"].as_array().map(Vec::len), Some(1), "{out}");
+    assert_eq!(out["data_check"]["passed"], false, "{out}");
+    assert!(out["data_check"]["findings"].as_array().unwrap().iter().any(|f| f["repairable"] == true), "{out}");
+    // The open project has no changes: the check repaired nothing.
+    assert_eq!(run(&mut s, "project_info", json!({})).unwrap()["unsaved"], false);
+    // A half-merged file is named and the project is not opened.
+    std::fs::write(&pages[1], format!("<<<<<<< HEAD\n{first}\n=======\n{second}\n>>>>>>> theirs\n")).unwrap();
+    let e = run(&mut s, "open_project", json!({ "path": path })).unwrap_err();
+    assert!(e.contains("merge conflict"), "{e}");
+}
+
+fn walk_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        if entry.path().is_dir() {
+            found.extend(walk_files(&entry.path()));
+        } else {
+            found.push(entry.path());
+        }
+    }
+    found
+}
+
+fn folder_bytes(dir: &std::path::Path) -> Vec<(std::path::PathBuf, Vec<u8>)> {
+    let mut all: Vec<_> = walk_files(dir).into_iter().map(|p| (p.clone(), std::fs::read(&p).unwrap())).collect();
+    all.sort();
+    all
+}
+
+#[test]
+fn a_save_that_meets_changes_of_another_program_lists_them() {
+    let dir = temp_dir("project-save-foreign");
+    let mut s = session();
+    let manifest = dir.join("plant").join("plant.oecproj");
+    let path = manifest.to_str().unwrap();
+    run(&mut s, "new_project", json!({ "demo": true, "path": path })).unwrap();
+    run(&mut s, "open_project", json!({ "path": path })).unwrap();
+    // A pull changes a page while the session has the folder open.
+    let mut pages: Vec<_> = walk_files(&dir.join("plant").join("pages"));
+    pages.sort();
+    let text = std::fs::read_to_string(&pages[0]).unwrap();
+    let theirs = text.replacen("\"name\": \"", "\"name\": \"theirs ", 1);
+    assert_ne!(theirs, text);
+    std::fs::write(&pages[0], &theirs).unwrap();
+    run(&mut s, "set_project_info", json!({ "description": "mine" })).unwrap();
+    let out = run(&mut s, "save_project", json!({})).unwrap();
+    let rel = pages[0].strip_prefix(dir.join("plant")).unwrap().to_string_lossy().replace('\\', "/");
+    assert_eq!(out["changed_files"], json!([rel]), "{out}");
+    assert_eq!(out["data_check"]["passed"], true, "{out}");
+    assert_eq!(std::fs::read_to_string(&pages[0]).unwrap(), theirs);
+}
+
+#[test]
+fn new_project_id_gives_a_folder_an_id_of_its_own_and_keeps_the_project() {
+    let dir = temp_dir("project-new-id");
+    let mut s = session();
+    let manifest = dir.join("plant").join("plant.oecproj");
+    let path = manifest.to_str().unwrap();
+    run(&mut s, "new_project", json!({ "demo": true, "path": path })).unwrap();
+    let before = openecraft_core::store::layout::project_key(&manifest).unwrap();
+    let project = s.project().unwrap().to_json();
+    let out = run(&mut s, "new_project_id", json!({})).unwrap();
+    let id = out["project_id"].as_str().unwrap();
+    assert_ne!(id, before);
+    assert_eq!(openecraft_core::store::layout::project_key(&manifest).as_deref(), Some(id));
+    assert_eq!(s.project().unwrap().to_json(), project, "the project stays as it is");
+    let reopened = run(&mut s, "open_project", json!({ "path": path })).unwrap();
+    assert!(reopened.get("copy_of").is_none(), "{reopened}");
+    assert_eq!(run(&mut s, "new_project_id", json!({ "keep": true })).unwrap()["kept"], false, "no copy: nothing to keep");
+    // A project file has no project ID.
+    run(&mut s, "new_project", json!({ "demo": true, "path": dir.join("p.oec").to_str().unwrap(), "discard": true })).unwrap();
+    assert!(run(&mut s, "new_project_id", json!({})).unwrap_err().contains(".oecproj"));
+}
+
+#[test]
+fn a_copy_names_its_original_only_inside_the_folder_of_the_mcp_server() {
+    let dir = temp_dir("project-copy-answer");
+    let inside = dir.join("work").join("Plant.oecproj");
+    let outside = dir.join("clients").join("Plant.oecproj");
+    std::fs::create_dir_all(dir.join("work")).unwrap();
+    let named = copy_answer(&inside, None);
+    assert_eq!(named["copy_of"], json!(openecraft_core::fsys::display_path(&inside)));
+    assert!(named["copy_note"].as_str().unwrap().contains("Plant.oecproj"));
+    assert!(copy_answer(&inside, Some(&dir.join("work"))).contains_key("copy_of"));
+    let hidden = copy_answer(&outside, Some(&dir.join("work")));
+    assert!(!hidden.contains_key("copy_of"), "{hidden:?}");
+    assert!(hidden["copy_note"].as_str().unwrap().contains("another folder on this computer"));
 }

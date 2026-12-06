@@ -38,7 +38,7 @@ where it differs from the plan below:
 | 6 Panes and settings | done | Messages pane as a sortable table, Reports pane with a report list, Tables pane; Settings dialog with project and user nodes; tools that keep project settings are linked from it rather than embedded |
 | 7 Layout space | done | Context tab with the panel tools, views, show options, NC data, 3D macros and accessories; the canvas keeps only the profile part chooser; tablet mode (scale and 40 pt targets) |
 | 8 Start and help | done | Start page on first start, Help pane with quick guide, the rendered tutorial (English) and the shortcut list, F1 per pane; `docs/tutorial.md` and the README use the ribbon paths |
-| 9 Keyboard | done | Key tips (Alt or F10, then letters), F6 / Shift+F6, Ctrl+Tab, Ins, F2, F4, Ctrl+Shift+P, every command bindable; screen-reader labels on the icon buttons; Tab / Shift+Tab move through the ribbon and Enter runs a command. Not done: arrow keys inside the ribbon |
+| 9 Keyboard | done | Key tips (Alt or F10, then letters), F6 / Shift+F6, Ctrl+Tab, Ins, F2, F4, Ctrl+Shift+P, every command bindable; screen-reader labels on the icon buttons; Tab / Shift+Tab move through the ribbon and Enter runs a command; while the key tips are shown, Left / Right move to the previous / next tab |
 | 10 Customisation | done | Hide groups, own groups, export / import, kept in saved workspaces; the new texts in all 20 languages, the CJK font subsets regenerated. README screenshots in docs/images. Not done: screenshots for the installers |
 
 ## 1. Where the UI stands today
@@ -118,7 +118,7 @@ style, not a pixel copy; names in *italics* are EPLAN's.
 | *Message management*: table of messages with filters, *Go to*, accepted flag, check run settings | Messages pane: table with columns severity, code, message, page, object, check; filters and schemes; accept; settings | Replaces the Check tab's label list |
 | *Settings*: one dialog with a tree *Projects / User / Company / Station* | Settings dialog with a tree: *Project* (numbering, potentials, cross references, checks, wire defaults, marking, hoses, languages, structure, properties, forms) and *User* (language, theme, UI scale, shortcuts, ribbon, servers, Vault) | Settings schemes export and import stay |
 | *Workspaces*: saved arrangement of dialogs, reselectable | Keep; add presets: Schematic, Panel layout, Wiring, Mounting, Review, Pre-planning | |
-| Page tabs and the *Page navigator* in tree or list view | Open pages as tabs of the page pane; page tree by structure stays | Several page panes side by side is a later package (section 7) |
+| Page tabs and the *Page navigator* in tree or list view | Open pages as tabs of the page pane; page tree by structure stays | Second pages beside the page or in windows of their own (#397, section 7) |
 | Status bar: coordinates, object snap, snap to grid, grid, page scale, zoom, language; main window: connection state, system messages | Same fields, as clickable segments (grid opens the grid menu, language the language menu) | |
 | Context menus everywhere (page, navigators, tabs) | Same | |
 | Dark theme, scalable UI | Keep dark theme; add UI scale | |
@@ -566,7 +566,7 @@ enclosure, Pattern, Save as 3D macro, Part selection (for a device), Properties
 | Ribbon widget | Own widget on egui (tabs as `selectable_label`s, groups as horizontal frames with large / small buttons); no crate offers one for egui 0.37 | Drawing cost per frame: measured in package 1 with the demo project; the ribbon draws only the active tab |
 | Menu bar | Removed in package 1; Alt key tips replace accelerators | Users of the old menus; the command search and the mapping table are the answer |
 | Floating panes | `egui_tiles` has no floating tiles; a pane "floats" by opening it as an `egui::Window` showing the same content (pane menu › Float) | Two code paths for one pane; kept behind one function per pane |
-| Several page panes | One page pane with tabs in package 2; two pages side by side (EPLAN's undocked editors) later: `Session` keeps one current page, a second pane needs its own page index and selection | Scope creep; left out of this plan on purpose |
+| Several page panes | One page pane with tabs in package 2; second pages since #397 (`Pane::PageView`, `openecraft_shell::page_views`): `Session` keeps one current page, the page pane clicked last; the others wait with their own page, view, selection and tabs and are swapped in while drawn, like the projects of other windows; *Freeze page* sends reference jumps to another page pane | Two editor states to keep in step: the tool, the settings and the clip go along when another page is clicked |
 | Document panes (parts, symbols, forms, calculations) | Panes in a tab beside the page; they are wide, so the default workspace opens them maximised in the page area | Their internal layouts assume a window of fixed size; package 3 adapts them to the available size |
 | Plugin commands versus dialogs | A dialog that duplicates a command calls the command; the command keeps its snake_case name in the search, with the dialog title as its title | Parameter forms of commands stay generic (`params`) |
 | Icons | Vector icon table in `openecraft-ui`; about 120 icons to draw | Drawing effort; a consistent 1.5 px stroke style keeps it tractable; the parts manager uses the same set |

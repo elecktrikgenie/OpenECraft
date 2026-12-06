@@ -142,6 +142,26 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   where that is the one the other devices share: an incoming strip), each terminal as
   one conductor, and follows the conductors through the primaries of current
   transformers.
+- Bent and drilled **copper bars** (`add_copper_bar`, see the report *Copper bars*) are
+  placed in their enclosure with `place_copper_bar`: the middle of the bar's start on a
+  face (`x`, `y` and `z`, the distance from the face; by default the bar lies on it) or
+  at a connection point of a device (`to=-Q1:2`, on the device's face), the direction of
+  its first segment (`along`, default `x`) and of its width (`across`, by default the
+  one for which a bend up turns the bar into the enclosure: upwards for a bar along x on
+  the plate), and for a count of several equal bars the offset from one to the next
+  (`pitch`; by default side by side across the bar, the busbar distance of the class
+  rules apart, otherwise one width; at most 16 bars are placed). What its ends are
+  joined to, a device tag or another bar's name, is given with `start_joint` and
+  `end_joint` (`to` joins the start to its device). The mounting layout draws the bars
+  placed on its face, the 3D view and the 3D exports (glTF, STEP, IFC, …) show them bent
+  as they are made, and the checks take them as items of the collision class *Busbar
+  system*: collisions with the items and the other bars and between the equal bars of a
+  count, with the walls, the door clearance, the mounting plate and the sheets of the
+  mounting planes, the distances of the class rules, the ventilation clearances and the
+  service space of the devices. A joined end is not checked against what it is joined to
+  over its joint (to the far edge of its end holes and of the holes of its segment
+  within three widths of the end, at least the bar's width), nor is the bar checked
+  against the clearances and the class distances of what it is joined to.
 - Mounting layout pages (scaled 2D model view with dimensions) for printing / SVG;
   cable ducts, mounting rails and busbar systems carry a label with their
   cross-section and cut length (*60 × 100 mm, L = 940 mm*) on the longest stretch no
@@ -154,6 +174,15 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   count the material once); enclosures per piece. The panel legend lists every rail,
   duct and busbar system after the devices with its part number, cross-section
   (width × height) and cut length.
+- Model view pages (*New model view page*): the enclosure, or with *Whole line-up* the
+  enclosures bayed with it, drawn in 3D as flat-shaded polygons, so the PDF, SVG and DXF
+  show the built panel. A page holds several views side by side at one scale (that of
+  the page or the largest that fits): front, rear, left or right side, top or
+  isometric, each with the doors closed or left out (*Doors closed*), the overall width
+  and height dimensioned (*Overall dimensions*) and, if wanted, placed at a point of the
+  page (*Placed*). The first view can be cut open, exploded and carry hand dimensions.
+  Commands: `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
 - Jump between a device in the schematic and its place in the panel layout.
 
 ## Collision and boundary checks
@@ -161,7 +190,8 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
 Overlaps, outside the plate, too deep for the enclosure including a door clearance,
 mounted over a cutout, inside the clearance a device needs above and below from its part
 data (`Clearance: 25 mm`); where a device has a 3D model, the **models** are checked for
-penetration, not just their boxes.
+penetration, not just their boxes. Placed copper bars are checked against the items
+and each other as well, a joined end not against what it is joined to.
 
 ## Enclosure door
 
@@ -173,6 +203,22 @@ and the device front (a cutout reaching beyond it is reported) and in 3D against
 equipment of the mounting plate; their wires are routed over the hinge; the mounting
 layout page shows the plate and every face with items (door, side walls, rear wall,
 roof, bottom) side by side.
+
+A device on the mounting plate whose part has a front cutout (part data `Front cutout`,
+the first further drilling pattern of cutouts only of an EPLAN part) gets it in the door
+in front of it, where the part has it and turned with the device: the front of a circuit
+breaker, a meter or a motor protection switch reaching through the door. It is in the
+drilling patterns, the machining plans and the NC data of the door like the cutouts of
+the door devices. A part's door cutout (`Door cutout`) is its cutout when it is mounted
+in the door, not in front of it on the plate.
+
+A device whose part has further drilling patterns (an EPLAN part's patterns for rear
+connection or turned by 90°) is fitted with one of them under *Drilling pattern* in its
+properties (`pattern` of `set_panel_item`; the item lists the `patterns` of its part):
+its holes and cutouts replace the part's own in the face, with the part's hole size
+where the pattern has none; a device in the door keeps its door cutout when the pattern
+has no cutouts. A pattern its part does not have (anymore) is drilled with the part's
+own, and the manufacturing checks warn about it.
 
 The door is hinged on the left or the right (*Door hinge* in the enclosure's
 properties, `door_hinge` of `add_enclosure` / `set_enclosure`, part data
@@ -208,9 +254,13 @@ face, place and size), where they are added, changed and removed.
 ## Maker's enclosure models
 
 An enclosure whose part is a maker's part (not one of the built-in catalog) with a 3D
-model of the enclosure's width and height, as the enclosure packages of the Rittal
+model of the enclosure's size, as the enclosure packages of the Rittal
 configurator bring it, shows that model in the 3D view and the 3D exports instead of
-the generic body, walls, door and plates. The door and what is mounted on it (hinge
+the generic body, walls, door and plates. A model larger than the enclosure because
+parts stand out of its body (fixing lugs, hinges, handles, locks) is used too: moved,
+never scaled, so that its body, found by its outer walls, lines up with the enclosure;
+a model of another size is not used: the check *Maker's enclosure models* warns, and
+`add_enclosure` / `set_enclosure` say so (`model_not_used`). The door and what is mounted on it (hinge
 leaves, locks, seals), as the maker's macro marks them, are translucent and open with
 the door; a model without that mark opens its front 20 mm. The other triangles go
 with the wall whose plane they lie in (hidden with it when the walls in front are
@@ -232,7 +282,8 @@ hole, through hole with nut, rivet nut, blind rivet or weld stud;
 rail, the 3D view shows the screw or rivet heads in them and the bill of materials the
 screws, nuts or blind rivets. The report *Drilling pattern* lists every hole and cutout
 of every face with its letter, its dimensions from the bottom left corner of the face
-(as the NC data), size, thread and operation. A page *Drilling pattern* of an enclosure
+(as the NC data), size, thread and operation; a hole of a plain diameter
+(`Mounting holes: Ø6: …`) where the plate takes tapped holes is a *Through hole*. A page *Drilling pattern* of an enclosure
 (*New drilling pattern page*, `add_page kind=drilling enclosure=+CAB1`) draws its faces
 with their holes and cutouts at one scale, dimensioned from that corner, with the kinds
 of holes and cutouts and their counts beside them.
@@ -276,6 +327,13 @@ covered), material (heat transfer coefficient), ambient and allowed inside tempe
 air/air heat exchanger (W/K, when the degree of protection must be kept) or cooling unit
 output, heater output that also keeps the inside above the dew point of the ambient air
 (relative humidity); report *Enclosure climate*, the check warns when cooling is needed.
+The panel *Cooling estimate (IEC 60890)* sizes fans and coolers with a linear heat
+balance; it is not the temperature-rise verification of IEC 61439-1, 10.10. That one
+is the panel *Temperature-rise verification (IEC 61439-1)* beside it, with the
+horizontal partitions and the air inlet and outlet openings of the enclosure (IEC/TR
+60890) and the result: the power loss at 80 % of the rated currents against the
+permissible power loss of the enclosure part, or the air temperature rise at mid-height
+and at the top with the devices too warm.
 
 The heat map of the mounting plate stratifies the mean temperature and adds a plume
 above every device with power loss data; horizontal ducts hold plumes back (warm air
@@ -290,6 +348,22 @@ side walls, or sides open to each other); the 3D view shows the whole line-up, w
 from one enclosure into the next. The *room* view shows all enclosures side by side at
 their places, each line-up at its position and turn set by hand or taken from the plant
 layout.
+
+## Assembly ratings
+
+The ratings of an assembly (IEC 61439) are properties of its enclosure, of the left
+enclosure of a line-up for the whole line-up (panel *Assembly ratings (IEC 61439)*):
+rated current InA, rated diversity factor, rated short-time withstand current Icw with
+its time, rated peak withstand current Ipk, rated conditional short-circuit current Icc
+with the largest protective device it holds for, degree of protection (IP code); the form of separation is that of its sections. The check *Assembly ratings (IEC 61439)* verifies them
+against the supply, the incoming and outgoing circuits and the short-circuit currents
+at the incoming terminals (*Electrical sizing, calculations and verification*); the
+report of the same name lists them for each assembly like a rating plate, with the
+rated voltage and frequency of the supply, the incoming devices, the outgoing circuits
+with the diversity factor and the short-circuit currents at the incoming terminals.
+The project template *Distribution board (IEC 61439)* starts with such an assembly:
+the enclosure +DB1 with its ratings, the supply, an incoming fuse and three outgoing
+circuits.
 
 ## Rooms
 
@@ -1027,12 +1101,15 @@ planes* in the properties of the enclosure, commands `add_mounting_plane`,
   M6 holes are in the drilling pattern of the face under them and in that of the plate.
 - A **partition** is fixed to the walls around it and divides the cabinet: a sheet
   parallel to a side between two compartments, or a shelf parallel to the bottom.
+- A **barrier** is a cover of insulating material that separates like a partition, a
+  shroud in front of busbars or a cover between terminals; the 3D view draws it in
+  amber.
 - A **swing frame** is parallel to the front and hinged at its left or its right edge.
   The check reports a frame that cannot swing out because its free edge, or a device on
   its back, would hit the side of the cabinet. *Layout space › Show › Swing frames out*
   swings the frames out of the open cabinet in the 3D view, with what is mounted on
   them and their wires up to the hinge.
-- The tools *Layout space › Draw › Plate on stand-offs*, *Partition* and *Swing frame*
+- The tools *Layout space › Draw › Plate on stand-offs*, *Partition*, *Barrier* and *Swing frame*
   place a plane with the mouse: in the 3D view a click on the mounting plate, a wall,
   the roof or the bottom of the cabinet puts the plane in front of that face (its
   outline follows the pointer), in a front view a click puts it parallel to the face
@@ -1070,6 +1147,44 @@ none. A project with mounting planes is written in the newest file format, which
 versions before them cannot read. The example
 *Cabinet with a plate on stand-offs* shows a relay on a plate in front of the mounting
 plate with the wires between the two levels.
+
+## Internal separation (IEC 61439-2)
+
+The partitions and barriers of a cabinet divide its inside into **compartments**: the
+spaces between their sheets and the walls. A sheet that does not reach a wall or another
+sheet, or a cutout in it, leaves a gap that joins the spaces on both sides. The front
+views draw the partitions and barriers seen edge on as solid strips. A busbar system, a
+device or a terminal is in the compartment of the middle of its box; a device on a
+busbar system may reach through a partition or a barrier, its own housing closes the
+opening.
+
+The section *Mounting planes* in the properties of a cabinet sets its **form of internal
+separation** (IEC 61439-2, 8.101) and shows the number of its compartments; on the
+command line `set_enclosure` takes it as `separation` (`1`, `2a`, `2b`, `3a`, `3b`, `4a`,
+`4b`, empty: not declared) and `list_compartments` lists the compartments with what is
+in each. Each cabinet of a line-up is a section with a form of its own.
+
+| Form | Separated |
+| --- | --- |
+| 1 | nothing |
+| 2a | busbars from the functional units |
+| 2b | busbars from the functional units and the terminals |
+| 3a | busbars from the functional units, the units from each other, the terminals from the units |
+| 3b | as 3a, and the terminals from the busbars |
+| 4a | as 3b, the terminals of each unit in its compartment and apart from those of the other units |
+| 4b | as 3b, the terminals of each unit in a compartment of their own |
+
+A **functional unit** is found in the schematic: the circuit breakers, fuses, switch
+disconnectors, residual current devices and main contacts joined by the conductors of
+their main circuit (not by the bars), as far as one of them sits on a busbar system or is
+connected to its conductors. A terminal belongs to the unit whose conductors it carries;
+terminals are the devices all of whose functions are terminals. The check *Internal
+separation* reports every busbar system, device or terminal in a compartment the form
+does not allow, at the item on the mounting layout page of the cabinet.
+
+The example `industrial_main_distribution` declares form 2b for its cabinet `+HV2`:
+barriers enclose the distribution busbar, the NH strips reach through the front one,
+the meters and terminals above and the residual current devices below are outside.
 
 ## 19-inch racks
 

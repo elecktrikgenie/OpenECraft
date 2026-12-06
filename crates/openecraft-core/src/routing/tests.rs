@@ -781,7 +781,7 @@ fn a_cable_line_that_crosses_nothing_stays() {
     let Stack { mut prj, sel, .. } = stack();
     let tag = crate::ops::add_cable(&mut prj, "");
     let cd = prj.new_id();
-    prj.pages[0].cable_defs.push(CableDef { id: cd, a: p(80.0, 200.0), b: p(120.0, 200.0), cable: tag, shield: false });
+    prj.pages[0].cable_defs.push(CableDef { id: cd, a: p(80.0, 200.0), b: p(120.0, 200.0), cable: tag, shield: false, ..Default::default() });
     move_selection(&mut prj, 0, &sel, p(-80.0, 8.0));
     assert_eq!(line_ends(&prj, cd), (p(80.0, 200.0), p(120.0, 200.0)));
 }
@@ -899,6 +899,52 @@ fn autoconnect_wires_into_the_free_arms_of_connection_symbols() {
     assert_eq!(autoconnect(&prj.symbol_table(), &prj.pages[0], &BTreeSet::from([tee]), 400.0), vec![]);
     prj.pages[0].junctions[0].dir = TeeDir::Up;
     assert_eq!(autoconnect(&prj.symbol_table(), &prj.pages[0], &BTreeSet::from([tee]), 400.0), vec![(p(60.0, 80.0), p(60.0, 44.0))]);
+}
+
+#[test]
+fn a_placed_connection_symbol_turns_to_its_wires_and_the_pins_facing_it() {
+    // Regression (#395): a T-junction placed on a straight wire kept the direction of
+    // the tool, so it took no wire or did not fit the wire through it.
+    use crate::netlist::junctions::fits;
+    let place = |prj: &mut Project, j: Junction, connect: bool| {
+        let j = orient_junction(&prj.symbol_table(), &prj.pages[0], j, connect);
+        let id = prj.new_id();
+        prj.pages[0].junctions.push(Junction { id, ..j });
+        let n = apply_autoconnect(prj, 0, &BTreeSet::from([id]));
+        let j = prj.pages[0].junctions.last().cloned().unwrap();
+        (n, j.clone(), fits(prj, &prj.pages[0], &j))
+    };
+    let tee = |q: P| Junction::new(JunctionKind::Tee, q);
+    // A rail with a contact above: the stem turns up, source and order stay.
+    let mut prj = Project::default();
+    wire(&mut prj, p(20.0, 80.0), p(120.0, 80.0));
+    sym(&mut prj, "no", p(60.0, 40.0));
+    let (n, j, fit) = place(&mut prj, tee(p(60.0, 80.0)), true);
+    assert_eq!((n, j.dir, j.variant, fit), (1, TeeDir::Up, 3, true));
+    // A vertical wire with a coil to the right facing it: the stem turns right.
+    let mut prj = Project::default();
+    wire(&mut prj, p(60.0, 20.0), p(60.0, 140.0));
+    let coil = sym(&mut prj, "coil", p(120.0, 80.0));
+    prj.pages[0].symbols.iter_mut().find(|s| s.id == coil).unwrap().rot = 1;
+    let (n, j, fit) = place(&mut prj, tee(p(60.0, 80.0)), true);
+    assert_eq!((n, j.dir, fit), (1, TeeDir::Right, true));
+    // Without Auto-connect, or with nothing facing it, it takes the first turn that
+    // fits the wire; at an empty point it stays as it is.
+    let mut prj = Project::default();
+    wire(&mut prj, p(60.0, 20.0), p(60.0, 140.0));
+    assert_eq!(orient_junction(&prj.symbol_table(), &prj.pages[0], tee(p(60.0, 80.0)), false).dir, TeeDir::Left);
+    assert_eq!(orient_junction(&prj.symbol_table(), &prj.pages[0], tee(p(60.0, 80.0)), true).dir, TeeDir::Left);
+    assert_eq!(orient_junction(&prj.symbol_table(), &prj.pages[0], tee(p(200.0, 80.0)), true), tee(p(200.0, 80.0)));
+    // A corner at the end of a wire from above turns to the coil on the right.
+    let mut prj = Project::default();
+    wire(&mut prj, p(60.0, 20.0), p(60.0, 80.0));
+    let coil = sym(&mut prj, "coil", p(120.0, 80.0));
+    prj.pages[0].symbols.iter_mut().find(|s| s.id == coil).unwrap().rot = 1;
+    let (n, j, fit) = place(&mut prj, Junction::new(JunctionKind::Corner, p(60.0, 80.0)), true);
+    assert_eq!((n, j.arms(), fit), (1, vec![TeeDir::Up, TeeDir::Right], true));
+    // Crossings and bridges stay as they are.
+    let crossing = Junction { dir: TeeDir::Left, ..Junction::new(JunctionKind::Crossing, p(60.0, 50.0)) };
+    assert_eq!(orient_junction(&prj.symbol_table(), &prj.pages[0], crossing.clone(), true), crossing);
 }
 
 /// A connection from the symbol below up to the one above in a staircase of four
@@ -1167,4 +1213,64 @@ fn a_wire_drawn_in_line_joins_the_wire_it_continues() {
     assert_eq!(joined_into(&joins, new), old);
     let w = the_wire(&prj, old);
     assert_eq!((w.a.x.min(w.b.x), w.a.x.max(w.b.x)), (40.0, 100.0));
+}
+
+/// A sensor put onto a wire stayed unconnected, the wire running across it (Discord):
+/// the wire is cut at its connection points and the piece across the symbol goes.
+#[test]
+fn a_symbol_put_onto_a_wire_is_inserted_into_it() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let bottom = sym(&mut prj, "lamp", p(40.0, 100.0));
+    let run = wire(&mut prj, p(40.0, 24.0), p(40.0, 96.0));
+    prj.pages[0].wires[0].color = "BU".into();
+    prj.pages[0].wires[0].number = "28".into();
+    let sensor = sym(&mut prj, "prox", p(40.0, 60.0));
+    assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 1);
+    let pins = symbol_pins(&prj, &prj.symbol_table(), sensor);
+    assert_eq!((the_wire(&prj, run).a, the_wire(&prj, run).b), (p(40.0, 24.0), pins[0]));
+    assert_eq!(the_wire(&prj, run).number, "", "an automatic number goes with the old connection");
+    let added = prj.pages[0].wires.iter().find(|w| w.id != run).unwrap();
+    assert_eq!((added.a, added.b), (pins[1], p(40.0, 96.0)));
+    assert_eq!((added.color.as_str(), added.number.as_str()), ("BU", ""), "a new connection with the properties of the wire");
+    let mut want = vec![vec![(top, 1), (sensor, 0)], vec![(bottom, 0), (sensor, 1)]];
+    want.iter_mut().for_each(|g| g.sort());
+    want.sort();
+    assert_eq!(connections(&prj), want);
+    assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 0, "inserted already");
+    // A number set by hand stays on the wire.
+    let lower = wire(&mut prj, p(40.0, 104.0), p(40.0, 180.0));
+    let w = prj.pages[0].wires.iter_mut().find(|w| w.id == lower).unwrap();
+    (w.number, w.number_fixed) = ("W7".into(), true);
+    let lamp = sym(&mut prj, "lamp", p(40.0, 140.0));
+    assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([lamp])), 1);
+    assert_eq!(the_wire(&prj, lower).number, "W7");
+}
+
+#[test]
+fn a_symbol_moved_onto_a_wire_is_inserted_into_it() {
+    let mut prj = Project::default();
+    wire(&mut prj, p(40.0, 20.0), p(40.0, 100.0));
+    let sensor = sym(&mut prj, "prox", p(80.0, 60.0));
+    move_selection(&mut prj, 0, &BTreeSet::from([sensor]), p(-40.0, 0.0));
+    let mut ends: Vec<(P, P)> = prj.pages[0].wires.iter().map(|w| (w.a, w.b)).collect();
+    ends.sort_by(|x, y| x.0.y.total_cmp(&y.0.y));
+    assert_eq!(ends, vec![(p(40.0, 20.0), p(40.0, 56.0)), (p(40.0, 64.0), p(40.0, 100.0))]);
+}
+
+#[test]
+fn a_wire_stays_where_a_symbol_on_it_is_not_in_its_course() {
+    let mut prj = Project::default();
+    // The upper poles of a three pole contact on a rail face up, not along it.
+    let contact = sym(&mut prj, "main3", p(100.0, 100.0));
+    let upper: Vec<P> = symbol_pins(&prj, &prj.symbol_table(), contact).into_iter().filter(|q| q.y < 100.0).collect();
+    let (lo, hi) = (upper.iter().map(|q| q.x).fold(f32::MAX, f32::min), upper.iter().map(|q| q.x).fold(f32::MIN, f32::max));
+    wire(&mut prj, p(lo - 20.0, upper[0].y), p(hi + 20.0, upper[0].y));
+    // A branch leaves the wire between the connection points of the sensor.
+    wire(&mut prj, p(40.0, 20.0), p(40.0, 100.0));
+    wire(&mut prj, p(40.0, 60.0), p(20.0, 60.0));
+    let sensor = sym(&mut prj, "prox", p(40.0, 60.0));
+    let before = prj.pages[0].wires.clone();
+    assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([contact, sensor])), 0);
+    assert_eq!(prj.pages[0].wires, before);
 }

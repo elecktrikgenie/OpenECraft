@@ -21,6 +21,7 @@ Add	Hozzáadás
 Add a PDF of all pages	PDF hozzáadása az összes oldalról
 Add an item	Pont hozzáadása
 Add cable glands for new cables	Kábeltömszelencék hozzáadása az új kábelekhez
+Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
@@ -36,6 +37,7 @@ At rest	Nyugalomban
 Automatic	Automatikus
 Automation	Automatizálás
 Aux	Segéd
+Barrier	Védőburkolat
 Below	Alul
 Bill of materials	Anyagjegyzék
 Bold	Félkövér
@@ -66,6 +68,7 @@ Catalog	Katalógus
 Catalog id	Katalógusazonosító
 Category	Kategória
 Category, e.g. Motors	Kategória, pl. Motorok
+Centre point	Középpont
 Centred	Középre igazítva
 Certificates	Tanúsítványok
 Change	Változás
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Az adatok 
 Channel	Csatorna
 Characteristic	Jelleggörbe
 Check settings	Ellenőrzési beállítások
+Check {} failed: {}	A(z) {} ellenőrzés sikertelen: {}
 Checks	Ellenőrzések
 Circuit	Áramkör
 Circuit breaker	Kismegszakító
@@ -116,6 +120,7 @@ Control voltage	Vezérlőfeszültség
 Controller	Vezérlő
 Cooling	Hűtés
 Copper	Réz
+Copper bars	Rézsínek
 Core	Ér
 Cores	Erek
 Corner	Sarok
@@ -140,6 +145,8 @@ Dark	Sötét
 Data portal	Adatportál
 Data type	Adattípus
 Date	Dátum
+Default value	Alapértelmezett érték
+Degree of protection	Védettségi fokozat
 Delete	Törlés
 Deny	Megtagadás
 Depth	Mélység
@@ -219,6 +226,8 @@ Fluid device	Fluidkészülék
 Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
 Format	Formátum
+Frame	Keret
+Frequency	Frekvencia
 Frequency converter	Frekvenciaváltó
 From	Forrás
 Full page name	Teljes oldalnév
@@ -255,6 +264,7 @@ Identifier	Azonosító
 Identifying letter	Kódbetű
 Image	Kép
 Import	Importálás
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	PLC-hardverkonfigurációt importál AutomationML-ből (pl. a TIA Portalból exportálva): állomások, modulok, címek, alhálózatok, portkapcsolatok és változómegjegyzések
 Incomplete	Hiányos
 Input	Bemenet
 Insert after this page (default: at the end)	Beszúrás ezen oldal után (alapértelmezés: a végére)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Szigetelési ellenállás (MΩ)
 Insulation test voltage (V)	Szigetelésvizsgálati feszültség (V)
 Integration	Integráció
 Internal (bottom)	Belső (alul)
+Internal separation	Belső elválasztás
 Interruption point	Megszakítási pont
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nem áll kapcsolatban e nevek tulajdonosaival, azok nem hagyták jóvá és nem támogatják.
 Italic	Dőlt
@@ -290,6 +301,7 @@ Languages	Nyelvek
 Last change	Utolsó módosítás
 Last changed	Utoljára módosítva
 Last changed by	Utoljára módosította
+Layer	Réteg
 Layers	Rétegek
 Leave out stored baselines and wiring marks	Az alapállapotok és huzalozási jelölések kihagyása
 Left	Bal
@@ -307,8 +319,11 @@ Limit (%)	Határérték (%)
 Limits	Határértékek
 Line	Vonal
 Linear motor	Lineáris motor
+Lines	Vonalak
 Link	Hivatkozás
 Linked	Kapcsolva
+Links	Hivatkozások
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Hivatkozások a gyártó oldalaira és fájljaira: termékoldal, kézikönyvek, tanúsítványok, 3D-modellek, EPLAN-adatok (EDZ), eszközleírások. A fájlok a gyártó webhelyén maradnak, és mindig naprakészek.
 Load	Fogyasztó
 Loaded circuits bunched together	Együtt fektetett terhelt áramkörök
 Loading…	Betöltés…
@@ -400,6 +415,7 @@ No such section	Nincs ilyen szakasz
 No symbol with id {}	Nincs {} azonosítójú szimbólum
 No terminal {} on strip {}	Nincs {} sorkapocs a(z) {} lécen
 No title block of the project named {}	A projektben nincs {} nevű szövegmező
+No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK
@@ -424,6 +440,7 @@ OK	OK
 Off	Ki
 On	Be
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
+Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	Az OpenECraft garancia nélkül érhető el. Számításai és ellenőrzései a tervezést segítik; az eredményeket szakképzett személynek kell ellenőriznie a vonatkozó szabványok és előírások szerint.
 Operating pressure	Üzemi nyomás
@@ -456,7 +473,6 @@ Page properties	Oldaltulajdonságok
 Page templates	Oldalsablonok
 Page type	Oldaltípus
 Page {}	Oldal {}
-Page {} is locked	A(z) {} oldal zárolva van
 Page {} of {}	{}. oldal (összesen: {})
 Page {}: {}	{} oldal: {}
 Pages	Oldalak
@@ -465,6 +481,7 @@ Panel layout	Szekrényelrendezés
 Parameter {} has the wrong type	A(z) {} paraméter típusa hibás
 Part	Alkatrész
 Part data	Alkatrészadatok
+Part data is maintained in the parts management	Az alkatrészadatok karbantartása az alkatrészkezelésben történik
 Part number	Cikkszám
 Part number already exists	A cikkszám már létezik
 Part picture	Alkatrész képe
@@ -549,8 +566,11 @@ Rack	Modultartó
 Rail	Sín
 Range	Tartomány
 Rated current	Névleges áram
+Rated diversity factor	Névleges egyidejűségi tényező
 Rated power	Névleges teljesítmény
 Rated voltage	Névleges feszültség
+Read only	Csak olvasható
+Rear	Hátul
 Rear wall	Hátfal
 Reason for the test	A vizsgálat oka
 Rectangle	Téglalap
@@ -622,6 +642,7 @@ Section	Szakasz
 Segment	Szakasz
 Select	Kijelölés
 Select a part in the tree or create a new one.	Válasszon egy alkatrészt a fában, vagy hozzon létre egy újat.
+Selection list	Választéklista
 Sensor	Érzékelő
 Sensors, switches, pushbuttons	Érzékelők, kapcsolók, nyomógombok
 Server	Szerver
@@ -688,6 +709,7 @@ Table of contents	Tartalomjegyzék
 Tables	Táblázatok
 Tag	Azonosító
 Technical data	Műszaki adatok
+Temperature-rise verification (IEC 61439-1)	Melegedés igazolása (IEC 61439-1)
 Terminal	Sorkapocs
 Terminal diagram	Sorkapocsterv
 Terminal level	Sorkapocs szintje
@@ -702,11 +724,13 @@ Tested by	Vizsgálta
 Text	Szöveg
 Text to find	Keresendő szöveg
 Texts	Szövegek
+The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
+The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
 The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföldi PV-mező a telekhatáron kívül áll
 The identifier must not be empty	Az azonosító nem lehet üres
 The long side of the modules along the rows	A modulok hosszabb oldala a sorok mentén
 The macro needs a name	A makrónak névre van szüksége
-The page is released	Az oldal kiadva
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	A teljes szélesség és magasság méretezve (felülnézetben a mélység; izometrikus nézetben nem)
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The sign-in was cancelled	A bejelentkezés megszakadt
@@ -714,6 +738,7 @@ The template has no parameter {}	A sablonnak nincs {} paramétere
 There is a connection symbol at this point already	Ezen a ponton már van kapcsolati szimbólum
 Thermal	Hőtechnika
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ez az oldal nem használ sütiket, nem alkalmaz nyomkövetést, és semmit sem tölt be más szerverekről.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Ezt a projektet újabb verzió írta (formátum: {}), ezért nem menthető: nyissa meg azzal a verzióval
 Thyristor, triac, transistor	Tirisztor, triac, tranzisztor
 Time	Idő
 Title block	Szövegmező
@@ -731,6 +756,7 @@ Undo	Visszavonás
 Unexpected argument: {}	Váratlan argumentum: {}
 Unit	Egység
 Unknown column: {}	Ismeretlen oszlop: {}
+Unknown command: {}	Ismeretlen parancs: {}
 Unknown connector: {}	Ismeretlen összekötő: {}
 Unknown device: {}	Ismeretlen készülék: {}
 Unknown enclosure system: {}	Ismeretlen szekrényrendszer: {}
@@ -769,6 +795,7 @@ Warning	Figyelmeztetés
 Warnings	Figyelmeztetések
 Weight	Tömeg
 Width	Szélesség
+Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
 Width in mm	Szélesség mm-ben
 Window	Ablak
 Wire	Vezeték
@@ -813,10 +840,13 @@ yes	igen
 {} exists already	{} már létezik
 {} exists already: pass overwrite to replace it	{} már létezik: a cseréhez adja meg az overwrite paramétert
 {} is not a PNG or JPEG image	{} nem PNG- vagy JPEG-kép
+{} is not defined	{} nincs definiálva
 {} mm	{} mm
+{} must not be negative	A(z) {} nem lehet negatív
 {} parts	{} alkatrész
 {} symbols	Szimbólumok: {}
 {} users	{} felhasználó
+{} was written by a newer version (format {}): open it with that version	{} fájlt újabb verzió írta (formátum: {}): nyissa meg azzal a verzióval
 {} wires	{} vezeték
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nem a padlón áll, válasszon padlón álló alkatrészt

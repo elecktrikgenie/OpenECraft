@@ -33,6 +33,24 @@ ci-dessous peuvent y être essayées.
   fractionné (*Fichier › Enregistrer comme projet fractionné…*) : un dossier avec l'index
   `<name>.oecp` et un petit fichier par page, appareil et article, de sorte qu'une
   modification ne touche que les fichiers qu'elle concerne.
+- Le premier *Fichier › Enregistrer* d'un nouveau projet écrit, dans la version de bureau, un **dossier de projet** `Name.oecproj`
+  (le dossier contient le fichier `Name.oecproj` avec le nom, le format de fichier,
+  l'ID du projet et les normes, `project.json`, les dossiers `pages`, `data`, `documents`
+  pour les fichiers intégrés, `models` et, dès que le projet les utilise, `library` avec
+  un fichier par article, symbole, cartouche, cadre, schéma de rapport et macro dans `library/general/<kind>/`).
+  Ensuite, un dossier de projet est enregistré à chaque modification, y compris annuler et rétablir : il n'y a plus rien à enregistrer, et *Fichier › Enregistrer sous…* écrit un
+  nouveau dossier. Ce dossier est un projet à part entière avec un nouvel ID de projet. Un dossier copié à la main (dans le gestionnaire de fichiers) garde l'ID de son original : ouvert alors que l'original se trouve encore là où cet ordinateur l'a ouvert la dernière fois, l'éditeur demande si la copie reçoit un nouvel ID de projet (*Donner un nouvel ID*) ou le garde (*Conserver*, pour une copie qui doit continuer comme le même projet) ; *Fichier › Informations sur le projet › Nouvel ID de projet* en donne un plus tard. Un dossier déplacé ne fait pas l'objet de la question, ni aucun dossier dans un arbre de travail git, où une copie ne se distingue pas d'un clone. Le dossier que cet ordinateur a ouvert en premier compte comme l'original. *Archiver le projet…* (`.oecz`) emballe le dossier, avec ses fichiers
+  `library`, dans un seul fichier à envoyer. Limites : un enregistrement écrit plusieurs
+  fichiers l'un après l'autre et n'est pas encore journalisé sur l'ensemble, de sorte
+  qu'un plantage au milieu peut laisser un mélange d'anciens et de nouveaux fichiers ;
+  gardez une copie ou utilisez git. Avant la première modification d'un jour, le dossier
+  garde une sauvegarde de ses fichiers de projet, `backup.oecz` (elle s'ouvre comme toute
+  archive ; celle prise par une autre version est gardée sept jours). Un dossier dans
+  lequel une fusion git a laissé un fichier avec les deux versions, ou un fichier qui
+  n'est pas du JSON valide, n'est pas ouvert : le message nomme le fichier et la date de
+  la sauvegarde. Si des fichiers ont changé depuis la dernière écriture de l'application
+  (une fusion, un pull) et que les données du projet ont des erreurs, l'ouverture
+  avertit ; *Projets › Vérification › Vérifier le projet* les montre et les répare. La version web garde son fichier unique.
 - *Fichier › Fermer le projet* (Ctrl+Shift+F4) ferme le projet, propose d'enregistrer
   les modifications non enregistrées et ferme ses pages de schéma, implantations
   d'armoire et outils : seul *Fichier › Départ* reste jusqu'à ce qu'un projet soit
@@ -99,6 +117,8 @@ ci-dessous peuvent y être essayées.
   Esc ou un clic droit termine l'outil. Un fil qui se termine dans le vide est signalé
   par la vérification *Extrémités de connexion ouvertes*. Avec *Édition › Connexion auto*
   activé, les symboles placés dans l'alignement d'autres sont reliés automatiquement.
+  Un symbole placé ou déplacé sur une connexion droite y est inséré : la connexion est
+  coupée à ses points de connexion.
 - Les potentiels (`L1`, `+24V`, `0V`, …) sont des symboles de potentiel (*Insertion ›
   Potentiel* ou la bibliothèque *Potentiels*) ; *Liaisons › Potentiels* définit leur
   type, leur tension, la couleur et la section des fils. Le navigateur *Non placés* liste

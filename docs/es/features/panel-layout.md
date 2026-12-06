@@ -163,6 +163,30 @@ los muestran.
   interruptores y fusibles (el lado de salida cuando ese es el que comparten los demás
   dispositivos: un regletero de entrada), cada borne como un conductor, y sigue los
   conductores a través de los primarios de los transformadores de corriente.
+- Las **pletinas de cobre** dobladas y taladradas (`add_copper_bar`, véase el informe
+  *Pletinas de cobre*) se colocan en su armario con `place_copper_bar`: el centro del
+  inicio de la pletina en una cara (`x`, `y` y `z`, la distancia a la cara; por defecto
+  la pletina se apoya en ella) o en un punto de conexión de un aparato (`to=-Q1:2`, en
+  la cara del aparato), la dirección de su primer tramo (`along`, por defecto `x`) y de
+  su anchura (`across`, por defecto aquella con la que un doblado hacia arriba gira la
+  pletina hacia el interior del armario: hacia arriba para una pletina a lo largo de x
+  en la placa de montaje) y, para una cantidad de varias pletinas iguales, el
+  desplazamiento de una a la siguiente (`pitch`; por defecto una junto a otra a lo ancho
+  de la pletina, a la distancia de las reglas de clase entre embarrados, si no a un
+  ancho; se colocan como máximo 16 pletinas). A qué están unidos sus extremos, la
+  identificación de un aparato o el nombre de otra pletina, se indica con `start_joint`
+  y `end_joint` (`to` une el inicio a su aparato). La distribución de montaje dibuja las
+  pletinas colocadas en su cara, la vista 3D y las exportaciones 3D (glTF, STEP, IFC, …)
+  las muestran dobladas como se fabrican, y las comprobaciones las toman como elementos
+  de la clase de colisión *Sistema de pletinas*: colisiones con los elementos, con las
+  demás pletinas y entre las pletinas iguales de una cantidad, con las paredes, el
+  espacio libre de la puerta, la placa de montaje y las chapas de los planos de montaje,
+  las distancias de las reglas de clases, las distancias de ventilación y el espacio de
+  servicio de los dispositivos. Un extremo unido no se comprueba frente a aquello a lo
+  que está unido en la longitud de su unión (hasta el borde lejano de sus agujeros de
+  extremo y de los agujeros de su tramo a menos de tres anchuras del extremo, como
+  mínimo la anchura de la pletina), ni la pletina frente a las holguras y las distancias
+  de clases de aquello a lo que está unida.
 - Páginas de distribución de montaje (vista de modelo 2D a escala con cotas) para
   impresión / SVG; las canaletas, los carriles de montaje y los sistemas de barras llevan
   una etiqueta con su sección y su longitud de corte (*60 × 100 mm, L = 940 mm*) en el
@@ -177,6 +201,16 @@ los muestran.
   vez); las envolventes, por unidad. La leyenda del armario enumera, después de los
   dispositivos, cada carril, canaleta y sistema de barras con su número de artículo, su
   sección (anchura × altura) y su longitud de corte.
+- Páginas de vista del modelo (*Nueva página de vista del modelo*): la envolvente, o con
+  *Fila completa* las envolventes acopladas a ella, dibujada en 3D como polígonos de
+  sombreado plano, para que el PDF, el SVG y el DXF muestren el armario construido. Una
+  página lleva varias vistas una junto a otra a una misma escala (la de la página o la
+  mayor que cabe): frente, atrás, lado izquierdo o derecho, superior o isométrica, cada
+  una con las puertas cerradas u omitidas (*Puertas cerradas*), el ancho y el alto
+  totales acotados (*Dimensiones totales*) y, si se quiere, colocada en un punto de la
+  página (*Colocado*). La primera vista puede seccionarse, explosionarse y llevar cotas
+  manuales. Comandos: `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
 - Salto entre un dispositivo en el esquema y su posición en el diseño del armario.
 
 ## Comprobaciones de colisión y de límites
@@ -185,7 +219,8 @@ Solapamientos, fuera de la placa, demasiado profundo para la envolvente incluida
 holgura de puerta, montado sobre un recorte, dentro de la distancia que un dispositivo
 necesita por encima y por debajo según sus datos de artículo (`Clearance: 25 mm`); cuando
 un dispositivo tiene un modelo 3D, se comprueba la penetración de los **modelos**, no
-solo de sus cajas.
+solo de sus cajas. Las pletinas de cobre colocadas también se comprueban frente a los
+elementos y entre sí, un extremo unido no frente a aquello a lo que está unido.
 
 ## Puerta del armario
 
@@ -198,6 +233,24 @@ dispositivo (se notifica un recorte que lo sobrepasa) y, en 3D, frente al equipa
 la placa de montaje; sus hilos se tienden por encima de la bisagra; la página de
 distribución de montaje muestra la placa y cada cara con elementos (puerta, paredes
 laterales, pared trasera, techo, fondo) una junto a otra.
+
+Un dispositivo en la placa de montaje cuyo artículo tiene un recorte frontal (datos de
+artículo `Front cutout`, el primer patrón de taladrado adicional solo de recortes de un
+artículo de EPLAN) lo recibe en la puerta delante de él, donde el artículo lo tiene y
+girado con el dispositivo: el frente de un interruptor automático, un contador o un
+guardamotor que atraviesa la puerta. Figura en los patrones de taladrado, los planes de
+mecanizado y los datos CN de la puerta como los recortes de los dispositivos de puerta.
+El recorte de puerta de un artículo (`Door cutout`) es su recorte cuando se monta en la
+puerta, no delante de él en la placa.
+
+Un dispositivo cuyo artículo tiene otros patrones de taladrado (los de un artículo de
+EPLAN para conexión trasera o girado 90°) se monta con uno de ellos en *Patrón de
+taladrado* en sus propiedades (`pattern` de `set_panel_item`; el elemento lista los
+`patterns` de su artículo): sus taladros y recortes sustituyen a los del artículo en la
+cara, con el tamaño de taladro del artículo donde el patrón no tiene; un dispositivo en
+la puerta conserva su recorte de puerta cuando el patrón no tiene recortes. Un patrón que
+su artículo no tiene (o ya no tiene) se taladra con el propio del artículo, y las
+comprobaciones de fabricación lo advierten.
 
 La puerta lleva las bisagras a la izquierda o a la derecha (*Bisagras de la puerta* en
 las propiedades de la envolvente, `door_hinge` de `add_enclosure` / `set_enclosure`, dato
@@ -237,9 +290,14 @@ tamaño), donde se añaden, se modifican y se quitan.
 ## Modelos de envolventes de fabricante
 
 Una envolvente cuyo artículo es de un fabricante (no uno del catálogo integrado) con un
-modelo 3D de la anchura y la altura de la envolvente, como lo aportan los paquetes de
+modelo 3D del tamaño de la envolvente, como lo aportan los paquetes de
 envolventes del configurador de Rittal, muestra ese modelo en la vista 3D y en las
-exportaciones 3D en lugar del cuerpo, las paredes, la puerta y las placas genéricos. La
+exportaciones 3D en lugar del cuerpo, las paredes, la puerta y las placas genéricos. Un
+modelo mayor que la envolvente porque hay piezas que sobresalen de su cuerpo (pestañas de
+fijación, bisagras, manetas, cerraduras) también se usa: desplazado, nunca escalado, de
+modo que su cuerpo, reconocido por sus paredes exteriores, coincide con la envolvente; un
+modelo de otro tamaño no se usa: la comprobación *Modelos de envolventes de fabricante*
+avisa, y `add_enclosure` / `set_enclosure` lo indican (`model_not_used`). La
 puerta y lo que va montado en ella (hojas de bisagra, cerraduras, juntas), tal como los
 marca la macro del fabricante, son translúcidos y se abren con la puerta; un modelo sin
 esa marca abre su frente 20 mm. Los demás triángulos acompañan a la pared en cuyo plano
@@ -265,7 +323,9 @@ agujeros alargados de un carril perforado, la vista 3D muestra en ellos las cabe
 los tornillos o remaches y la lista de materiales los tornillos, tuercas o remaches
 ciegos. El informe *Patrón de taladrado* lista cada taladro y cada recorte de cada cara
 con su letra, sus cotas desde la esquina inferior izquierda de la cara (como los datos
-NC), su tamaño, su rosca y su operación. Una página *Patrón de taladrado* de una
+NC), su tamaño, su rosca y su operación; un taladro de diámetro liso
+(`Mounting holes: Ø6: …`) donde la placa lleva agujeros roscados es un *Agujero
+pasante*. Una página *Patrón de taladrado* de una
 envolvente (*Nueva página de patrón de taladrado*,
 `add_page kind=drilling enclosure=+CAB1`) dibuja sus caras con sus taladros y recortes a
 una misma escala, acotados desde esa esquina, y al lado los tipos de taladros y recortes
@@ -315,7 +375,14 @@ altitud del emplazamiento), intercambiador de calor aire/aire (W/K, cuando hay q
 mantener el grado de protección) o potencia del equipo de refrigeración, potencia de la
 calefacción que además mantiene el interior por encima del punto de rocío del aire
 ambiente (humedad relativa); informe *Climatización de armarios*, la comprobación
-advierte cuando se necesita refrigeración.
+advierte cuando se necesita refrigeración. El panel *Estimación de la refrigeración
+(IEC 60890)* dimensiona ventiladores y equipos de refrigeración con un balance térmico
+lineal; no es la verificación del calentamiento según IEC 61439-1, 10.10.
+Esa es el panel *Verificación del calentamiento (IEC 61439-1)* de al lado, con las
+separaciones horizontales y las aberturas de entrada y salida de aire de la envolvente
+(IEC/TR 60890) y el resultado: las pérdidas al 80 % de las intensidades asignadas
+frente a la potencia disipada admisible del artículo de envolvente, o el calentamiento
+del aire a media altura y arriba con los dispositivos demasiado calientes.
 
 El mapa térmico de la placa de montaje estratifica la temperatura media y añade un
 penacho sobre cada dispositivo con datos de potencia disipada; las canaletas horizontales
@@ -331,6 +398,23 @@ paredes laterales enfrentadas, o laterales abiertos entre sí); la vista 3D mues
 la alineación, los hilos pasan de una envolvente a la siguiente. La vista *Sala* muestra
 todas las envolventes una junto a otra en sus posiciones, cada alineación en la posición
 y con el giro fijados a mano o tomados de la distribución de la planta.
+
+## Valores asignados del conjunto
+
+Los valores asignados de un conjunto (IEC 61439) son propiedades de su armario, del
+armario izquierdo de una alineación para toda la alineación (panel *Valores asignados
+del conjunto (IEC 61439)*): corriente asignada InA, factor de simultaneidad nominal,
+corriente asignada de corta duración admisible Icw con su duración, corriente de cresta
+asignada admisible Ipk, corriente de cortocircuito condicional asignada Icc con el
+mayor dispositivo de protección para el que vale, grado de protección (código IP); la forma de separación es la de sus secciones. La comprobación *Valores asignados del conjunto
+(IEC 61439)* los verifica frente a la alimentación, los circuitos de entrada y de
+salida y las corrientes de cortocircuito en los bornes de entrada (*Dimensionado
+eléctrico, cálculos y verificación*); el informe del mismo nombre los lista para cada
+conjunto como una placa de características, con la tensión asignada y la frecuencia de
+la alimentación, los aparatos de entrada, las salidas con el factor de diversidad y las
+corrientes de cortocircuito en los bornes de entrada. La plantilla de proyecto *Cuadro
+de distribución (IEC 61439)* empieza con un conjunto así: el armario +DB1 con sus
+valores asignados, la alimentación, un fusible de entrada y tres salidas.
 
 ## Salas
 
@@ -1170,6 +1254,8 @@ envolvente, los comandos `add_mounting_plane`, `set_mounting_plane`,
 - Una **pared de separación** está fijada a las paredes que la rodean y divide el
   armario: una chapa paralela a un lateral entre dos compartimentos, o una bandeja
   paralela al fondo.
+- Una **barrera** de material aislante separa como una pared de separación, delante de
+  embarrados o entre bornes; la vista 3D la dibuja en color ámbar.
 - Un **bastidor pivotante** es paralelo al frente y tiene las bisagras en su borde
   izquierdo o derecho. La comprobación notifica un bastidor que no puede girar hacia
   fuera porque su borde libre, o un dispositivo de su parte trasera, chocaría con el
@@ -1177,7 +1263,7 @@ envolvente, los comandos `add_mounting_plane`, `set_mounting_plane`,
   gira los bastidores hacia fuera del armario abierto en la vista 3D, con lo montado en
   ellos y sus hilos hasta la bisagra.
 - Las herramientas *Espacio de montaje › Dibujar › Placa sobre separadores*, *Pared de
-  separación* y *Bastidor pivotante* colocan un plano con el ratón: en la vista 3D, un
+  separación*, *Barrera* y *Bastidor pivotante* colocan un plano con el ratón: en la vista 3D, un
   clic en la placa de montaje, una pared, el techo o el fondo del armario coloca el
   plano delante de esa cara (su contorno sigue al puntero); en una vista frontal, un
   clic lo coloca paralelo a la cara mostrada. Un clic en la chapa de un plano en la
@@ -1217,6 +1303,46 @@ Los planos son paralelos a una cara del armario; las salas y los conjuntos de mo
 abiertos no tienen ninguno. Un proyecto con planos de montaje se escribe en el formato
 de archivo más reciente, que las versiones anteriores no pueden leer. El ejemplo *Armario con una placa sobre separadores* muestra
 un relé en una placa delante de la placa de montaje, con los hilos entre los dos niveles.
+
+## Separación interna (IEC 61439-2)
+
+Las paredes de separación y las barreras de un armario dividen su interior en
+**compartimentos**: los espacios entre sus chapas y las paredes. Una chapa que no llega a
+una pared ni a otra chapa, o un recorte en ella, deja un hueco que une los espacios de
+ambos lados. Las vistas frontales dibujan las paredes de separación y las barreras vistas
+de canto como franjas llenas. Un embarrado, un aparato o un borne está en el
+compartimento del centro de su volumen; un aparato sobre un embarrado puede atravesar una
+pared de separación o una barrera, su propia carcasa cierra la abertura.
+
+La sección *Planos de montaje* en las propiedades de un armario fija su **forma de
+separación interna** (IEC 61439-2, 8.101) y muestra el número de sus compartimentos; en
+la línea de comandos `set_enclosure` la toma como `separation` (`1`, `2a`, `2b`, `3a`,
+`3b`, `4a`, `4b`, vacío: no declarada) y `list_compartments` lista los compartimentos con
+su contenido. Cada armario de una fila es una sección con su propia forma.
+
+| Forma | Separados |
+| --- | --- |
+| 1 | nada |
+| 2a | embarrados de las unidades funcionales |
+| 2b | embarrados de las unidades funcionales y de los bornes |
+| 3a | embarrados de las unidades funcionales, las unidades entre sí, los bornes de las unidades |
+| 3b | como 3a, y los bornes de los embarrados |
+| 4a | como 3b, los bornes de cada unidad en su compartimento y separados de los de las demás unidades |
+| 4b | como 3b, los bornes de cada unidad en un compartimento propio |
+
+Una **unidad funcional** se obtiene del esquema: los interruptores automáticos, fusibles,
+interruptores seccionadores, interruptores diferenciales y contactos principales unidos
+por los conductores de su circuito principal (no por las barras), siempre que uno de
+ellos esté sobre un embarrado o conectado a sus conductores. Un borne pertenece a la
+unidad cuyos conductores lleva; los bornes son los aparatos cuyas funciones son todas
+bornes. La comprobación *Separación interna* informa de cada embarrado, aparato o borne
+en un compartimento que la forma no admite, en el elemento de la página de montaje del
+armario.
+
+El ejemplo `industrial_main_distribution` declara la forma 2b para su armario `+HV2`:
+barreras encierran el embarrado de distribución, las regletas NH atraviesan la
+delantera, los contadores y bornes de arriba y los interruptores diferenciales de abajo
+quedan fuera.
 
 ## Racks de 19 pulgadas
 

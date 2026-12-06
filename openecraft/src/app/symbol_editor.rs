@@ -76,7 +76,18 @@ impl Default for SymbolEditor {
     }
 }
 
+/// Size of the drawing canvas in pixels.
+const CANVAS: egui::Vec2 = vec2(400.0, 340.0);
+
 impl SymbolEditor {
+    /// Zooms and pans the canvas so that the symbol `u` fills most of it.
+    fn fit(&mut self, u: &UserSymbol) {
+        let b = symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos));
+        let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
+        self.zoom = (CANVAS.x * 0.8 / w.max(1.0)).min(CANVAS.y * 0.8 / h.max(1.0)).clamp(3.0, 60.0);
+        self.pan = -vec2(b.min.x + b.max.x, b.min.y + b.max.y) * 0.5 * self.zoom;
+    }
+
     /// True while a drag is running (the symbol is registered when it ends).
     pub fn busy(&self) -> bool {
         self.drag.is_some() || self.grip.is_some() || self.turning.is_some()
@@ -110,6 +121,10 @@ enum Action {
     Delete(usize),
     /// Choose the fallback image of the selected part picture.
     FallbackImage,
+    /// Choose a picture or SVG drawing to make a new symbol of.
+    FromImage,
+    /// Edit the format of a block property.
+    EditFormat(String),
 }
 
 impl App {
@@ -117,7 +132,7 @@ impl App {
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
         let mut action = None;
-        let (prj, se) = (&mut self.session.prj, &mut self.symed);
+        let (prj, se) = (self.session.prj.legacy_mut(), &mut self.symed);
         if se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
             se.sel = prj.symbols.first().map(|u| u.key.clone());
             se.hit = None;
@@ -157,6 +172,9 @@ impl App {
                                 }
                             });
                         });
+                        if icons::text_button(ui, Icon::Image, tr("From image…")).on_hover_text(tr("New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards")).clicked() {
+                            action = Some(Action::FromImage);
+                        }
                     });
                     ui.horizontal(|ui| {
                         if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
@@ -225,8 +243,8 @@ impl App {
                     egui::ScrollArea::vertical().id_salt("symprops").show(ui, |ui| {
                         symbol_properties(ui, prj, u);
                         ui.separator();
-                        if element_properties(ui, prj, se, u) {
-                            action = Some(Action::FallbackImage);
+                        if let Some(a) = element_properties(ui, prj, se, u) {
+                            action = Some(a);
                         }
                         ui.separator();
                         for msg in symlib::problems(u) {
@@ -271,14 +289,16 @@ impl App {
                 copy.name = format!("{} (copy)", copy.name);
                 copy.key = symlib::new_key(&self.session.prj.symbols, &copy.name);
                 self.symed.sel = Some(copy.key.clone());
-                self.session.prj.symbols.push(copy);
+                self.session.prj.legacy_mut().symbols.push(copy);
             }
             Some(Action::Delete(si)) => {
-                self.session.prj.symbols.remove(si);
+                self.session.prj.legacy_mut().symbols.remove(si);
                 self.symed.sel = None;
                 self.symed.hit = None;
             }
             Some(Action::FallbackImage) => self.io.open(ctx, Purpose::SymbolPicture),
+            Some(Action::FromImage) => self.io.open(ctx, Purpose::SymbolImage),
+            Some(Action::EditFormat(key)) => self.open_format(&key),
             None => {}
         }
     }
@@ -287,10 +307,27 @@ impl App {
     /// symbol editor.
     pub(super) fn symbol_picture_loaded(&mut self, file: openecraft_core::document::Document) {
         let se = &self.symed;
-        let Some(u) = se.sel.as_ref().and_then(|k| self.session.prj.symbols.iter_mut().find(|u| &u.key == k)) else { return };
-        if let Some(Prim::PartPicture { name, data, .. }) = se.selected(u).and_then(|i| u.prims.get_mut(i)) {
-            *name = file.name;
-            *data = file.data;
+        let Some(key) = se.sel.clone() else { return };
+        self.session.edit(openecraft_core::engine::Origin::Editor, "set_part_picture", |prj| {
+            let Some(u) = prj.symbols.iter_mut().find(|u| u.key == key) else { return };
+            if let Some(Prim::PartPicture { name, data, .. }) = se.selected(u).and_then(|i| u.prims.get_mut(i)) {
+                *name = file.name;
+                *data = file.data;
+            }
+        });
+    }
+
+    /// Adds a symbol showing the picture or SVG drawing `file`, named after it, and
+    /// selects it, shown whole; its connection points are added in the symbol editor.
+    pub(super) fn symbol_image_loaded(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
+        let name = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
+        match openecraft_core::symbol_image::symbol(&self.session.prj.symbols, name, file, bytes, openecraft_core::symbol_image::WIDTH, None, Vec::new()) {
+            Ok(u) => {
+                self.symed.sel = Some(u.key.clone());
+                self.symed.fit(&u);
+                self.session.edit(openecraft_core::engine::Origin::Editor, "create_symbol_from_image", |prj| prj.symbols.push(u));
+            }
+            Err(e) => self.notify_error(ctx, e),
         }
     }
 }
@@ -408,7 +445,9 @@ fn pin_contact_directions(ui:&mut egui::Ui,u:&mut UserSymbol,i:usize) {
     if mask==15 {u.pin_directions.remove(&i);} else {u.pin_directions.insert(i,mask);}
 }
 
-fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) {
+/// The properties of an attribute block; gives the key of a property whose format is to be edited.
+fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) -> Option<String> {
+    let mut format = None;
     point_edit(ui, tr("Position"), &mut block.pos, 0.1);
     point_edit(ui, tr("Row step"), &mut block.step, 0.1);
     ui.label(tr("Size"));
@@ -439,6 +478,7 @@ fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock)
                 BlockRow::Property(key) => {
                     let title = properties::valid_key(prj, key).map(|d| d.title_of(key)).unwrap_or_else(|| key.clone());
                     if let Some(picked) = super::properties_ui::key_picker(ui, prj, &[ObjectClass::Function, ObjectClass::Terminal, ObjectClass::PlcPoint, ObjectClass::Part, ObjectClass::Cable, ObjectClass::Page, ObjectClass::Project], false, &title) { *key = picked; }
+                    if super::format_ui::formattable(prj).any(|d| d.key == *key) && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).clicked() { format = Some(key.clone()); }
                 }
                 BlockRow::Text(text) => { ui.text_edit_multiline(text); }
                 BlockRow::Field(kind) => { ui.push_id(i, |ui| { field_kind_edit(ui, kind); }); }
@@ -450,13 +490,15 @@ fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock)
     if let Some(i) = remove { block.rows.remove(i); }
     if ui.button(tr("Add row")).clicked() { block.rows.push(BlockRow::Property("function.manufacturer".into())); }
     ui.end_row();
+    format
 }
 
-/// The properties of the selected element; gives whether the fallback image of a part
-/// picture is to be chosen.
-fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u: &mut UserSymbol) -> bool {
+/// The properties of the selected element; gives what the pane is to do: choose the fallback
+/// image of a part picture or edit the format of a block property.
+fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u: &mut UserSymbol) -> Option<Action> {
     let mut delete = false;
     let mut choose = false;
+    let mut format = None;
     match se.hit {
         Some(Hit::Pin(i)) if i < u.pins.len() => {
             ui.label(RichText::new(tr_fmt!("Connection point {}", i + 1)).strong());
@@ -507,7 +549,7 @@ fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u
             egui::Grid::new("primprops").num_columns(2).show(ui, |ui| {
                 size_rows(ui, prim);
                 match prim {
-                Prim::PropertyBlock(block) => block_properties(ui, prj, block),
+                Prim::PropertyBlock(block) => format = block_properties(ui, prj, block),
                 Prim::Image { corners, .. } => {
                     for corner in corners {
                         point_edit(ui, tr("Position"), corner, 0.1);
@@ -599,7 +641,7 @@ fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u
     if delete {
         delete_hit(se, u);
     }
-    choose
+    if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat) }
 }
 
 /// Which part's picture a part picture shows and the image drawn when the part has
@@ -768,7 +810,7 @@ fn handles(se: &SymbolEditor, u: &UserSymbol, to_screen: impl Fn(P) -> Pos2) -> 
 
 fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol) {
     let pal = Palette::new(ui.visuals().dark_mode);
-    let (resp, painter) = ui.allocate_painter(vec2(400.0, 340.0), Sense::click_and_drag());
+    let (resp, painter) = ui.allocate_painter(CANVAS, Sense::click_and_drag());
     let rect = resp.rect;
     painter.rect_filled(rect, 4.0, pal.paper);
     let navigating = navigate(ui, se, &resp);
@@ -974,3 +1016,6 @@ fn add_pin(se: &mut SymbolEditor, u: &mut UserSymbol, pos: P) {
         se.hit = Some(Hit::Pin(u.pins.len() - 1));
     }
 }
+
+#[cfg(test)]
+mod tests;

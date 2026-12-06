@@ -31,6 +31,7 @@ pub enum Cmd {
     ImportDrawing,
     ImportKicadBoard,
     ImportSettings,
+    ImportPlotStyles,
     ExportSettings,
     ImportParts,
     ImportMacros,
@@ -39,6 +40,7 @@ pub enum Cmd {
     PrintAll,
     PrintPage,
     ProjectProperties,
+    NewProjectId,
     Settings,
     Quit,
     // Home
@@ -70,6 +72,7 @@ pub enum Cmd {
     MoveBy,
     Find,
     CommandSearch,
+    CommandLine,
     SelectAll,
     SelectTool,
     // Insert
@@ -108,6 +111,12 @@ pub enum Cmd {
     AutoConnect,
     KeepConnections,
     Route,
+    SnapEndpoint,
+    SnapMidpoint,
+    SnapIntersection,
+    SnapPerpendicular,
+    SnapTangent,
+    SnapCentre,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -129,15 +138,19 @@ pub enum Cmd {
     NextPage,
     NextPane,
     PreviousPane,
+    HidePane,
+    DockPane,
     NextPageTab,
     PreviousPageTab,
     ClosePageTab,
+    FreezePage,
     Grid,
     GridSize,
     ConnectionPoints,
     RevisionMarks,
     MacroBoxes,
     WireColours,
+    HighlightDevice,
     Panes,
     WorkspaceSchematic,
     WorkspacePanel,
@@ -150,7 +163,14 @@ pub enum Cmd {
     SaveWorkspace,
     ResetLayout,
     View3dInWindow,
+    PageInWindow,
+    PageToMainWindow,
+    OpenInNewWindow,
+    NewInNewWindow,
     PageBeside3d,
+    SecondPageRight,
+    SecondPageBelow,
+    SecondPageInWindow,
     GatherWindows,
     FullScreen,
     Theme,
@@ -209,6 +229,7 @@ pub enum Cmd {
     ProjectManagement,
     Structure,
     PropertyDatabase,
+    EditFormat,
     SymbolEditor,
     Forms,
     ReportBlocks,
@@ -248,6 +269,7 @@ pub enum Cmd {
     LayoutCutout,
     LayoutPlatePlane,
     LayoutPartition,
+    LayoutBarrier,
     LayoutSwingFrame,
     LayoutRoutingPath,
     LayoutReservation,
@@ -298,6 +320,9 @@ pub enum Cmd {
     LayoutReports,
     LayoutMountingPage,
     LayoutDrillingPage,
+    LayoutModelViewPage,
+    ModelViewSection,
+    ModelViewExplode,
     // Wiring and mounting assistants
     WiringMode,
     MountingMode,
@@ -328,6 +353,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::Settings,
     Cmd::Quit,
     Cmd::CommandSearch,
+    Cmd::CommandLine,
     Cmd::Theme,
     Cmd::UiScale,
     Cmd::Language,
@@ -406,6 +432,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::DimAligned
             | Cmd::DimHorizontal
             | Cmd::DimVertical
+            | Cmd::ModelViewSection
+            | Cmd::ModelViewExplode
     )
 }
 
@@ -526,6 +554,7 @@ pub static ALL: &[Def] = &[
     d(C::ImportKicadBoard, "import_kicad_board", tr_const!("Import KiCad board as device…"), I::Download)
         .tip(tr_const!("A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist")),
     d(C::ImportSettings, "import_settings", tr_const!("Import settings…"), I::Download),
+    d(C::ImportPlotStyles, "import_plot_styles", tr_const!("Import plot styles…"), I::Download),
     d(C::ExportSettings, "export_settings", tr_const!("Export settings…"), I::Upload)
         .tip(tr_const!("Wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references and the check scheme as one file")),
     d(C::ImportParts, "import_parts", tr_const!("Import parts…"), I::Parts),
@@ -535,6 +564,8 @@ pub static ALL: &[Def] = &[
     d(C::PrintAll, "print_all", tr_const!("Print all pages…"), I::Print).keys("Ctrl+P").tip(tr_const!("Opens the pages for printing in the browser with its print dialog")),
     d(C::PrintPage, "print_page", tr_const!("Print current page…"), I::Print),
     d(C::ProjectProperties, "project_properties", tr_const!("Project properties…"), I::Info),
+    d(C::NewProjectId, "new_project_id", tr_const!("New project ID"), I::Info)
+        .tip(tr_const!("Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own")),
     d(C::Settings, "settings", tr_const!("Settings…"), I::Settings).tip(tr_const!("Project and user settings in one dialog")),
     d(C::Quit, "quit", tr_const!("Quit"), I::Quit),
     // ---------------------------------------------------------------- home
@@ -571,6 +602,7 @@ pub static ALL: &[Def] = &[
     d(C::MoveBy, "move_by", tr_const!("Move selection by…"), I::Move),
     d(C::Find, "find", tr_const!("Find…"), I::Find).keys("Ctrl+F").tip(tr_const!("Find and replace in the whole project")),
     d(C::CommandSearch, "command_search", tr_const!("Find a command…"), I::Find).keys("Ctrl+Shift+P|F3").tip(tr_const!("Every command of the editor and of the plugins by name")),
+    d(C::CommandLine, "command_line", tr_const!("Command line"), I::Keyboard).keys("Ctrl+Shift+K").tip(tr_const!("Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter")),
     d(C::SelectAll, "select_all", tr_const!("Select all"), I::SelectAll).keys("Ctrl+A").canvas(),
     d(C::SelectTool, "select_tool", tr_const!("Select"), I::Select).tip(tr_const!("Select / move (Esc)")),
     // ---------------------------------------------------------------- insert
@@ -625,6 +657,12 @@ pub static ALL: &[Def] = &[
         .toggle()
         .tip(tr_const!("Moved symbols pull their wires along and moved wires stay on the connection points they end at. Alt held while dragging reverses it; drag an end of a selected wire to disconnect it")),
     d(C::Route, "route", tr_const!("Route"), I::Route).toggle().tip(tr_const!("The wire tool routes around symbols and other wires")),
+    d(C::SnapEndpoint, "snap_endpoint", tr_const!("Endpoint"), I::SnapEndpoint).toggle().tip(tr_const!("Snap to the ends of wires, lines and arcs and to connection points")),
+    d(C::SnapMidpoint, "snap_midpoint", tr_const!("Midpoint"), I::SnapMidpoint).toggle().tip(tr_const!("Snap to the middle of wires, lines and arcs")),
+    d(C::SnapIntersection, "snap_intersection", tr_const!("Intersection"), I::SnapIntersection).toggle().tip(tr_const!("Snap to where wires, lines, circles and arcs cross")),
+    d(C::SnapPerpendicular, "snap_perpendicular", tr_const!("Perpendicular"), I::SnapPerpendicular).toggle().tip(tr_const!("Snap to the point where a line from the last point meets a wire or line at a right angle")),
+    d(C::SnapTangent, "snap_tangent", tr_const!("Tangent"), I::SnapTangent).toggle().tip(tr_const!("Snap to the point where a line from the last point touches a circle or arc")),
+    d(C::SnapCentre, "snap_centre", tr_const!("Centre point"), I::SnapCentre).toggle().tip(tr_const!("Snap to the centre of circles, arcs and ellipses")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -653,9 +691,14 @@ pub static ALL: &[Def] = &[
     d(C::NextPage, "next_page", tr_const!("Next page"), I::Next).keys("PageDown"),
     d(C::NextPane, "next_pane", tr_const!("Next pane"), I::Panes).keys("F6"),
     d(C::PreviousPane, "previous_pane", tr_const!("Previous pane"), I::Panes).keys("Shift+F6"),
+    d(C::HidePane, "hide_pane", tr_const!("Hide pane to edge"), I::ChevronLeft).tip(tr_const!("Hides the active pane to a tab on its edge of the window; the pane shows while the pointer is over the tab")),
+    d(C::DockPane, "dock_pane", tr_const!("Dock pane"), I::Pin).tip(tr_const!("Puts a pane hidden to an edge back into the workspace")),
     d(C::NextPageTab, "next_page_tab", tr_const!("Next page tab"), I::Next).keys("Ctrl+Tab"),
     d(C::PreviousPageTab, "previous_page_tab", tr_const!("Previous page tab"), I::Previous).keys("Ctrl+Shift+Tab"),
     d(C::ClosePageTab, "close_page_tab", tr_const!("Close page tab"), I::Close).keys("Ctrl+W"),
+    d(C::FreezePage, "freeze_page", tr_const!("Freeze page"), I::Pin)
+        .toggle()
+        .tip(tr_const!("Keeps the page where it is: cross references and jumps from the navigators open their target in a second page")),
     d(C::Grid, "grid", tr_const!("Grid"), I::Grid).toggle(),
     d(C::GridSize, "grid_size", tr_const!("Grid size"), I::Grid).menu(),
     d(C::ConnectionPoints, "connection_points", tr_const!("Connection points"), I::Pins).toggle(),
@@ -664,6 +707,9 @@ pub static ALL: &[Def] = &[
     d(C::WireColours, "wire_colours", tr_const!("Wire colours"), I::WireColours)
         .toggle()
         .tip(tr_const!("Draw wires in their colour (also in PDF and SVG); saved with the project")),
+    d(C::HighlightDevice, "highlight_device", tr_const!("Highlight device"), I::Eye)
+        .toggle()
+        .tip(tr_const!("The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device")),
     d(C::Panes, "panes", tr_const!("Panes"), I::Panes).menu().tip(tr_const!("Show or hide panes; drag a tab to dock it elsewhere")),
     d(C::WorkspaceSchematic, "workspace_schematic", tr_const!("Schematic"), I::File).toggle(),
     d(C::WorkspacePanel, "workspace_panel", tr_const!("Panel layout"), I::Enclosure).toggle(),
@@ -682,7 +728,20 @@ pub static ALL: &[Def] = &[
     d(C::ResetLayout, "reset_layout", tr_const!("Reset pane layout"), I::Panes).tip(tr_const!("Puts the panes of this workspace back at their default places and closes its floating panes")),
     d(C::View3dInWindow, "view_3d_in_window", tr_const!("3D view in new window"), I::Float)
         .tip(tr_const!("Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize")),
+    d(C::PageInWindow, "page_in_window", tr_const!("Page in new window"), I::Float)
+        .tip(tr_const!("Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window")),
+    d(C::OpenInNewWindow, "open_in_new_window", tr_const!("Open project in new window…"), I::FolderOpen)
+        .tip(tr_const!("Opens a project in a window of its own beside the open ones; the panes follow the window in front")),
+    d(C::NewInNewWindow, "new_in_new_window", tr_const!("New project in new window"), I::FileNew)
+        .tip(tr_const!("Starts a project in a window of its own beside the open ones; the panes follow the window in front")),
+    d(C::PageToMainWindow, "page_to_main_window", tr_const!("Page back to main window"), I::Panes).tip(tr_const!("Puts the page back into the main window")),
     d(C::PageBeside3d, "page_beside_3d", tr_const!("Page beside the 3D view"), I::SplitRight).tip(tr_const!("Shows the page and the 3D view side by side in this workspace")),
+    d(C::SecondPageRight, "second_page_right", tr_const!("Second page on the right"), I::SplitRight)
+        .tip(tr_const!("Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on")),
+    d(C::SecondPageBelow, "second_page_below", tr_const!("Second page below"), I::SplitDown)
+        .tip(tr_const!("Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on")),
+    d(C::SecondPageInWindow, "second_page_in_window", tr_const!("Second page in new window"), I::Float)
+        .tip(tr_const!("Shows a second page of the project in a window of its own, to move to another monitor")),
     d(C::GatherWindows, "gather_windows", tr_const!("Gather windows"), I::Windows)
         .tip(tr_const!("Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)")),
     d(C::FullScreen, "full_screen", tr_const!("Full screen"), I::FullScreen).keys("F11").tip(tr_const!("Shows the window in use full screen; F11 again ends it")),
@@ -772,6 +831,7 @@ pub static ALL: &[Def] = &[
     d(C::PropertyDatabase, "property_database", tr_const!("Property database"), I::Database)
         .tool(ToolPane::PropertyDatabase)
         .tip(tr_const!("Property definitions, function definitions, placement schemes and the values of all objects")),
+    d(C::EditFormat, "edit_format", tr_const!("Format…"), I::Calculator).tip(tr_const!("Edits the format of a block property as text or as a list of elements")),
     d(C::SymbolEditor, "symbol_editor", tr_const!("Symbol editor"), I::SymbolEditor).tool(ToolPane::SymbolEditor),
     d(C::Forms, "forms", tr_const!("Forms and frames"), I::Forms).tool(ToolPane::Forms).tip(tr_const!("Title blocks, plot frames and page templates")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
@@ -841,6 +901,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutPartition, "layout_partition", tr_const!("Partition"), I::Partition)
         .toggle()
         .tip(tr_const!("A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it")),
+    d(C::LayoutBarrier, "layout_barrier", tr_const!("Barrier"), I::Barrier)
+        .toggle()
+        .tip(tr_const!("A cover of insulating material that separates like a partition (internal separation): click the mounting plate, a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it")),
     d(C::LayoutSwingFrame, "layout_swing_frame", tr_const!("Swing frame"), I::SwingFrame)
         .toggle()
         .tip(tr_const!("A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it")),
@@ -965,6 +1028,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutReports, "layout_reports", tr_const!("Panel wiring report"), I::Report),
     d(C::LayoutMountingPage, "layout_mounting_page", tr_const!("New mounting layout page"), I::FileNew),
     d(C::LayoutDrillingPage, "layout_drilling_page", tr_const!("New drilling pattern page"), I::FileNew),
+    d(C::LayoutModelViewPage, "layout_model_view_page", tr_const!("New model view page"), I::FileNew),
+    d(C::ModelViewSection, "model_view_section", tr_const!("Section view on or off"), I::Cut).toggle(),
+    d(C::ModelViewExplode, "model_view_explode", tr_const!("Exploded view on or off"), I::Distribute).toggle(),
     // ---------------------------------------------------------------- wiring
     d(C::WiringMode, "wiring_mode", tr_const!("Wiring"), I::Wiring).toggle(),
     d(C::MountingMode, "mounting_mode", tr_const!("Mounting"), I::Mounting).toggle(),
@@ -1000,6 +1066,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::LayoutCutout
             | C::LayoutPlatePlane
             | C::LayoutPartition
+            | C::LayoutBarrier
             | C::LayoutSwingFrame
             | C::LayoutRoutingPath
             | C::LayoutReservation

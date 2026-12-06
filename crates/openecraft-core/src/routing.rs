@@ -112,6 +112,12 @@ fn unobstructed(symbols: &Symbols, page: &Page, all: &[(u64, P, P)], a: P, b: P,
 /// of the selected connection symbols) with free connection points or arms lying
 /// straight ahead and facing them.
 pub fn autoconnect(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, max_len: f32) -> Vec<(P, P)> {
+    autoconnect_to(symbols, page, sel, None, max_len)
+}
+
+/// [`autoconnect`] with the other ends at the items `targets` only (`None`: any item of
+/// the page).
+pub fn autoconnect_to(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, targets: Option<&BTreeSet<u64>>, max_len: f32) -> Vec<(P, P)> {
     let all = pins(symbols, page);
     let mut out: Vec<(P, P)> = Vec::new();
     // (position, direction) of the points wired already.
@@ -123,7 +129,7 @@ pub fn autoconnect(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>, max_len:
         }
         let mut best: Option<(f32, u64, P, P)> = None;
         for (osym, o, odir) in &all {
-            if osym == sym || !(odir.x == -dir.x && odir.y == -dir.y) || is_taken(&taken, *o, *odir) {
+            if osym == sym || targets.is_some_and(|t| !t.contains(osym)) || !(odir.x == -dir.x && odir.y == -dir.y) || is_taken(&taken, *o, *odir) {
                 continue;
             }
             let d = *o - *q;
@@ -164,12 +170,132 @@ pub fn autoconnect_placed(symbols: &Symbols, page: &Page, inst: SymbolInst) -> V
 
 /// Adds the wires found by [`autoconnect`]. Returns their number.
 pub fn apply_autoconnect(prj: &mut Project, page: usize, sel: &BTreeSet<u64>) -> usize {
-    let segs = autoconnect(&prj.symbol_table(), &prj.pages[page], sel, AUTOCONNECT_REACH);
-    for (a, b) in &segs {
+    apply_autoconnect_to(prj, page, sel, None).len()
+}
+
+/// Adds the wires found by [`autoconnect_to`]. Returns their ids.
+pub fn apply_autoconnect_to(prj: &mut Project, page: usize, sel: &BTreeSet<u64>, targets: Option<&BTreeSet<u64>>) -> Vec<u64> {
+    let segs = autoconnect_to(&prj.symbol_table(), &prj.pages[page], sel, targets, AUTOCONNECT_REACH);
+    let mut ids = Vec::new();
+    for (a, b) in segs {
         let id = prj.new_id();
-        prj.pages[page].wires.push(Wire { id, a: *a, b: *b, ..Default::default() });
+        prj.pages[page].wires.push(Wire { id, a, b, ..Default::default() });
+        ids.push(id);
     }
-    segs.len()
+    ids
+}
+
+/// Inserts the symbols of `ids` put onto a straight wire into it: a wire running across
+/// two of a symbol's connection points that face along it is cut there, its pieces end
+/// at the two points and the piece between them goes. A wire that something else
+/// connects to between the two points stays as it is. The added piece keeps the
+/// properties of the wire, not its number, cable core or labels; the wire keeps only a
+/// number set by hand. Returns the number of wires cut.
+pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) -> usize {
+    let symbols = prj.symbol_table();
+    let pg = &prj.pages[page];
+    let all = pins(&symbols, pg);
+    let mut cuts: Vec<(u64, P, P)> = Vec::new();
+    for s in pg.symbols.iter().filter(|s| ids.contains(&s.id)) {
+        let own: Vec<(P, P)> = all.iter().filter(|(id, _, _)| *id == s.id).map(|&(_, q, d)| (q, d)).collect();
+        let faces = |q: P, to: P| own.iter().any(|&(o, d)| o.same(q) && (to - q).x * d.x + (to - q).y * d.y > TOUCH);
+        for w in pg.wires.iter().filter(|w| w.bend.is_none() && !ids.contains(&w.id)) {
+            if cuts.iter().any(|c| c.0 == w.id) {
+                continue;
+            }
+            let mut on: Vec<P> = own.iter().map(|(q, _)| *q).filter(|q| q.same(w.a) || q.same(w.b) || w.contact_inside(*q)).collect();
+            if !on.iter().any(|q| w.contact_inside(*q)) {
+                continue;
+            }
+            on.sort_by(|x, y| w.a.dist(*x).total_cmp(&w.a.dist(*y)));
+            let (first, last) = (on[0], on[on.len() - 1]);
+            let open = |q: P, end: P| q.same(end) || faces(q, end);
+            if first.same(last) || !open(first, w.a) || !open(last, w.b) {
+                continue;
+            }
+            let between = |q: P| on_segment_interior(q, first, last);
+            let busy = pg.wires.iter().any(|o| o.id != w.id && (between(o.a) || between(o.b)))
+                || pg.junctions.iter().any(|j| between(j.pos))
+                || all.iter().any(|&(id, q, _)| id != s.id && between(q));
+            if !busy {
+                cuts.push((w.id, first, last));
+            }
+        }
+    }
+    for &(id, first, last) in &cuts {
+        let Some(w) = prj.pages[page].wires.iter().find(|w| w.id == id).cloned() else { continue };
+        let mut pieces = [(w.a, first), (last, w.b)].into_iter().filter(|(a, b)| !a.same(*b));
+        if let Some(kept) = prj.pages[page].wires.iter_mut().find(|x| x.id == id) {
+            (kept.a, kept.b) = pieces.next().unwrap_or((w.a, first));
+            // A new connection: automatic numbering gives it its number.
+            if !kept.number_fixed {
+                kept.number.clear();
+            }
+        }
+        if let Some((a, b)) = pieces.next() {
+            let nid = prj.new_id();
+            let added = Wire {
+                id: nid,
+                a,
+                b,
+                labels: Vec::new(),
+                number: String::new(),
+                number_fixed: false,
+                cable: String::new(),
+                cable_ref: Default::default(),
+                core: String::new(),
+                core_offset: None,
+                cable_offset: None,
+                ..w
+            };
+            prj.pages[page].wires.push(added);
+        }
+    }
+    cuts.len()
+}
+
+/// The wires [`autoconnect`] would draw for the connection symbol `j` once placed on
+/// `page`.
+pub fn autoconnect_junction(symbols: &Symbols, page: &Page, j: &Junction) -> Vec<(P, P)> {
+    let mut page = page.clone();
+    // An id no item has: the symbol is not on the page yet.
+    page.junctions.push(Junction { id: u64::MAX, ..j.clone() });
+    autoconnect(symbols, &page, &BTreeSet::from([u64::MAX]), AUTOCONNECT_REACH)
+}
+
+/// A T-junction or a corner placed as `j`, turned so that its arms take the wires
+/// already at its point and, with `connect`, the most connection points facing its
+/// free arms ([`autoconnect`]). It stays as it is where no turn takes the wires, and
+/// among turns that connect as many; crossings and bridges stay as they are.
+pub fn orient_junction(symbols: &Symbols, page: &Page, j: Junction, connect: bool) -> Junction {
+    let Some(have) = crate::netlist::junctions::arms(page, j.pos) else { return j };
+    let mut turns = vec![j.clone()];
+    for _ in 0..3 {
+        let mut c = turns.last().cloned().unwrap_or_default();
+        match c.kind {
+            // The stem turns; the source and the order of the targets stay as chosen.
+            JunctionKind::Tee => c.dir = c.dir.turned(),
+            JunctionKind::Corner => c.turn(),
+            JunctionKind::Crossing | JunctionKind::Bridge => return j,
+        }
+        turns.push(c);
+    }
+    let mut trial = page.clone();
+    trial.junctions.push(Junction { id: u64::MAX, ..j.clone() });
+    let mut best: Option<(usize, Junction)> = None;
+    for c in turns.into_iter().filter(|c| have.iter().all(|d| c.arms().contains(d))) {
+        let mut n = 0;
+        if connect {
+            if let Some(last) = trial.junctions.last_mut() {
+                *last = Junction { id: u64::MAX, ..c.clone() };
+            }
+            n = autoconnect(symbols, &trial, &BTreeSet::from([u64::MAX]), AUTOCONNECT_REACH).len();
+        }
+        if best.as_ref().is_none_or(|(m, _)| n > *m) {
+            best = Some((n, c));
+        }
+    }
+    best.map_or(j, |(_, c)| c)
 }
 
 /// A connection definition point on a wire: where it is and how far along the wire,
@@ -251,6 +377,8 @@ pub struct Moving {
     /// moved rail.
     branches: Vec<(u64, bool, u64)>,
     keep: bool,
+    /// Ends left behind, to list as warnings ([`WireSettings::warn_moved`]).
+    warn: Vec<(u64, bool)>,
     before: Before,
     stretched: Vec<Wire>,
     /// Where the connection symbols are with the stretched wires.
@@ -258,6 +386,8 @@ pub struct Moving {
     next_id: u64,
     /// The wires before the move, to find the ones it changed ([`Moving::finish`]).
     shapes: Vec<Shape>,
+    /// The moved symbols, inserted into the wires they end up on ([`insert_into_wires`]).
+    symbols: BTreeSet<u64>,
 }
 
 impl Moving {
@@ -272,7 +402,14 @@ impl Moving {
     pub fn keeping(prj: &Project, page: usize, sel: &BTreeSet<u64>, keep: bool) -> Moving {
         let pg = &prj.pages[page];
         let (mut attached, mut held, mut branches) = (Vec::new(), Vec::new(), Vec::new());
-        if keep {
+        let warn = keep && prj.wire_settings.warn_moved;
+        let mut warned = Vec::new();
+        if warn {
+            let symbols = prj.symbol_table();
+            warned = ops::attached_wire_ends(&symbols, pg, sel);
+            // Moved wires leave what stays: warn for those ends too.
+            warned.extend(held_ends(&symbols, pg, sel).iter().map(|h| (h.wire, h.is_a)));
+        } else if keep {
             let symbols = prj.symbol_table();
             attached = ops::attached_wire_ends(&symbols, pg, sel);
             held = held_ends(&symbols, pg, sel);
@@ -289,8 +426,17 @@ impl Moving {
             }
         }
         let mut m = Moving::with(prj, page, sel, attached, held);
-        (m.branches, m.keep) = (branches, keep);
+        (m.branches, m.keep, m.warn) = (branches, keep, warned);
         m
+    }
+
+    /// Takes over the ends `prev` left behind, when a drag starts over (a rotation).
+    pub fn carry_warnings(&mut self, prev: &Moving) {
+        for e in &prev.warn {
+            if !self.warn.contains(e) {
+                self.warn.push(*e);
+            }
+        }
     }
 
     /// Whether it keeps the connections ([`Moving::keeping`]).
@@ -306,15 +452,27 @@ impl Moving {
     fn with(prj: &Project, page: usize, sel: &BTreeSet<u64>, attached: Vec<(u64, bool)>, held: Vec<HeldEnd>) -> Moving {
         let pg = &prj.pages[page];
         let spots = pg.junctions.iter().map(|j| (j.id, j.pos)).collect();
-        Moving { attached, held, branches: Vec::new(), keep: true, before: Before::of(pg, sel), stretched: pg.wires.clone(), spots, next_id: prj.next_id, shapes: shapes(pg) }
+        let symbols = pg.symbols.iter().filter(|s| sel.contains(&s.id)).map(|s| s.id).collect();
+        Moving { attached, held, branches: Vec::new(), keep: true, warn: Vec::new(), before: Before::of(pg, sel), stretched: pg.wires.clone(), spots, next_id: prj.next_id, shapes: shapes(pg), symbols }
     }
 
     /// Ends the move: removes wires of no length or lying on each other and joins the
     /// collinear pieces of wires the move changed, so that a straightened step is one
-    /// wire again. Returns the number of wires joined.
+    /// wire again; moved symbols put onto a wire are inserted into it
+    /// ([`insert_into_wires`]). Returns the number of wires joined.
     pub fn finish(&self, prj: &mut Project, page: usize) -> usize {
         ops::cleanup_wires(&mut prj.pages[page]);
-        join_changed(&prj.symbol_table(), &mut prj.pages[page], &self.shapes).len()
+        let pg = &mut prj.pages[page];
+        for &(id, is_a) in &self.warn {
+            let Some(w) = pg.wires.iter().find(|w| w.id == id) else { continue };
+            let line = MovedLine { wire: id, at: if is_a { w.a } else { w.b } };
+            if !pg.moved_lines.iter().any(|l| l.wire == id) && !pg.moved_lines.contains(&line) {
+                pg.moved_lines.push(line);
+            }
+        }
+        let joined = join_changed(&prj.symbol_table(), &mut prj.pages[page], &self.shapes).len();
+        insert_into_wires(prj, page, &self.symbols);
+        joined
     }
 
     /// Moves the selection `d` further; attached wires stretch and stay square.
