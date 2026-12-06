@@ -61,6 +61,16 @@ champs de repère / d'étiquette, points de connexion sur la grille de 4 mm, fon
 que fonction principale, contact, borne, point API), ou se copient à partir d'un symbole
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
 bibliothèque.
+**Depuis une image…** fait un symbole d'une image (PNG, JPEG) ou d'un dessin SVG, nommé
+d'après le fichier : une image devient une image de 40 mm de large selon ses proportions,
+un dessin SVG ses lignes, formes et textes ; le coin supérieur gauche est le point
+d'insertion, et les points de connexion se placent ensuite dessus. La commande
+`create_symbol_from_image` fait de même avec une taille propre et des points de connexion
+nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
+vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont propres) ;
+sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
+restent remplies que si elles sont noires ou presque ; les plus claires deviennent des
+contours. Un fichier d'image peut peser jusqu'à 4 Mio.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
 conservé), les extrémités et sommets des lignes et polylignes, quatre points d'un cercle
@@ -89,3 +99,11 @@ fonction, les désignations de ses points de connexion, les propriétés placée
 articles restent, et les fils à ses points de connexion suivent ceux du nouveau symbole
 dans leur ordre. Les points de connexion que le nouveau symbole n'a pas laissent leurs
 fils ouverts ; les boîtes d'appareil ne sont pas échangées.
+La valeur d'une ligne d'un bloc d'attributs peut être calculée : une **propriété de bloc**
+du projet a un format. **Format…** (dans la ligne du bloc d'attributs, dans la **Base de
+propriétés** ou dans le ruban) le modifie comme texte ou, dans l'onglet **Éléments**,
+comme liste de ses parties et variables : chaque ligne a son champ, un choix de propriété
+pour une propriété et des boutons pour la déplacer ou la supprimer ; **Ajouter une propriété**
+ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fonctions,
+conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
+estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.

@@ -60,6 +60,16 @@ dibujan en el editor de símbolos (líneas, rectángulos, círculos, textos, cam
 identificador / etiqueta, puntos de conexión en la rejilla de 4 mm, función como función
 principal, contacto, borne, punto de PLC), o se copian de un símbolo integrado; se
 guardan en el proyecto y se intercambian como archivos de biblioteca.
+**Desde imagen…** hace un símbolo de una imagen (PNG, JPEG) o de un dibujo SVG, con el
+nombre del archivo: una imagen se convierte en una imagen de 40 mm de ancho según su
+relación de aspecto, un dibujo SVG en sus líneas, formas y textos; la esquina superior
+izquierda es el punto de inserción, y los puntos de conexión se colocan después encima.
+El comando `create_symbol_from_image` hace lo mismo con un tamaño propio y puntos de
+conexión con nombre (`pins` como `VIN:0,8;GND:40,8`, en mm desde la esquina superior
+izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un punto
+propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
+dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
+contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y
@@ -89,3 +99,11 @@ de función, las designaciones de sus puntos de conexión, las propiedades coloc
 artículos se mantienen, y los hilos de sus puntos de conexión siguen a los del nuevo
 símbolo en su orden. Los puntos de conexión que el nuevo símbolo no tiene dejan sus
 hilos abiertos; las cajas de dispositivo no se intercambian.
+El valor de una fila de un bloque de atributos puede calcularse: una **propiedad de
+bloque** del proyecto tiene un formato. **Formato…** (en la fila del bloque de atributos,
+en la **Base de propiedades** o en la cinta) lo edita como texto o, en la pestaña
+**Elementos**, como lista de sus partes y variables: cada fila tiene su campo, un selector
+de propiedad para una propiedad y botones para moverla o eliminarla; **Añadir propiedad**
+añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
+condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
+estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.

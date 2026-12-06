@@ -3,8 +3,8 @@
 //! pages into other projects.
 
 use crate::params::{optional, param, Args, Kind};
-use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use crate::{Ctx, Info, Plugin, Registry};
+use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
 use openecraft_core::model::Project;
 use openecraft_core::report_blocks::{self, ReportBlock};
 use openecraft_i18n::{tr_const, tr_fmt};
@@ -18,23 +18,12 @@ impl Plugin for ReportBlocks {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_commands(reg, COMMANDS)?;
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
 pub static COMMANDS: &[Spec] = &[
-    Spec {
-        name: "list_report_blocks",
-        help: tr_const!("Lists the report blocks with their report, scheme, groups and generated pages"),
-        params: &[],
-        run: list_report_blocks,
-    },
-    Spec {
-        name: "remove_report_block",
-        help: tr_const!("Removes a report block; the pages it generated stay"),
-        params: &[param("name", Kind::Str, tr_const!("Name of the block"))],
-        run: remove_report_block,
-    },
     Spec {
         name: "set_report_page",
         help: tr_const!("Sets how a report page shows its rows: the groups (boards, strips …), hidden columns, the aspects of the device tags, the tree, the graphical form and its colours"),
@@ -62,11 +51,28 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: continue_report_page,
     },
-    Spec {
+];
+
+/// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
+/// others change the project as typed ops.
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
+        name: "list_report_blocks",
+        help: tr_const!("Lists the report blocks with their report, scheme, groups and generated pages"),
+        params: &[],
+        run: |c, a| list_report_blocks(c.project(), a),
+    },
+    CtxSpec {
         name: "list_report_schemes",
         help: tr_const!("Lists the report schemes (named report forms) with their settings"),
         params: &[],
-        run: list_report_schemes,
+        run: |c, a| list_report_schemes(c.project(), a),
+    },
+    CtxSpec {
+        name: "remove_report_block",
+        help: tr_const!("Removes a report block; the pages it generated stay"),
+        params: &[param("name", Kind::Str, tr_const!("Name of the block"))],
+        run: remove_report_block,
     },
 ];
 
@@ -85,18 +91,20 @@ pub fn block_json(prj: &openecraft_core::model::Project, b: &ReportBlock) -> Val
     })
 }
 
-fn list_report_blocks(prj: &mut Project, _: &Args) -> Result<Value, String> {
+fn list_report_blocks(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(prj.report_blocks.iter().map(|b| block_json(prj, b)).collect()))
 }
 
-fn remove_report_block(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let name = a.req("name");
-    let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
-    prj.report_blocks.remove(i);
-    Ok(json!({ "removed": name }))
+fn remove_report_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name");
+        let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
+        prj.report_blocks.remove(i);
+        Ok(json!({ "removed": name }))
+    })
 }
 
-fn list_report_schemes(prj: &mut Project, _: &Args) -> Result<Value, String> {
+fn list_report_schemes(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(prj.forms.schemes.iter().map(|s| json!({ "name": s.name, "kind": s.kind.as_str(), "form": s.form })).collect()))
 }
 
@@ -144,7 +152,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if let Some(h) = a.str("hidden_columns") {
         // The columns of a report of a plugin are not known here: their names are kept.
-        let an = openecraft_core::reports::Analysis::with_builtin(prj);
+        let an = openecraft_analysis::builtin_analysis(prj);
         let table = an.report(prj, kind);
         let mut hidden = Vec::new();
         for name in h.split(',').map(str::trim).filter(|n| !n.is_empty()) {
@@ -209,7 +217,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
         if let Some(g) = groups {
             b.groups = g;
         }
-        let an = openecraft_core::reports::Analysis::with_builtin(prj);
+        let an = openecraft_analysis::builtin_analysis(prj);
         report_blocks::generate(prj, &an, bi)?;
     }
     let i = prj.pages.iter().position(|p| p.id == page_id).unwrap_or(i.min(prj.pages.len().saturating_sub(1)));
@@ -219,8 +227,10 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn continue_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (i, _) = report_page(prj, a)?;
     let per_group = a.value("per_group").and_then(Value::as_bool).unwrap_or(false);
-    let an = openecraft_core::reports::Analysis::with_builtin(prj);
+    let an = openecraft_analysis::builtin_analysis(prj);
     let name = report_blocks::continue_page(prj, &an, i, per_group)?;
     let b = prj.report_blocks.iter().find(|b| b.name == name).cloned().ok_or_else(|| tr_fmt!("No report block {}", name))?;
     Ok(block_json(prj, &b))
 }
+#[cfg(test)]
+mod tests;

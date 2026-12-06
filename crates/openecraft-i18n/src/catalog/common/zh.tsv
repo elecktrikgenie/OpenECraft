@@ -21,6 +21,7 @@ Add	添加
 Add a PDF of all pages	添加所有页的 PDF
 Add an item	添加项目
 Add cable glands for new cables	为新电缆添加电缆密封接头
+Add link	添加链接
 Add to favorites	添加到收藏夹
 Address	地址
 Administrator	管理员
@@ -64,6 +65,7 @@ Catalog	目录
 Catalog id	目录 ID
 Category	类别
 Category, e.g. Motors	类别，例如电机
+Centre point	圆心
 Centred	居中
 Certificates	证书
 Change	更改
@@ -71,6 +73,7 @@ Changing the data or the results afterwards takes the signature away.	之后修�
 Channel	通道
 Characteristic	特性
 Check settings	检查设置
+Check {} failed: {}	检查 {} 失败：{}
 Checks	检查
 Circuit	回路
 Circuit breaker	断路器
@@ -113,6 +116,7 @@ Control voltage	控制电压
 Controller	控制器
 Cooling	冷却
 Copper	铜
+Copper bars	铜排
 Core	芯线
 Cores	芯线
 Corner	角
@@ -137,6 +141,8 @@ Dark	深色
 Data portal	数据门户
 Data type	数据类型
 Date	日期
+Default value	默认值
+Degree of protection	防护等级
 Delete	删除
 Deny	拒绝
 Depth	深度
@@ -215,6 +221,8 @@ Fluid device	流体设备
 Fluid device groups	流体设备组
 Fluid netlist	流体网络表
 Format	格式
+Frame	外框
+Frequency	频率
 Frequency converter	变频器
 From	从
 Full page name	完整页名
@@ -251,6 +259,7 @@ Identifier	标识
 Identifying letter	标识字母
 Image	图像
 Import	导入
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	从 AutomationML（例如从 TIA Portal 导出）导入 PLC 硬件组态：站、模块、地址、子网、端口连接和变量注释
 Incomplete	不完整
 Input	输入
 Insert after this page (default: at the end)	在此页之后插入（默认：在末尾）
@@ -286,6 +295,7 @@ Languages	语言
 Last change	上次更改
 Last changed	最后修改
 Last changed by	最后修改者
+Layer	图层
 Layers	图层
 Leave out stored baselines and wiring marks	省略已存储的基线和接线标记
 Left	左
@@ -303,8 +313,11 @@ Limit (%)	限值 (%)
 Limits	限值
 Line	线
 Linear motor	直线电机
+Lines	直线
 Link	链接
 Linked	已关联
+Links	链接
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	指向制造商页面和文件的链接：产品页面、手册、证书、3D 模型、EPLAN 数据 (EDZ)、设备描述。文件保留在制造商网站上，始终保持最新。
 Load	负载
 Loaded circuits bunched together	成束敷设的带负载回路数
 Loading…	正在加载…
@@ -396,6 +409,7 @@ No such section	没有此分节
 No symbol with id {}	没有 ID 为 {} 的符号
 No terminal {} on strip {}	端子排 {1} 上不存在端子 {0}
 No title block of the project named {}	项目中没有名为 {} 的标题栏
+No user defined property {}	用户定义属性 {} 不存在
 Nominal size	公称尺寸
 None	无
 Not OK	不合格
@@ -420,6 +434,7 @@ OK	OK
 Off	关
 On	开
 Only rows containing this text	仅包含此文本的行
+Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft 不提供任何担保。其计算和检查用于辅助设计；必须由具备资质的人员对照适用的标准和法规核实结果。
 Operating pressure	工作压力
@@ -452,7 +467,6 @@ Page properties	页属性
 Page templates	页模板
 Page type	页类型
 Page {}	页 {}
-Page {} is locked	页 {} 已锁定
 Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
 Pages	页
@@ -461,6 +475,7 @@ Panel layout	安装板布局
 Parameter {} has the wrong type	参数 {} 的类型错误
 Part	部件
 Part data	部件数据
+Part data is maintained in the parts management	部件数据在部件管理中维护
 Part number	部件编号
 Part number already exists	部件编号已存在
 Part picture	部件图片
@@ -545,8 +560,11 @@ Rack	机架
 Rail	导轨
 Range	范围
 Rated current	额定电流
+Rated diversity factor	额定分散系数
 Rated power	额定功率
 Rated voltage	额定电压
+Read only	只读
+Rear	后
 Rear wall	后板
 Reason for the test	测试原因
 Rectangle	矩形
@@ -617,6 +635,7 @@ Section	分节
 Segment	布线段
 Select	选择
 Select a part in the tree or create a new one.	在树中选择一个部件或新建一个部件。
+Selection list	选择列表
 Sensor	传感器
 Sensors, switches, pushbuttons	传感器、开关、按钮
 Server	服务器
@@ -683,6 +702,7 @@ Table of contents	目录
 Tables	表格
 Tag	标识符
 Technical data	技术数据
+Temperature-rise verification (IEC 61439-1)	温升验证 (IEC 61439-1)
 Terminal	端子
 Terminal diagram	端子图
 Terminal level	端子的层
@@ -697,11 +717,13 @@ Tested by	测试人
 Text	文本
 Text to find	要查找的文本
 Texts	文本
+The PLC plugin is switched off	PLC 插件已关闭
+The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
 The freestanding PV array {} stands outside the plot boundary	地面光伏阵列 {} 位于场地边界之外
 The identifier must not be empty	标识符不能为空
 The long side of the modules along the rows	组件长边沿行方向
 The macro needs a name	宏需要名称
-The page is released	该页已发布
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	标注总宽度和总高度（顶视图中为深度；等轴测视图中不标注）
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The sign-in was cancelled	登录已取消
@@ -709,6 +731,7 @@ The template has no parameter {}	模板没有参数 {}
 There is a connection symbol at this point already	此处已有连接符号
 Thermal	热
 This page sets no cookies, uses no tracking and loads nothing from other servers.	本页面不设置 Cookie，不使用跟踪，也不从其他服务器加载任何内容。
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	此项目由较新版本写入（格式 {}），无法保存：请用该版本打开
 Thyristor, triac, transistor	晶闸管、双向晶闸管、晶体管
 Time	时间
 Title block	标题栏
@@ -726,6 +749,7 @@ Undo	撤销
 Unexpected argument: {}	意外的参数：{}
 Unit	单位
 Unknown column: {}	未知列：{}
+Unknown command: {}	未知命令：{}
 Unknown connector: {}	未知接口：{}
 Unknown device: {}	未知设备：{}
 Unknown enclosure system: {}	未知机柜系统：{}
@@ -764,6 +788,7 @@ Warning	警告
 Warnings	警告
 Weight	重量
 Width	宽度
+Width and height must be greater than 0	宽度和高度必须大于 0
 Width in mm	宽度 (mm)
 Window	窗
 Wire	导线
@@ -807,10 +832,13 @@ yes	是
 {} exists already	{} 已存在
 {} exists already: pass overwrite to replace it	{} 已存在：传入 overwrite 以替换
 {} is not a PNG or JPEG image	{} 不是 PNG 或 JPEG 图像
+{} is not defined	{} 未定义
 {} mm	{} mm
+{} must not be negative	{} 不能为负数
 {} parts	{} 个部件
 {} symbols	{} 个符号
 {} users	{} 个用户
+{} was written by a newer version (format {}): open it with that version	{} 由较新版本写入（格式 {}）：请用该版本打开
 {} wires	{} 条导线
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件

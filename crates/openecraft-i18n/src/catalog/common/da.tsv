@@ -21,6 +21,7 @@ Add	Tilføj
 Add a PDF of all pages	Tilføj en PDF med alle sider
 Add an item	Tilføj et punkt
 Add cable glands for new cables	Tilføj kabelforskruninger til nye kabler
+Add link	Tilføj link
 Add to favorites	Føj til favoritter
 Address	Adresse
 Administrator	Administrator
@@ -36,6 +37,7 @@ At rest	I hvile
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjælpe
+Barrier	Afskærmning
 Below	Under
 Bill of materials	Stykliste
 Bold	Fed
@@ -66,6 +68,7 @@ Catalog	Katalog
 Catalog id	Katalog-id
 Category	Kategori
 Category, e.g. Motors	Kategori, f.eks. Motorer
+Centre point	Centrum
 Centred	Centreret
 Certificates	Certifikater
 Change	Ændring
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Ændres da
 Channel	Kanal
 Characteristic	Karakteristik
 Check settings	Kontrolindstillinger
+Check {} failed: {}	Kontrol {} mislykkedes: {}
 Checks	Kontroller
 Circuit	Kreds
 Circuit breaker	Automatsikring
@@ -116,6 +120,7 @@ Control voltage	Styrespænding
 Controller	Controller
 Cooling	Køling
 Copper	Kobber
+Copper bars	Kobberskinner
 Core	Leder
 Cores	Ledere
 Corner	Hjørne
@@ -140,6 +145,8 @@ Dark	Mørk
 Data portal	Dataportal
 Data type	Datatype
 Date	Dato
+Default value	Standardværdi
+Degree of protection	Kapslingsklasse
 Delete	Slet
 Deny	Afvis
 Depth	Dybde
@@ -219,6 +226,8 @@ Fluid device	Fluidenhed
 Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
 Format	Format
+Frame	Ramme
+Frequency	Frekvens
 Frequency converter	Frekvensomformer
 From	Fra
 Full page name	Fuldt sidenavn
@@ -255,6 +264,7 @@ Identifier	Id
 Identifying letter	Kendebogstav
 Image	Billede
 Import	Import
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerer en PLC-hardwarekonfiguration fra AutomationML (f.eks. eksporteret fra TIA Portal): stationer, moduler, adresser, undernet, portforbindelser og variabelkommentarer
 Incomplete	Ufuldstændig
 Input	Indgang
 Insert after this page (default: at the end)	Indsæt efter denne side (standard: til sidst)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Isolationsmodstand (MΩ)
 Insulation test voltage (V)	Prøvespænding isolation (V)
 Integration	Integration
 Internal (bottom)	Intern (nederst)
+Internal separation	Intern opdeling
 Interruption point	Afbrydelsespunkt
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det er ikke tilknyttet, godkendt af eller sponsoreret af ejerne af disse navne.
 Italic	Kursiv
@@ -290,6 +301,7 @@ Languages	Sprog
 Last change	Seneste ændring
 Last changed	Sidst ændret
 Last changed by	Sidst ændret af
+Layer	Lag
 Layers	Lag
 Leave out stored baselines and wiring marks	Udelad gemte baselines og ledningsmarkeringer
 Left	Venstre
@@ -307,8 +319,11 @@ Limit (%)	Grænse (%)
 Limits	Grænser
 Line	Linje
 Linear motor	Lineærmotor
+Lines	Linjer
 Link	Link
 Linked	Tilknyttet
+Links	Links
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Links til producentens sider og filer: produktside, manualer, certifikater, 3D-modeller, EPLAN-data (EDZ), enhedsbeskrivelser. Filerne bliver på producentens websted og er altid aktuelle.
 Load	Belastning
 Loaded circuits bunched together	Belastede kredse samlet i bundt
 Loading…	Indlæser…
@@ -400,6 +415,7 @@ No such section	Afsnittet findes ikke
 No symbol with id {}	Intet symbol med id {}
 No terminal {} on strip {}	Ingen klemme {} på klemrække {}
 No title block of the project named {}	Intet tegningshoved i projektet med navnet {}
+No user defined property {}	Ingen brugerdefineret egenskab {}
 Nominal size	Nominel størrelse
 None	Ingen
 Not OK	Ikke OK
@@ -424,6 +440,7 @@ OK	OK
 Off	Fra
 On	Til
 Only rows containing this text	Kun rækker, der indeholder denne tekst
+Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft leveres uden garanti. Dets beregninger og kontroller understøtter projekteringen; en kvalificeret person skal kontrollere resultaterne mod de gældende standarder og forskrifter.
 Operating pressure	Driftstryk
@@ -456,7 +473,6 @@ Page properties	Sideegenskaber
 Page templates	Sideskabeloner
 Page type	Sidetype
 Page {}	Side {}
-Page {} is locked	Side {} er låst
 Page {} of {}	Side {} af {}
 Page {}: {}	Side {}: {}
 Pages	Sider
@@ -465,6 +481,7 @@ Panel layout	Tavlelayout
 Parameter {} has the wrong type	Parameteren {} har den forkerte type
 Part	Artikel
 Part data	Artikeldata
+Part data is maintained in the parts management	Artikeldata vedligeholdes i artikelstyringen
 Part number	Artikelnummer
 Part number already exists	Artikelnummeret findes allerede
 Part picture	Artikelbillede
@@ -549,8 +566,11 @@ Rack	Rack
 Rail	Skinne
 Range	Område
 Rated current	Mærkestrøm
+Rated diversity factor	Mærkesamtidighedsfaktor
 Rated power	Mærkeeffekt
 Rated voltage	Mærkespænding
+Read only	Skrivebeskyttet
+Rear	Bagside
 Rear wall	Bagvæg
 Reason for the test	Årsag til afprøvningen
 Rectangle	Rektangel
@@ -622,6 +642,7 @@ Section	Afsnit
 Segment	Afsnit
 Select	Vælg
 Select a part in the tree or create a new one.	Vælg en artikel i træet, eller opret en ny.
+Selection list	Valgliste
 Sensor	Sensor
 Sensors, switches, pushbuttons	Sensorer, afbrydere, trykknapper
 Server	Server
@@ -688,6 +709,7 @@ Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
 Technical data	Tekniske data
+Temperature-rise verification (IEC 61439-1)	Eftervisning af temperaturstigning (IEC 61439-1)
 Terminal	Klemme
 Terminal diagram	Klemdiagram
 Terminal level	Klemmeetage
@@ -702,11 +724,13 @@ Tested by	Afprøvet af
 Text	Tekst
 Text to find	Tekst, der skal søges efter
 Texts	Tekster
+The PLC plugin is switched off	PLC-pluginet er slået fra
+The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
 The identifier must not be empty	Betegnelsen må ikke være tom
 The long side of the modules along the rows	Modulernes lange side langs rækkerne
 The macro needs a name	Makroen skal have et navn
-The page is released	Siden er frigivet
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Den samlede bredde og højde målsat (dybden i en visning ovenfra; ikke i en isometrisk visning)
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The sign-in was cancelled	Login blev annulleret
@@ -714,6 +738,7 @@ The template has no parameter {}	Skabelonen har ingen parameter {}
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
 Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Dette projekt blev skrevet af en nyere version (format {}) og kan ikke gemmes: åbn det med den version
 Time	Tid
 Title block	Tegningshoved
 To	Til
@@ -730,6 +755,7 @@ Undo	Fortryd
 Unexpected argument: {}	Uventet argument: {}
 Unit	Enhed
 Unknown column: {}	Ukendt kolonne: {}
+Unknown command: {}	Ukendt kommando: {}
 Unknown connector: {}	Ukendt connector: {}
 Unknown device: {}	Ukendt enhed: {}
 Unknown enclosure system: {}	Ukendt kapslingssystem: {}
@@ -768,6 +794,7 @@ Warning	Advarsel
 Warnings	Advarsler
 Weight	Vægt
 Width	Bredde
+Width and height must be greater than 0	Bredde og højde skal være større end 0
 Width in mm	Bredde i mm
 Window	Vindue
 Wire	Ledning
@@ -812,10 +839,13 @@ yes	ja
 {} exists already	{} findes allerede
 {} exists already: pass overwrite to replace it	{} findes allerede: angiv overwrite for at erstatte den
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
+{} is not defined	{} er ikke defineret
 {} mm	{} mm
+{} must not be negative	{} må ikke være negativ
 {} parts	{} artikler
 {} symbols	{} symboler
 {} users	{} brugere
+{} was written by a newer version (format {}): open it with that version	{} blev skrevet af en nyere version (format {}): åbn den med den version
 {} wires	{} ledninger
 {}, together with the wire to {}	{}, sammen med lederen til {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel

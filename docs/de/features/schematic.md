@@ -99,7 +99,11 @@ Kennzeichens `==PRD=A1++HALL1+CAB1#S1-U1-K1`; die *Strukturkennzeichenverwaltung
 legt fest, welche davon die Seiten verwenden. Ein Kennzeichen kann Ebenen haben, durch
 einen Punkt getrennt (`=A1.P2`): Die Strukturkennzeichenverwaltung zeigt die
 Kennzeichen als Baum, und der Betriebsmittelnavigator gruppiert die Betriebsmittel nach
-den Ebenen. Das Umbenennen einer Ebene benennt auch die Ebenen darunter um. Projekte,
+den Ebenen. Das Umbenennen einer Ebene benennt auch die Ebenen darunter um. *Nach oben*
+und *Nach unten* ändern den Platz eines Kennzeichens unter denen seiner Ebene (Befehl
+`move_structure`, der auch die Codes eines Seitenaspekts ordnet): Die Reihenfolge wird mit
+dem Projekt gespeichert, der Betriebsmittelnavigator folgt ihr sofort, die Seiten (und mit ihnen der Seitenbaum) bei *Seiten nach Kennzeichnung sortieren*;
+nichts wird umnummeriert, und ein später in eine umgeordnete Ebene aufgenommenes Kennzeichen kommt an ihr Ende. Projekte,
 die diese Aspekte oder Kennbuchstaben verwenden, werden im Dateiformat 3 geschrieben. Vorlagen beginnen die Struktur einer Maschine, einer
 verfahrenstechnischen Anlage, einer Fertigungslinie, eines Energieversorgungssystems
 oder eines Gebäudes mit Beispielkennzeichen.
@@ -160,9 +164,7 @@ Strukturkennzeichenverwaltung legt die Ebenen der nach Struktur gruppierten Seit
 (z. B. `=` → `+` → `&`), für den Navigator, die Webseite des Projektservers, die
 PDF-Lesezeichen und das Inhaltsverzeichnis (eine Spalte je Ebene); Seitennummern können
 je Kennzeichnung zählen, sodass `&EFS/1` und `&EMA/1` beide existieren, und *Seiten nach
-Kennzeichnung sortieren* ordnet die Seiten danach. Dateien ohne Dokumentart behalten das
-Dateiformat 2; ältere Versionen öffnen Dateien mit Dokumentart und warnen, dass sie beim
-Speichern verloren geht. Befehle: `define_structure` (Aspekt `document`),
+Kennzeichnung sortieren* ordnet die Seiten danach. Befehle: `define_structure` (Aspekt `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Mitlaufende Querverweise
@@ -190,8 +192,13 @@ Hilfskontakten* gibt Motorschutzschaltern, Leistungsschaltern und den anderen
 Hauptfunktionen auch einen, der ihre Kontakte auflistet. *Unter dem Symbol* oder *Unten
 auf der Seite* legt fest, wo er steht; ein Symbol kann in der *Eigenschaftsplatzierung*
 einen eigenen Platz haben, und Ziehen am Kontaktspiegel eines markierten Symbols
-platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). Befehle:
-`set_cross_references --contact_image_place`, `place_contact_image`.
+platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). *Kontakte mit
+Anschlusspunkten* zeichnet eine Zeile je Kontakt mit seinen Anschlusspunkten und seinem
+Querverweis; *Kreuz mit Querverweisen* zeichnet stattdessen das klassische Kreuz: ein
+Schließer und ein Öffner über einer Linie (die Hauptkontakte links davon, wenn es welche
+gibt) und darunter die Querverweise der Kontakte in ihren Spalten, einen Wechsler in
+beiden. Befehle:
+`set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
 In einer Kette verweist ein abgehender Unterbrechungspunkt (sein Pfeil zeigt nach rechts
 oder unten) nur auf die ankommenden Punkte der nächsten Seite mit demselben Namen, ein
@@ -260,7 +267,8 @@ Potenzial hervor.
 
 Auswählen / Fensterauswahl / Verschieben mit Leitungen, die folgen und rechtwinklig
 bleiben, Drehen, Spiegeln, Kopieren / Ausschneiden / Einfügen (über die Zwischenablage,
-Betriebsmittel erhalten neue Kennzeichen), Rückgängig / Wiederholen, Texte, Fangen am
+Betriebsmittel erhalten neue Kennzeichen; auf einer anderen Seite an den Koordinaten, von
+denen kopiert wurde, auf der eigenen Seite am Mauszeiger), Rückgängig / Wiederholen, Texte, Fangen am
 Raster, Verschieben und Zoomen. Eine Leitung, die an etwas hängt, das sich bewegt,
 behält ihre Richtung: Eine Ecke oder ein Abzweig an ihrem fernen Ende gleitet dort an der
 Leitung entlang (ein Abzweig auf einer Schiene bleibt auf der Schiene), sonst erhält die
@@ -291,7 +299,7 @@ quadratischen Griff an diesem Ende ziehen: Nur dieses Ende bewegt sich, es verbi
 mit dem, worauf es abgelegt wird, und die Leitung bleibt rechtwinklig. Befehle:
 `move_items` (`keep_connections`), `move_wire_end`.
 
-Bearbeitungshilfen: Rastergrößen 1, 2, 4, 8 und 16 mm (Ansicht);
+Bearbeitungshilfen: *Bearbeiten › Objektfang* hat sechs Schalter (Endpunkt, Mittelpunkt, Schnittpunkt, Zentrum, Senkrecht, Tangente) und zeigt eine Markierung am gefangenen Punkt; Senkrecht und Tangente gehen vom letzten Punkt aus; Rastergrößen 1, 2, 4, 8 und 16 mm (Ansicht);
 Anschlusspunkte und Leitungsenden abseits dieses Rasters (importierte Zeichnungen,
 Geräteboxen beliebiger Größe) fügen unsichtbare Rasterlinien durch sie hinzu, sodass der
 Mauszeiger dort an ihnen fängt, wo sie näher sind als das Raster, Leitungen an solchen
@@ -301,7 +309,7 @@ Symbol, das platziert oder verschoben wird, fängt von seinen eigenen Anschlussp
 Autoverbinden sie
 verbindet; ein
 Koordinatenfeld in der Werkzeugleiste (`x y` absolut oder `@dx dy` relativ zum letzten
-Punkt, die Eingabetaste wirkt wie ein Klick des aktuellen Werkzeugs); *Start ›
+Punkt, `@Länge<Winkel` in Grad, die Eingabetaste wirkt wie ein Klick des aktuellen Werkzeugs); *Start ›
 Ausrichten* (Kanten oder Mitten), *Verteilen* (gleichmäßig, horizontal oder vertikal),
 *Auswahl verschieben um…* und *Mehrfach kopieren…* (n Kopien in festem Abstand, neue
 Kennzeichen und Klemmennummern);
@@ -330,7 +338,9 @@ MCP: `add_text`, `update_text`.
 Linien, Rechtecke, Kreise, Ellipsen, Bögen, Polylinien und
 Polygone (Breite, Farbe, gestrichelt, gefüllt), Bemaßungen (ausgerichtet / horizontal /
 vertikal, Maßstab, Einheit), PNG- / JPEG-Bilder (auch im PDF- und SVG-Export). **Ebenen**
-(Navigator › Ebenen): sichtbar, gesperrt, gedruckt, Farbe; DXF- / DWG-Export je Ebene.
+(Navigator › Ebenen): sichtbar, gesperrt, gedruckt, Farbe, Linienart, Linienstärke, Texthöhe,
+fett / kursiv, Transparenz und Plotstil-Name; neue Elemente kommen auf die Standardebene ihrer Art;
+DXF- / DWG-Export je Ebene.
 *Exportieren…* und *Importieren…* des Ebenen-Bereichs tragen die Ebenen mit ihren
 Einstellungen als Einstellungsschema in andere Projekte (das ganze Schema trägt sie auch).
 
@@ -402,7 +412,8 @@ einschließlich der Querverweise, frei von Symbolen und Leitungen ist. Das Kennz
 einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (wie
 Überspannungsableiter, die Pol für Pol gezeichnet sind) wird einmal gezeigt, an der
 ersten von ihnen, wie das Leistenkennzeichen
-einer Reihe von Klemmen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
+einer Reihe von Klemmen und das Steckerkennzeichen einer Reihe von Steckerstiften und
+-buchsen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
 
 ## Suchen
 

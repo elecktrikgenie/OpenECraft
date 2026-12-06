@@ -30,6 +30,15 @@ fn controlled_temporary_renames_keep_cables_consistent_during_batch_operations()
     assert_eq!(prj.devices["-Child"].values["device.material_owner"],"-W2");
 }
 
+/// A `:` separates the pin of a connection point (`-A1:3`), so a tag must not hold one: a
+/// device `-A1:B` beside `-A1` would make the harness end `-A1:B:3` name the wrong device.
+#[test]
+fn a_device_tag_must_not_hold_the_pin_separator() {
+    assert!(check_tag("-A1").is_ok());
+    assert!(check_tag("-A1:B").unwrap_err().contains(':'));
+    assert!(check_renamed_tag("-A1", "-A1:B").is_err());
+}
+
 #[test]
 fn renaming_preserves_an_imported_prefix_without_allowing_new_spaced_names() {
     let old="+A1 TEST UNIT-W1.01.1";
@@ -1043,4 +1052,41 @@ fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_poin
     assert!(replace_symbol(&mut prj, 0, 1, "nothing").is_err());
     assert!(replace_symbol(&mut prj, 0, 1, crate::symbols::DEVICE_BOX).is_err());
     assert_eq!(prj.pages[0].symbols[0].sym, "plc_in");
+}
+
+#[test]
+fn clips_turn_and_mirror_with_their_symbols_and_connection_objects() {
+    let mut clip = Clip::new();
+    clip.anchor = Some(p(0., 0.));
+    clip.symbols.push(SymbolInst { id: 1, sym: "intr".into(), pos: p(10., 0.), rot: 1, ..Default::default() });
+    clip.junctions.push(Junction { id: 2, pos: p(0., 10.), dir: TeeDir::Down, variant: 1, ..Default::default() });
+    clip.conn_defs.push(ConnDef { id: 3, pos: p(5., 5.), ..Default::default() });
+    clip.structure_boxes.push(crate::model::structure::StructureBox { id: 4, a: p(0., 0.), b: p(10., 20.), ..Default::default() });
+    for (rot, mirror) in [(0, false), (1, false), (2, false), (3, true), (0, true)] {
+        let mut turned = clip.clone();
+        turned.transform(rot, mirror);
+        let (old, new) = (&clip.symbols[0], &turned.symbols[0]);
+        // Every point of the symbol lands where the whole clip takes it.
+        for q in [p(1., 0.), p(0., 2.), p(-3., 4.)] {
+            let at = new.pos + q.transform(new.rot, new.mirror);
+            let want = (old.pos + q.transform(old.rot, old.mirror)).transform(rot, mirror);
+            assert!(at.same(want), "{rot} {mirror}: {at:?} {want:?}");
+        }
+        let mut j = clip.junctions[0].clone();
+        if mirror {
+            j.mirror();
+        }
+        for _ in 0..rot {
+            j.turn();
+        }
+        j.pos = j.pos.transform(rot, mirror);
+        assert_eq!(turned.junctions[0], j);
+        assert_eq!(turned.conn_defs[0].pos, p(5., 5.).transform(rot, mirror));
+        let b = &turned.structure_boxes[0];
+        assert_eq!(R::from_points(b.a, b.b), R::from_points(p(0., 0.).transform(rot, mirror), p(10., 20.).transform(rot, mirror)));
+        assert!(b.a.x <= b.b.x && b.a.y <= b.b.y);
+    }
+    let mut turned = clip.clone();
+    turned.transform(1, false);
+    assert_eq!((turned.symbols[0].rot, turned.junctions[0].dir), (2, TeeDir::Left));
 }
