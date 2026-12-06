@@ -23,7 +23,6 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	添加到右侧相邻机柜的电缆过孔：两侧板上相对的圆形开孔；机柜之间的导线从中穿过
 Adds a configurator rule: insert a page macro when the condition holds	添加配置器规则：在条件成立时插入页宏
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	在导线、电缆或管子的布线最接近给定点处添加一个控制点：布线经过其控制点，保持其弯曲半径并避开一切
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	为机柜添加安装平面：支座上的板、隔板或旋转框架，两侧都可安装设备、导轨和线槽（面 plane1a、plane1b、...）
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	添加布线网络的节点（分支点、穿墙点、到达机柜或设备的点）
 Adds a page	添加页
 Adds a planned device to a segment or changes it	向规划段添加或更改已规划设备
@@ -68,6 +67,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	将功能定义分配给已放置的符号（采用标识和方案）
 Asynchronous motors add to the short-circuit current	异步电机会增大短路电流
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	自动硬件组态：CPU 和总线耦合器的站、总线系统、卡件到站的分配、插槽、起始地址、点地址、IP 地址和线形拓扑
+AutomationML content	AutomationML 内容
 Back to the default rules first	先恢复为默认规则
 Back to the default strategy first	先恢复为默认策略
 Back to the place above the project name	恢复到项目名称上方的位置
@@ -120,7 +120,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	更改安装平面的名称、位置、尺寸、类型或部件；安装在其上的内容随之移动
 Changes the properties of a wire	更改导线的属性
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	更改机柜的系统、尺寸和构件（底座、并柜侧、法兰板）；锚定的元素随之调整
-Check {} failed: {}	检查 {} 失败：{}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	检查安装板布局：碰撞、间距（安装、通风、EMC）、维护空间、离地高度、碰撞类别、温度和可制造性
 Checks the project (errors, warnings, hints)	检查项目（错误、警告、提示）
 Checks the project and explains its errors and warnings	检查项目并解释其错误和警告
@@ -154,7 +153,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	以固定距离多次复制元素；设备获得新标识符，端子获得新编号
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	将元素连同安装在其上的元素复制到某个面的 x / y 处，也可复制到其他机柜；设备会被省略（设备只放置一次）
 Copper bar cutting list	铜排下料清单
-Copper bars	铜排
 Corner points in metres	角点，单位为米
 Corner points on the mounting plate in mm	安装板上的拐点 (mm)
 Correction of the time estimate	时间估算修正
@@ -199,7 +197,6 @@ Date (YYYY-MM-DD)	日期 (YYYY-MM-DD)
 Date of the acceptance	接受日期
 Default property values	属性的默认值
 Default symbol key	默认符号键
-Default value	默认值
 Define the identifiers in use (default: true)	定义已使用的标识符（默认：true）
 Defines a reusable project function definition or changes it	定义或更改可重用的项目功能定义
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	定义结构标识符或页方面的代码（文档类型），或更改其描述
@@ -312,7 +309,7 @@ Figure	指标
 File to write (xlsx)	要写入的文件 (xlsx)
 Files cannot be written here: leave out the path to get the content	此处无法写入文件：省略路径即可获取内容
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	在所有（已筛选）行的某一列中查找并替换文本；不指定查找内容时，用替换内容填充该列
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	在整个项目中查找文本：页、设备标识符、功能文本、自由文本、线号、端子、电缆、部件、描述
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	在整个项目中查找文本：页、设备标识符、功能文本、自由文本、线号、端子、电缆、部件、描述以及已定义属性的值
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	查找可容纳布局的机柜系统最小标准尺寸并应用
 Fingerprint of the message as shown by check	消息的指纹（如 check 所示）
 First address of the subnet, e.g. 192.168.0.0	子网的第一个地址，例如 192.168.0.0
@@ -378,7 +375,6 @@ Highest ambient temperature in °C	最高环境温度 (°C)
 Highest device above the floor (0: not checked)	设备最高离地高度（0：不检查）
 Highest inside temperature in °C	最高内部温度 (°C)
 Highest three-phase short-circuit current at the supply in kA	电源进线处的最大三相短路电流 (kA)
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	孔：段:距离:直径，例如 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	水平对齐：left, center 或 right
 Horizontal pitch of the pattern in mm	阵列的水平间距 (mm)
 Hose colour	软管颜色
@@ -387,6 +383,7 @@ Hose number prefix, e.g. H	软管编号前缀，例如 H
 Hoses / pipes: length in m	软管 / 管道：长度 (m)
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	软管 / 管道：介质（compressed_air、vacuum、hydraulic_oil、water、coolant、lubricant、gas、steam、product；空 = 项目默认值）
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	软管、流体网络和组、电气-流体链接以及 PCT 回路
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	触点映像的绘制方式：mirror（触点及其连接点，默认）或 cross（常开触点和常闭触点下方的交叉引用）
 Hyperlink (URL)	超链接 (URL)
 IP address or bus address	IP 地址或总线地址
 IT system with distributed neutral	带中性线的 IT 系统
@@ -395,6 +392,7 @@ Id of the door or window (as listed by list_rooms)	门或窗的 Id（如 list_ro
 Id of the panel item (from mounting_list)	布局元件的 ID（来自 mounting_list）
 Id of the path or reservation	路径或预留的 ID
 Id of the text	文本的 ID
+Identifier or code of the same level to put it before; empty: at the end	要放在其前面的同一层级的标识符或代码；空：放在末尾
 Identifier, e.g. A1 or CAB1	标识符，例如 A1 或 CAB1
 Ids of interruption points	中断点的 ID
 Ids of page items	页元素的 ID
@@ -558,6 +556,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	安装平
 Mounting plate size as width and height; empty object restores the centred plate	安装板尺寸（宽度和高度）；空对象恢复居中的安装板
 Mounting size must contain a positive width and height	安装尺寸必须包含正的宽度和高度
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	移动导线、电缆或管子布线的一个控制点；布线无法经过该点时会报告错误
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	在其层级的标识符之间移动结构标识符，或在代码之间移动页方面的代码；不重新编号
 Moves an air-termination rod, changes its height, renames or removes it	移动接闪杆，更改其高度，重命名或删除
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	在机柜和房间树的顺序中，将机柜或房间移到另一个之前或之后（并柜的机柜在其并柜排列内重新排列，或随排列一起移动；房间在房间之间移动，并放到另一个房间的楼层）
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	移动导线的一端：该端离开原来连接的对象，并连接到所接触的对象；导线保持直角
@@ -679,7 +678,7 @@ Only shows the package, no job is recorded	仅显示包，不记录作业
 Only shows what would change	仅显示将要更改的内容
 Only the pages of this work area (list_structure)	仅限此工作区的页 (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	仅限这些标识字母（以逗号分隔，例如 K,Q）
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	仅限这些类型，以逗号分隔：page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	仅限这些类型，以逗号分隔：page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	仅限这些类型，以逗号分隔：page, function_text, text, description
 Only these pages (names separated by commas)	仅限这些页（名称以逗号分隔）
 Only this part number	仅限此部件编号
@@ -713,7 +712,6 @@ Page name (default: all pages)	页面名称（默认：所有页面）
 Page name (default: next number)	页名（默认：下一个编号）
 Page template (list_page_templates) instead of kind	页模板 (list_page_templates)，代替 kind
 Page {} is generated and cannot be edited	页 {} 是生成的页，无法编辑
-Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	带后缀的页 (3.a) 保持为前一页的子页（默认 true）
 Panel layout checks	安装板布局检查
 Panel manufacturing	机柜制造
@@ -1059,6 +1057,7 @@ The message text, kept for the list of accepted messages	消息文本，保留�
 The name must not be empty	名称不能为空
 The number of copies must be between 1 and 100	副本数必须介于 1 和 100 之间
 The number of cores must be from 1 to 60	芯数必须在 1 到 60 之间
+The page is released	该页已发布
 The plinth height must not be negative	底座高度不能为负数
 The plot frame {} is in use	图框 {} 正在使用中
 The plugin program did not answer within {} s and was stopped	插件程序在 {} 秒内没有响应，已被停止
@@ -1238,7 +1237,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers 或 letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel（在屋面挂钩上）、tilted（倾斜）或 east_west（东西向，平屋顶）；地面安装：ground（在立柱上）
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section（默认：每个分节编号一次）或 per_designation (&EFS/1 和 &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate（支座上）、partition 或 swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate（支座上）、partition、barrier 或 swing_frame
 plate, door, left, right, rear, roof or bottom	plate、door、left、right、rear、roof 或 bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate、door、left、right、rear、roof、bottom 或安装平面的一侧（plane1a、plane1b）
 plug_in, saddle or wire	plug_in, saddle 或 wire
@@ -1250,7 +1249,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc 或 xlpe
 sequential, page_column, potential or format	sequential, page_column, potential 或 format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel、stainless_steel、aluminium 或 plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date 或 link（默认 text）
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link 或 quantity（默认 text）
 tn_s, tn_c, tn_c_s, tt or it	tn_s、tn_c、tn_c_s、tt 或 it
 too long	过长
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray（默认）, ladder, trunking, conduit, drag_chain, buried 或 free
@@ -1277,12 +1276,10 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {} is not a language of the project	{} 不是项目语言
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} 不是 check 显示的消息代码（例如 wires.3f9a1c）
 {} is not a message fingerprint as shown by check (code:hash:item)	{} 不是 check 显示的消息指纹（code:hash:item）
-{} is not defined	{} 未定义
 {} is not in that section	{} 不在该分节中
 {} is the source language	{} 是源语言
 {} must be at least {}	{} 必须至少为 {}
 {} must be between {} and {}	{} 必须介于 {} 和 {} 之间
-{} must not be negative	{} 不能为负数
 {} of job {} changed since the hand-off	自移交以来，作业 {1} 的 {0} 已更改
 {} segments need {} bends	{} 个段需要 {} 个折弯
 {} would stand outside the room {}	{} 将位于房间 {} 之外

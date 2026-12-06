@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Filtre (numara, tip, üretici, met
 Filter criteria	Filtre ölçütleri
 Fits these parts	Bu parçalarla uyumlu
 Floor mounting	Zemine montaj
+Front cutout	Ön kesim
+Front cutouts	Ön kesimler
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Parçanın sağladığı fonksiyonlar. Cihaz seçimi, kontak görüntüsü (yedek kontaklar), proje kontrolü ve bağlantı tanımlarının atanması için kullanılır. Tanımlar sembolün bağlantı sırasına göre, boşlukla ayrılarak listelenir.
 Generate from function template	Fonksiyon şablonundan oluştur
 Group by	Gruplama ölçütü
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Bu parçayı kullana
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT içe aktar…
 Import SVG…	SVG içe aktar…
 Import its model…	Modelini içe aktar…
+In the door in front of the part when it is mounted on the mounting plate	Montaj plakasına monte edildiğinde parçanın önündeki kapıda
 In the door, when they differ from the cutouts	Kapıda, kesimlerden farklı olduklarında
 Internal values of the EPLAN part exchange (0: undefined)	EPLAN parça değişiminin dahili değerleri (0: tanımsız)
 Isometric view, everything shown	İzometrik görünüm, her şey görünür
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Yalnızca sizin belirttiğiniz parça sunucusuna bağlanır; bu sunucu isteklerinizi, oturum açma bilgilerinizi ve kaydettiğiniz parçaları alır. İşletmecisinin kendi gizlilik bildirimi vardır.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Yalnızca uyduğu parçalardan birine takılıyken çalışır; proje kontrolü böyle bir parçası olmayan cihazda bunu bildirir
 Largest conductor the clamp takes (0: not known)	Klemensin aldığı en büyük iletken (0: bilinmiyor)
+Links of the catalog {}	{} kataloğunun bağlantıları
 Loaded the library {}	{} kütüphanesi yüklendi
 Loaded {} parts (revision {})	{} parça yüklendi (revizyon {})
 Loading catalogs…	Kataloglar yükleniyor…
@@ -108,7 +112,6 @@ Personal access token	Kişisel erişim belirteci
 Place by clicking into the view	Görünüme tıklayarak yerleştir
 Placing	Yerleştirme
 Prices / other	Fiyatlar / diğer
-Rear	Arka
 Remember sign-in	Oturumu hatırla
 Remove all	Tümünü kaldır
 Remove picture	Resmi kaldır

@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = typická hodnota jmenovitého výkonu
 0: no wrapping	0: bez zalomení
 1 cable duct	1 kabelový kanál
+1 connection drawn automatically	Automaticky nakresleno 1 spojení
 1 device	1 přístroj
 1 door	1 dveře
 1 project on the server	1 projekt na serveru
@@ -55,12 +56,14 @@ A cable of the bus type for every connection without cable	Kabel typu sběrnice 
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Kabel, který opouští skříň a nenajde volnou vývodku, dostane vývodku své velikosti: ve stropě pro přístroj v místnosti, ve dně pro pole nebo skříň zavěšenou na stěně
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Změněný kód udělá ze systému vlastní systém projektu; šablona projektu jej předává dál. Přístroje si ponechají označení, dokud se nepřejmenují.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Dopravník: přímé spouštění motoru s řídicím obvodem a vstupy a výstupy PLC.
+A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	Kopie s novým ID je samostatný projekt; kopie, která si ID ponechá, pokračuje jako tentýž projekt.
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	Výřez stejné velikosti na stejném místě v boční stěně souseda: společně tvoří kabelovou průchodku
 A drag to the side turns the 3D view the other way round	Tažení do strany otáčí 3D pohled opačně
 A drag up or down tilts the 3D view the other way round	Tažení nahoru nebo dolů naklání 3D pohled opačně
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Soubor se stejným názvem ve složce dostane novou verzi (rezervace a vrácení se změnami), jinak se soubor přidá
 A folder with one small file per page, device and part instead of one project file, for version control such as git	Složka s jedním malým souborem pro každou stránku, přístroj a artikl místo jednoho souboru projektu, pro správu verzí jako git
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Rám za dveřmi, který se vyklápí na závěsech: klikněte ve 3D pohledu na skříň (nebo na zobrazenou plochu), tím jej vložíte; pak jej přesunete tažením za úchyty
+A further view of the model beside the others, at the same scale	Další pohled na model vedle ostatních, ve stejném měřítku
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Velký text přes každou stránku, např. NÁVRH, když se připravuje revize; texty přijímají zástupné symboly, prázdné: žádné razítko.
 A level on top of the highest one	Podlaží nad nejvyšším
 A local file opens locally, a server project is opened on the project server again	Místní soubor se otevře místně, projekt ze serveru se znovu otevře na serveru projektů
@@ -79,6 +82,7 @@ A picture kept in the form, e.g. the company logo	Obrázek uložený ve formulá
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil mapuje neutrální pole na názvy sloupců konkrétního systému (např. MATNR pro číslo ERP v SAP). Bez mapování se rozpoznají běžné anglické a německé názvy.
 A project definition based on this one, with its own defaults and scheme	Definice projektu založená na této, s vlastními výchozími hodnotami a schématem
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Místo toho se otevře soubor projektu otevřený ze správce souborů. Neuložené změny z poslední relace se nikdy nezahodí bez dotazu.
+A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Složka projektu je složka souborů: prohlížeč ji nemůže otevřít. Nejprve ji převeďte na soubor projektu (.oec).
 A reference point at the origin of the plant	Referenční bod v počátku zařízení
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Blok výkazů vytváří stránky výkazu, např. jedno schéma svorkovnice na každou svorkovnici, a aktualizuje je.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Scénář ovládá přístroje, nechává plynout čas a říká, co se očekává; kontrola projektu přehraje každý scénář.
@@ -112,8 +116,10 @@ Add filter	Přidat filtr
 Add folder…	Přidat složku…
 Add group	Přidat skupinu
 Add missing parts of the example catalog	Přidat chybějící artikly ukázkového katalogu
+Add pane	Přidat panel
 Add part…	Přidat artikl…
 Add profile for this connector	Přidat profil pro tento konektor
+Add property	Přidat vlastnost
 Add rule	Přidat pravidlo
 Add sort key	Přidat klíč řazení
 Add the facing cutout in {}	Přidat protilehlý výřez v {}
@@ -121,6 +127,7 @@ Add the missing ones	Přidat chybějící
 Add to device	Přidat k přístroji
 Add to the pre-planning	Převzít do předběžného návrhu
 Add user	Přidat uživatele
+Add view	Přidat pohled
 Added to both ends of the length for the cut length (insertion depth)	Přičte se k délce na obou koncích pro délku řezu (hloubka zasunutí)
 Added to each cable end in the enclosure	Přičte se ke každému konci kabelu ve skříni
 Added {} to Vault	{} přidáno do Vault
@@ -180,6 +187,7 @@ Always allowed:	Vždy povoleno:
 An AI agent asks to change the project: see the AI assistant.	Agent AI žádá o změnu projektu: viz asistent AI.
 An AI agent connected over MCP wants to change the project: {}	Agent AI připojený přes MCP chce změnit projekt: {}
 An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own.	Archiv (.oecz) je soubor ZIP s projektem, manifestem a vloženými dokumenty a obrázky jako samostatnými soubory.
+An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Odhad pro dimenzování ventilátorů a chladicích jednotek (lineární tepelná bilance), nikoli ověření oteplení podle IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Vstup nebo výstup zůstane tak, jak je nastaven, dokud není uvolněn, také kliknutím na jeho symbol na stránce; proměnná programu se zapíše jednou.
 An interruption point can have its own in its property Cross reference text	Bod přerušení může mít vlastní ve své vlastnosti Text křížového odkazu
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Starý výkres jako grafika na nové stránce schématu (čáry, oblouky, texty, bloky)
@@ -238,6 +246,7 @@ At the top level	Na nejvyšší úrovni
 Attach an enclosure here	Připojit sem skříň
 Author	Autor
 Auto-connect	Automatické propojení
+Auto-connect found no free connection point facing its arms: draw the missing wires to it, or place it in line with free connection points	Automatické propojení nenašlo žádný volný připojovací bod naproti jeho ramenům: nakreslete k němu chybějící vodiče, nebo ho umístěte do řady s volnými připojovacími body
 Auto-connect selection	Automaticky propojit výběr
 Autodesk Vault	Autodesk Vault
 Automatic (from the potential definition)	Automaticky (z definice potenciálu)
@@ -440,7 +449,6 @@ Click where two wires meet at a right angle, or where connection points face eac
 Click while moving	Klepnutí při přesouvání
 Click, or drag it into the page	Klikněte nebo přetáhněte do stránky
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Kliknuto na x {} mm, z {} mm v půdorysu budovy: přijde tam nové střešní okno nebo FV pole.
-Climate (IEC 60890)	Klimatizace (IEC 60890)
 Clipboard	Schránka
 Close door	Zavřít dveře
 Close page tab	Zavřít kartu stránky
@@ -469,6 +477,8 @@ Columns × rows	Sloupce × řádky
 Columns, filter, sort order and rows of the report pages	Sloupce, filtr, řazení a řádky stránek výkazů
 Columns: {}	Sloupce: {}
 Comma	Čárka
+Command line	Příkazový řádek
+Command…	Příkaz…
 Comment #{} – {} {}	Komentář #{} – {} {}
 Comment on the current page	Komentář na aktuální stránce
 Comments ({} open)	Komentáře ({} otevřených)
@@ -480,6 +490,7 @@ Compare	Porovnat
 Compare and baselines	Porovnání a základní verze
 Compare with	Porovnat s
 Compare with a baseline, a revision or another project file and take differences over	Porovnat se základní verzí, revizí nebo jiným souborem projektu a převzít rozdíly
+Compartments: {}	Oddíly: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Úplné označení: {}\nChybějící aspekty se převezmou ze stránky (=funkce +umístění) nebo z rámečku struktury, ve kterém symbol leží.
 Concrete base	Betonový podstavec
 Condition	Podmínka
@@ -509,12 +520,15 @@ Consecutive addresses from the start byte, in schematic order	Po sobě jdoucí a
 Contact image	Zrcadlo kontaktů
 Contact image of coils and overload relays	Zrcadlo kontaktů cívek a tepelných relé
 Contact image placed by hand	Zrcadlo kontaktů umístěno ručně
+Contacts with connection points	Kontakty s přípojnými body
 Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Obsah neaktivní volby je skrytý: nekreslí se, nevyhodnocuje, nevykazuje ani neexportuje.
 Context	Kontext
 Control point {} added to {}: routing again…	Průchozí bod {} přidán k {}: nové vedení…
 Control point {} of {} moved: routing again…	Průchozí bod {} prvku {} přesunut: nové vedení…
 Control points: {}	Průchozí body: {}
+Cooling estimate (IEC 60890)	Odhad chlazení (IEC 60890)
 Coordinate reference system	Souřadnicový referenční systém
+Copied project folder	Zkopírovaná složka projektu
 Copies	Kopie
 Copies function texts between both representations where one is empty	Zkopíruje texty funkcí mezi oběma zobrazeními tam, kde je jedno prázdné
 Copies in rows and columns	Kopie v řádcích a sloupcích
@@ -532,6 +546,7 @@ Core designations separated by blanks	Označení žil oddělená mezerami
 Core labels placed by hand	Popisy žil umístěny ručně
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Žíly 1, 2, 3 … pro překřížené vodiče, plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Roh: dva vodiče v pravém úhlu; při zapnutém automatickém spojování se k němu připojí připojovací body naproti jeho ramenům
+Correct the element in its field, or switch to the Text tab to drop it.	Opravte prvek v jeho poli, nebo jej zahoďte přepnutím na kartu Text.
 Counter-clockwise, e.g. 90 for texts running upwards	Proti směru hodinových ručiček, např. 90 pro texty směřující nahoru
 Cover sheet, overview, graphics, report, mounting layout or a page template	Titulní list, přehled, grafika, výkaz, montážní rozvržení nebo šablona stránky
 Covers	Zakrývá
@@ -551,6 +566,7 @@ Created {} as a copy of {} and opened it	{} vytvořen jako kopie {} a otevřen
 Creates a new project on the server from the saved state of this one; you set its name and properties first	Vytvoří na serveru nový projekt z uloženého stavu tohoto projektu; nejprve nastavíte jeho název a vlastnosti
 Creating {} as a copy of {}…	Vytváření {} jako kopie {}…
 Cross references…	Křížové odkazy…
+Cross with cross references	Kříž s křížovými odkazy
 Cross-select mode	Režim křížového výběru
 Cross-select mode off	Režim křížového výběru vypnut
 Cross-select mode on: the schematic and the panel layout select the same	Režim křížového výběru zapnut: schéma a rozvržení rozváděče vybírají totéž
@@ -576,21 +592,21 @@ DC leads	Vodiče DC
 DRAFT	NÁVRH
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	NÁVRH, KE SCHVÁLENÍ a SCHVÁLENO v aktuálním jazyce; po uvolnění nic
 DWG import failed: {}	Import DWG selhal: {}
-DWG imported as page {}: {} lines, {} texts	DWG importován jako stránka {}: čáry {}, texty {}
-DWG imported as page {}: {} lines, {} texts (not imported: {})	DWG importován jako stránka {}: čáry {}, texty {} (neimportováno: {})
+DWG imported as page {}: {} drawing elements, {} texts	DWG importován jako stránka {}: prvky výkresu {}, texty {}
+DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importován jako stránka {}: prvky výkresu {}, texty {} (neimportováno: {})
 DXF import failed: {}	Import DXF se nezdařil: {}
-DXF imported as page {}: {} lines, {} texts	DXF importováno jako stránka {}: čáry: {}, texty: {}
-DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF importováno jako stránka {}: čáry: {}, texty: {} (neimportováno: {})
+DXF imported as page {}: {} drawing elements, {} texts	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {}
+DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {} (neimportováno: {})
 Dash-dot	Čerchovaná
 Dashed	Čárkovaná
 Dead	Bez napětí
 Decimals	Desetinná místa
 Default	Výchozí
-Default (part data or definition)	Výchozí (data artiklu nebo definice)
 Default ({})	Výchozí ({})
 Default for new projects	Výchozí pro nové projekty
 Default label	Výchozí popisek
 Default medium	Výchozí médium
+Default of the definition	Výchozí hodnota definice
 Default rules	Výchozí pravidla
 Default values	Výchozí hodnoty
 Define	Definovat
@@ -705,6 +721,7 @@ Divider	Přepážka
 Do not look for updates	Nehledat aktualizace
 Do the gesture…	Proveďte gesto…
 Dock	Ukotvit
+Dock pane	Ukotvit panel
 Document {} embedded ({})	Dokument {} vložen ({})
 Does not install the downloaded update when you close OpenECraft this time; it is offered again at the next start	Při tomto zavření OpenECraft nenainstaluje staženou aktualizaci; při příštím spuštění bude nabídnuta znovu
 Does not offer this release of OpenECraft again; a newer one is offered as before	Tuto verzi OpenECraft už nenabízí; novější se nabízí jako dosud
@@ -720,6 +737,7 @@ Door hinge	Závěsy dveří
 Door open	Dveře otevřené
 Door opening angle	Úhel otevření dveří
 Door: {} devices, {} cutouts	Dveře: přístroje: {}, výřezy: {}
+Doors closed	Dveře zavřené
 Dot	Bod
 Double door	Dvoukřídlé dveře
 Double-click	Dvojklik
@@ -757,7 +775,7 @@ Draw inner walls	Kreslit vnitřní stěny
 Draw the boundary of the plot in the site plan: click its corners, click the first one or press Enter to close; all buildings have to stay inside it	Nakreslete hranici pozemku v situačním plánu: klikněte na rohy, na první nebo stiskněte Enter pro uzavření; všechny budovy musí zůstat uvnitř
 Draw the boundary of the plot in the site plan; all buildings have to stay inside it	Nakreslete hranici pozemku v situačním plánu; všechny budovy musí zůstat uvnitř
 Draw the page yourself: graphics for every page and a row drawing repeated for every row; texts take the columns as placeholders	Nakreslete stránku sami: grafika pro každou stránku a kresba řádku opakovaná pro každý řádek; texty přebírají sloupce jako zástupné symboly
-Draw the three wires of the T-junction to it: one in its direction and two across	Nakreslete k T-kusu jeho tři vodiče: jeden v jeho směru a dva napříč
+Draw the three wires of the T-junction to it, or switch on Auto-connect and place it facing free connection points	Nakreslete k T-kusu jeho tři vodiče, nebo zapněte automatické propojení a umístěte ho naproti volným připojovacím bodům
 Draw the two wires of the corner to it, or switch on Auto-connect and place it facing free connection points	Nakreslete k rohu jeho dva vodiče, nebo zapněte automatické spojování a umístěte ho naproti volným připojovacím bodům
 Draw walls	Kreslit stěny
 Draw wires in all four directions to it, or switch on Auto-connect and place it facing free connection points	Nakreslete k němu vodiče ve všech čtyřech směrech, nebo zapněte automatické spojování a umístěte ho naproti volným připojovacím bodům
@@ -767,7 +785,7 @@ Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířk
 Drawing as new page	Výkres jako nová stránka
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
-Draws the strip with its terminals and jumpers, or the cables with their cores, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami nebo kabely s jejich žílami; sloupce formuláře se nepoužijí
+Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Vykreslí symbol větší nebo menší; jeho texty si zachovají velikost a připojené vodiče se přizpůsobí
 Drilling list (CSV)	Seznam vrtání (CSV)
 Drilling list of this face (CSV)	Seznam otvorů této plochy (CSV)
@@ -810,11 +828,13 @@ Edit mode: drag the buildings to their places in the site plan and turn them; a 
 Edit template	Upravit šablonu
 Editable copy of this plot frame	Upravitelná kopie tohoto rámečku výkresu
 Editable copy of this title block	Upravitelná kopie tohoto rohového razítka
+Edits the format of a block property as text or as a list of elements	Upraví formát blokové vlastnosti jako text nebo jako seznam prvků
 Effective surface	Účinná plocha
 Electrical calculations	Elektrické výpočty
 Electrical devices	Elektrické přístroje
 Electrical devices that actuate or monitor a fluid device (solenoid coils, position and pressure switches); both schematics show cross references to each other.	Elektrické přístroje, které ovládají nebo sledují tekutinový přístroj (cívky elektromagnetů, polohové a tlakové spínače); obě schémata zobrazují vzájemné křížové odkazy.
 Electro-fluid	Elektro-tekutinové
+Elements	Prvky
 Ellipse	Elipsa
 Embed as document page	Vložit jako stránku dokumentu
 Embeds a file (PDF, Word, Excel, image …) as a page	Vloží soubor (PDF, Word, Excel, obrázek …) jako stránku
@@ -871,6 +891,7 @@ Export the messages as CSV	Exportovat hlášení jako CSV
 Exported {}	Exportováno: {}
 Exporting {}	Export {}
 Export…	Exportovat…
+Expression	Výraz
 Extend guides to canvas edges	Rozšiř vodicí čáry až k okrajům plátna
 Extras	Doplňky
 FOR APPROVAL	KE SCHVÁLENÍ
@@ -932,13 +953,13 @@ For parts without Stock length; longer profiles have to be joined	Pro artikly be
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Pro artikly bez teplotních údajů (Max temperature, Operating temperature); 0: nekontroluje se
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Pro import do správy artiklů EPLAN (atributy P_ARTICLE_*, texty v en_US)
 Format of cross references, structure of the target page, interruption points, contact images	Formát křížových odkazů, struktura cílové stránky, body přerušení, zrcadla kontaktů
+Format…	Formát…
 Formboard drawing of the harness to scale with branch lengths and the pin tables of the connectors	Výkres formovací desky kabelového svazku v měřítku s délkami větví a tabulkami kolíků konektorů
 Forms	Formuláře
 Formula	Vzorec
 Formulas	Vzorce
 Form…	Formulář…
 Forward	Chod vpravo
-Frame	Rámeček
 Frame of all pages that do not choose one	Rámeček všech stránek, které si nevyberou vlastní
 Free air	Volné vedení
 Free air factor	Faktor volného vedení
@@ -950,14 +971,16 @@ Freestanding PV array {}: {} modules	Pozemní FV pole {}: {} modulů
 Freestanding PV array {}: {} modules, {} kWp	Pozemní FV pole {}: {} modulů, {} kWp
 Freestanding PV arrays	Pozemní FV pole
 Freeze all routes	Zmrazit všechny trasy
+Freeze page	Zmrazit stránku
+Freeze page: cross references and jumps from the navigators open their target in a second page	Zmrazit stránku: křížové odkazy a skoky z navigátorů otevírají cíl na druhé stránce
 Freeze route	Zmrazit trasu
-Frequency	Kmitočet
 From / to	Od / do
 From a template file…	Ze souboru šablony…
 From row to row; 0: free of shade in winter	Od řady k řadě; 0: bez zastínění v zimě
 From the 3D routing	Z 3D trasování
 From the function definition	Z definice funkce
 From the left end	Od levého konce
+From the part data	Z dat artiklu
 From the top left corner of the drawing area	Od levého horního rohu kreslicí plochy
 From – to	Od – do
 Full screen	Celá obrazovka
@@ -989,7 +1012,9 @@ Generator junction box	Generátorová přípojková skříň
 Generic	Obecné
 German zones (DIN 18015-3)	Německé zóny (DIN 18015-3)
 Getting started	Začínáme
+Give new ID	Přidělit nové ID
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Přidělí přístrojům, jejichž písmena neodpovídají, kód jejich třídy (všem jejich funkcím); obsazené označení dostane další číslo
+Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Přidělí složce projektu nové ID projektu, např. ručně zkopírované složce, která má být samostatným projektem
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Seznam globálních proměnných s přímými adresami pro CODESYS, TwinCAT a další
 Go back to before this request: the project and the chat	Vrátit se do stavu před tímto požadavkem: projekt i chat
 Go on working locally; Save saves to a local file	Pokračovat místně; Uložit ukládá do místního souboru
@@ -1030,13 +1055,16 @@ Heights above floor (IEC 60204-1)	Výšky nad podlahou (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Drží se při klepnutí, přesouvání nebo posouvání. Ctrl je v macOS Cmd.
 Help	Nápověda
 Hide PV modules	Skrýt FV moduly
+Hide pane to edge	Skrýt panel k okraji
 Hide the Discord button (shown again in Settings › Appearance)	Skrýt tlačítko Discordu (znovu zobrazíte v Nastavení › Vzhled)
 Hide the details, the buttons and the note	Skrýt podrobnosti, tlačítka a poznámku
 Hide the groups you do not need and put the commands you use most into own groups.	Skryjte skupiny, které nepotřebujete, a nejpoužívanější příkazy dejte do vlastních skupin.
 Hide the levels below	Skrýt nižší úrovně
+Hides the active pane to a tab on its edge of the window; the pane shows while the pointer is over the tab	Skryje aktivní panel do karty na jeho okraji okna; panel se zobrazí, dokud je ukazatel nad kartou
 Highest phase unbalance	Nejvyšší nesymetrie fází
 Highest voltage (open circuit at the lowest temperature), mean and lowest voltage (at maximum power at the mean and the highest temperature), current at maximum power, peak power	Nejvyšší napětí (naprázdno při nejnižší teplotě), střední a nejnižší napětí (při maximálním výkonu při střední a nejvyšší teplotě), proud při maximálním výkonu, špičkový výkon
 Highest: the lowest voltage	Nejvyšší: nejnižší napětí
+Highlight device	Zvýraznit přístroj
 Hinge	Závěs
 Holder distance	Vzdálenost podpěr
 Holders on the roof	Podpěry na střeše
@@ -1138,6 +1166,7 @@ Inserted {}	Vloženo {}
 Inside temperature	Vnitřní teplota
 Inside without cooling	Uvnitř bez chlazení
 Install OpenECraft {}	Nainstalovat OpenECraft {}
+Install OpenECraft {} by hand	Nainstalovat OpenECraft {} ručně
 Install update	Nainstalovat aktualizaci
 Install updates automatically	Instalovat aktualizace automaticky
 Installation conditions of the conductors	Podmínky uložení vodičů
@@ -1180,6 +1209,7 @@ Keep sub-pages (3.a, 3.1) with the page before	Ponechat podstránky (3.a, 3.1) u
 Keep the degree of protection	Zachovat stupeň krytí
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Uchovat klíč ve správci pověření systému; jinak platí do zavření editoru
 Keep this route when recalculating, as long as it is still possible	Při přepočtu zachovat tuto trasu, dokud je to možné
+Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Ponechá stránku na místě: křížové odkazy a skoky z navigátorů otevírají cíl na druhé stránce
 Kept changes	Uchované změny
 Key tips of the ribbon	Přístupové klávesy pásu karet
 Key: {}	Klíč: {}
@@ -1204,7 +1234,6 @@ Last save confirmed by the project server: {}	Poslední uložení potvrzené pro
 Last {} s	Posledních {} s
 Later in the order of the pages	Později v pořadí stránek
 Latitude, longitude	Zeměpisná šířka, délka
-Layer	Vrstva
 Layer {}	Vrstva {}
 Layer: {}	Vrstva: {}
 Layers of graphics, texts, dimensions and images	Vrstvy grafiky, textů, kót a obrázků
@@ -1411,6 +1440,7 @@ Named copy of this form, for report blocks	Pojmenovaná kopie tohoto formuláře
 Navigators	Navigátory
 Neutral exchange file…	Neutrální výměnný soubor…
 New	Nový
+New barrier	Nový kryt
 New block	Nový blok
 New building	Nová budova
 New cable	Nový kabel
@@ -1440,6 +1470,7 @@ New partition	Nová přepážka
 New plate on stand-offs	Nová deska na distančních sloupcích
 New potential	Nový potenciál
 New project	Nový projekt
+New project ID	Nové ID projektu
 New project from template	Nový projekt ze šablony
 New project from {}	Nový projekt z {}
 New project scheme from the selected one	Nové projektové schéma z vybraného
@@ -1535,12 +1566,13 @@ Node	Uzel
 None – draw it with the redline / greenline tools of the toolbar.	Žádné – nakreslete je nástroji Redline / Greenline na panelu nástrojů.
 None – editing a page or the project data locks it.	Žádné – úprava stránky nebo dat projektu je uzamkne.
 Not a page template file: {}	Nejde o soubor šablon stránek: {}
-Not a point: type x y or @dx dy	Není bod: zadejte x y nebo @dx dy
+Not a point: type x y, @dx dy or @length<angle	Není bod: zadejte x y, @dx dy nebo @délka<úhel
 Not a symbol library: {}	Nejde o knihovnu symbolů: {}
 Not changed, the lock was refused: {}. Your version is kept in the Project server pane.	Nezměněno, zámek byl odmítnut: {}. Vaše verze zůstává v podokně Projektový server.
 Not changed: {}	Nezměněno: {}
 Not changed: {}. Your version is kept in the Project server pane.	Nezměněno: {}. Vaše verze zůstává v podokně Projektový server.
 Not connected yet: no device, no cable. Choose the protective device of its circuit.	Zatím nepřipojeno: žádný přístroj, žádný kabel. Zvolte ochranný přístroj jeho obvodu.
+Not declared	Neuvedeno
 Not found: {}	Nenalezeno: {}
 Not in the project parts – synchronize in parts management	Není mezi artikly projektu – synchronizujte ve správě artiklů
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
@@ -1582,13 +1614,14 @@ One leaf	Jedno křídlo
 One level down	O úroveň níž
 One level up	O úroveň výš
 One row per label	Jeden řádek na štítek
+Only a join has separators	Oddělovače má jen join
+Only a project folder (.oecproj) has a project ID	ID projektu má jen složka projektu (.oecproj)
 Only devices on the current page	Pouze přístroje na aktuální stránce
 Only frames no page uses can be deleted	Odstranit lze jen rámečky, které nepoužívá žádná stránka
 Only messages of the current page	Pouze hlášení aktuální stránky
 Only on pages of these types (none ticked: on all)	Jen na stránkách těchto typů (nic nezaškrtnuto: na všech)
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
 Only rows that pass all filters are shown	Zobrazí se jen řádky, které splňují všechny filtry
-Only web and e-mail addresses (http, https, mailto) are links	Odkazy jsou pouze webové a e-mailové adresy (http, https, mailto)
 Only when filled	Jen když je vyplněno
 Open a specific project	Otevřít určitý projekt
 Open and save shared projects, lock pages	Otevírat a ukládat sdílené projekty, zamykat stránky
@@ -1605,6 +1638,7 @@ Open or create a project first	Nejprve otevřete nebo vytvořte projekt
 Open project	Otevřít projekt
 Open project server	Otevřít server projektů
 Open projects and files from Autodesk Vault, put the project, exports and 3D models into the vault	Otevírat projekty a soubory z Autodesk Vault, ukládat projekt, exporty a 3D modely do trezoru Vault
+Open the disk image	Otevřít obraz disku
 Open the project	Otevřít projekt
 Open the selection: its properties, in the floor plan its face	Otevřít výběr: jeho vlastnosti, v půdorysu jeho stranu
 Open to {}: wires cross beside the mounting plates	Otevřeno do {}: vodiče přecházejí vedle montážních desek
@@ -1632,6 +1666,7 @@ OpenECraft was updated to version {}. These are its new features:	OpenECraft byl
 OpenECraft was updated to version {}. These are the new features of the versions since the one you used last:	OpenECraft byl aktualizován na verzi {}. Toto jsou nové funkce verzí od té, kterou jste naposledy používali:
 OpenECraft {}	OpenECraft {}
 OpenECraft {} is available	Je k dispozici OpenECraft {}
+OpenECraft {} is downloaded but could not be installed	OpenECraft {} je stažen, ale nepodařilo se ho nainstalovat
 OpenECraft {} is installed and starts next time	OpenECraft {} je nainstalován a spustí se příště
 OpenECraft {} is installed when you close OpenECraft	OpenECraft {} se nainstaluje po zavření OpenECraft
 OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {} se při tomto zavření OpenECraft nenainstaluje
@@ -1646,6 +1681,7 @@ Opening in the mounting plate / door: click two corners (round: in the propertie
 Opening {}…	Otevírání {}…
 Opens	Otevírání
 Opens its properties (in the 3D view: turns the view to it)	Otevře jeho vlastnosti (ve 3D zobrazení: natočí pohled k němu)
+Opens the downloaded disk image: drag OpenECraft into Applications	Otevře stažený obraz disku: přetáhněte OpenECraft do složky Aplikace
 Opens the page of the release	Otevře stránku vydání
 Opens the pages for printing in the browser with its print dialog	Otevře stránky k tisku v prohlížeči s jeho dialogem tisku
 Opens the project file of another program, such as Elektroplanung (.epr), as a new project	Otevře soubor projektu jiného programu, například Elektroplanung (.epr), jako nový projekt
@@ -1676,6 +1712,7 @@ Output to another project	Vydání do jiného projektu
 Output to project…	Vydat do projektu…
 Outputs	Výstupy
 Outside the plot boundary: {}	Mimo hranici pozemku: {}
+Overall dimensions	Celkové rozměry
 Overhang	Přesah
 Own colour	Vlastní barva
 Own drawn form	Vlastní kreslený formulář
@@ -1899,6 +1936,7 @@ Put into the schematic	Vložit do schématu
 Put into the vault	Uložit do trezoru Vault
 Put the pane back into the main window	Vrátit panel zpět do hlavního okna
 Put the pane back into the workspace	Vrátit panel do pracovního prostoru
+Puts a pane hidden to an edge back into the workspace	Vrátí panel skrytý k okraji do pracovního prostoru
 Puts every device of the simulation back to rest and its time to zero	Vrátí každý přístroj simulace do klidu a její čas na nulu
 Puts the project into the folder it was opened from	Uloží projekt do složky, ze které byl otevřen
 Quick guide	Stručný průvodce
@@ -2130,6 +2168,7 @@ Save file…	Uložit soubor…
 Save locally	Uložit místně
 Save locally to {}	Uložit místně do {}
 Save locally; {} on the project server stays unchanged	Uložit místně; {} na serveru projektů zůstane beze změny
+Save or cancel the changes to edit another property.	Uložte nebo zrušte změny, abyste mohli upravit jinou vlastnost.
 Save page as macro…	Uložit stránku jako makro…
 Save page as template	Uložit stránku jako šablonu
 Save page as template…	Uložit stránku jako šablonu…
@@ -2179,10 +2218,15 @@ Search the enclosures of the parts database and the catalogs for a new one	Vyhle
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Prohledávat server artiklů podle katalogu, skupiny produktů a technických údajů, přidávat artikly a kontrolovat aktualizace databáze
 Search…	Hledat…
 Second channel	Druhý kanál
+Second page	Druhá stránka
+Second page below	Druhá stránka dole
+Second page in new window	Druhá stránka v novém okně
+Second page on the right	Druhá stránka vpravo
 Seconds from a change to its automatic save (10 to 600)	Sekundy od změny do jejího automatického uložení (10 až 600)
 Section properties	Vlastnosti oddílu
 Section properties…	Vlastnosti oddílu…
 Section {} is now section {}	Oddíl {} je nyní oddíl {}
+Section, exploded view and dimensions below belong to view 1.	Řez, rozložený pohled a kóty níže patří k pohledu 1.
 See-through PV modules	Průhledné FV moduly
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	Pohled na čelní strany konektorů; barvy jsou barvy vodičů a žil kabelů na pinech.
 Segment {}	Segment {}
@@ -2217,6 +2261,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicolon	Středník
 Send	Odeslat
 Separator	Odlučovač
+Separator text	Oddělovací text
 Server URL	Adresa URL serveru
 Server address and sign-in	Adresa serveru a přihlášení
 Server project properties	Vlastnosti projektu na serveru
@@ -2285,10 +2330,14 @@ Shown instead of the measured value	Zobrazí se místo naměřené hodnoty
 Shown now: {}	Nyní zobrazeno: {}
 Shown on the cover page and by the image elements of title blocks that show the project logo	Zobrazuje se na titulním listu a v obrázkových prvcích razítek, které zobrazují logo projektu
 Shows	Zobrazuje
+Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Zobrazí druhou stránku projektu pod stránkou, s vlastním zvětšením; pás karet pracuje s naposledy kliknutou stránkou
+Shows a second page of the project in a window of its own, to move to another monitor	Zobrazí druhou stránku projektu ve vlastním okně, které lze přesunout na jiný monitor
+Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Zobrazí druhou stránku projektu vpravo od stránky, s vlastním zvětšením; pás karet pracuje s naposledy kliknutou stránkou
 Shows it in the other view: the panel layout or the schematic	Zobrazí jej v druhém pohledu: v rozvržení rozváděče nebo ve schématu
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zobrazí 3D pohled rozvaděče ve vlastním okně, které lze přesunout na jiný monitor a maximalizovat
 Shows the differences of your version to the open project; selected ones can be taken over	Zobrazí rozdíly vaší verze oproti otevřenému projektu; vybrané lze převzít
 Shows the page and the 3D view side by side in this workspace	Zobrazí stránku a 3D pohled vedle sebe v tomto pracovním prostoru
+Shows the page as a second page in a window of its own, to move to another monitor	Zobrazí stránku jako druhou stránku ve vlastním okně, které lze přesunout na jiný monitor
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Zobrazí vlastnosti uložené na projektovém serveru; změníte je zde, pokud smíte a nikdo nezamkl data projektu
 Shows the window in use full screen; F11 again ends it	Zobrazí používané okno na celou obrazovku; opětovné F11 to ukončí
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Boční stěny, zadní stěna, střecha a dno při pohledu zvenku: ventilátory, kabelové vývodky, výřezy
@@ -2477,19 +2526,24 @@ The device or junction box of the circuit the cable of the next device comes fro
 The devices do not fit onto the rail	Přístroje se na lištu nevejdou
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Přístroje simulace s jejich stavem, napětím a proudem a scénáře projektu
 The dictionary is empty: collect the texts from the project.	Slovník je prázdný: shromážděte texty z projektu.
+The disk image could not be opened	Obraz disku se nepodařilo otevřít
 The door seen from the front: door devices and cutouts	Dveře zepředu: přístroje ve dveřích a výřezy
 The door seen from the inside (mirrored): cable ducts and the wiring behind the door	Dveře zevnitř (zrcadlově): kabelové kanály a zapojení za dveřmi
 The element is drawn only when this text with its placeholders is not empty, e.g. the rows of a revision table	Prvek se kreslí jen tehdy, když tento text se zástupnými symboly není prázdný, např. řádky tabulky revizí
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Zobrazený rozvaděč nebo místnost (název) a pohled: strana, půdorys nebo 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Skříň stojí levou stranou u pravé strany zvolené skříně; vodiče mezi nimi vedou kabelovými průchodkami
+The enclosures bayed with this one beside it, as they stand in the line-up	Skříně přiřazené k této vedle ní, jak stojí v řadě
 The endpoint cannot start: {}	Koncový bod nelze spustit: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Plocha rozváděče, se kterou je plech rovnoběžný: jeho poloha a vzdálenost se měří na této ploše a od ní
 The file could not be imported as parts.	Soubor se nepodařilo importovat jako artikly.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Soubor nemá žádný z formátů, ze kterých se artikly načítají: CSV, JSON, BMEcat, EPLAN XML, EDZ nebo balíček ZIP konfigurátoru skříní.
+The format changed while this dialog was open. Reopen it to edit the format.	Formát se změnil, když byl tento dialog otevřený. Otevřete ho znovu a upravte formát.
+The format is empty: add its first part.	Formát je prázdný: přidejte jeho první část.
 The horizontal wire	Vodorovný vodič
 The input reads its connection again, the output follows the program	Vstup opět čte své připojení, výstup se řídí programem
 The items are selected and moved together	Prvky se vybírají a přesouvají společně
 The items selected on the page go along with the request	Prvky vybrané na stránce se odešlou s požadavkem
+The key {} cannot be written in a format.	Klíč {} nelze zapsat do formátu.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Poslední uložení se nezdařilo: {}. Vaše změny nejsou uloženy na projektovém serveru; automatické ukládání to zkusí znovu.
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Úrovně stránek seskupených podle struktury: navigátor, záložky PDF, obsah a řazení. Bez úrovní se stránky seskupují podle celého označení.
 The local recovery copy is of {}: your latest changes are not in it yet	Místní obnovovací kopie je z {}: vaše poslední změny v ní ještě nejsou
@@ -2499,6 +2553,7 @@ The logo of the project properties, e.g. the customer's	Logo z vlastností proje
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Loga katalogů výrobců na serveru artiklů, vedle podrobností artiklu
 The macro library has no page macros (Macros › Save page as macro…).	Knihovna maker neobsahuje žádná makra stránek (Makra › Uložit stránku jako makro…).
 The messages of the project check go along with the request	Zprávy kontroly projektu se odešlou s požadavkem
+The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Střed pohledu na stránce v mm od levého horního rohu kreslicí plochy; jinak vedle ostatních pohledů
 The model declined the request.	Model požadavek odmítl.
 The model gave no answer.	Model neodpověděl.
 The modifiers that turn the wheel sideways or make it zoom are set under Modifier keys.	Modifikační klávesy, se kterými kolečko posouvá do strany nebo přibližuje, se nastavují v části Modifikační klávesy.
@@ -2519,6 +2574,7 @@ The parts database is shared by all projects. Parts are copied into a project wh
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Plastový kryt pole; bez něj je vidět rám, lišty a zapojení za ním
 The plastic covers of all panels of the field grid of this enclosure	Plastové kryty všech polí mřížky polí této skříně
 The plastic covers of all panels of the field grids of every enclosure	Plastové kryty všech polí mřížek polí každé skříně
+The plugin of process engineering is switched off	Plugin procesní techniky je vypnutý
 The plugin of the simulation is switched off	Plugin simulace je vypnutý
 The point's coordinates in the coordinate reference system	Souřadnice bodu v souřadnicovém referenčním systému
 The post; its accessories are the table beams, rails and clamps	Sloupek; jeho příslušenstvím jsou nosníky stolu, lišty a svorky
@@ -2527,6 +2583,7 @@ The project changed since the search.	Projekt se od hledání změnil.
 The project check	Kontrola projektu
 The project data is locked by {}: the properties cannot be changed now.	Data projektu zamkl uživatel {}: vlastnosti nyní nelze změnit.
 The project database needs the desktop version: the browser cannot search folders.	Databáze projektů vyžaduje desktopovou verzi: prohlížeč nemůže prohledávat složky.
+The project folder has a new project ID	Složka projektu má nové ID projektu
 The project server does not answer: changes are not saved on it until the connection is back	Server projektů neodpovídá: změny se na něj neukládají, dokud se spojení neobnoví
 The project server has confirmed no save of this session yet	Projektový server zatím nepotvrdil žádné uložení této relace
 The project server {} could not open {}.	Server projektů {} nemohl otevřít {}.
@@ -2543,6 +2600,7 @@ The report as tables and report pages	Zpráva jako tabulky a stránky výkazů
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Pás karet s kartou Soubor nahrazuje nabídky; Ctrl+Shift+P najde libovolný příkaz.
 The rooms of the level side by side; click the level again for all of the plant	Místnosti podlaží vedle sebe; dalším kliknutím na podlaží celé zařízení
 The second fault is checked at the line-to-earth voltage	Druhá porucha se kontroluje při napětí fáze proti zemi
+The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Vybraný přístroj se zvýrazní na všech stránkách: cívka se všemi svými kontakty, ostatní funkce přístroje
 The selected devices side by side on the selected rail, from its left end	Vybrané přístroje vedle sebe na vybrané liště, od jejího levého konce
 The service answered with an error ({}): {}	Služba odpověděla chybou ({}): {}
 The service answered with an error: {}	Služba odpověděla chybou: {}
@@ -2554,6 +2612,7 @@ The state of the save shows in the status bar and in the Project server pane: sa
 The states of the devices and the values at the probes over the time of the simulation	Stavy přístrojů a hodnoty v měřicích bodech v průběhu času simulace
 The symbol is placed in the project	Symbol je v projektu použit
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Artikly svorek neuvádějí žádné koncové příchytky ani koncové kryty (technické údaje End bracket, End plate).
+The text has an error: correct it on the Text tab to edit its elements.	Text obsahuje chybu: opravte ji na kartě Text, abyste mohli upravit jeho prvky.
 The timing diagram follows this value now	Časový diagram nyní sleduje tuto hodnotu
 The update failed	Aktualizace se nezdařila
 The vertical wire	Svislý vodič
@@ -2566,11 +2625,13 @@ Theme	Motiv
 These settings are edited in their panes:	Tato nastavení se upravují v jejich panelech:
 Thickness	Tloušťka
 Thinner air needs more air flow	Řidší vzduch vyžaduje větší průtok vzduchu
+This format is saved when the property is saved in the property database.	Tento formát se uloží, až se vlastnost uloží v databázi vlastností.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tento grafický ovladač vykresluje okno bez záhlaví systému posunuté vůči ukazateli myši: OpenECraft si ho ponechá
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tato instalace se aktualizuje správcem balíčků nebo ručně: OpenECraft jen oznámí novou verzi.
 This page	Tato stránka
 This page contains schematic content which is not evaluated on non-schematic pages.	Tato stránka obsahuje obsah schématu, který se na stránkách jiného typu než schéma nevyhodnocuje.
 This page in the simulated state (SVG)	Tato stránka v simulovaném stavu (SVG)
+This project folder looks like a copy of {}. Give it a new project ID?	Tato složka projektu vypadá jako kopie {}. Přidělit jí nové ID projektu?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Tento projekt je podprojekt {} projektu {} (vyčleněn {}). Uložte jej a po dokončení práce jej vložte do hlavního projektu.
 This value is no longer followed	Tato hodnota se již nesleduje
 This value is set by hand	Tato hodnota je nastavena ručně
@@ -2611,7 +2672,8 @@ Twin ferrules where two wires share a connection point	Dvojité dutinky tam, kde
 Two fingers	Dva prsty
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	Dvě křídla, každé zavěšené na své vnější hraně; přístroje na dveřích jdou s křídlem pod svým středem
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Zde se musí stýkat dva vodiče v pravém úhlu. Při zapnutém automatickém spojování se k němu připojí připojovací body naproti jeho ramenům.
-Type a point and press Enter: x y in mm, or @dx dy relative to the last point; it acts like a click of the current tool	Zadejte bod a stiskněte Enter: x y v mm nebo @dx dy relativně k poslednímu bodu; působí jako kliknutí aktuálním nástrojem
+Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Zadejte ve stavovém řádku příkaz editoru nebo pluginu jeho názvem nebo krátkým aliasem (l čára, rec obdélník, sa uložit) a stiskněte Enter
+Type a point and press Enter: x y in mm, @dx dy relative to the last point, or @length<angle (degrees); it acts like a click of the current tool	Zadejte bod a stiskněte Enter: x y v mm, @dx dy relativně k poslednímu bodu nebo @délka<úhel (stupně); působí jako kliknutí aktuálním nástrojem
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
 UI scale	Měřítko rozhraní
 Understood	Rozumím
@@ -2656,6 +2718,7 @@ Values without a property definition (free project properties, removed definitio
 Valve terminals, service units and manifolds: their fluid devices in slot order, separated by blanks.	Ventilové terminály, jednotky úpravy vzduchu a rozvodové bloky: jejich tekutinové přístroje v pořadí míst, oddělené mezerami.
 Variable	Proměnná
 Variable of the program	Proměnná programu
+Variables	Proměnné
 Variant	Varianta
 Variant {} of macro {} replaced	Varianta {} makra {} nahrazena
 Variant {} of macro {} saved	Varianta {} makra {} uložena
@@ -2678,6 +2741,7 @@ Vertically	Svisle
 Via:	Přes:
 View	Zobrazení
 View buttons	Tlačítka zobrazení
+View {}	Pohled {}
 Visible	Viditelná
 Voltage (line to line)	Napětí (sdružené)
 Voltage at maximum power	Napětí při maximálním výkonu
@@ -2715,6 +2779,7 @@ Where the structure of the device comes from: aspects equal to the structure aro
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Kde vodič začíná a končí: přípojný bod z dat artiklu, bod vygenerovaný ze šablony funkce, nebo střed přístroje, pokud žádný přípojný bod neodpovídá
 Who created the project on the project server and when; not the drawing author below	Kdo a kdy vytvořil projekt na projektovém serveru; nejde o autora výkresu níže
 Whole building	Celá budova
+Whole line-up	Celá řada
 Whole words	Celá slova
 Width / going	Šířka / stupeň
 Width / height (mm)	Šířka / výška (mm)
@@ -2776,6 +2841,7 @@ Wrap width (mm)	Šířka zalomení (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapsat soubor pro jiný systém; pozdější importy zjistí konflikty vůči tomuto exportu
 Writes the program into the project; a running simulation starts at rest with it	Zapíše program do projektu; běžící simulace s ním začne znovu v klidu
 Writing…	Píše…
+Written by a newer version (format {}): open read-only	Zapsáno novější verzí (formát {}): otevřeno jen pro čtení
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	RRRR-MM-DD
 You may only view this project.	Tento projekt si můžete pouze prohlížet.
@@ -2840,6 +2906,7 @@ inherited: {}	zděděno: {}
 kW	kW
 known	známá
 low side at the rear	nízká strana vzadu
+macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nedovolí OpenECraft nahradit {}: povolte OpenECraft v Nastavení systému › Soukromí a zabezpečení › Správa aplikací, nebo nainstalujte staženou verzi ručně
 male	kolík
 manual	ručně
 max. {} °C	max. {} °C
@@ -2977,6 +3044,7 @@ x y	x y
 {} example catalog parts refreshed	Aktualizováno artiklů ukázkového katalogu: {}
 {} favorites added	Přidáno oblíbených: {}
 {} field wiring problems (see Check)	{} problémů polní kabeláže (viz Kontrola)
+{} files of the project changed since it was last saved here (a merge?) and the project data check found {} errors: verify the project to see and repair them	{} souborů projektu se změnilo od jeho posledního uložení zde (sloučení?) a kontrola dat projektu našla {} chyb: ověřte projekt, abyste je viděli a opravili
 {} fits neither this enclosure nor a device in it	{} se nehodí ani do této skříně, ani k přístroji v ní
 {} fits on another face of this enclosure: {}	{} se hodí na jinou stranu této skříně: {}
 {} follows the PLC again	{} se opět řídí PLC
@@ -2995,6 +3063,7 @@ x y	x y
 {} is in the schematic: cable {} from {}	{} je ve schématu: kabel {} od {}
 {} is neither in the parts database nor on the parts server	{} není v databázi artiklů ani na serveru artiklů
 {} is not an enclosure: only enclosures can be dropped here	{} není skříň: sem lze pustit jen skříně
+{} is not available now	{} teď není k dispozici
 {} is not in the disk image	{} není v obrazu disku
 {} is not in the parts database yet: import it, then drag it here	{} ještě není v databázi dílů: importujte jej a pak jej sem přetáhněte
 {} is not made for wall mounting: place it on a mounting rail	{} není určen pro montáž na stěnu: umístěte jej na lištu

@@ -21,6 +21,7 @@ Add	Toevoegen
 Add a PDF of all pages	Een PDF van alle pagina's toevoegen
 Add an item	Punt toevoegen
 Add cable glands for new cables	Kabelwartels voor nieuwe kabels toevoegen
+Add link	Link toevoegen
 Add to favorites	Toevoegen aan favorieten
 Address	Adres
 Administrator	Beheerder
@@ -36,6 +37,7 @@ At rest	In rust
 Automatic	Automatisch
 Automation	Automatisering
 Aux	Hulp
+Barrier	Afscherming
 Below	Onder
 Bill of materials	Stuklijst
 Bold	Vet
@@ -66,6 +68,7 @@ Catalog	Catalogus
 Catalog id	Catalogus-ID
 Category	Categorie
 Category, e.g. Motors	Categorie, bijv. Motoren
+Centre point	Centrum
 Centred	Gecentreerd
 Certificates	Certificaten
 Change	Wijziging
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Wijzigen v
 Channel	Kanaal
 Characteristic	Karakteristiek
 Check settings	Controle-instellingen
+Check {} failed: {}	Controle {} mislukt: {}
 Checks	Controles
 Circuit	Stroomkring
 Circuit breaker	Installatieautomaat
@@ -116,6 +120,7 @@ Control voltage	Stuurspanning
 Controller	Controller
 Cooling	Koeling
 Copper	Koper
+Copper bars	Koperrails
 Core	Ader
 Cores	Aders
 Corner	Hoek
@@ -140,6 +145,8 @@ Dark	Donker
 Data portal	Dataportaal
 Data type	Gegevenstype
 Date	Datum
+Default value	Standaardwaarde
+Degree of protection	Beschermingsgraad
 Delete	Verwijderen
 Deny	Weigeren
 Depth	Diepte
@@ -219,6 +226,8 @@ Fluid device	Vloeistoftechnisch apparaat
 Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Format	Indeling
+Frame	Kader
+Frequency	Frequentie
 Frequency converter	Frequentieomvormer
 From	Van
 Full page name	Volledige paginanaam
@@ -255,6 +264,7 @@ Identifier	Identificatie
 Identifying letter	Kenletter
 Image	Afbeelding
 Import	Importeren
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importeert een PLC-hardwareconfiguratie uit AutomationML (bijv. geëxporteerd uit TIA Portal): stations, modules, adressen, subnetten, poortverbindingen en variabelecommentaren
 Incomplete	Onvolledig
 Input	Ingang
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Isolatieweerstand (MΩ)
 Insulation test voltage (V)	Meetspanning isolatie (V)
 Integration	Integratie
 Internal (bottom)	Intern (onder)
+Internal separation	Interne scheiding
 Interruption point	Onderbrekingspunt
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Het is niet verbonden met, goedgekeurd door of gesponsord door de eigenaren van deze namen.
 Italic	Cursief
@@ -290,6 +301,7 @@ Languages	Talen
 Last change	Laatste wijziging
 Last changed	Laatst gewijzigd
 Last changed by	Laatst gewijzigd door
+Layer	Laag
 Layers	Lagen
 Leave out stored baselines and wiring marks	Opgeslagen basisversies en bedradingsmarkeringen weglaten
 Left	Links
@@ -307,8 +319,11 @@ Limit (%)	Grenswaarde (%)
 Limits	Grenswaarden
 Line	Lijn
 Linear motor	Lineaire motor
+Lines	Lijnen
 Link	Koppeling
 Linked	Gekoppeld
+Links	Links
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Links naar de pagina's en bestanden van de fabrikant: productpagina, handleidingen, certificaten, 3D-modellen, EPLAN-gegevens (EDZ), apparaatbeschrijvingen. De bestanden blijven op de site van de fabrikant en zijn altijd actueel.
 Load	Belasting
 Loaded circuits bunched together	Gebundelde belaste stroomkringen
 Loading…	Laden…
@@ -400,6 +415,7 @@ No such section	Sectie bestaat niet
 No symbol with id {}	Geen symbool met id {}
 No terminal {} on strip {}	Geen klem {} op strook {}
 No title block of the project named {}	Geen titelblok van het project met de naam {}
+No user defined property {}	Geen door de gebruiker gedefinieerde eigenschap {}
 Nominal size	Nominale diameter
 None	Geen
 Not OK	Niet OK
@@ -424,6 +440,7 @@ OK	OK
 Off	Uit
 On	Aan
 Only rows containing this text	Alleen rijen die deze tekst bevatten
+Only web and e-mail addresses (http, https, mailto) are links	Alleen web- en e-mailadressen (http, https, mailto) zijn links
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wordt zonder garantie geleverd. De berekeningen en controles ondersteunen het ontwerp; een gekwalificeerd persoon moet de resultaten toetsen aan de geldende normen en voorschriften.
 Operating pressure	Werkdruk
@@ -456,7 +473,6 @@ Page properties	Pagina-eigenschappen
 Page templates	Paginasjablonen
 Page type	Paginatype
 Page {}	Pagina {}
-Page {} is locked	Pagina {} is vergrendeld
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
@@ -465,6 +481,7 @@ Panel layout	Kastlay-out
 Parameter {} has the wrong type	Parameter {} heeft het verkeerde type
 Part	Artikel
 Part data	Artikelgegevens
+Part data is maintained in the parts management	Artikelgegevens worden in het artikelbeheer onderhouden
 Part number	Artikelnummer
 Part number already exists	Artikelnummer bestaat al
 Part picture	Artikelafbeelding
@@ -549,8 +566,11 @@ Rack	Rack
 Rail	Rail
 Range	Bereik
 Rated current	Nominale stroom
+Rated diversity factor	Nominale gelijktijdigheidsfactor
 Rated power	Nominaal vermogen
 Rated voltage	Nominale spanning
+Read only	Alleen-lezen
+Rear	Achterkant
 Rear wall	Achterwand
 Reason for the test	Reden van de test
 Rectangle	Rechthoek
@@ -622,6 +642,7 @@ Section	Sectie
 Segment	Segment
 Select	Selecteren
 Select a part in the tree or create a new one.	Selecteer een artikel in de structuur of maak een nieuw artikel.
+Selection list	Keuzelijst
 Sensor	Sensor
 Sensors, switches, pushbuttons	Sensoren, schakelaars, drukknoppen
 Server	Server
@@ -688,6 +709,7 @@ Table of contents	Inhoudsopgave
 Tables	Tabellen
 Tag	Aanduiding
 Technical data	Technische gegevens
+Temperature-rise verification (IEC 61439-1)	Verificatie van de temperatuurstijging (IEC 61439-1)
 Terminal	Klem
 Terminal diagram	Klemmenplan
 Terminal level	Klemetage
@@ -702,11 +724,13 @@ Tested by	Getest door
 Text	Tekst
 Text to find	Te zoeken tekst
 Texts	Teksten
+The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
+The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
 The identifier must not be empty	De aanduiding mag niet leeg zijn
 The long side of the modules along the rows	De lange zijde van de modules langs de rijen
 The macro needs a name	De macro heeft een naam nodig
-The page is released	De pagina is vrijgegeven
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	De totale breedte en hoogte bemaat (de diepte in een bovenaanzicht; niet in een isometrisch aanzicht)
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The sign-in was cancelled	De aanmelding is geannuleerd
@@ -714,6 +738,7 @@ The template has no parameter {}	De sjabloon heeft geen parameter {}
 There is a connection symbol at this point already	Op dit punt is al een verbindingssymbool
 Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Dit project is geschreven door een nieuwere versie (formaat {}) en kan niet worden opgeslagen: open het met die versie
 Time	Tijd
 Title block	Titelblok
 To	Naar
@@ -730,6 +755,7 @@ Undo	Ongedaan maken
 Unexpected argument: {}	Onverwacht argument: {}
 Unit	Eenheid
 Unknown column: {}	Onbekende kolom: {}
+Unknown command: {}	Onbekende opdracht: {}
 Unknown connector: {}	Onbekende connector: {}
 Unknown device: {}	Onbekend apparaat: {}
 Unknown enclosure system: {}	Onbekend behuizingssysteem: {}
@@ -768,6 +794,7 @@ Warning	Waarschuwing
 Warnings	Waarschuwingen
 Weight	Gewicht
 Width	Breedte
+Width and height must be greater than 0	Breedte en hoogte moeten groter zijn dan 0
 Width in mm	Breedte in mm
 Window	Raam
 Wire	Draad
@@ -812,10 +839,13 @@ yes	ja
 {} exists already	{} bestaat al
 {} exists already: pass overwrite to replace it	{} bestaat al: geef overwrite op om het te vervangen
 {} is not a PNG or JPEG image	{} is geen PNG- of JPEG-afbeelding
+{} is not defined	{} is niet gedefinieerd
 {} mm	{} mm
+{} must not be negative	{} mag niet negatief zijn
 {} parts	{} artikelen
 {} symbols	{} symbolen
 {} users	{} gebruikers
+{} was written by a newer version (format {}): open it with that version	{} is geschreven door een nieuwere versie (formaat {}): open het met die versie
 {} wires	{} draden
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel

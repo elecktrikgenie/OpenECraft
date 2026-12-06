@@ -447,7 +447,7 @@ fn check_part(part: &Part) -> Result<()> {
             return Err(bad(format!("the {name} of part '{}' is longer than {max} characters", part.number)));
         }
     }
-    Ok(())
+    openecraft_parts::check_links(&part.links).map_err(|e| bad(format!("part '{}': {e}", part.number)))
 }
 
 /// The catalog a part names must exist; a part may only be put into a catalog the
@@ -814,6 +814,7 @@ async fn put_catalog(State(state): State<AppState>, headers: HeaderMap, Path(id)
     if catalog.name.trim().is_empty() {
         catalog.name = catalog.id.clone();
     }
+    openecraft_parts::check_links(&catalog.links).map_err(|e| bad(format!("catalog '{id}': {e}")))?;
     let mut store = store(&state);
     need_on(&user, &access, PartsRight::EditCatalogs, &catalog.manufacturer, &id)?;
     if let Some(old) = store.catalog(&id)? {
@@ -1429,7 +1430,7 @@ async fn dashboard(State(state): State<AppState>, headers: HeaderMap) -> Result<
     }
     let admin = caller(&state, &headers).access.allows(SERVER, PartsRight::Administer);
     let store = store(&state);
-    let mut d = openecraft_parts::dashboard::dashboard(&store.all()?, now());
+    let mut d = store.dashboard(now())?;
     d.catalogs = store.catalogs()?.len();
     d.revision = store.revision;
     if admin {

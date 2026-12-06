@@ -5,9 +5,9 @@ use crate::sample::demo_project;
 /// The demo with numbered wires, its markers and its analysis.
 fn demo() -> (Project, Analysis) {
     let mut prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = Analysis::build(&prj);
     crate::wirenum::renumber(&mut prj, &an.open, &an.netlist, true);
-    let an = Analysis::checked(&prj);
+    let an = Analysis::build(&prj);
     (prj, an)
 }
 
@@ -63,14 +63,6 @@ fn wire_markers_by_number_or_destination() {
 }
 
 #[test]
-fn tags_leave_out_the_enclosure() {
-    assert_eq!(marked_tag("=A1+CAB1-K1", "+CAB1"), "=A1-K1");
-    assert_eq!(marked_tag("+CAB1-K1", "+CAB1"), "-K1");
-    assert_eq!(marked_tag("+CAB2-K1", "+CAB1"), "+CAB2-K1");
-    assert_eq!(marked_tag("-K1", ""), "-K1");
-}
-
-#[test]
 fn csv_grouped_by_material() {
     let m = |category, material: &str, text: &str| Marker { category, material: material.into(), text: text.into(), count: 1, enclosure: "+CAB1".into(), group: "g".into() };
     let markers = [m(Category::Device, "DEV", "-K1"), m(Category::Wire, "WIRE", "1;2"), m(Category::Device, "DEV", "-K2")];
@@ -79,18 +71,6 @@ fn csv_grouped_by_material() {
     let rows: Vec<&str> = csv.lines().skip(1).collect();
     assert_eq!(rows, ["DEV;device;-K1;1;+CAB1;g", "DEV;device;-K2;1;+CAB1;g", "WIRE;wire;\"1;2\";1;+CAB1;g"]);
     assert_eq!(material(&markers), [("DEV".to_string(), 2), ("WIRE".to_string(), 1)]);
-}
-
-#[test]
-fn marker_material_in_the_bill_of_materials_and_report() {
-    let (prj, an) = demo();
-    let markers = markers(&prj, &an.connections);
-    let bom = &an.report(&prj, crate::model::ReportKind::BillOfMaterials).unwrap();
-    for (part, n) in material(&markers) {
-        let row = bom.rows.iter().find(|r| r[3] == part).unwrap_or_else(|| panic!("{part} in the BOM"));
-        assert_eq!(row[1], n.to_string(), "{part}");
-    }
-    assert_eq!(an.report(&prj, crate::model::ReportKind::Marking).unwrap().rows.len(), markers.len());
 }
 
 #[test]

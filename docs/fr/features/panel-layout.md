@@ -165,6 +165,30 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   c'est celui que partagent les autres appareils : une réglette d'arrivée), chaque
   borne comme un conducteur, et suit les conducteurs à travers les primaires des
   transformateurs de courant.
+- Les **barres de cuivre** pliées et percées (`add_copper_bar`, voir le rapport *Barres
+  de cuivre*) sont placées dans leur armoire avec `place_copper_bar` : le milieu du
+  début de la barre sur une face (`x`, `y` et `z`, la distance à la face ; par défaut la
+  barre est posée dessus) ou à un point de connexion d'un appareil (`to=-Q1:2`, sur la
+  face de l'appareil), la direction de son premier segment (`along`, par défaut `x`) et
+  de sa largeur (`across`, par défaut celle pour laquelle un pliage vers le haut tourne
+  la barre vers l'intérieur de l'armoire : vers le haut pour une barre le long de x sur
+  la plaque de montage) et, pour un nombre de plusieurs barres égales, le décalage de
+  l'une à la suivante (`pitch` ; par défaut côte à côte en travers de la barre, à la
+  distance des règles de classe entre jeux de barres, sinon à une largeur ; au plus 16
+  barres sont placées). Ce à quoi ses extrémités sont raccordées, le repère d'un
+  appareil ou le nom d'une autre barre, est indiqué avec `start_joint` et `end_joint`
+  (`to` raccorde le début à son appareil). Le plan d'implantation dessine les barres
+  placées sur sa face, la vue 3D et les exports 3D (glTF, STEP, IFC, …) les montrent
+  pliées comme elles sont fabriquées, et les contrôles les prennent comme éléments de la
+  classe de collision *Système de barres* : collisions avec les éléments, les autres
+  barres et entre les barres égales d'un nombre, avec les parois, le dégagement de
+  porte, la plaque de montage et les tôles des plans de montage, distances des règles de
+  classes, distances de ventilation et espace de service des appareils. Une extrémité
+  raccordée n'est pas contrôlée par rapport à ce à quoi elle est raccordée sur la
+  longueur de sa jonction (jusqu'au bord éloigné de ses trous d'extrémité et des trous
+  de son segment à moins de trois largeurs de l'extrémité, au moins la largeur de la
+  barre), ni la barre par rapport aux dégagements et aux distances de classes de ce à
+  quoi elle est raccordée.
 - Pages d'implantation (vue de modèle 2D à l'échelle avec cotes) pour l'impression /
   SVG ; les goulottes, rails de montage et jeux de barres portent une étiquette avec
   leur section et leur longueur de coupe (*60 × 100 mm, L = 940 mm*) sur le plus long
@@ -179,6 +203,16 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   fois) ; les armoires à la pièce. La légende de l'armoire liste chaque rail, goulotte
   et jeu de barres après les appareils avec sa référence d'article, sa section
   (largeur × hauteur) et sa longueur de coupe.
+- Pages de vue du modèle (*Nouvelle page de vue du modèle*) : l'armoire, ou avec
+  *Juxtaposition entière* les armoires juxtaposées avec elle, dessinée en 3D en polygones
+  à ombrage plat, pour que le PDF, le SVG et le DXF montrent l'armoire construite. Une
+  page porte plusieurs vues côte à côte à une même échelle (celle de la page ou la plus
+  grande qui tient) : avant, arrière, côté gauche ou droit, dessus ou isométrique,
+  chacune avec les portes fermées ou omises (*Portes fermées*), la largeur et la hauteur
+  hors tout cotées (*Cotes hors tout*) et, si on le souhaite, placée en un point de la
+  page (*Placé*). La première vue peut être coupée, éclatée et porter des cotes
+  manuelles. Commandes : `add_page --kind model_view`, `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
 - Saut entre un appareil du schéma et son emplacement dans l'implantation d'armoire.
 
 ## Contrôles de collision et de limites
@@ -187,7 +221,9 @@ Chevauchements, hors de la plaque, trop profond pour l'armoire compte tenu d'un
 dégagement de porte, monté sur une découpe, à l'intérieur du dégagement dont un
 appareil a besoin au-dessus et au-dessous d'après ses données d'article
 (`Clearance: 25 mm`) ; lorsqu'un appareil a un modèle 3D, ce sont les **modèles** dont
-on vérifie la pénétration, et pas seulement leurs boîtes englobantes.
+on vérifie la pénétration, et pas seulement leurs boîtes englobantes. Les barres de
+cuivre placées sont aussi contrôlées par rapport aux éléments et entre elles, une
+extrémité raccordée pas par rapport à ce à quoi elle est raccordée.
 
 ## Porte de l'armoire
 
@@ -200,6 +236,24 @@ de l'appareil (une découpe qui la dépasse est signalée) et, en 3D, par rappor
 équipements de la plaque de montage ; leurs fils sont routés par la charnière ; la
 page d'implantation montre côte à côte la plaque et chaque face portant des éléments
 (porte, parois latérales, paroi arrière, toit, fond).
+
+Un appareil sur la plaque de montage dont l'article a une découpe frontale (données
+d'article `Front cutout`, le premier autre plan de perçage fait de découpes seulement
+d'un article EPLAN) la reçoit dans la porte devant lui, là où l'article l'a et tournée
+avec l'appareil : la face avant d'un disjoncteur, d'un compteur ou d'un
+disjoncteur-moteur qui passe à travers la porte. Elle figure dans les plans de perçage,
+les plans d'usinage et les données CN de la porte comme les découpes des appareils de
+porte. La découpe de porte d'un article (`Door cutout`) est sa découpe lorsqu'il est
+monté dans la porte, pas devant lui sur la plaque.
+
+Un appareil dont l'article a d'autres plans de perçage (ceux d'un article EPLAN pour le
+raccordement arrière ou tourné de 90°) est monté avec l'un d'eux sous *Plan de perçage*
+dans ses propriétés (`pattern` de `set_panel_item` ; l'élément liste les `patterns` de
+son article) : ses perçages et découpes remplacent ceux de l'article dans la face, avec
+la taille de perçage de l'article là où le plan n'en a pas ; un appareil dans la porte
+garde sa découpe de porte lorsque le plan n'a pas de découpes. Un plan que son article
+n'a pas (ou plus) est percé avec celui de l'article, et les contrôles de fabrication le
+signalent.
 
 La porte est articulée à gauche ou à droite (*Charnières de la porte* dans les
 propriétés de l'armoire, `door_hinge` de `add_enclosure` / `set_enclosure`, donnée
@@ -240,10 +294,15 @@ permis. L'éditeur d'article les liste sous *Données de montage › Zones inter
 ## Modèles d'armoires des fabricants
 
 Une armoire dont l'article est celui d'un fabricant (et non l'un de ceux du catalogue
-intégré) avec un modèle 3D à la largeur et à la hauteur de l'armoire, tel que
+intégré) avec un modèle 3D à la taille de l'armoire, tel que
 l'apportent les paquets d'armoires du configurateur Rittal, montre ce modèle dans la
 vue 3D et les exports 3D à la place du corps, des parois, de la porte et des plaques
-génériques. La porte et ce qui y est monté (lames de charnières, serrures, joints),
+génériques. Un modèle plus grand que l'armoire parce que des pièces dépassent de son
+corps (pattes de fixation, charnières, poignées, serrures) est utilisé aussi : déplacé,
+jamais mis à l'échelle, pour que son corps, reconnu à ses parois extérieures, coïncide
+avec l'armoire ; un modèle d'une autre taille n'est pas utilisé : la vérification
+*Modèles d'armoires des fabricants* avertit, et `add_enclosure` / `set_enclosure` le
+disent (`model_not_used`). La porte et ce qui y est monté (lames de charnières, serrures, joints),
 tels que la macro du fabricant les marque, sont translucides et s'ouvrent avec la
 porte ; un modèle sans cette marque ouvre sa face avant de 20 mm. Les autres triangles
 accompagnent la paroi dans le plan de laquelle ils se trouvent (masqués avec elle
@@ -268,7 +327,8 @@ oblongs d'un rail perforé, la vue 3D y montre les têtes des vis ou des rivets 
 nomenclature les vis, écrous ou rivets aveugles. Le rapport *Plan de perçage* liste
 chaque trou et chaque découpe de chaque face avec sa lettre, ses cotes depuis le coin
 inférieur gauche de la face (comme les données CN), sa taille, son filetage et son
-opération. Une page *Plan de perçage* d'une armoire (*Nouvelle page de plan de
+opération ; un trou d'un diamètre lisse (`Mounting holes: Ø6: …`) là où la plaque
+reçoit des trous taraudés est un *Trou de passage*. Une page *Plan de perçage* d'une armoire (*Nouvelle page de plan de
 perçage*, `add_page kind=drilling enclosure=+CAB1`) dessine ses faces avec leurs trous
 et découpes à une même échelle, cotées depuis ce coin, avec à côté les types de trous et
 de découpes et leur nombre.
@@ -317,7 +377,14 @@ l'altitude du site), échangeur de chaleur air/air (W/K, lorsque le degré de pr
 doit être conservé) ou puissance du climatiseur, puissance de chauffage qui maintient
 aussi l'intérieur au-dessus du point de rosée de l'air ambiant (humidité relative) ;
 rapport *Climatisation des armoires*, le contrôle avertit lorsqu'un refroidissement
-est nécessaire.
+est nécessaire. Le panneau *Estimation du refroidissement (CEI 60890)* dimensionne
+ventilateurs et climatiseurs avec un bilan thermique linéaire ; ce n'est pas la
+vérification de l'échauffement selon la CEI 61439-1, 10.10.
+Celle-ci est le panneau *Vérification de l'échauffement (IEC 61439-1)* à côté, avec
+les cloisons horizontales et les ouvertures d'entrée et de sortie d'air de l'armoire
+(IEC/TR 60890) et le résultat : la puissance dissipée à 80 % des courants assignés face
+à la puissance dissipée admissible de l'article d'enveloppe, ou l'échauffement de l'air
+à mi-hauteur et en haut avec les appareils trop chauds.
 
 La carte thermique de la plaque de montage stratifie la température moyenne et ajoute
 un panache au-dessus de chaque appareil ayant des données de puissance dissipée ; les
@@ -334,6 +401,25 @@ montre tout l'ensemble, les fils passent d'une armoire à la suivante. La vue *s
 montre toutes les armoires côte à côte à leurs emplacements, chaque ensemble à sa
 position et avec sa rotation, fixées à la main ou reprises de l'implantation de
 l'installation.
+
+## Caractéristiques assignées de l'ensemble
+
+Les caractéristiques assignées d'un ensemble (CEI 61439) sont des propriétés de son
+armoire, de l'armoire de gauche d'une juxtaposition pour toute la juxtaposition
+(panneau *Caractéristiques assignées de l'ensemble (IEC 61439)*) : courant assigné InA,
+facteur de diversité assigné, courant assigné de courte durée admissible Icw avec sa
+durée, courant de crête assigné admissible Ipk, courant de court-circuit conditionnel
+assigné Icc avec le plus grand dispositif de protection pour lequel il est valable,
+indice de protection (code IP) ; la forme de séparation est celle de ses sections. La vérification
+*Caractéristiques assignées de l'ensemble (IEC 61439)* les contrôle face à
+l'alimentation, aux circuits d'arrivée et de départ et aux courants de court-circuit
+aux bornes d'arrivée (*Dimensionnement électrique, calculs et vérification*) ; le
+rapport du même nom les liste pour chaque ensemble comme une plaque signalétique, avec
+la tension assignée et la fréquence de l'alimentation, les appareils d'arrivée, les
+départs avec le facteur de diversité et les courants de court-circuit aux bornes
+d'arrivée. Le modèle de projet *Tableau de distribution (IEC 61439)* commence avec un
+tel ensemble : l'armoire +DB1 avec ses caractéristiques assignées, l'alimentation, un
+fusible d'arrivée et trois départs.
 
 ## Salles
 
@@ -1194,14 +1280,16 @@ propriétés de l'enveloppe, les commandes `add_mounting_plane`, `set_mounting_p
   de la face située dessous et dans celui de la plaque.
 - Une **séparation** est fixée aux parois qui l'entourent et divise l'armoire : une tôle
   parallèle à un côté entre deux compartiments, ou une tablette parallèle au fond.
+- Une **barrière** en matériau isolant sépare comme une séparation, devant des jeux de
+  barres ou entre des bornes ; la vue 3D la dessine couleur ambre.
 - Un **cadre pivotant** est parallèle à la face avant et monté sur charnières à son bord
   gauche ou droit. Le contrôle signale un cadre qui ne peut pas pivoter parce que son
   bord libre, ou un appareil sur sa face arrière, heurterait le côté de l'armoire.
   *Espace de montage › Afficher › Cadres pivotants sortis* fait pivoter les cadres hors
   de l'armoire ouverte dans la vue 3D, avec ce qui y est monté et leurs fils jusqu'à la
   charnière.
-- Les outils *Espace de montage › Dessiner › Plaque sur entretoises*, *Séparation* et
-  *Cadre pivotant* placent un plan à la souris : dans la vue 3D, un clic sur la plaque
+- Les outils *Espace de montage › Dessiner › Plaque sur entretoises*, *Séparation*,
+  *Barrière* et *Cadre pivotant* placent un plan à la souris : dans la vue 3D, un clic sur la plaque
   de montage, une paroi, le toit ou le fond de l'armoire place le plan devant cette face
   (son contour suit le pointeur) ; dans une vue de face, un clic le place parallèlement
   à la face affichée. Un clic sur la tôle d'un plan dans la vue 3D le sélectionne et
@@ -1241,6 +1329,47 @@ montage ouverts n'en ont pas. Un projet avec des plans de montage est écrit dan
 format de fichier le plus récent, que les versions antérieures ne peuvent pas lire.
 L'exemple *Armoire avec une plaque sur entretoises* montre un relais sur une
 plaque devant la plaque de montage, avec les fils entre les deux niveaux.
+
+## Séparation interne (IEC 61439-2)
+
+Les séparations et les barrières d'une armoire divisent son intérieur en
+**compartiments** : les espaces entre leurs tôles et les parois. Une tôle qui n'atteint
+ni une paroi ni une autre tôle, ou une découpe dans celle-ci, laisse un passage qui relie
+les espaces des deux côtés. Les vues de face dessinent les séparations et les barrières
+vues par la tranche comme des bandes pleines. Un jeu de barres, un appareil ou une borne
+est dans le compartiment du milieu de son volume ; un appareil sur un jeu de barres peut
+traverser une séparation ou une barrière, son propre boîtier ferme l'ouverture.
+
+La section *Plans de montage* dans les propriétés d'une armoire définit sa **forme de
+séparation interne** (IEC 61439-2, 8.101) et affiche le nombre de ses compartiments ; en
+ligne de commande, `set_enclosure` la prend comme `separation` (`1`, `2a`, `2b`, `3a`,
+`3b`, `4a`, `4b`, vide : non déclarée) et `list_compartments` liste les compartiments
+avec leur contenu. Chaque armoire d'une juxtaposition est une colonne avec sa propre
+forme.
+
+| Forme | Séparés |
+| --- | --- |
+| 1 | rien |
+| 2a | jeux de barres des unités fonctionnelles |
+| 2b | jeux de barres des unités fonctionnelles et des bornes |
+| 3a | jeux de barres des unités fonctionnelles, les unités entre elles, les bornes des unités |
+| 3b | comme 3a, et les bornes des jeux de barres |
+| 4a | comme 3b, les bornes de chaque unité dans son compartiment et séparées de celles des autres unités |
+| 4b | comme 3b, les bornes de chaque unité dans un compartiment propre |
+
+Une **unité fonctionnelle** est déduite du schéma : les disjoncteurs, fusibles,
+interrupteurs-sectionneurs, interrupteurs différentiels et contacts principaux reliés par
+les conducteurs de leur circuit principal (pas par les barres), pour autant que l'un
+d'eux soit monté sur un jeu de barres ou relié à ses conducteurs. Une borne appartient à
+l'unité dont elle porte les conducteurs ; les bornes sont les appareils dont toutes les
+fonctions sont des bornes. La vérification *Séparation interne* signale chaque jeu de
+barres, appareil ou borne dans un compartiment que la forme n'admet pas, à l'élément sur
+la page d'implantation de l'armoire.
+
+L'exemple `industrial_main_distribution` déclare la forme 2b pour son armoire `+HV2` :
+des barrières entourent le jeu de barres de distribution, les réglettes NH traversent
+celle de devant, les compteurs et les bornes au-dessus et les interrupteurs
+différentiels en dessous restent à l'extérieur.
 
 ## Baies 19 pouces
 

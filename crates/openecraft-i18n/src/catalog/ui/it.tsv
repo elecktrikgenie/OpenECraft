@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Filtro (numero, tipo, produttore, 
 Filter criteria	Criteri di filtro
 Fits these parts	Compatibile con questi articoli
 Floor mounting	Montaggio a pavimento
+Front cutout	Foratura frontale
+Front cutouts	Forature frontali
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funzioni fornite dall'articolo. Utilizzate per la selezione dei dispositivi, l'immagine contatti (contatti di riserva), la verifica del progetto e l'assegnazione delle designazioni delle connessioni. Le designazioni sono elencate nell'ordine delle connessioni del simbolo, separate da spazi.
 Generate from function template	Genera dal modello di funzione
 Group by	Raggruppa per
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Lettera identificati
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importa STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importa SVG…
 Import its model…	Importa il suo modello…
+In the door in front of the part when it is mounted on the mounting plate	Nella porta davanti all'articolo quando è montato sulla piastra di montaggio
 In the door, when they differ from the cutouts	Nella porta, quando differiscono dalle aperture
 Internal values of the EPLAN part exchange (0: undefined)	Valori interni dello scambio articoli EPLAN (0: non definito)
 Isometric view, everything shown	Vista isometrica, tutto visibile
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Si collega solo al server articoli che Lei indica, il quale riceve le Sue richieste, il Suo accesso e gli articoli che Lei salva. Il suo gestore ha una propria informativa sulla privacy.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funziona solo montato su uno degli articoli con cui è compatibile; la verifica del progetto lo segnala su un dispositivo senza tale articolo
 Largest conductor the clamp takes (0: not known)	Conduttore più grande accettato dal morsetto (0: sconosciuto)
+Links of the catalog {}	Link del catalogo {}
 Loaded the library {}	Libreria {} caricata
 Loaded {} parts (revision {})	{} articoli caricati (revisione {})
 Loading catalogs…	Caricamento dei cataloghi…
@@ -108,7 +112,6 @@ Personal access token	Token di accesso personale
 Place by clicking into the view	Posiziona facendo clic nella vista
 Placing	Posizionamento
 Prices / other	Prezzi / altro
-Rear	Retro
 Remember sign-in	Ricorda l'accesso
 Remove all	Rimuovi tutto
 Remove picture	Rimuovi immagine

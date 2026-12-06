@@ -96,7 +96,11 @@ d'un repère `==PRD=A1++HALL1+CAB1#S1-U1-K1` ; la *Gestion des identificateurs d
 structure* choisit ceux que les pages utilisent. Un identifiant peut avoir des niveaux
 séparés par un point (`=A1.P2`) : la gestion des identificateurs les montre en arbre,
 et le navigateur d'appareils regroupe les appareils par niveaux. Renommer un niveau
-renomme aussi les niveaux en dessous. Les projets qui utilisent ces aspects ou des
+renomme aussi les niveaux en dessous. *Monter* et *Descendre* changent la place d'un
+identifiant parmi ceux de son niveau (commande `move_structure`, qui ordonne aussi les
+codes d'un aspect de page) : l'ordre est enregistré avec le projet, suivi aussitôt par le navigateur
+d'appareils et par les pages (et avec elles l'arbre des pages) à *Trier les pages par désignation*, rien n'est renuméroté, et un
+identifiant ajouté plus tard à un niveau réordonné va à sa fin. Les projets qui utilisent ces aspects ou des
 codes lettres sont écrits au format de fichier 3. Des modèles
 commencent la structure d'une machine, d'une installation de procédé, d'une ligne de
 fabrication, d'un réseau d'alimentation électrique ou d'un bâtiment avec des
@@ -159,9 +163,7 @@ niveaux des pages groupées par structure (par ex. `=` → `+` → `&`) pour le 
 page web du serveur de projets, les signets PDF et la table des matières (une colonne
 par niveau) ; les numéros de page peuvent compter par désignation, de sorte que `&EFS/1`
 et `&EMA/1` existent tous deux, et *Trier les pages par désignation* range les pages
-selon elle. Les fichiers sans type de document gardent le format de fichier 2 ; les
-versions antérieures ouvrent les fichiers qui en ont un et avertissent qu'il est perdu à
-l'enregistrement. Commandes : `define_structure` (aspect `document`),
+selon elle. Commandes : `define_structure` (aspect `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Renvois en direct
@@ -190,8 +192,12 @@ disjoncteurs-moteurs, aux disjoncteurs et aux autres fonctions principales, qui 
 leurs contacts. *Sous le symbole* ou *En bas de la page* règle où elle se trouve ; un
 symbole peut avoir son propre emplacement dans *Placement des propriétés*, et faire
 glisser l'image de contacts d'un symbole sélectionné la place manuellement
-(*Réinitialiser* la remet en place). Commandes :
-`set_cross_references --contact_image_place`, `place_contact_image`.
+(*Réinitialiser* la remet en place). *Contacts avec points de connexion* dessine une
+ligne par contact avec ses points de connexion et son renvoi ; *Croix avec renvois*
+dessine à la place la croix classique : un contact NO et un contact NF au-dessus d'une
+ligne (les contacts principaux à leur gauche, s'il y en a) et, en dessous, les renvois des
+contacts dans leurs colonnes, un contact inverseur dans les deux. Commandes :
+`set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
 En chaîne, un point d'interruption sortant (sa flèche pointe à droite ou vers le bas) ne
 renvoie qu'aux points entrants de la page suivante portant le même nom, un point entrant
@@ -260,7 +266,8 @@ potentiel.
 
 Sélectionner / sélectionner par fenêtre / déplacer avec des fils qui suivent et restent
 orthogonaux, pivoter, refléter, copier / couper / coller (par le presse-papiers, les
-appareils reçoivent de nouveaux repères), annuler / rétablir, textes, accrochage à la
+appareils reçoivent de nouveaux repères ; sur une autre page aux coordonnées d'où ils ont
+été copiés, sur leur propre page au pointeur), annuler / rétablir, textes, accrochage à la
 grille, déplacement de la vue et zoom. Un fil attaché à quelque chose qui se déplace
 garde sa direction : un coin ou une jonction à son extrémité éloignée y glisse le long du
 fil (une jonction sur un rail de potentiel reste sur le rail), sinon le fil reçoit un
@@ -291,7 +298,7 @@ extrémité se déplace, elle se connecte à ce sur quoi elle est déposée et l
 orthogonal. Commandes :
 `move_items` (`keep_connections`), `move_wire_end`.
 
-Aides à l'édition : tailles de grille de 1, 2, 4, 8 et 16 mm (Affichage) ;
+Aides à l'édition : *Édition › Accrochage aux objets* a six bascules (extrémité, milieu, intersection, centre, perpendiculaire, tangente) et montre un repère au point accroché ; perpendiculaire et tangente partent du dernier point ; tailles de grille de 1, 2, 4, 8 et 16 mm (Affichage) ;
 les points de connexion et les extrémités de fil hors de cette grille (dessins importés,
 boîtes d'appareil de taille quelconque) ajoutent des lignes de grille invisibles qui les
 traversent, de sorte que le pointeur s'y accroche là où elles sont plus proches que la
@@ -300,7 +307,7 @@ tels fils ; un symbole en cours de placement ou de déplacement s'accroche à pa
 propres points de connexion (et un fil déplacé à partir de ses extrémités), ils arrivent
 donc sur de telles lignes et la connexion auto les relie ;
 un champ de coordonnées dans la barre d'outils (`x y` absolu ou `@dx dy` relatif au
-dernier point, Entrée agit comme un clic de l'outil courant) ; *Accueil › Aligner* (bords
+dernier point, `@longueur<angle` en degrés, Entrée agit comme un clic de l'outil courant) ; *Accueil › Aligner* (bords
 ou centres), *Répartir* (régulièrement, horizontalement ou verticalement), *Déplacer la
 sélection de…* et *Copie multiple…* (n copies à une distance fixe, nouveaux repères et
 numéros de bornes) ;
@@ -330,8 +337,9 @@ MCP : `add_text`, `update_text`.
 Lignes, rectangles, cercles, ellipses, arcs, polylignes et
 polygones (épaisseur, couleur, pointillé, rempli), cotations (alignées / horizontales /
 verticales, échelle, unité), images PNG / JPEG (aussi dans l'export PDF et SVG).
-**Calques** (navigateur › Calques) : visible, verrouillé, imprimé, couleur ; export DXF /
-DWG par calque. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
+**Calques** (navigateur › Calques) : visible, verrouillé, imprimé, couleur, type de trait, épaisseur, hauteur de texte,
+gras / italique, transparence et nom du style de tracé ; les nouveaux éléments vont sur le calque par
+défaut de leur type ; export DXF / DWG par calque. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
 leurs paramètres à d'autres projets sous forme de schéma de paramètres (le schéma complet
 les contient aussi).
 
@@ -401,7 +409,8 @@ l'autre côté, au-dessus ou au-dessous, selon ce qui est le premier dégagé de
 de fils avec toutes ses lignes, renvois compris. Le repère d'une fonction située juste à
 côté d'une fonction du même appareil dans la même rangée (comme des parafoudres dessinés
 pôle par pôle) est montré une seule fois, à la première d'entre elles, comme le repère de
-bornier d'une rangée de bornes. Un bloc de repère placé à la main reste où il est.
+bornier d'une rangée de bornes et le repère de connecteur d'une rangée de broches et de
+douilles. Un bloc de repère placé à la main reste où il est.
 
 ## Rechercher
 

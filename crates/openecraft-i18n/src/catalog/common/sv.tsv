@@ -21,6 +21,7 @@ Add	Lägg till
 Add a PDF of all pages	Lägg till en PDF med alla sidor
 Add an item	Lägg till en punkt
 Add cable glands for new cables	Lägg till kabelförskruvningar för nya kablar
+Add link	Lägg till länk
 Add to favorites	Lägg till i favoriter
 Address	Adress
 Administrator	Administratör
@@ -36,6 +37,7 @@ At rest	I vila
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjälp
+Barrier	Skydd
 Below	Nedanför
 Bill of materials	Stycklista
 Bold	Fet
@@ -66,6 +68,7 @@ Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
 Category, e.g. Motors	Kategori, t.ex. Motorer
+Centre point	Centrum
 Centred	Centrerad
 Certificates	Certifikat
 Change	Ändring
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Ändras da
 Channel	Kanal
 Characteristic	Karakteristik
 Check settings	Kontrollinställningar
+Check {} failed: {}	Kontrollen {} misslyckades: {}
 Checks	Kontroller
 Circuit	Krets
 Circuit breaker	Dvärgbrytare
@@ -116,6 +120,7 @@ Control voltage	Manöverspänning
 Controller	Styrenhet
 Cooling	Kylning
 Copper	Koppar
+Copper bars	Kopparskenor
 Core	Ledare
 Cores	Ledare
 Corner	Hörn
@@ -140,6 +145,8 @@ Dark	Mörkt
 Data portal	Dataportal
 Data type	Datatyp
 Date	Datum
+Default value	Standardvärde
+Degree of protection	Kapslingsklass
 Delete	Ta bort
 Deny	Neka
 Depth	Djup
@@ -219,6 +226,8 @@ Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Format	Format
+Frame	Ram
+Frequency	Frekvens
 Frequency converter	Frekvensomriktare
 From	Från
 Full page name	Fullständigt sidnamn
@@ -255,6 +264,7 @@ Identifier	Identifierare
 Identifying letter	Kodbokstav
 Image	Bild
 Import	Import
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerar en PLC-hårdvarukonfiguration från AutomationML (t.ex. exporterad från TIA Portal): stationer, moduler, adresser, subnät, portanslutningar och variabelkommentarer
 Incomplete	Ofullständig
 Input	Ingång
 Insert after this page (default: at the end)	Infoga efter den här sidan (standard: i slutet)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Isolationsresistans (MΩ)
 Insulation test voltage (V)	Provspänning isolation (V)
 Integration	Integration
 Internal (bottom)	Intern (nedan)
+Internal separation	Inre uppdelning
 Interruption point	Avbrottspunkt
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det är inte anslutet till, godkänt av eller sponsrat av ägarna till dessa namn.
 Italic	Kursiv
@@ -290,6 +301,7 @@ Languages	Språk
 Last change	Senaste ändring
 Last changed	Senast ändrad
 Last changed by	Senast ändrad av
+Layer	Lager
 Layers	Lager
 Leave out stored baselines and wiring marks	Utelämna sparade baslinjer och inkopplingsmarkeringar
 Left	Vänster
@@ -307,8 +319,11 @@ Limit (%)	Gräns (%)
 Limits	Gränsvärden
 Line	Linje
 Linear motor	Linjärmotor
+Lines	Linjer
 Link	Länk
 Linked	Länkad
+Links	Länkar
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Länkar till tillverkarens sidor och filer: produktsida, manualer, certifikat, 3D-modeller, EPLAN-data (EDZ), enhetsbeskrivningar. Filerna ligger kvar på tillverkarens webbplats och är alltid aktuella.
 Load	Last
 Loaded circuits bunched together	Belastade kretsar förlagda tillsammans
 Loading…	Läser in…
@@ -400,6 +415,7 @@ No such section	Avsnittet finns inte
 No symbol with id {}	Ingen symbol med ID {}
 No terminal {} on strip {}	Ingen plint {} på plintraden {}
 No title block of the project named {}	Ingen namnruta i projektet med namnet {}
+No user defined property {}	Ingen användardefinierad egenskap {}
 Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
@@ -424,6 +440,7 @@ OK	OK
 Off	Av
 On	På
 Only rows containing this text	Endast rader som innehåller den här texten
+Only web and e-mail addresses (http, https, mailto) are links	Endast webb- och e-postadresser (http, https, mailto) är länkar
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft levereras utan garanti. Dess beräkningar och kontroller stöder projekteringen; en kvalificerad person måste kontrollera resultaten mot gällande standarder och föreskrifter.
 Operating pressure	Drifttryck
@@ -456,7 +473,6 @@ Page properties	Sidegenskaper
 Page templates	Sidmallar
 Page type	Sidtyp
 Page {}	Sida {}
-Page {} is locked	Sida {} är låst
 Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor
@@ -465,6 +481,7 @@ Panel layout	Skåplayout
 Parameter {} has the wrong type	Parametern {} har fel typ
 Part	Artikel
 Part data	Artikeldata
+Part data is maintained in the parts management	Artikeldata underhålls i artikelhanteringen
 Part number	Artikelnummer
 Part number already exists	Artikelnumret finns redan
 Part picture	Artikelbild
@@ -549,8 +566,11 @@ Rack	Rack
 Rail	Skena
 Range	Område
 Rated current	Märkström
+Rated diversity factor	Märklastfaktor
 Rated power	Märkeffekt
 Rated voltage	Märkspänning
+Read only	Skrivskyddad
+Rear	Bak
 Rear wall	Bakvägg
 Reason for the test	Anledning till provningen
 Rectangle	Rektangel
@@ -622,6 +642,7 @@ Section	Avsnitt
 Segment	Avsnitt
 Select	Markera
 Select a part in the tree or create a new one.	Välj en artikel i trädet eller skapa en ny.
+Selection list	Vallista
 Sensor	Givare
 Sensors, switches, pushbuttons	Givare, brytare, tryckknappar
 Server	Server
@@ -688,6 +709,7 @@ Table of contents	Innehållsförteckning
 Tables	Tabeller
 Tag	Beteckning
 Technical data	Tekniska data
+Temperature-rise verification (IEC 61439-1)	Verifiering av temperaturstegring (IEC 61439-1)
 Terminal	Plint
 Terminal diagram	Plintschema
 Terminal level	Plintvåning
@@ -702,11 +724,13 @@ Tested by	Provad av
 Text	Text
 Text to find	Text att söka efter
 Texts	Texter
+The PLC plugin is switched off	PLC-pluginet är avstängt
+The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
 The identifier must not be empty	Beteckningen får inte vara tom
 The long side of the modules along the rows	Modulernas långsida längs raderna
 The macro needs a name	Makrot behöver ett namn
-The page is released	Sidan är frisläppt
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Total bredd och höjd måttsatta (djupet i en vy uppifrån; inte i en isometrisk vy)
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The sign-in was cancelled	Inloggningen avbröts
@@ -714,6 +738,7 @@ The template has no parameter {}	Mallen har ingen parameter {}
 There is a connection symbol at this point already	Det finns redan en förbindelsesymbol i den här punkten
 Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Den här sidan sätter inga kakor, använder ingen spårning och läser inte in något från andra servrar.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Det här projektet skrevs av en nyare version (format {}) och kan inte sparas: öppna det med den versionen
 Thyristor, triac, transistor	Tyristor, triac, transistor
 Time	Tid
 Title block	Namnruta
@@ -731,6 +756,7 @@ Undo	Ångra
 Unexpected argument: {}	Oväntat argument: {}
 Unit	Enhet
 Unknown column: {}	Okänd kolumn: {}
+Unknown command: {}	Okänt kommando: {}
 Unknown connector: {}	Okänd anslutning: {}
 Unknown device: {}	Okänd enhet: {}
 Unknown enclosure system: {}	Okänt kapslingssystem: {}
@@ -769,6 +795,7 @@ Warning	Varning
 Warnings	Varningar
 Weight	Vikt
 Width	Bredd
+Width and height must be greater than 0	Bredd och höjd måste vara större än 0
 Width in mm	Bredd i mm
 Window	Fönster
 Wire	Ledning
@@ -813,10 +840,13 @@ yes	ja
 {} exists already	{} finns redan
 {} exists already: pass overwrite to replace it	{} finns redan: ange overwrite för att ersätta den
 {} is not a PNG or JPEG image	{} är inte en PNG- eller JPEG-bild
+{} is not defined	{} är inte definierad
 {} mm	{} mm
+{} must not be negative	{} får inte vara negativ
 {} parts	{} artiklar
 {} symbols	{} symboler
 {} users	{} användare
+{} was written by a newer version (format {}): open it with that version	{} skrevs av en nyare version (format {}): öppna den med den versionen
 {} wires	{} ledningar
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel

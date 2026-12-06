@@ -24,7 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Voegt een kabeldoorvoer naar de rechterbuur toe: ronde uitsparingen tegenover elkaar in beide zijwanden; draden tussen de behuizingen lopen erdoorheen
 Adds a configurator rule: insert a page macro when the condition holds	Voegt een configuratorregel toe: een paginamacro invoegen als aan de voorwaarde is voldaan
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Voegt een steunpunt toe aan de route van een draad, kabel of buis waar die het dichtst bij het opgegeven punt loopt: de route loopt via zijn steunpunten, houdt zijn buigradius en blijft vrij van alles
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Voegt een montagevlak toe aan een kast: een plaat op afstandsbouten, een scheidingswand of een zwenkframe dat aan beide zijden apparaten, rails en kabelgoten draagt (vlakken plane1a, plane1b, ...)
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Voegt een montagevlak toe aan een kast: een plaat op afstandsbouten, een scheidingswand, een afscherming of een zwenkframe dat aan beide zijden apparaten, rails en kabelgoten draagt (vlakken plane1a, plane1b, ...); scheidingswanden en afschermingen delen haar in compartimenten
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Voegt een knooppunt van het tracénetwerk toe (aftakking, doorvoer, punt waar een behuizing of apparaat wordt bereikt)
 Adds a page	Voegt een pagina toe
 Adds a planned device to a segment or changes it	Voegt een gepland apparaat aan een segment toe of wijzigt het
@@ -70,6 +70,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Wijst een functiedefinitie toe aan een geplaatst symbool (benamingen en schema worden overgenomen)
 Asynchronous motors add to the short-circuit current	Asynchrone motoren dragen bij aan de kortsluitstroom
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Automatische hardwareconfiguratie: stations voor CPU's en buskoppelaars, bussystemen, kaarten naar stations, slots, startadressen, adressen van de punten, IP-adressen en een lijntopologie
+AutomationML content	AutomationML-inhoud
 Back to the default rules first	Eerst terugzetten naar de standaardregels
 Back to the default strategy first	Eerst terug naar de standaardstrategie
 Back to the place above the project name	Terug naar de plaats boven de projectnaam
@@ -122,7 +123,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Wijzigt de naam, plaats, grootte, soort of artikelen van een montagevlak; wat erop gemonteerd is, gaat mee
 Changes the properties of a wire	Wijzigt de eigenschappen van een draad
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Wijzigt het systeem, het formaat en de componenten van een behuizing (sokkel, gekoppelde zijden, wartelplaat); verankerde elementen volgen
-Check {} failed: {}	Controle {} mislukt: {}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Controleert de kastlay-out: botsingen, afstanden (montage, ventilatie, EMC), serviceruimte, hoogten boven de vloer, botsingsklassen, temperaturen en maakbaarheid
 Checks the project (errors, warnings, hints)	Controleert het project (fouten, waarschuwingen, tips)
 Checks the project and explains its errors and warnings	Controleert het project en legt de fouten en waarschuwingen uit
@@ -156,7 +156,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Kopieert elementen meerdere keren op een vaste afstand; apparaten krijgen nieuwe aanduidingen, klemmen nieuwe nummers
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopieert elementen met de daarop gemonteerde elementen naar x / y op een vlak, ook van een andere behuizing; apparaten worden weggelaten (een apparaat wordt maar één keer geplaatst)
 Copper bar cutting list	Zaaglijst koperrails
-Copper bars	Koperrails
 Corner points in metres	Hoekpunten in meter
 Corner points on the mounting plate in mm	Hoekpunten op de montageplaat in mm
 Correction of the time estimate	Correctie van de tijdschatting
@@ -201,7 +200,6 @@ Date (YYYY-MM-DD)	Datum (JJJJ-MM-DD)
 Date of the acceptance	Datum van de acceptatie
 Default property values	Standaardwaarden van de eigenschappen
 Default symbol key	Sleutel van het standaardsymbool
-Default value	Standaardwaarde
 Define the identifiers in use (default: true)	De gebruikte aanduidingen definiëren (standaard: true)
 Defines a reusable project function definition or changes it	Definieert een herbruikbare projectfunctiedefinitie of wijzigt deze
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Definieert een structuuraanduiding of een code van een pagina-aspect (documentsoort) of wijzigt de beschrijving ervan
@@ -314,7 +312,7 @@ Figure	Kengetal
 File to write (xlsx)	Te schrijven bestand (xlsx)
 Files cannot be written here: leave out the path to get the content	Bestanden kunnen hier niet worden geschreven: laat het pad weg om de inhoud te krijgen
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Zoekt en vervangt tekst in een kolom van alle (gefilterde) rijen; zonder zoektekst wordt de kolom gevuld met de vervangende tekst
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Zoekt tekst in het hele project: pagina's, apparaataanduidingen, functieteksten, vrije teksten, draadnummers, klemmen, kabels, artikelen, beschrijvingen
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Zoekt tekst in het hele project: pagina's, apparaataanduidingen, functieteksten, vrije teksten, draadnummers, klemmen, kabels, artikelen, beschrijvingen en de waarden van gedefinieerde eigenschappen
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Zoekt de kleinste standaardmaat van een behuizingssysteem die plaats biedt aan de lay-out en past deze toe
 Fingerprint of the message as shown by check	Vingerafdruk van de melding zoals weergegeven door check
 First address of the subnet, e.g. 192.168.0.0	Eerste adres van het subnet, bijv. 192.168.0.0
@@ -380,7 +378,6 @@ Highest ambient temperature in °C	Hoogste omgevingstemperatuur in °C
 Highest device above the floor (0: not checked)	Hoogste apparaat boven de vloer (0: niet gecontroleerd)
 Highest inside temperature in °C	Hoogste binnentemperatuur in °C
 Highest three-phase short-circuit current at the supply in kA	Hoogste driefasige kortsluitstroom bij de voeding in kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Boringen: segment:afstand:diameter, bijv. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Horizontale uitlijning: left, center of right
 Horizontal pitch of the pattern in mm	Horizontale steek van het patroon in mm
 Hose colour	Slangkleur
@@ -389,6 +386,7 @@ Hose number prefix, e.g. H	Voorvoegsel van de slangnummers, bijv. H
 Hoses / pipes: length in m	Slangen / buizen: lengte in m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slangen / buizen: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; leeg = projectstandaard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slangen, fluïdumnetten en -groepen, elektro-fluïdumkoppelingen en PCT-lussen
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hoe contactspiegels worden getekend: mirror (de contacten met hun aansluitpunten, standaard) of cross (de kruisverwijzingen onder een maakcontact en een verbreekcontact)
 Hyperlink (URL)	Hyperlink (URL)
 IP address or bus address	IP-adres of busadres
 IT system with distributed neutral	IT-stelsel met meegevoerde neutrale geleider
@@ -397,6 +395,7 @@ Id of the door or window (as listed by list_rooms)	Id van de deur of het raam (z
 Id of the panel item (from mounting_list)	ID van het element (uit mounting_list)
 Id of the path or reservation	Id van het pad of de reservering
 Id of the text	ID van de tekst
+Identifier or code of the same level to put it before; empty: at the end	Aanduiding of code van hetzelfde niveau waarvóór hij komt; leeg: aan het einde
 Identifier, e.g. A1 or CAB1	Aanduiding, bijv. A1 of CAB1
 Ids of interruption points	Id's van onderbrekingspunten
 Ids of page items	ID's van pagina-elementen
@@ -564,6 +563,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	Montagevl
 Mounting plate size as width and height; empty object restores the centred plate	Grootte van de montageplaat als breedte en hoogte; een leeg object herstelt de gecentreerde plaat
 Mounting size must contain a positive width and height	De montagegrootte moet een positieve breedte en hoogte bevatten
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Verplaatst een steunpunt van de route van een draad, kabel of buis; de routering meldt een fout waar de route er niet doorheen kan
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Verplaatst een structuuraanduiding tussen de aanduidingen van zijn niveau, of een code van een pagina-aspect tussen de codes; er wordt niets hernummerd
 Moves an air-termination rod, changes its height, renames or removes it	Verplaatst een opvangstaaf, wijzigt de hoogte, hernoemt of verwijdert hem
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Verplaatst een behuizing of een ruimte in de volgorde van de boom van behuizingen en ruimten: voor of na een andere (een gekoppelde behuizing binnen haar koppeling, opnieuw gekoppeld, of met haar koppeling; een ruimte tussen de ruimten, op de verdieping van de andere)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Verplaatst één uiteinde van een draad: het laat los waar het op aangesloten is en verbindt met wat het raakt; de draad blijft haaks
@@ -685,7 +685,7 @@ Only shows the package, no job is recorded	Toont alleen het pakket, er wordt gee
 Only shows what would change	Toont alleen wat er zou veranderen
 Only the pages of this work area (list_structure)	Alleen de pagina's van dit werkgebied (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Alleen deze kenletters (gescheiden door komma's, bijv. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Alleen deze soorten, gescheiden door komma's: page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Alleen deze soorten, gescheiden door komma's: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Alleen deze soorten, gescheiden door komma's: page, function_text, text, description
 Only these pages (names separated by commas)	Alleen deze pagina's (namen gescheiden door komma's)
 Only this part number	Alleen dit artikelnummer
@@ -720,7 +720,6 @@ Page name (default: next number)	Paginanaam (standaard: volgend nummer)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Pagina van het doel: full (standaard) of local (nummer binnen de sectie als beide pagina's in dezelfde sectie liggen)
 Page template (list_page_templates) instead of kind	Paginasjabloon (list_page_templates) in plaats van kind
 Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
-Page {} is out in subproject {}: insert or discard the subproject first	Pagina {} is uitbesteed in deelproject {}: voeg het deelproject eerst weer in of verwerp het
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Pagina's met een achtervoegsel (3.a) blijven subpagina's van de vorige pagina (standaard true)
 Panel layout checks	Controles van de kastlay-out
 Panel manufacturing	Kastbouw
@@ -1066,6 +1065,7 @@ The message text, kept for the list of accepted messages	De meldingstekst, bewaa
 The name must not be empty	De naam mag niet leeg zijn
 The number of copies must be between 1 and 100	Het aantal kopieën moet tussen 1 en 100 liggen
 The number of cores must be from 1 to 60	Het aantal aders moet tussen 1 en 60 liggen
+The page is released	De pagina is vrijgegeven
 The plinth height must not be negative	De sokkelhoogte mag niet negatief zijn
 The plot frame {} is in use	Het plotkader {} is in gebruik
 The plugin program did not answer within {} s and was stopped	Het pluginprogramma heeft niet binnen {} s geantwoord en is gestopt
@@ -1245,7 +1245,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers of letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (op dakhaken), tilted (schuin) of east_west (oost-west, platte daken); vrijstaand: ground (op palen)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (standaard: een nummer eenmaal per sectie) of per_designation (&EFS/1 en &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate (op afstandsbouten), partition of swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate (op afstandsbouten), partition, barrier of swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof of bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom of een zijde van een montagevlak (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle of wire
@@ -1257,7 +1257,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc of xlpe
 sequential, page_column, potential or format	sequential, page_column, potential of format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium of plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date of link (standaard text)
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link of quantity (standaard text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt of it
 too long	te lang
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (standaard), ladder, trunking, conduit, drag_chain, buried of free
@@ -1284,12 +1284,10 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} is not a language of the project	{} is geen taal van het project
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} is geen meldingscode zoals check die toont (bijv. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} is geen vingerafdruk van een melding zoals check die toont (code:hash:item)
-{} is not defined	{} is niet gedefinieerd
 {} is not in that section	{} ligt niet in die sectie
 {} is the source language	{} is de brontaal
 {} must be at least {}	{} moet minstens {} zijn
 {} must be between {} and {}	{} moet tussen {} en {} liggen
-{} must not be negative	{} mag niet negatief zijn
 {} of job {} changed since the hand-off	{} van opdracht {} is gewijzigd sinds de overdracht
 {} segments need {} bends	{} segmenten hebben {} buigingen nodig
 {} would stand outside the room {}	{} zou buiten ruimte {} staan

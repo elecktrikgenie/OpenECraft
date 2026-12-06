@@ -18,7 +18,6 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	아카이브 파일(.oecz)
 Assigns a part to a device (from the project, the built-in catalog or the parts server)	장치에 부품을 지정합니다(프로젝트, 기본 제공 카탈로그 또는 부품 서버에서)
 Author of comments without one (default: the user name)	작성자가 없는 주석의 작성자(기본값: 사용자 이름)
-AutomationML content instead of a file	파일 대신 AutomationML 내용
 AutomationML file	AutomationML 파일
 CSV content instead of a file	파일 대신 CSV 내용
 CSV file	CSV 파일
@@ -71,7 +70,7 @@ File id (see the attachments of parts_get)	파일 ID(parts_get의 attachments �
 File name in the vault	Vault 내 파일 이름
 File of the other program, e.g. a project of Elektroplanung (.epr)	다른 프로그램의 파일, 예: Elektroplanung 프로젝트 (.epr)
 File to embed	포함할 파일
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	프로젝트를 저장할 파일(.oec; .oecp: 파일의 폴더에 있는 분할 프로젝트)
+File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)	프로젝트를 저장할 파일(.oec; .oecproj: 프로젝트 폴더; .oecp: 파일의 폴더에 있는 분할 프로젝트)
 File to upload	업로드할 파일
 File to write	쓸 파일
 Finds projects in the project database or a folder: terms separated by ';', each key=value, key~text or plain text	프로젝트 데이터베이스 또는 폴더에서 프로젝트를 찾습니다. 검색어는 ';'으로 구분하며 각각 key=value, key~text 또는 일반 텍스트입니다
@@ -97,7 +96,6 @@ Id of the plugin to disable	비활성화할 플러그인의 ID
 Id of the plugin to enable	활성화할 플러그인의 ID
 Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page	DWG 도면(AutoCAD R12 … 2018)을 새 회로도 페이지에 그래픽(선, 호, 텍스트, 블록)으로 가져옵니다
 Imports a DXF drawing as graphics (lines, arcs, texts, blocks) on a new schematic page	DXF 도면을 새 회로도 페이지에 그래픽(선, 호, 텍스트, 블록)으로 가져옵니다
-Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML(예: TIA Portal에서 내보냄)에서 PLC 하드웨어 구성을 가져옵니다: 스테이션, 모듈, 주소, 서브넷, 포트 연결 및 태그 주석
 Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts	부품 파일을 부품 서버로 가져옵니다. EDZ 파일의 그림과 매크로는 해당 부품과 함께 저장됩니다
 Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into the project	GSDML(PROFINET) 또는 ESI(EtherCAT) 파일에서 장치 설명을 프로젝트로 가져옵니다
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	아무것도 가져오지 않습니다: 가져오기 전에 알아야 할 내용(예: 페이지에 맞지 않는 시트 수)과 가져오기 도구의 매개 변수를 알려 줍니다
@@ -190,7 +188,7 @@ Product top group: Electrical, Fluid, Mechanics or Process	제품 상위 그룹:
 Profile whose column mapping is used	열 매핑을 사용할 프로필
 Project database file (JSON)	프로젝트 데이터베이스 파일(JSON)
 Project database file (JSON) to update	업데이트할 프로젝트 데이터베이스 파일(JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	프로젝트 파일(.oec), 분할 프로젝트의 인덱스(.oecp) 또는 아카이브(.oecz)
+Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)	프로젝트 파일(.oec), 프로젝트 폴더(.oecproj), 분할 프로젝트의 인덱스(.oecp) 또는 아카이브(.oecz)
 Project file that gets the pages	페이지를 받을 프로젝트 파일
 Project file to write (default: the file itself; archives: next to it as .oec)	쓸 프로젝트 파일(기본값: 파일 자체, 아카이브의 경우 옆에 .oec로)
 Project files, separated by ';'	프로젝트 파일(';'으로 구분)
@@ -293,7 +291,7 @@ Values to set (name: value; an empty value removes a property)	설정할 값(이
 Variant (default A): another variant of a macro of this name	변형(기본값 A): 이 이름을 가진 매크로의 다른 변형
 Vault user name (signs in)	Vault 사용자 이름(로그인)
 What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
-Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
+What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecproj(전용 폴더의 프로젝트 폴더), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다
 Write the table as CSV to this file	이 파일에 표를 CSV로 쓰기
 Writes the check scheme of the project (checks switched off, message levels) to a file	프로젝트의 검사 스키마(꺼진 검사, 메시지 수준)를 파일에 씁니다

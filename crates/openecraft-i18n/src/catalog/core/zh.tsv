@@ -19,6 +19,8 @@
 8 · Control cabinets in a line-up	8 · 并柜排列的控制柜
 9 · Electrical room	9 · 电气室
 A device tag must not be empty	设备标识不能为空
+A harness or a cable accessory shows a tag other than the name of its device	线束或电缆附件显示的标识符与其设备名称不同
+A let line is a variable, not an element	let 行是变量，不是元素
 A letter code has the letters A to Z only: {}	字母代码只能包含字母 A 到 Z：{}
 A name expected at the end of the program	程序末尾应有一个名称
 A name expected instead of {}	此处应为名称，而不是 {}
@@ -33,7 +35,9 @@ A three-phase motor started in star and run in delta: power and control circuit 
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	直接启动的三相电机：主电路和控制电路按电机功率选型，可选端子图、连接列表、设备列表和物料清单
 A value expected at the end of the program	程序末尾应有一个值
 A value expected instead of {}	此处应为值，而不是 {}
+A variable needs a name	变量需要名称
 A whole number expected instead of {}	此处应为整数，而不是 {}
+A wire, cable symbol, connection definition or cable definition shows a tag other than the name of its cable	导线、电缆符号、连接定义或电缆定义显示的标识符与其电缆名称不同
 A0 landscape	A0 横向
 A1 landscape	A1 横向
 A2 landscape	A2 横向
@@ -69,8 +73,10 @@ All aspects (with product)	所有方面（含产品）
 All devices of page {} are in the schematic already	页 {} 的所有设备都已在原理图中
 Ammeter	电流表
 Ammeter, reactive current	电流表，无功电流
+Ampere	安
 Ampere-hour meter	安时计
 An address expected instead of {}	此处应为地址，而不是 {}
+An enclosure or panel item shows a tag other than the name of its device	机柜或布局元件显示的标识符与其设备名称不同
 An option cannot hide all pages	选项不能隐藏所有页
 Analog input module	模拟量输入模块
 Analog output module	模拟量输出模块
@@ -78,6 +84,7 @@ Analysis	分析
 Another section here has this number	此处另一个分节已使用此编号
 Antenna outlet	天线插座
 Anticlockwise	逆时针
+Apparent power	视在功率
 Apparent power (kVA)	视在功率 (kVA)
 Applied directives	适用的指令
 Approval date	批准日期
@@ -151,6 +158,7 @@ Bus connection to {}: the station does not exist	到 {} 的总线连接：该站
 Bus connection {} - {}: cable {} does not exist	总线连接 {} - {}：电缆 {} 不存在
 Bus coupler	总线耦合器
 Busbar machine	母线加工机
+Busbar ratings	母线额定值
 Busbar system	母线系统
 Buzzer	蜂鸣器
 Buzzer BZ (JIS)	蜂鸣器 BZ (JIS)
@@ -314,6 +322,7 @@ Conveyors	输送机
 Coolant	冷却液
 Cooler	冷却器
 Cooling method	冷却方式
+Copper bar	铜排
 Copper bar {}: bend {} has a radius of {} mm, at least {} mm	铜排 {}：折弯 {} 的半径为 {} mm，至少需要 {} mm
 Copper bar {}: hole Ø{} at {} mm is outside the bar	铜排 {0}：{2} mm 处的孔 Ø{1} 超出铜排范围
 Copper bar {}: hole Ø{} at {} mm is too close to bend {}	铜排 {0}：{2} mm 处的孔 Ø{1} 距折弯 {3} 太近
@@ -336,13 +345,15 @@ Counter switch NO	计数开关，常开
 Country of origin	原产国
 Cover	封面
 Cover and front matter	封面和前言
-Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate and short circuit reports	封面、单线概览、原理图页、物料清单、机柜温控和短路报表
+Cover sheet, single-line overview, schematic pages, bill of materials, enclosure climate, temperature-rise verification and short circuit reports	封面、单线概览、原理图页、物料清单、机柜温控、温升验证和短路报表
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
 Cross-section of the motor circuit	电机电路的截面积
 Cross-section {} carries {} A, less than the {} A of {}	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	第 {} 页上的交叉与其连接线不匹配：需要四个方向都有连接线，且该处不能有连接点
+Cubic metre per hour	立方米每小时
+Cubic metre per second	立方米每秒
 Current capacity (A)	载流量 (A)
 Current consumption	电流消耗
 Current of the mains and delta contactor	主接触器和三角形接触器的电流
@@ -378,7 +389,7 @@ Data sheet	数据表
 Date of the approval of the last revision	最新修订的批准日期
 Date of the last revision	最新修订的日期
 Default {} ({})	默认 {} ({})
-Degree of protection	防护等级
+Degree	度
 Delete projects	删除项目
 Delivery date	交货日期
 Delta	三角形
@@ -404,8 +415,8 @@ Device group {}: {} is not in the schematic	设备组 {}：{} 不在原理图中
 Device list	设备列表
 Device marker	设备标牌
 Device model {}: the symbols or the paths are missing	设备模型 {}：缺少符号或路径
-Device tag {} must not contain blanks or the separators ; | ,	设备标识 {} 不能包含空格或分隔符 ; | ,
-Device tag {} must start with -, = or +	设备标识 {} 必须以 -、= 或 + 开头
+Device tag {} must not contain blanks or the separators ; | , :	设备标识 {} 不能包含空格或分隔符 ; | , :
+Device tag {} must start with -, =, + or #	设备标识 {} 必须以 -、=、+ 或 # 开头
 Device {} already exists	设备 {} 已存在
 Device {} does not exist	设备 {} 不存在
 Devices and connection points	设备和连接点
@@ -517,6 +528,7 @@ Enclosure body	柜体
 Enclosure climate	机柜温控
 Enclosure light	机柜照明灯
 Enclosure not found - choose another one in the page properties	未找到机柜 - 请在页属性中选择其他机柜
+Enclosures and panel items bound to the device of their tag	机柜和布局元件已关联到其标识符对应的设备
 Encoder	编码器
 End bracket	终端固定件
 End customer	最终客户
@@ -526,6 +538,7 @@ End of a suite, wall mounted	柜列端部，壁挂式
 End plate	终端盖板
 End sleeve	冷压端子
 End treatment	线端处理
+Energy	能量
 Energy limitation class	能量限制等级
 Engineered	已设计
 Engineering unit	工程单位
@@ -675,6 +688,8 @@ Generic digital module 8 inputs / 8 outputs	通用数字量模块 8 输入 / 8 �
 Generic digital output module 16 channels	通用数字量输出模块 16 通道
 Generic digital output module 8 channels	通用数字量输出模块 8 通道
 Generic function	通用功能
+Geometry	几何
+Gram	克
 Graphics A4 portrait	图形 A4 纵向
 Greenline	绿线
 Ground floor	一层
@@ -688,6 +703,7 @@ Hand	手动
 Hardware version	硬件版本
 Harness nailboard drawing to scale (SVG)	按比例绘制的线束钉板图 (SVG)
 Harness {}: connection {} – {} does not exist in the schematic	线束 {}：连接 {} – {} 在原理图中不存在
+Harnesses and cable accessories bound to the device of their tag	线束和电缆附件已关联到其标识符对应的设备
 Hazardous area zone	危险区域
 Heat exchanger	换热器
 Heater	加热器
@@ -712,6 +728,7 @@ Horn / buzzer	喇叭 / 蜂鸣器
 Horn / buzzer HA (GB)	报警喇叭 / 蜂鸣器 HA (GB)
 Horn / buzzer HA (GOST)	报警喇叭 / 蜂鸣器 HA (GOST)
 Horn, buzzer, bell	喇叭、蜂鸣器、声响器
+Horsepower	英制马力
 Hose	软管
 Hose configuration	软管配置
 Hose defaults	软管默认值
@@ -723,6 +740,7 @@ Hose {}: different nominal sizes on its wires ({})	软管 {}：其导线上的�
 Hose {}: length {} m shorter than its 3D route of {} m	软管 {}：长度 {} m 短于其 3D 布线的 {} m
 Hose {}: pressure line {} connected to return / exhaust {}	软管 {}：压力管路 {} 连接到了回流 / 排气 {}
 Hose {}: rated for {} bar, operating pressure {} bar	软管 {}：额定压力 {} bar，工作压力 {} bar
+Hour	小时
 Hour meter	运行小时计
 House connection box	进户箱
 Housing colour	外壳颜色
@@ -753,6 +771,7 @@ In engineering	设计中
 In production	生产中
 In the ceiling, along the walls	顶棚内，沿墙
 In the floor, along the walls	地面内，沿墙
+Inch	英寸
 Incoming supply	进线电源
 Indicator lamp	指示灯
 Indicator lamp HL (GB)	指示灯 HL (GB)
@@ -795,6 +814,7 @@ Intermediate relay coil KA (GB)	中间继电器线圈 KA (GB)
 Intermediate switch, manually operated	交叉开关，手动操作
 Internal	内部
 Internal target	内部目标
+International foot	国际英尺
 Interruption point '{}' has no counterpart	中断点“{}”没有对应项
 Invalid bend {}	无效折弯 {}
 Invalid configuration: {}	无效配置：{}
@@ -813,6 +833,7 @@ JIS (JIS C 0617)	JIS (JIS C 0617)
 Jumpers	跳线
 Junction box	接线盒
 Keep free	保持空出
+Kelvin	开
 Key switch NC	钥匙开关，常闭
 Key switch NC, latching	钥匙开关，常闭，自锁
 Key switch NO	钥匙开关 常开触点
@@ -853,6 +874,8 @@ Limit switch NO (NFPA)	限位开关 常开触点 (NFPA)
 Line reactor	进线电抗器
 Linear motor 3-phase	三相直线电机
 Literal braces	大括号（原义）
+Litre per minute	升每分
+Litre per second	升每秒
 Load calculation	负载计算
 Loads and power supplies	负载和电源
 Loads behind it: {}	下游负载：{}
@@ -912,6 +935,7 @@ Manufacturer's table	制造商表
 Manufacturing line (stations as levels)	生产线（工位作为层级）
 Marking (CSV)	标记 (CSV)
 Marking (Excel)	标记 (Excel)
+Mass	质量
 Mating faces	插合面
 Max. pressure (bar)	最大压力 (bar)
 Maximum ambient temperature	最高环境温度
@@ -937,11 +961,18 @@ Message levels	消息级别
 Metal cable carrier	金属电缆桥架
 Meter	电表
 Meters, current transformers and drives in the main circuit	主电路中的测量仪表、电流互感器和驱动器
+Metre	米
+Metric horsepower	公制马力
+Milliampere	毫安
+Millimetre	毫米
+Millisecond	毫秒
+Millivolt	毫伏
 Minimum ambient temperature	最低环境温度
 Minimum bending radius	最小弯曲半径
 Minimum clearance	最小间距
 Minimum conductor cross-section	最小导体截面积
 Minimum operating temperature	最低工作温度
+Minute	分
 Mirror contacts	镜像触点
 Mirrored	已镜像
 Mission time	任务时间
@@ -1044,7 +1075,6 @@ No such object: {}	对象不存在：{}
 No surge protective device at the supply (IEC 60364-4-44)	电源进线处没有浪涌保护器 (IEC 60364-4-44)
 No template of the user is named {}	没有名为 {} 的用户模板
 No terminal {}	没有端子 {}
-No user defined property {}	用户定义属性 {} 不存在
 No wires at the pins of {}	{} 的引脚上没有导线
 Nominal discharge current	标称放电电流
 Non-return valve	单向阀
@@ -1085,6 +1115,7 @@ Number of switch positions	开关挡位数
 Number of symbols	符号数
 Numbers (1, 2, 3)	数字（1、2、3）
 OK, Not OK or Not applicable	OK、不合格或不适用
+Ohm	欧姆
 Ohmmeter	欧姆表
 Oil resistant	耐油
 One number per connection (shared by its wires)	每个连接一个编号（其导线共用）
@@ -1176,6 +1207,7 @@ PLC symbol table (CSV)	PLC 符号表 (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	用于 Siemens STEP 7 classic 的 PLC 符号表 (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	用于 Siemens TIA Portal 的 PLC 变量表 (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	用于 Rockwell Studio 5000 的 PLC 标签 (CSV)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	用于 Phoenix Contact PLCnext Engineer 的 PLC 变量 (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	用于 Schneider Control Expert 的 PLC 变量 (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	PLM 工程物料清单 (JSON)
@@ -1191,6 +1223,8 @@ Page order	页顺序
 Page property of the property database (by key)	属性数据库中的页属性（按键）
 Page structure (=A1+CAB1)	页结构 (=A1+CAB1)
 Page {} has no single-line symbols	页 {} 没有单线符号
+Page {} is locked	页 {} 已锁定
+Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Page {} is released: unlock it to rename its devices	页 {} 已发布：请先解锁再重命名其设备
 Page {} shows an enclosure that no longer exists	页 {} 显示的机柜已不存在
 Page {}: its enclosure no longer exists	页 {}：其机柜已不存在
@@ -1210,7 +1244,6 @@ Panel layout settings	安装板布局设置
 Panel legend	机柜图例
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
 Part accessories	部件附件
-Part data is maintained in the parts management	部件数据在部件管理中维护
 Part description	部件描述
 Part differs	部件不同
 Part note	部件备注
@@ -1340,6 +1373,7 @@ Production line 1	生产线 1
 Production of {}{} failed: {}	{}{} 的生产失败：{}
 Production wire list (CSV)	生产导线列表 (CSV)
 Project description	项目描述
+Project description on one line	单行项目描述
 Project number	项目编号
 Project property of the property database (by key)	属性数据库中的项目属性（按键）
 Project revision	项目修订
@@ -1394,6 +1428,7 @@ Pyramid roof	攒尖屋顶
 QR code	二维码
 Qty	数量
 RCD {} mA	RCD {} mA
+Radian	弧度
 Radiation	辐射
 Rails, ducts and busbars	导轨、线槽和母线
 Ramp-down time	减速时间
@@ -1406,7 +1441,6 @@ Rated current (A)	额定电流 (A)
 Rated current of the assembly	成套设备额定电流
 Rated current of the auxiliary contacts	辅助触点额定电流
 Rated current {} A, motor protection switch {}	额定电流 {} A，电机保护开关 {}
-Rated diversity factor	额定分散系数
 Rated frequency	额定频率
 Rated impulse withstand voltage	额定冲击耐受电压
 Rated insulation voltage	额定绝缘电压
@@ -1451,6 +1485,7 @@ Residual current device 2-pole	剩余电流保护装置，2 极
 Residual current device 3-pole	剩余电流保护装置，3 极
 Residual current device 4-pole	剩余电流保护装置 4 极
 Residual current type	剩余电流类型
+Resistance	电阻
 Response time	响应时间
 Return / exhaust line	回流 / 排气管路
 Revision overview (changes)	修订概览（更改）
@@ -1513,10 +1548,10 @@ Scenario	场景
 Scenario step	场景步骤
 Schematic (multi-line)	原理图（多线）
 Schematic A4 portrait	原理图 A4 纵向
+Second	秒
 Second end only	仅第二端
 Secondary voltage	二次电压
 Segregation: {} run together with power conductors over {} mm	隔离：{} 与动力导体并行敷设超过 {} mm
-Selection list	选择列表
 Selective up to (A)	选择性上限 (A)
 Selectivity	选择性
 Selector switch (NFPA)	选择开关 (NFPA)
@@ -1636,6 +1671,8 @@ Spare part	备件
 Spare terminal	备用端子
 Speed	转速
 Spiral	螺旋
+Square metre	平方米
+Square millimetre	平方毫米
 Stainless steel	不锈钢
 Stainless steel V4A	不锈钢 V4A
 Star	星形
@@ -1695,6 +1732,7 @@ Supply network	电网类型
 Supply voltage	供电电压
 Supply {} V / 50 Hz, TN-S	供电 {} V / 50 Hz，TN-S
 Surface (m²)	表面积 (m²)
+Surface area	表面积
 Surface-mounted	明装
 Surge protection type	浪涌保护类型
 Surge protection where required	必要时的电涌保护
@@ -1713,6 +1751,7 @@ Switches / Sensors	开关 / 传感器
 Switches, pushbuttons	开关、按钮
 Switching frequency	开关频率
 Switching output	开关输出
+Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	符号作为单独的线条和文字，而不是以设备标识和连接点为属性的块
 Syntax error in the formula at {}	公式在 {} 处有语法错误
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	第 {} 页上的T型节点与其连接线不匹配：需要一条沿其方向的连接线、两条横向连接线，且该处不能有连接点
 Tabloid landscape	Tabloid 横向
@@ -1762,9 +1801,11 @@ The archive was written by a newer version (archive version {})	该归档由更�
 The assembly manufacturer must be named (IEC 61439-1, 6.1)	必须指明成套设备制造商 (IEC 61439-1, 6.1)
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	并柜后的控制柜在其房间中：L 形平面图、内墙、门和窗、放置到位的并柜、墙上带插座的导轨、墙装应急灯以及顶部下方的电缆桥架。
 The cable of {} needs at least {} cores	{} 的电缆至少需要 {} 芯
+The change would change what {} stands for in another element	此更改会改变 {} 在另一个元素中的含义
 The codes set class by class for this project; a project template passes them on	为本项目逐类设定的代码；项目模板会将其传递下去
 The comment does not end	注释没有结束
 The configuration is not a JSON object	配置不是 JSON 对象
+The connection point at {} has no name.	位于 {} 的连接点没有名称。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	第一次发布后的输送机：已发布并锁定的修订、此后标记的更改、带红线标注的审查注释、一个变更请求、处于审批流程中的修订 B 以及用于比较的基线。
 The coordinates of the reference point must be numbers	参考点的坐标必须是数字
 The coordinates of the reference point {} are not valid	参考点 {} 的坐标无效
@@ -1775,10 +1816,12 @@ The embedded document {} is damaged	嵌入的文档 {} 已损坏
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
 The file was written by a newer version (format {}): data this version does not know is lost when saving	该文件由较新版本写入（格式 {}）：保存时将丢失此版本无法识别的数据
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	该文件由较新版本写入（格式 {}）：保存时可能丢失此版本无法识别的数据
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	该文件由较新版本的 OpenECraft（格式 {}）写入，此版本无法读取。请更新 OpenECraft 后打开。（{}）
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
+The format ended with an error	格式以错误结束
 The formula ends too early	公式提前结束
 The function definition needs a key and a name	功能定义需要键和名称
 The item is no frame in an opening of a side wall	该项目不是侧壁开口中的框架
@@ -1797,22 +1840,27 @@ The pages were changed after the submission; submit the revision again	提交后
 The plot boundary crosses itself	场地边界自相交
 The plot boundary encloses no area	场地边界未围成面积
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	场地边界不是多边形：它自相交或少于三个角点
+The project folder holds a backup of {}: {}	项目文件夹中有 {} 的备份：{}
+The project folder is too large for the daily backup (more than {} MB)	项目文件夹太大，无法进行每日备份（超过 {} MB）
 The project has no panel layout	项目没有安装板布局
 The property needs a name	属性需要名称
 The protective measure is SELV, PELV, electrical separation or none, not {}	保护措施应为 SELV、PELV、电气隔离或无，而不是 {}
 The pump station built into two bayed floor-standing enclosures: busbar system, rails and ducts, door devices and handles, filter fan, light, PE bar, cable glands, a cable passage, climate calculation, duct fill and 3D routing.	安装在两台并柜落地柜中的泵站：母线系统、导轨和线槽、柜门设备和把手、过滤风扇、照明灯、PE 排、电缆密封接头、电缆通道、柜内温控计算、线槽填充率和三维布线。
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	第 2 级的继电器电路装入有两个安装层的机柜：断路器和端子排在安装板上，继电器在其前方支座上的板上，带有自己的安装导轨和线槽，按钮和指示灯在柜门上；两层之间的导线以 3D 方式绕板敷设并给出长度，该板有自己的钻孔图，其支座钻在安装板上。
+The result of a format needs at least one part	格式的结果至少需要一个部分
 The revision is already released	该修订已发布
 The revision is not approved	该修订未获批准
 The revision is not in review	该修订不在审阅中
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
 The row lies on a released page	该行位于已发布页上
 The scheme needs a name	方案需要名称
+The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称
 The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
 The workbook has no sheet	工作簿中没有工作表
+There is no element at place {}	位置 {} 没有元素
 Thermal overload relay	热过载继电器
 Thermal overload relay 1-pole	热过载继电器，1 极
 Thermal overload relay 2-pole	热过载继电器，2 极
@@ -1830,6 +1878,7 @@ Thermometer / pyrometer	温度计 / 高温计
 This format needs a page	此格式需要一个页
 This is subproject {} of {}	这是 {1} 的子项目 {0}
 This project is not a subproject	此项目不是子项目
+Through hole	通孔
 Through hole with nut	带螺母的通孔
 Through-beam receiver, 3-wire	对射式接收器，3 线制
 Through-beam receiver, 4-wire	对射式接收器，4 线制
@@ -1902,6 +1951,7 @@ Twin ferrule with (from)	共用双线管型端子（起点）
 Twin ferrule with (to)	共用双线管型端子（终点）
 Twin ferrule {} mm² {}	双线管型端子 {} mm² {}
 Twin ferrules	双线管型端子
+Two connection points are named {}.	有两个连接点名为 {}。
 Two connection symbols on page {} lie on the same point	第 {} 页上有两个连接符号位于同一点
 Two-way switch (installation)	双控开关（建筑安装）
 Type designation (%)	类型代号 (%)
@@ -1956,6 +2006,8 @@ Vibration	振动
 Vibration resistance	抗振性
 View projects	查看项目
 Violations	违规
+Volt	伏特
+Volt-ampere	伏安
 Voltage drop (V)	电压降 (V)
 Voltage protection level	电压保护水平
 Voltage range	电压范围
@@ -2005,6 +2057,7 @@ Wire no.	线号
 Wire number {} is used for {} different potentials	线号 {} 用于 {} 个不同的电位
 Wire {} – {} changed after it was wired	导线 {} – {} 在接线后已更改
 Wires at connection points	连接点处的导线
+Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	导线、电缆符号、连接定义和电缆定义已关联到其标识符对应的电缆
 Wires, cables and tubes	导线、电缆和管子
 Wiring machine	导线加工机
 Wiring machine job list (CSV)	导线加工机作业清单 (CSV)
@@ -2149,29 +2202,34 @@ yellow	黄色
 {} has no input {}	{} 没有输入 {}
 {} has nothing to manufacture	{} 没有要制造的内容
 {} has three phases: it needs a three-phase protective device	{} 为三相：需要三相保护设备
+{} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} 包含合并冲突的两个版本：请在 git 中解决冲突，然后重新打开项目
 {} is a built-in function definition	{} 是内置功能定义
 {} is a built-in property	{} 是内置属性
 {} is a built-in scheme	{} 是内置方案
 {} is a busbar machine and makes no sheets	{} 是母线加工机，不加工板材
 {} is above the last step	{} 超出最后一级
+{} is damaged: {}	{} 已损坏：{}
 {} is declared twice	{} 声明了两次
 {} is defined twice	{} 被定义了两次
 {} is neither the protective device nor a device of the circuit of {}	{} 既不是保护设备，也不是 {} 回路中的设备
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
 {} is no valid name: letters, digits and _, not starting with a digit	{} 不是有效名称：只能使用字母、数字和 _，且不能以数字开头
 {} is not a busbar machine	{} 不是母线加工机
+{} is not a name	{} 不是名称
 {} is not a number	{} 不是数字
 {} is not a property of {}	{} 不是 {} 的属性
 {} is not a time	{} 不是时间值
 {} is not a variable for whole numbers	{} 不是整数变量
 {} is not an approver of this project	{} 不是此项目的审批人
 {} is not connected to the mains: place it without a protective device	{} 不接入电网：请在不指定保护设备的情况下放置
+{} is not on the same level as {}	{} 与 {} 不在同一层级
 {} is not placed in the plant layout	{} 未放置在工厂布局中
 {} is on page {}, which is released: renaming it would change the page	{} 位于已发布页 {} 上：重命名会更改该页
 {} is placed at the missing node {}	{} 放置在不存在的节点 {} 上
 {} is planned twice ({} and {})	{} 被规划了两次（{} 和 {}）
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} 对 {} 的选择性仅达到 {} A（短路电流 {} A）
 {} is used already	{} 已被使用
+{} is used before it is defined	{} 在定义之前被使用
 {} keeps its structure: its main functions lie in different structure boxes ({})	{} 保留其结构：其主功能位于不同的结构框中 ({})
 {} keeps its structure: {} exists already	{} 保留其结构：{} 已存在
 {} lies outside page {}	{} 位于页面 {} 之外

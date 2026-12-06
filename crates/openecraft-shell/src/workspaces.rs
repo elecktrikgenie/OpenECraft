@@ -82,6 +82,15 @@ pub struct Layout {
     /// The ribbon customisation (JSON, see `crate::ribbon::Custom`); empty: unchanged.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub ribbon: String,
+    /// Where the main window is (the files of a monitor setup, `crate::monitors`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub main_window: Option<crate::pane_windows::WindowPlace>,
+    /// Where the windows of projects are, by project number.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub project_windows: Vec<(u32, crate::pane_windows::WindowPlace)>,
+    /// The panes hidden to an edge of the dock.
+    #[serde(skip_serializing_if = "crate::dock::Hidden::is_empty")]
+    pub hidden: crate::dock::Hidden,
 }
 
 /// Adds a layout or replaces the one with the same name; names are trimmed, empty
