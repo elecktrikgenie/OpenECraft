@@ -809,8 +809,7 @@ fn adjacent_functions_of_one_device_show_the_tag_once() {
     assert!(tags[0] < 140.0, "{tags:?}");
     for s in &prj.pages[0].symbols {
         let def = prj.symbol(&s.sym).unwrap();
-        // The repeated tags are not drawn, so they have no block.
-        let Some(block) = tag_block_bounds(&prj, &Index::build(&prj), 0, &def, s) else { continue };
+        let block = tag_block_bounds(&prj, &Index::build(&prj), 0, &def, s).unwrap();
         assert!(other_bodies(&prj, s).iter().all(|b| !b.overlaps(&block)), "{}: {block:?}", s.pos.x);
     }
     // Far enough apart, each shows its tag.
