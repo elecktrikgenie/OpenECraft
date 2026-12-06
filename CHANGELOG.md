@@ -5,14 +5,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.6] - unreleased
 
-- **The server's answer instead of "Broken pipe"**: when the parts server refused
-  a large upload (a wrong or missing access token, or a body larger than it takes),
-  the command line and the editor reported "connection failed: Broken pipe" instead of
-  the server's message, because the server answered before the body was sent and the
-  client went on writing it. Requests with a body of 64 KB and more now wait for the
-  server's go-ahead (`Expect: 100-continue`), and the parts server and the project
-  server refuse a body that is announced too large before reading it, so the user sees
-  "missing or wrong access token" or the size limit.
 - **The editor no longer freezes while it analyses an edit:** after an edit the netlists, wiring and device index of the project are built on a thread beside the window, and an edit during the build stops it and starts it again for the newest state. Until it is done the views show the analysis before (after a move or a text edit), or stay empty where pages, devices or wires were added or deleted; the status bar shows "Checking the project" meanwhile. Report tables are made beside the window too. Commands that write from the analysis (number wires, import a table, take over cable lengths, connection definitions, integration exports and imports) build it first.
 - **The editor no longer freezes while checking:** after an edit the project check runs on a thread beside the window and the status bar shows "Checking the project" until it ends; the list of messages keeps the earlier results meanwhile. A new edit stops a check that is still running and starts it again for the newest state.
 - **Block properties:** a property definition can have a format (the format language) that computes its value
