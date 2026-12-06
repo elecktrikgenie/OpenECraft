@@ -98,7 +98,8 @@ identificador del equipo, su designación (dirección de PLC, número de borne),
 de función, las designaciones de sus puntos de conexión, las propiedades colocadas y los
 artículos se mantienen, y los hilos de sus puntos de conexión siguen a los del nuevo
 símbolo en su orden. Los puntos de conexión que el nuevo símbolo no tiene dejan sus
-hilos abiertos; las cajas de dispositivo no se intercambian.
+hilos abiertos; una definición de función que no encaja con el nuevo símbolo se
+elimina; las cajas de dispositivo no se intercambian.
 El valor de una fila de un bloque de atributos puede calcularse: una **propiedad de
 bloque** del proyecto tiene un formato. **Formato…** (en la fila del bloque de atributos,
 en la **Base de propiedades** o en la cinta) lo edita como texto o, en la pestaña

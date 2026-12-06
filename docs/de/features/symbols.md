@@ -94,7 +94,8 @@ Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
 Funktionstext, seine Anschlussbezeichnungen, die platzierten Eigenschaften und die
 Artikel bleiben, und die Leitungen an seinen Anschlusspunkten folgen denen des neuen
 Symbols in ihrer Reihenfolge. Anschlusspunkte, die das neue Symbol nicht hat, lassen
-ihre Leitungen offen; Geräteboxen werden nicht getauscht.
+ihre Leitungen offen; eine Funktionsdefinition, die nicht zum neuen Symbol passt, wird
+entfernt; Geräteboxen werden nicht getauscht.
 Der Wert einer Zeile eines Attributblocks kann berechnet werden: Eine **Blockeigenschaft**
 des Projekts hat ein Format. **Format…** (in der Zeile des Attributblocks, in der
 **Eigenschaftsdatenbank** oder im Menüband) bearbeitet es als Text oder, auf der

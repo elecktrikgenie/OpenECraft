@@ -98,7 +98,8 @@ son repère d'appareil, sa désignation (adresse API, numéro de borne), son tex
 fonction, les désignations de ses points de connexion, les propriétés placées et les
 articles restent, et les fils à ses points de connexion suivent ceux du nouveau symbole
 dans leur ordre. Les points de connexion que le nouveau symbole n'a pas laissent leurs
-fils ouverts ; les boîtes d'appareil ne sont pas échangées.
+fils ouverts ; une définition de fonction qui ne convient pas au nouveau symbole est
+supprimée ; les boîtes d'appareil ne sont pas échangées.
 La valeur d'une ligne d'un bloc d'attributs peut être calculée : une **propriété de bloc**
 du projet a un format. **Format…** (dans la ligne du bloc d'attributs, dans la **Base de
 propriétés** ou dans le ruban) le modifie comme texte ou, dans l'onglet **Éléments**,

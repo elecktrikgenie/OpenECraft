@@ -453,14 +453,13 @@ pub fn set_symbol_scale(prj: &mut Project, page: usize, id: u64, factor: f32) ->
 /// designations, properties and so its parts stay. The wire ends and junctions at its
 /// connection points move to those of the new symbol, in their order; connection points
 /// the new symbol has in addition get its designations, those it lacks leave their
-/// wires open. A symbol whose own definition is missing is swapped without moving wires;
-/// a function definition the new symbol does not fit is cleared. Device boxes are drawn
-/// to their size and are not exchanged.
+/// wires open. A function definition the new symbol does not fit is cleared (an unknown
+/// one is kept). Device boxes are drawn to their size and are not exchanged.
 pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Result<(), String> {
     let symbols = prj.symbol_table();
     let pg = prj.pages.get(page).ok_or_else(|| tr_fmt!("No page {}", page + 1))?;
     let s = pg.symbols.iter().find(|s| s.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
-    let old = symbols.get(&s.sym);
+    let old = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
     let new = symbols.get(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     if s.sym == key {
         return Ok(());
@@ -468,13 +467,10 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     if crate::device_boxes::is_box(s) || key == crate::symbols::DEVICE_BOX {
         return Err(tr("A device box is not exchanged for another symbol, nor a symbol for a device box").to_string());
     }
-    // A symbol whose own definition is gone (deleted or imported) has no points to follow.
-    let moves: Vec<(P, P)> = old.map_or_else(Vec::new, |old| {
-        (0..old.pins.len().min(new.pins.len()))
-            .map(|i| (old.pin_world(i, s.pos, s.rot, s.mirror), new.pin_world(i, s.pos, s.rot, s.mirror)))
-            .filter(|(a, b)| !a.same(*b))
-            .collect()
-    });
+    let moves: Vec<(P, P)> = (0..old.pins.len().min(new.pins.len()))
+        .map(|i| (old.pin_world(i, s.pos, s.rot, s.mirror), new.pin_world(i, s.pos, s.rot, s.mirror)))
+        .filter(|(a, b)| !a.same(*b))
+        .collect();
     let pg = &mut prj.pages[page];
     follow_points(pg, &moves);
     let Some(s) = pg.symbols.iter_mut().find(|s| s.id == id) else { return Ok(()) };
@@ -486,9 +482,9 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     if new.func != Func::Terminal {
         s.level = None;
     }
-    // A function definition the new symbol cannot take is dropped.
+    // A known function definition the new symbol cannot take is dropped.
     let misfit = prj.pages[page].symbols.iter().find(|s| s.id == id).is_some_and(|s| {
-        !s.function_def.is_empty() && !crate::functions::fitting(prj, s).iter().any(|d| d.key == s.function_def)
+        crate::functions::get(prj, &s.function_def).is_some() && !crate::functions::fitting(prj, s).iter().any(|d| d.key == s.function_def)
     });
     if misfit {
         if let Some(s) = prj.pages[page].symbols.iter_mut().find(|s| s.id == id) {

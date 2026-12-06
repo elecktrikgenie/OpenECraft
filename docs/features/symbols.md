@@ -82,7 +82,8 @@ with `symbol`; in the editor from the *Plugin commands* pane): its device tag,
 designation (PLC address, terminal number), function text, connection point
 designations, placed properties and parts stay, and the wires at its connection points
 follow those of the new symbol in their order. Connection points the new symbol does
-not have leave their wires open; device boxes are not exchanged.
+not have leave their wires open; a function definition that does not fit the new
+symbol is cleared; device boxes are not exchanged.
 The value of a row of an attribute block can be computed: a **block property** of the
 project has a format. **Format…** (in the row of the attribute block, in the **Property
 database** or on the ribbon) edits it as text or, on the tab **Elements**, as a list of
