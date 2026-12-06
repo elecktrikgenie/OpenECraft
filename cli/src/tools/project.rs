@@ -4,7 +4,6 @@ use super::{optional, param, Args, Kind, Param, Tool};
 use crate::session::Session;
 use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
 use openecraft_core::sample;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -17,7 +16,7 @@ pub static TOOLS: &[Tool] = &[
         name: "new_project",
         help: tr_const!("Creates a new project (optionally the demo project) and saves it if a path is given"),
         params: &[
-            optional("path", Kind::Str, tr_const!("File to save the project to (.oec; .oecp: a split project in the folder of the file)")),
+            optional("path", Kind::Str, tr_const!("File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)")),
             optional("name", Kind::Str, tr_const!("Project name")),
             optional("demo", Kind::Bool, tr_const!("Start from the demo project")),
             optional("example", Kind::Str, tr_const!("Start from an example project (names: list_examples)")),
@@ -41,7 +40,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "open_project",
         help: tr_const!("Opens a project file or archive (files of older versions are converted)"),
-        params: &[param("path", Kind::Str, tr_const!("Project file (.oec), index of a split project (.oecp) or archive (.oecz)")), DISCARD],
+        params: &[param("path", Kind::Str, tr_const!("Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)")), DISCARD],
         needs_project: false,
         run: open_project,
     },
@@ -64,6 +63,13 @@ pub static TOOLS: &[Tool] = &[
         params: &[optional("path", Kind::Str, tr_const!("New file name (save as)"))],
         needs_project: true,
         run: save_project,
+    },
+    Tool {
+        name: "new_project_id",
+        help: tr_const!("Gives the open project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own; the project stays as it is"),
+        params: &[optional("keep", Kind::Bool, tr_const!("Keeps the ID instead: opening the folder copied by hand no longer says it is a copy"))],
+        needs_project: true,
+        run: new_project_id,
     },
     Tool {
         name: "project_info",
@@ -99,12 +105,10 @@ fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
-fn summary(s: &Session) -> Result<Value, String> {
+fn summary(s: &mut Session) -> Result<Value, String> {
+    let an = s.checked()?;
     let prj = s.project()?;
-    let mut an = Analysis::build(prj);
-    an.issues = s.plugins.check(prj, &an);
-    an.issues.sort_by_key(|i| i.severity);
-    let count = |sev| an.issues.iter().filter(|i| i.severity == sev).count();
+    let count = |sev| an.issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
     let i = &prj.info;
     Ok(json!({
         "name": i.name,
@@ -119,6 +123,7 @@ fn summary(s: &Session) -> Result<Value, String> {
         "unsaved": s.unsaved(),
         "pages": prj.pages.len(),
         "devices": Index::build(prj).devices.len(),
+        "unknown_property_rows": openecraft_core::properties::unknown_rows(prj),
         "errors": count(Severity::Error),
         "warnings": count(Severity::Warning),
         "can_undo": s.can_undo(),
@@ -153,7 +158,9 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     s.replace(prj, None);
     if let Some(path) = a.str("path") {
-        s.save(Some(path))?;
+        // A new project is a project folder unless the name asks for a file.
+        let path = if std::path::Path::new(path).extension().is_some() { path.to_string() } else { format!("{path}.{}", openecraft_core::store::layout::EXT) };
+        s.save(Some(&path))?;
     }
     summary(s)
 }
@@ -174,7 +181,58 @@ fn open_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(note) = conv.message() {
         out["conversion"] = json!(note);
     }
+    add_changed(s, &mut out)?;
+    add_copy(s, &mut out);
     Ok(out)
+}
+
+/// A project folder that looks like a copy made by hand of another one (`copy_of`, the
+/// manifest of the other), added to an answer with what to do about it (`copy_note`);
+/// an answer that is no object gets it on stderr. An MCP server confined to a folder
+/// does not name another folder outside it.
+pub(crate) fn add_copy(s: &Session, out: &mut Value) {
+    let Some(of) = s.copy_of() else { return };
+    let found = copy_answer(std::path::Path::new(of), s.mcp_root.as_deref());
+    match out {
+        Value::Object(map) => map.extend(found),
+        _ => eprintln!("{}", Value::Object(found)),
+    }
+}
+
+/// What [`add_copy`] adds for a copy of the folder of the manifest `of`, by an MCP server
+/// confined to `root` if it is.
+fn copy_answer(of: &std::path::Path, root: Option<&std::path::Path>) -> serde_json::Map<String, Value> {
+    let visible = root.is_none_or(|root| crate::mcp::resolve(of).starts_with(crate::mcp::resolve(root)));
+    let shown = openecraft_core::fsys::display_path(of);
+    let note = match visible {
+        true => tr_fmt!("This project folder looks like a copy of {}: new_project_id gives it a project ID of its own, new_project_id --keep keeps the ID", shown),
+        false => tr("This project folder looks like a copy of another folder on this computer: new_project_id gives it a project ID of its own, new_project_id --keep keeps the ID").to_string(),
+    };
+    let mut found = serde_json::Map::new();
+    if visible {
+        found.insert("copy_of".into(), json!(shown));
+    }
+    found.insert("copy_note".into(), json!(note));
+    found
+}
+
+/// Files of a project folder changed since this app last wrote it (a merge, a pull), as
+/// the session read them: added to an answer (`changed_files`) with the data check of
+/// `check_project_data` (`data_check`, read only: nothing is written into the folder).
+/// An answer that is no object gets them on stderr.
+pub(crate) fn add_changed(s: &Session, out: &mut Value) -> Result<(), String> {
+    if s.changed.is_empty() {
+        return Ok(());
+    }
+    let check = openecraft_api::builtin::management::data_check(s.project()?);
+    match out {
+        Value::Object(map) => {
+            map.insert("changed_files".into(), json!(s.changed));
+            map.insert("data_check".into(), check);
+        }
+        _ => eprintln!("{}", json!({ "changed_files": s.changed, "data_check": check })),
+    }
+    Ok(())
 }
 
 fn import_project(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -211,7 +269,19 @@ fn import_project(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn save_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = s.save(a.str("path"))?;
-    Ok(json!({ "path": path.display().to_string() }))
+    let mut out = json!({ "path": path.display().to_string() });
+    // Files another program changed meanwhile were kept and read in.
+    add_changed(s, &mut out)?;
+    Ok(out)
+}
+
+fn new_project_id(s: &mut Session, a: &Args) -> Result<Value, String> {
+    if a.flag("keep") {
+        // False for a folder that was not told as a copy: nothing was recorded.
+        return Ok(json!({ "kept": s.keep_project_id()? }));
+    }
+    let id = s.new_project_id()?;
+    Ok(json!({ "project_id": id }))
 }
 
 fn project_info(s: &mut Session, _: &Args) -> Result<Value, String> {
@@ -219,7 +289,7 @@ fn project_info(s: &mut Session, _: &Args) -> Result<Value, String> {
 }
 
 fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let info = &mut s.project_mut()?.info;
+    let info = &mut s.legacy_mut()?.info;
     for (name, field) in [
         ("name", &mut info.name),
         ("description", &mut info.description),
@@ -252,8 +322,8 @@ fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
     }
     match a.str("logo") {
-        Some("") => s.project_mut()?.info.logo = None,
-        Some(path) => s.project_mut()?.info.logo = Some(super::sheets::read_picture(path)?),
+        Some("") => s.legacy_mut()?.info.logo = None,
+        Some(path) => s.legacy_mut()?.info.logo = Some(super::sheets::read_picture(path)?),
         None => {}
     }
     summary(s)

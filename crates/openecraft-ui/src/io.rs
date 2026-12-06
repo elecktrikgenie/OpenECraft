@@ -500,17 +500,27 @@ pub fn print_html(html: &str) -> Result<(), String> {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        let path = std::env::temp_dir().join("openecraft_print.html");
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+        let path = std::env::temp_dir().join(format!("openecraft_print_{stamp}.html"));
         std::fs::write(&path, html).map_err(|e| e.to_string())?;
         let file = path.to_string_lossy().to_string();
-        let status = if cfg!(target_os = "windows") {
-            std::process::Command::new("cmd").args(["/C", "start", "", &file]).spawn()
-        } else if cfg!(target_os = "macos") {
-            std::process::Command::new("open").arg(&file).spawn()
-        } else {
-            std::process::Command::new("xdg-open").arg(&file).spawn()
-        };
+        let (program, args) = open_command(&file);
+        let status = std::process::Command::new(program).args(args).spawn();
         status.map(|_| ()).map_err(|e| e.to_string())
+    }
+}
+
+/// The command that opens a file with the default application of the system: the
+/// browser for the print document, whose script opens the system print dialog.
+#[cfg(not(target_arch = "wasm32"))]
+fn open_command(file: &str) -> (&'static str, Vec<String>) {
+    if cfg!(target_os = "windows") {
+        // Not through cmd: it would read `&`, `^` and `%VAR%` of the path.
+        ("rundll32", vec!["url.dll,FileProtocolHandler".into(), file.into()])
+    } else if cfg!(target_os = "macos") {
+        ("open", vec![file.into()])
+    } else {
+        ("xdg-open", vec![file.into()])
     }
 }
 
@@ -776,6 +786,61 @@ mod web_language {
 /// browser).
 pub fn has_file_system() -> bool {
     cfg!(not(target_arch = "wasm32"))
+}
+
+/// A small setting of this computer that every app reads at once: a file in the local
+/// data folder of the apps, which a roaming profile does not carry to other computers
+/// and the command line shares (`openecraft_client::places::machine_data_dir`), the
+/// browser's local storage.
+pub fn read_setting(name: &str) -> Option<Vec<u8>> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::fs::read(openecraft_client::places::machine_data_dir("OpenECraft")?.join(name)).ok()
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let storage = web_sys::window()?.local_storage().ok()??;
+        storage.get_item(&format!("OpenECraft/{name}")).ok()?.map(String::into_bytes)
+    }
+}
+
+/// A random number. The browser's own: the hash seeds of std are the same in every
+/// browser that runs the page.
+pub fn random() -> u64 {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use std::hash::{BuildHasher, Hasher};
+        std::collections::hash_map::RandomState::new().build_hasher().finish()
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let half = || (js_sys::Math::random() * f64::from(u32::MAX)) as u64;
+        half() << 32 | half()
+    }
+}
+
+/// Writes a setting of [`read_setting`]; a failure is logged and returned.
+pub fn write_setting(name: &str, value: &[u8]) -> Result<(), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let Some(dir) = openecraft_client::places::machine_data_dir("OpenECraft") else {
+            return Err(openecraft_i18n::tr_fmt!("Cannot write {}: {}", name, openecraft_i18n::io_error(&std::io::Error::from(std::io::ErrorKind::NotFound))));
+        };
+        let (path, tmp) = (dir.join(name), dir.join(format!("{name}.{}.tmp", std::process::id())));
+        std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&tmp, value)).and_then(|()| std::fs::rename(&tmp, &path)).map_err(|e| {
+            log::error!("Could not write {}: {e}", path.display());
+            openecraft_i18n::tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e))
+        })
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let stored = web_sys::window().and_then(|w| w.local_storage().ok().flatten()).map(|s| s.set_item(&format!("OpenECraft/{name}"), &String::from_utf8_lossy(value)));
+        if matches!(stored, Some(Ok(()))) {
+            return Ok(());
+        }
+        log::error!("Could not write {name} to the local storage");
+        Err(openecraft_i18n::tr_fmt!("Cannot write {} to the storage of the browser", name))
+    }
 }
 
 /// Asks for a folder (desktop only).
@@ -1395,6 +1460,44 @@ mod web_worker {
 /// File name without directories, for window titles.
 pub fn short_name(path: &str) -> &str {
     path.rsplit(['/', '\\']).next().unwrap_or(path)
+}
+
+/// The monitors the system lists, as `[x, y, width, height]` in pixels (Windows only so
+/// far; elsewhere and in the browser none: the editor then has the monitor of its main
+/// window as the only one).
+pub fn monitors() -> Vec<[i32; 4]> {
+    #[cfg(target_os = "windows")]
+    {
+        use windows_sys::Win32::Foundation::{LPARAM, RECT};
+        use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC, HMONITOR};
+        unsafe extern "system" fn each(_: HMONITOR, _: HDC, r: *mut RECT, out: LPARAM) -> i32 {
+            let r = unsafe { &*r };
+            unsafe { &mut *(out as *mut Vec<[i32; 4]>) }.push([r.left, r.top, r.right - r.left, r.bottom - r.top]);
+            1
+        }
+        let mut out: Vec<[i32; 4]> = Vec::new();
+        unsafe { EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(each), &mut out as *mut _ as LPARAM) };
+        out
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Vec::new()
+    }
+}
+
+/// A folder of the app's data for `name` (desktop only; the browser keeps one setup).
+pub fn data_folder(name: &str) -> Option<String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let dir = data_dir("OpenECraft").join(name);
+        std::fs::create_dir_all(&dir).ok()?;
+        Some(dir.display().to_string())
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = name;
+        None
+    }
 }
 
 #[cfg(test)]

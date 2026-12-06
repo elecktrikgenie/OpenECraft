@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Фільтр (номер, тип, 
 Filter criteria	Критерії фільтра
 Fits these parts	Підходить до цих виробів
 Floor mounting	Монтаж на підлогу
+Front cutout	Фронтальний виріз
+Front cutouts	Фронтальні вирізи
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Функції, які надає виріб. Використовуються для вибору пристрою, зображення контактів (резервні контакти), перевірки проєкту та призначення позначень підключень. Позначення перелічуються в порядку підключень символу, розділені пробілами.
 Generate from function template	Створити із шаблону функцій
 Group by	Групувати за
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Літерний к�
 Import STL / OBJ / STEP / IGES / IFC / JT…	Імпортувати STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Імпортувати SVG…
 Import its model…	Імпортувати її модель…
+In the door in front of the part when it is mounted on the mounting plate	У дверцятах перед виробом, коли його встановлено на монтажній панелі
 In the door, when they differ from the cutouts	У дверцятах, якщо вони відрізняються від вирізів
 Internal values of the EPLAN part exchange (0: undefined)	Внутрішні значення обміну виробами EPLAN (0: не визначено)
 Isometric view, everything shown	Ізометричний вигляд, усе видно
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Підключення виконується лише до сервера виробів, який ви вказуєте; він отримує ваші запити, ваші дані для входу та вироби, які ви зберігаєте. Його оператор має власне повідомлення про конфіденційність.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Працює лише на одному з виробів, до яких підходить; перевірка проєкту повідомляє про нього в пристрої без такого виробу
 Largest conductor the clamp takes (0: not known)	Найбільший провідник, який приймає клема (0: невідомо)
+Links of the catalog {}	Посилання каталогу {}
 Loaded the library {}	Бібліотеку {} завантажено
 Loaded {} parts (revision {})	Завантажено виробів: {} (ревізія {})
 Loading catalogs…	Завантаження каталогів…
@@ -108,7 +112,6 @@ Personal access token	Персональний маркер доступу
 Place by clicking into the view	Розмістіть клацанням у вигляді
 Placing	Розміщення
 Prices / other	Ціни / інше
-Rear	Ззаду
 Remember sign-in	Запам'ятати вхід
 Remove all	Вилучити все
 Remove picture	Вилучити зображення

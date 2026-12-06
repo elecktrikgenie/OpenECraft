@@ -24,7 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Добавляет кабельный проход к соседу справа: круглые вырезы друг напротив друга в обеих боковых стенках; провода между шкафами проходят через него
 Adds a configurator rule: insert a page macro when the condition holds	Добавляет правило конфигуратора: вставить макрос листа, если условие выполнено
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Добавляет опорную точку к трассе провода, кабеля или трубки там, где она проходит ближе всего к заданной точке: трасса проходит через опорные точки, сохраняет радиус изгиба и обходит всё
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Добавляет в шкаф монтажную плоскость: панель на стойках, перегородку или поворотную раму, несущую с обеих сторон устройства, рейки и кабельные каналы (поверхности plane1a, plane1b, ...)
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Добавляет в шкаф монтажную плоскость: панель на стойках, перегородку, ограждение или поворотную раму, несущую с обеих сторон устройства, рейки и кабельные каналы (поверхности plane1a, plane1b, ...); перегородки и ограждения делят его на отсеки
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Добавляет узел сети трасс (ответвление, проход, точка подхода к корпусу или устройству)
 Adds a page	Добавляет лист
 Adds a planned device to a segment or changes it	Добавляет запланированное устройство в сегмент или изменяет его
@@ -70,6 +70,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Назначает определение функции размещённому символу (обозначения и схема принимаются)
 Asynchronous motors add to the short-circuit current	Асинхронные двигатели увеличивают ток короткого замыкания
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Автоматическая аппаратная конфигурация: станции для CPU и шинных соединителей, шинные системы, назначение плат станциям, слоты, начальные адреса, адреса точек, IP-адреса и линейная топология
+AutomationML content	Содержимое AutomationML
 Back to the default rules first	Сначала вернуться к правилам по умолчанию
 Back to the default strategy first	Сначала вернуться к стратегии по умолчанию
 Back to the place above the project name	Вернуть на место над названием проекта
@@ -122,7 +123,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Изменяет имя, положение, размер, вид или артикулы монтажной плоскости; всё, что на ней смонтировано, перемещается вместе с ней
 Changes the properties of a wire	Изменяет свойства провода
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Изменяет систему, размер и компоненты корпуса (цоколь, пристыкованные стороны, фланцевая панель); привязанные элементы следуют за ним
-Check {} failed: {}	Сбой проверки {}: {}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Проверяет компоновку шкафа: коллизии, зазоры (монтажные, вентиляционные, ЭМС), зону обслуживания, высоты над полом, классы коллизий, температуры и технологичность
 Checks the project (errors, warnings, hints)	Проверяет проект (ошибки, предупреждения, подсказки)
 Checks the project and explains its errors and warnings	Проверяет проект и объясняет его ошибки и предупреждения
@@ -156,7 +156,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Копирует элементы несколько раз с фиксированным шагом; устройства получают новые обозначения, клеммы – новые номера
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Копирует элементы вместе с установленными на них элементами в x / y на поверхности, также другого корпуса; устройства пропускаются (устройство размещается только один раз)
 Copper bar cutting list	Карта раскроя медных шин
-Copper bars	Медные шины
 Corner points in metres	Угловые точки в метрах
 Corner points on the mounting plate in mm	Угловые точки на монтажной панели в мм
 Correction of the time estimate	Поправка оценки времени
@@ -201,7 +200,6 @@ Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
 Date of the acceptance	Дата принятия
 Default property values	Значения свойств по умолчанию
 Default symbol key	Ключ символа по умолчанию
-Default value	Значение по умолчанию
 Define the identifiers in use (default: true)	Определить используемые идентификаторы (по умолчанию: true)
 Defines a reusable project function definition or changes it	Определяет многократно используемое определение функции проекта или изменяет его
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Определяет идентификатор структуры или код аспекта листа (вид документа) либо изменяет его описание
@@ -314,7 +312,7 @@ Figure	Показатель
 File to write (xlsx)	Записываемый файл (xlsx)
 Files cannot be written here: leave out the path to get the content	Здесь нельзя записывать файлы: не указывайте путь, чтобы получить содержимое
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Находит и заменяет текст в столбце всех (отфильтрованных) строк; без искомого текста столбец заполняется заменой
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Ищет текст во всём проекте: листы, обозначения устройств, тексты функций, свободные тексты, номера проводов, клеммы, кабели, изделия, описания
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Ищет текст во всём проекте: листы, обозначения устройств, тексты функций, свободные тексты, номера проводов, клеммы, кабели, изделия, описания и значения заданных свойств
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Находит наименьший стандартный размер системы корпусов, вмещающий компоновку, и применяет его
 Fingerprint of the message as shown by check	Отпечаток сообщения, как показывает check
 First address of the subnet, e.g. 192.168.0.0	Первый адрес подсети, например 192.168.0.0
@@ -380,7 +378,6 @@ Highest ambient temperature in °C	Максимальная температур
 Highest device above the floor (0: not checked)	Самое высокое устройство над полом (0: не проверяется)
 Highest inside temperature in °C	Максимальная внутренняя температура в °C
 Highest three-phase short-circuit current at the supply in kA	Наибольший ток трёхфазного короткого замыкания на вводе питания в kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Отверстия: участок:расстояние:диаметр, например 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Горизонтальное выравнивание: left, center или right
 Horizontal pitch of the pattern in mm	Шаг массива по горизонтали в мм
 Hose colour	Цвет шланга
@@ -389,6 +386,7 @@ Hose number prefix, e.g. H	Префикс номеров шлангов, нап�
 Hoses / pipes: length in m	Шланги / трубы: длина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубы: среда (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; пусто = по умолчанию для проекта)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гидропневматические сети и группы, электро-гидропневматические связи и контуры PCT
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Как рисуются зеркала контактов: mirror (контакты с их точками подключения, по умолчанию) или cross (перекрёстные ссылки под замыкающим и размыкающим контактом)
 Hyperlink (URL)	Гиперссылка (URL)
 IP address or bus address	IP-адрес или адрес на шине
 IT system with distributed neutral	Система IT с распределённой нейтралью
@@ -397,6 +395,7 @@ Id of the door or window (as listed by list_rooms)	Id двери или окна
 Id of the panel item (from mounting_list)	Идентификатор элемента компоновки (из mounting_list)
 Id of the path or reservation	ID пути или резервирования
 Id of the text	Идентификатор текста
+Identifier or code of the same level to put it before; empty: at the end	Идентификатор или код того же уровня, перед которым его поставить; пусто: в конец
 Identifier, e.g. A1 or CAB1	Идентификатор, например A1 или CAB1
 Ids of interruption points	ID точек разрыва
 Ids of page items	Идентификаторы элементов листов
@@ -564,6 +563,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	Монт�
 Mounting plate size as width and height; empty object restores the centred plate	Размер монтажной панели как ширина и высота; пустой объект восстанавливает панель по центру
 Mounting size must contain a positive width and height	Монтажный размер должен содержать положительные ширину и высоту
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Перемещает опорную точку трассы провода, кабеля или трубки; прокладка сообщает об ошибке, если трассу нельзя провести через неё
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Перемещает идентификатор структуры среди идентификаторов его уровня или код аспекта листа среди кодов; ничего не перенумеровывается
 Moves an air-termination rod, changes its height, renames or removes it	Перемещает молниеприёмный стержень, изменяет его высоту, переименовывает или удаляет его
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Перемещает корпус или помещение в порядке дерева корпусов и помещений: до или после другого (корпус в ряду — внутри ряда с новой стыковкой или вместе с рядом; помещение — среди помещений, на уровень другого)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Перемещает один конец провода: он отсоединяется от того, к чему подключён, и подключается к тому, чего касается; провод остаётся прямоугольным
@@ -685,7 +685,7 @@ Only shows the package, no job is recorded	Только показывает п�
 Only shows what would change	Только показывает, что изменится
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Только эти буквенные коды (через запятую, например K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Только эти виды, через запятую: page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Только эти виды, через запятую: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Только эти виды, через запятую: page, function_text, text, description
 Only these pages (names separated by commas)	Только эти листы (имена через запятую)
 Only this part number	Только этот номер изделия
@@ -720,7 +720,6 @@ Page name (default: next number)	Имя листа (по умолчанию: с�
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Страница цели: full (по умолчанию) или local (номер в разделе, если обе страницы в одном разделе)
 Page template (list_page_templates) instead of kind	Шаблон листа (list_page_templates) вместо kind
 Page {} is generated and cannot be edited	Лист {} создаётся автоматически и не может быть изменён
-Page {} is out in subproject {}: insert or discard the subproject first	Лист {} вынесен в подпроект {}: сначала вставьте подпроект обратно или отмените его
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Листы с суффиксом (3.a) остаются подлистами предыдущего листа (по умолчанию true)
 Panel layout checks	Проверки компоновки шкафа
 Panel manufacturing	Изготовление шкафов
@@ -1066,6 +1065,7 @@ The message text, kept for the list of accepted messages	Текст сообще
 The name must not be empty	Имя не может быть пустым
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
+The page is released	Лист выпущен
 The plinth height must not be negative	Высота цоколя не может быть отрицательной
 The plot frame {} is in use	Рамка листа {} используется
 The plugin program did not answer within {} s and was stopped	Программа плагина не ответила за {} с и была остановлена
@@ -1245,7 +1245,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers или letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (на кровельных крюках), tilted (с наклоном) или east_west (восток-запад, плоские крыши); наземное поле: ground (на стойках)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (по умолчанию: номер один раз на раздел) или per_designation (&EFS/1 и &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate (на стойках), partition или swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate (на стойках), partition, barrier или swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof или bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom или сторона монтажной плоскости (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle или wire
@@ -1257,7 +1257,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc или xlpe
 sequential, page_column, potential or format	sequential, page_column, potential или format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium или plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date или link (по умолчанию text)
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link или quantity (по умолчанию text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt или it
 too long	слишком длинная
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (по умолчанию), ladder, trunking, conduit, drag_chain, buried или free
@@ -1284,12 +1284,10 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} is not a language of the project	{} не является языком проекта
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} не является кодом сообщения, как его показывает check (например wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} не является отпечатком сообщения, как его показывает check (code:hash:item)
-{} is not defined	{} не определён
 {} is not in that section	{} не входит в этот раздел
 {} is the source language	{} – исходный язык
 {} must be at least {}	{} должно быть не меньше {}
 {} must be between {} and {}	{} должно быть от {} до {}
-{} must not be negative	{} не может быть отрицательным
 {} of job {} changed since the hand-off	{} задания {} изменилось после передачи
 {} segments need {} bends	Для участков ({}) требуется гибов: {}
 {} would stand outside the room {}	{} оказался бы за пределами помещения {}

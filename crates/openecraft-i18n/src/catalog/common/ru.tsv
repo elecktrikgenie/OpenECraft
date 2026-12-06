@@ -21,6 +21,7 @@ Add	Добавить
 Add a PDF of all pages	Добавить PDF всех листов
 Add an item	Добавить пункт
 Add cable glands for new cables	Добавлять кабельные вводы для новых кабелей
+Add link	Добавить ссылку
 Add to favorites	Добавить в избранное
 Address	Адрес
 Administrator	Администратор
@@ -36,6 +37,7 @@ At rest	В покое
 Automatic	Автоматически
 Automation	Автоматизация
 Aux	Вспом.
+Barrier	Ограждение
 Below	Снизу
 Bill of materials	Спецификация
 Bold	Полужирный
@@ -66,6 +68,7 @@ Catalog	Каталог
 Catalog id	ID каталога
 Category	Категория
 Category, e.g. Motors	Категория, напр. Двигатели
+Centre point	Центр
 Centred	По центру
 Certificates	Сертификаты
 Change	Изменение
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	После
 Channel	Канал
 Characteristic	Характеристика
 Check settings	Настройки проверки
+Check {} failed: {}	Сбой проверки {}: {}
 Checks	Проверки
 Circuit	Цепь
 Circuit breaker	Автоматический выключатель
@@ -116,6 +120,7 @@ Control voltage	Напряжение управления
 Controller	Контроллер
 Cooling	Охлаждение
 Copper	Медь
+Copper bars	Медные шины
 Core	Жила
 Cores	Жилы
 Corner	Угол
@@ -140,6 +145,8 @@ Dark	Тёмная
 Data portal	Портал данных
 Data type	Тип данных
 Date	Дата
+Default value	Значение по умолчанию
+Degree of protection	Степень защиты
 Delete	Удалить
 Deny	Запретить
 Depth	Глубина
@@ -219,6 +226,8 @@ Fluid device	Устройство гидропневматики
 Fluid device groups	Группы устройств гидропневматики
 Fluid netlist	Список цепей гидропневматики
 Format	Формат
+Frame	Рамка
+Frequency	Частота
 Frequency converter	Преобразователь частоты
 From	От
 Full page name	Полное имя листа
@@ -255,6 +264,7 @@ Identifier	Идентификатор
 Identifying letter	Буквенный код
 Image	Изображение
 Import	Импорт
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Импортирует аппаратную конфигурацию ПЛК из AutomationML (например, экспортированную из TIA Portal): станции, модули, адреса, подсети, соединения портов и комментарии тегов
 Incomplete	Не завершено
 Input	Вход
 Insert after this page (default: at the end)	Вставить после этого листа (по умолчанию: в конец)
@@ -273,6 +283,7 @@ Insulation resistance (MΩ)	Сопротивление изоляции (МОм)
 Insulation test voltage (V)	Испытательное напряжение изоляции (В)
 Integration	Интеграция
 Internal (bottom)	Внутренняя (снизу)
+Internal separation	Внутреннее разделение
 Interruption point	Точка разрыва
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Он не связан с владельцами этих названий, не одобрен и не спонсируется ими.
 Italic	Курсив
@@ -290,6 +301,7 @@ Languages	Языки
 Last change	Последнее изменение
 Last changed	Последнее изменение
 Last changed by	Последнее изменение внёс
+Layer	Слой
 Layers	Слои
 Leave out stored baselines and wiring marks	Не включать сохранённые базовые версии и отметки проводки
 Left	Слева
@@ -307,8 +319,11 @@ Limit (%)	Предел (%)
 Limits	Пределы
 Line	Линия
 Linear motor	Линейный двигатель
+Lines	Линии
 Link	Связь
 Linked	Связано
+Links	Ссылки
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Ссылки на страницы и файлы производителя: страница продукта, руководства, сертификаты, 3D-модели, данные EPLAN (EDZ), описания устройств. Файлы остаются на сайте производителя и всегда актуальны.
 Load	Нагрузка
 Loaded circuits bunched together	Нагруженные цепи, проложенные пучком
 Loading…	Загрузка…
@@ -400,6 +415,7 @@ No such section	Нет такого раздела
 No symbol with id {}	Нет символа с ID {}
 No terminal {} on strip {}	Нет клеммы {} на колодке {}
 No title block of the project named {}	Нет основной надписи проекта с именем {}
+No user defined property {}	Нет пользовательского свойства {}
 Nominal size	Условный проход
 None	Нет
 Not OK	Не OK
@@ -424,6 +440,7 @@ OK	OK
 Off	Откл.
 On	Вкл.
 Only rows containing this text	Только строки с этим текстом
+Only web and e-mail addresses (http, https, mailto) are links	Ссылками могут быть только веб- и почтовые адреса (http, https, mailto)
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft предоставляется без гарантий. Его расчёты и проверки помогают при проектировании; квалифицированный специалист должен проверить результаты на соответствие действующим стандартам и нормам.
 Operating pressure	Рабочее давление
@@ -456,7 +473,6 @@ Page properties	Свойства листа
 Page templates	Шаблоны листов
 Page type	Тип листа
 Page {}	Страница {}
-Page {} is locked	Лист {} заблокирован
 Page {} of {}	Страница {} из {}
 Page {}: {}	Лист {}: {}
 Pages	Листы
@@ -465,6 +481,7 @@ Panel layout	Компоновка шкафа
 Parameter {} has the wrong type	Параметр {} имеет неверный тип
 Part	Изделие
 Part data	Данные изделия
+Part data is maintained in the parts management	Данные изделий ведутся в управлении изделиями
 Part number	Номер изделия
 Part number already exists	Номер изделия уже существует
 Part picture	Изображение изделия
@@ -549,8 +566,11 @@ Rack	Стойка
 Rail	Рейка
 Range	Диапазон
 Rated current	Номинальный ток
+Rated diversity factor	Номинальный коэффициент разновременности
 Rated power	Номинальная мощность
 Rated voltage	Номинальное напряжение
+Read only	Только чтение
+Rear	Сзади
 Rear wall	Задняя стенка
 Reason for the test	Причина испытания
 Rectangle	Прямоугольник
@@ -622,6 +642,7 @@ Section	Раздел
 Segment	Участок
 Select	Выбрать
 Select a part in the tree or create a new one.	Выберите изделие в дереве или создайте новое.
+Selection list	Список выбора
 Sensor	Датчик
 Sensors, switches, pushbuttons	Датчики, выключатели, кнопки
 Server	Сервер
@@ -688,6 +709,7 @@ Table of contents	Содержание
 Tables	Таблицы
 Tag	Обозначение
 Technical data	Технические данные
+Temperature-rise verification (IEC 61439-1)	Проверка превышения температуры (IEC 61439-1)
 Terminal	Клемма
 Terminal diagram	Схема клемм
 Terminal level	Ярус клеммы
@@ -702,11 +724,13 @@ Tested by	Проверил
 Text	Текст
 Text to find	Искомый текст
 Texts	Тексты
+The PLC plugin is switched off	Плагин ПЛК отключён
+The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
 The freestanding PV array {} stands outside the plot boundary	Наземное фотоэлектрическое поле {} стоит за границей участка
 The identifier must not be empty	Идентификатор не может быть пустым
 The long side of the modules along the rows	Длинная сторона модулей вдоль рядов
 The macro needs a name	Макросу нужно имя
-The page is released	Лист выпущен
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Габаритные ширина и высота образмерены (глубина на виде сверху; не на изометрическом виде)
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The sign-in was cancelled	Вход отменён
@@ -714,6 +738,7 @@ The template has no parameter {}	У шаблона нет параметра {}
 There is a connection symbol at this point already	В этой точке уже есть символ соединения
 Thermal	Тепловой режим
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Эта страница не устанавливает файлы cookie, не использует отслеживание и ничего не загружает с других серверов.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Этот проект записан более новой версией (формат {}) и не может быть сохранён: откройте его в этой версии
 Thyristor, triac, transistor	Тиристор, симистор, транзистор
 Time	Время
 Title block	Основная надпись
@@ -731,6 +756,7 @@ Undo	Отменить
 Unexpected argument: {}	Непредвиденный аргумент: {}
 Unit	Единица
 Unknown column: {}	Неизвестный столбец: {}
+Unknown command: {}	Неизвестная команда: {}
 Unknown connector: {}	Неизвестный коннектор: {}
 Unknown device: {}	Неизвестное устройство: {}
 Unknown enclosure system: {}	Неизвестная система корпусов: {}
@@ -769,6 +795,7 @@ Warning	Предупреждение
 Warnings	Предупреждения
 Weight	Масса
 Width	Ширина
+Width and height must be greater than 0	Ширина и высота должны быть больше 0
 Width in mm	Ширина в мм
 Window	Окно
 Wire	Провод
@@ -813,10 +840,13 @@ yes	да
 {} exists already	{} уже существует
 {} exists already: pass overwrite to replace it	{} уже существует: укажите overwrite, чтобы заменить
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
+{} is not defined	{} не определён
 {} mm	{} мм
+{} must not be negative	{} не может быть отрицательным
 {} parts	Изделий: {}
 {} symbols	Символов: {}
 {} users	Пользователей: {}
+{} was written by a newer version (format {}): open it with that version	{} записан более новой версией (формат {}): откройте его в этой версии
 {} wires	Проводов: {}
 {}, together with the wire to {}	{}, вместе с проводом к {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие

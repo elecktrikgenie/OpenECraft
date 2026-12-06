@@ -191,7 +191,8 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   Leistung und die Zeilen `Name: value` der technischen Daten), sortiert und
   seitenweise, mit Facetten, die die passenden Artikel je Wert zählen.
 - Webseite: `http://<server>:8090/` – Dashboard, Suche mit Facetten, Artikeldetails mit
-  Dateien und Verlauf, Kataloge, Anmeldung und Favoriten, auf Englisch, Deutsch,
+  Dateien, Links zu Seiten und Dateien des Herstellers (Produktseite, Handbücher, EDZ,
+  3D-Modelle, …) und Verlauf, Kataloge mit den Download-Seiten des Herstellers, Anmeldung und Favoriten, auf Englisch, Deutsch,
   Französisch und Spanisch. Das Logo und der Titel oben links führen zurück zur
   Startseite (alle Artikel, keine Filter). Die Liste zeigt 10, 25, 50, 100 oder 200
   Artikel je Seite (*Pro Seite*, vom Browser behalten). Die Adresse hält die Suche und
@@ -274,8 +275,9 @@ auf seiner Webseite (Suche, Kataloge, Dashboard, die Details eines Artikels mit 
 Frontansicht und seinem 3D-Modell), im Editor (*Stammdaten › Data Portal*), in der
 Artikelverwaltung und auf der Kommandozeile oder durch KI-Agenten. Er ist der
 voreingestellte Server von allen (`openecraft_parts::api::PUBLIC_URL`): Der Editor und
-die Artikelverwaltung starten mit seiner Adresse, die Kommandozeile verwendet ihn ohne
-`--server` / `OPENECRAFT_SERVER`. Ein eigener Server wird stattdessen als Server-URL
+die Artikelverwaltung starten mit seiner Adresse, die Kommandozeile liest ihn ohne
+`--server` / `OPENECRAFT_SERVER` (Änderungen sendet sie nur an einen so genannten
+Server). Ein eigener Server wird stattdessen als Server-URL
 eingegeben (`--server` oder `parts_connect` mit seiner `url`); die zuletzt eingegebene
 Adresse wird behalten. Er ist ein Ort, um das Data Portal auszuprobieren und Artikel in
 die eigene Datenbank zu übernehmen; eine Firma hält ihre eigenen Artikel auf einem

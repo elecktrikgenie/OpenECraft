@@ -35,6 +35,22 @@ sich daran ausprobieren.
   speichern…*): ein Ordner mit dem Index `<name>.oecp` und einer kleinen Datei je Seite,
   Betriebsmittel und Artikel, sodass eine Änderung nur die Dateien berührt, die sie
   betrifft.
+- Das erste *Datei › Speichern* eines neuen Projekts schreibt in der Desktop-Version einen **Projektordner** `Name.oecproj` (der
+  Ordner enthält die Datei `Name.oecproj` mit Name, Dateiformat, Projekt-ID und Normen,
+  `project.json`, die Ordner `pages`, `data`, `documents` für eingebettete Dateien,
+  `models` und, sobald das Projekt sie nutzt, `library` mit einer Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema und Makro in `library/general/<kind>/`). Danach wird ein Projektordner bei jeder Änderung gespeichert, auch bei Rückgängig und Wiederholen: Es gibt nichts mehr zu speichern, und *Datei › Speichern unter…* schreibt einen neuen Ordner. Dieser Ordner ist ein eigenes Projekt mit neuer Projekt-ID. Ein von Hand (im Dateimanager) kopierter Ordner behält die ID seines Originals: Wird er geöffnet, solange das Original noch dort liegt, wo dieser Rechner es zuletzt geöffnet hat, fragt der Editor, ob die Kopie eine neue Projekt-ID bekommt (*Neue ID vergeben*) oder sie behält (*Behalten*, für eine Kopie, die als dasselbe Projekt weitergeführt werden soll); *Datei › Projektinformationen › Neue Projekt-ID* vergibt später eine. Bei einem verschobenen Ordner wird nicht gefragt, ebenso bei keinem Ordner in einem git-Arbeitsverzeichnis, wo sich eine Kopie nicht von einem Klon unterscheiden lässt. Als Original gilt der Ordner, den dieser Rechner zuerst geöffnet hat. *Projekt
+  archivieren…* (`.oecz`) packt den Ordner mit seinen `library`-Dateien in eine Datei zum
+  Versenden. Grenzen: Ein Speichern schreibt mehrere Dateien nacheinander und ist über
+  sie hinweg noch nicht journalisiert, sodass ein Absturz mitten im Speichern eine
+  Mischung aus alten und neuen Dateien hinterlassen kann; halten Sie eine Kopie bereit
+  oder nutzen Sie git. Vor der ersten Änderung eines Tages behält der Ordner eine
+  Sicherung seiner Projektdateien, `backup.oecz` (öffnet sich wie jedes Archiv; eine von
+  einer anderen Version angelegte bleibt sieben Tage). Ein Ordner, in dem ein git-Merge
+  eine Datei mit beiden Fassungen hinterlassen hat, oder eine Datei ohne gültiges JSON wird
+  nicht geöffnet: Die Meldung nennt die Datei und das Datum der Sicherung. Haben sich seit
+  dem letzten Schreiben der App Dateien geändert (ein Merge, ein Pull) und haben die
+  Projektdaten Fehler, warnt das Öffnen; *Projekte › Prüfung › Projekt prüfen* zeigt und
+  repariert sie. Die Web-Version behält ihre einzelne Datei.
 - *Datei › Projekt schließen* (Strg+Umschalt+F4) schließt das Projekt, fragt bei
   ungespeicherten Änderungen nach dem Speichern und schließt seine Schaltplanseiten,
   Aufbaupläne und Werkzeuge: nur *Datei › Start* bleibt, bis ein Projekt geöffnet oder
@@ -102,7 +118,9 @@ sich daran ausprobieren.
   Doppelklick beendet die Leitung, Esc oder ein Rechtsklick beendet das Werkzeug. Eine
   Leitung, die im Leeren endet, meldet die Prüfung *Offene Verbindungsenden*. Ist
   *Bearbeiten › Autoverbinden* eingeschaltet, werden Symbole, die in einer Flucht mit
-  anderen platziert werden, automatisch verbunden.
+  anderen platziert werden, automatisch verbunden. Ein Symbol, das auf eine gerade
+  Leitung platziert oder verschoben wird, wird in sie eingefügt: Die Leitung wird an
+  seinen Anschlüssen aufgetrennt.
 - Potenziale (`L1`, `+24V`, `0V`, …) sind Potenzialsymbole (*Einfügen › Potenzial* oder
   die Bibliothek *Potenziale*); *Verbindungen › Potenziale* legt ihre Art, Spannung,
   Aderfarbe und ihren Querschnitt fest. Der Navigator *Nicht platziert* listet

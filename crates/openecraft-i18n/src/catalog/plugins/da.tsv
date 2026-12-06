@@ -24,7 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Tilføjer en kabelgennemføring til højre nabo: runde udskæringer over for hinanden i begge sidevægge; ledninger mellem kapslingerne føres igennem den
 Adds a configurator rule: insert a page macro when the condition holds	Tilføjer en konfiguratorregel: Indsæt en sidemakro, når betingelsen er opfyldt
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Tilføjer et støttepunkt til føringen af en ledning, et kabel eller et rør, hvor den går nærmest det angivne punkt: føringen går gennem sine støttepunkter, holder sin bøjningsradius og holdes fri af alt
-Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Føjer et monteringsplan til et skab: en plade på afstandsbolte, en skillevæg eller en svingramme, der bærer apparater, skinner og kabelkanaler på begge sider (flader plane1a, plane1b, ...)
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Føjer et monteringsplan til et skab: en plade på afstandsbolte, en skillevæg, en afdækning eller en svingramme, der bærer apparater, skinner og kabelkanaler på begge sider (flader plane1a, plane1b, ...); skillevægge og afdækninger deler det i rum
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Tilføjer en knude i føringsnettet (forgrening, gennemføring, hvor en kapsling eller en enhed nås)
 Adds a page	Tilføjer en side
 Adds a planned device to a segment or changes it	Føjer en planlagt enhed til et segment eller ændrer den
@@ -70,6 +70,7 @@ Aspects separated by commas, e.g. function,location,document; empty: one level p
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Tildeler en funktionsdefinition til et placeret symbol (betegnelser og skema overtages)
 Asynchronous motors add to the short-circuit current	Asynkronmotorer bidrager til kortslutningsstrømmen
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Automatisk hardwarekonfiguration: stationer for CPU'er og buskoblere, bussystemer, kort til stationer, slots, startadresser, punktadresser, IP-adresser og en linjetopologi
+AutomationML content	AutomationML-indhold
 Back to the default rules first	Nulstil først til standardreglerne
 Back to the default strategy first	Nulstil først til standardstrategien
 Back to the place above the project name	Tilbage til pladsen over projektnavnet
@@ -122,7 +123,6 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Ændrer navn, plads, størrelse, type eller varer for et monteringsplan; det, der er monteret på det, følger med
 Changes the properties of a wire	Ændrer egenskaberne for en ledning
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Ændrer system, størrelse og komponenter for en kapsling (sokkel, sammenbyggede sider, flangeplade); forankrede elementer følger med
-Check {} failed: {}	Kontrol {} mislykkedes: {}
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Kontrollerer tavlelayoutet: kollisioner, afstande (montering, ventilation, EMC), serviceområde, højder over gulvet, kollisionsklasser, temperaturer og producerbarhed
 Checks the project (errors, warnings, hints)	Kontrollerer projektet (fejl, advarsler, tip)
 Checks the project and explains its errors and warnings	Kontrollerer projektet og forklarer dets fejl og advarsler
@@ -156,7 +156,6 @@ Copies function texts between the single-line diagram and the schematic where on
 Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Kopierer elementer flere gange med en fast afstand; enheder får nye betegnelser, klemmer nye numre
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopierer elementer med de elementer, der er monteret på dem, til x / y på en flade, også i en anden kapsling; enheder udelades (en enhed placeres kun én gang)
 Copper bar cutting list	Tilskæringsliste for kobberskinner
-Copper bars	Kobberskinner
 Corner points in metres	Hjørnepunkter i meter
 Corner points on the mounting plate in mm	Hjørnepunkter på monteringspladen i mm
 Correction of the time estimate	Korrektion af tidsestimatet
@@ -201,7 +200,6 @@ Date (YYYY-MM-DD)	Dato (ÅÅÅÅ-MM-DD)
 Date of the acceptance	Dato for accepten
 Default property values	Standardværdier for egenskaber
 Default symbol key	Nøgle for standardsymbol
-Default value	Standardværdi
 Define the identifiers in use (default: true)	Definer de brugte betegnelser (standard: true)
 Defines a reusable project function definition or changes it	Definerer en genanvendelig funktionsdefinition i projektet eller ændrer den
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Definerer en strukturbetegnelse eller en kode for et sideaspekt (dokumenttype) eller ændrer dens beskrivelse
@@ -314,7 +312,7 @@ Figure	Nøgletal
 File to write (xlsx)	Fil, der skal skrives (xlsx)
 Files cannot be written here: leave out the path to get the content	Filer kan ikke skrives her: udelad stien for at få indholdet
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Søger og erstatter tekst i en kolonne i alle (filtrerede) rækker; uden søgetekst udfyldes kolonnen med erstatningen
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Finder tekst i hele projektet: sider, enhedsmærkninger, funktionstekster, frie tekster, ledningsnumre, klemmer, kabler, artikler, beskrivelser
+Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Finder tekst i hele projektet: sider, enhedsmærkninger, funktionstekster, frie tekster, ledningsnumre, klemmer, kabler, artikler, beskrivelser og værdierne af definerede egenskaber
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Finder den mindste standardstørrelse i et kapslingssystem, der kan rumme layoutet, og anvender den
 Fingerprint of the message as shown by check	Meddelelsens fingeraftryk som vist af check
 First address of the subnet, e.g. 192.168.0.0	Første adresse i undernettet, f.eks. 192.168.0.0
@@ -380,7 +378,6 @@ Highest ambient temperature in °C	Højeste omgivelsestemperatur i °C
 Highest device above the floor (0: not checked)	Højeste enhed over gulvet (0: kontrolleres ikke)
 Highest inside temperature in °C	Højeste indvendige temperatur i °C
 Highest three-phase short-circuit current at the supply in kA	Højeste trefasede kortslutningsstrøm ved forsyningen i kA
-Holes: segment:distance:diameter, e.g. 0:20:9; 2:30:11	Huller: afsnit:afstand:diameter, f.eks. 0:20:9; 2:30:11
 Horizontal alignment: left, center or right	Vandret justering: left, center eller right
 Horizontal pitch of the pattern in mm	Mønstrets vandrette afstand i mm
 Hose colour	Slangefarve
@@ -389,6 +386,7 @@ Hose number prefix, e.g. H	Præfiks for slangenumre, f.eks. H
 Hoses / pipes: length in m	Slanger / rør: længde i m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slanger / rør: medie (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; tom = projektstandard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slanger, fluidnet og -grupper, el-fluid-links og PCT-sløjfer
+How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hvordan kontaktspejle tegnes: mirror (kontakterne med deres tilslutningspunkter, standard) eller cross (krydsreferencerne under en sluttekontakt og en brydekontakt)
 Hyperlink (URL)	Hyperlink (URL)
 IP address or bus address	IP-adresse eller busadresse
 IT system with distributed neutral	IT-system med fremført nulleder
@@ -397,6 +395,7 @@ Id of the door or window (as listed by list_rooms)	Id for døren eller vinduet (
 Id of the panel item (from mounting_list)	Layoutelementets id (fra mounting_list)
 Id of the path or reservation	Id for vejen eller reservationen
 Id of the text	Tekstens id
+Identifier or code of the same level to put it before; empty: at the end	Betegnelse eller kode på samme niveau, som den skal placeres før; tom: til sidst
 Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
@@ -564,6 +563,7 @@ Mounting plane: its name or its number in the cabinet (1 is the first)	Montering
 Mounting plate size as width and height; empty object restores the centred plate	Monteringspladens størrelse som bredde og højde; et tomt objekt gendanner den centrerede plade
 Mounting size must contain a positive width and height	Monteringsstørrelsen skal indeholde en positiv bredde og højde
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Flytter et støttepunkt i føringen af en ledning, et kabel eller et rør; føringen melder en fejl, hvor den ikke kan føres gennem det
+Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Flytter en strukturbetegnelse blandt betegnelserne på dens niveau eller en kode for et sideaspekt blandt koderne; intet omnummereres
 Moves an air-termination rod, changes its height, renames or removes it	Flytter en fangstang, ændrer dens højde, omdøber eller fjerner den
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Flytter en kapsling eller et rum i rækkefølgen i træet af kapslinger og rum: før eller efter en anden (en sammenbygget kapsling inden for sin sammenbygning, sammenbygget på ny, eller med sin sammenbygning; et rum blandt rummene, til den andens etage)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Flytter én ende af en ledning: den forlader det, den er tilsluttet, og forbindes med det, den møder; ledningen forbliver vinkelret
@@ -685,7 +685,7 @@ Only shows the package, no job is recorded	Viser kun pakken, der registreres ing
 Only shows what would change	Viser kun, hvad der ville blive ændret
 Only the pages of this work area (list_structure)	Kun siderne i dette arbejdsområde (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Kun disse kendebogstaver (adskilt af kommaer, f.eks. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description
+Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Kun disse typer, adskilt af kommaer: page, function_text, text, description
 Only these pages (names separated by commas)	Kun disse sider (navne adskilt af kommaer)
 Only this part number	Kun dette artikelnummer
@@ -720,7 +720,6 @@ Page name (default: next number)	Sidenavn (standard: næste nummer)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Målets side: full (standard) eller local (nummer i afsnittet, hvis begge sider er i samme afsnit)
 Page template (list_page_templates) instead of kind	Sideskabelon (list_page_templates) i stedet for kind
 Page {} is generated and cannot be edited	Side {} genereres og kan ikke redigeres
-Page {} is out in subproject {}: insert or discard the subproject first	Side {} er udtaget i delprojektet {}: indsæt eller kassér delprojektet først
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Sider med suffiks (3.a) forbliver undersider af den forrige side (standard true)
 Panel layout checks	Kontroller af tavlelayout
 Panel manufacturing	Tavleproduktion
@@ -1066,6 +1065,7 @@ The message text, kept for the list of accepted messages	Meddelelsesteksten, der
 The name must not be empty	Navnet må ikke være tomt
 The number of copies must be between 1 and 100	Antallet af kopier skal ligge mellem 1 og 100
 The number of cores must be from 1 to 60	Antallet af ledere skal være fra 1 til 60
+The page is released	Siden er frigivet
 The plinth height must not be negative	Sokkelhøjden må ikke være negativ
 The plot frame {} is in use	Plotrammen {} er i brug
 The plugin program did not answer within {} s and was stopped	Plugin-programmet svarede ikke inden for {} s og blev stoppet
@@ -1245,7 +1245,7 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers eller letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (på tagkroge), tilted (skråt) eller east_west (øst-vest, flade tage); jordmonteret: ground (på stolper)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (standard: et nummer én gang pr. afsnit) eller per_designation (&EFS/1 og &EMA/1)
-plate (on stand-offs), partition or swing_frame	plate (på afstandsbolte), partition eller swing_frame
+plate (on stand-offs), partition, barrier or swing_frame	plate (på afstandsbolte), partition, barrier eller swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof eller bottom
 plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom eller en side af et monteringsplan (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle eller wire
@@ -1257,7 +1257,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc eller xlpe
 sequential, page_column, potential or format	sequential, page_column, potential eller format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium eller plastic
-text, multiline, integer, number, bool, choice, date or link (default text)	text, multiline, integer, number, bool, choice, date eller link (standard text)
+text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link eller quantity (standard text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt eller it
 too long	for lang
 tray (default), ladder, trunking, conduit, drag_chain, buried or free	tray (standard), ladder, trunking, conduit, drag_chain, buried eller free
@@ -1284,12 +1284,10 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} is not a language of the project	{} er ikke et sprog i projektet
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} er ikke en meddelelseskode, som check viser den (f.eks. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} er ikke et meddelelsesfingeraftryk, som check viser det (code:hash:item)
-{} is not defined	{} er ikke defineret
 {} is not in that section	{} er ikke i det afsnit
 {} is the source language	{} er kildesproget
 {} must be at least {}	{} skal være mindst {}
 {} must be between {} and {}	{} skal ligge mellem {} og {}
-{} must not be negative	{} må ikke være negativ
 {} of job {} changed since the hand-off	{} i ordre {} er ændret siden overdragelsen
 {} segments need {} bends	{} afsnit kræver {} bukninger
 {} would stand outside the room {}	{} ville stå uden for rummet {}

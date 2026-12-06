@@ -8,6 +8,7 @@
 use super::*;
 use crate::panel_ui::View;
 use openecraft_core::cross_select::{self, LayoutPick};
+use std::collections::BTreeSet;
 
 /// The page shown (its id) and what is selected on it.
 type PageSelection = (u64, Vec<u64>);
@@ -24,6 +25,10 @@ pub(super) struct CrossState {
     /// The selections as last kept in step: the page (its id, the selection) and the
     /// panel layout.
     last: Option<Selections>,
+    /// The selections the probe was last taken from, kept in every mode.
+    probe_seen: Option<Selections>,
+    /// The device probed when the frame before ended (`probe_repaint`).
+    probe_drawn: Option<String>,
     /// The project revision the selections were last checked against.
     rev: u64,
 }
@@ -110,14 +115,14 @@ impl App {
     /// all pages and their places; the other items of the page as Delete does).
     pub(super) fn delete_completely(&mut self, ctx: &egui::Context) {
         let done = if self.active_doc == Pane::LayoutView {
-            self.panel_ui.delete_selection_completely(&mut self.session.prj)
+            self.panel_ui.delete_selection_completely(self.session.prj.legacy_mut())
         } else {
             let page = self.session.page;
             let sel: Vec<(usize, u64)> = self.editor.selection.iter().map(|id| (page, *id)).collect();
             let items = self.editor.items(&self.session.prj, page);
-            let done = cross_select::delete_completely(&mut self.session.prj, &[], &sel);
+            let done = cross_select::delete_completely(self.session.prj.legacy_mut(), &[], &sel);
             if self.page_editable() {
-                openecraft_core::ops::delete(&mut self.session.prj.pages[page], &items);
+                openecraft_core::ops::delete(&mut self.session.prj.legacy_mut().pages[page], &items);
             }
             self.editor.selection.clear();
             done
@@ -125,14 +130,14 @@ impl App {
         self.notify(ctx, crate::panel_ui::PanelUi::deleted_text(done));
     }
 
-    /// Shows page `page` with the items `ids` selected, the first one in the middle.
+    /// Shows page `page` with the items `ids` selected, the first one in the middle (in
+    /// a second page while the page worked in is frozen).
     pub(super) fn goto_items(&mut self, page: usize, ids: Vec<u64>) {
         if self.in_dock {
             self.deferred.push(Deferred::Select(page, ids));
             return;
         }
-        self.goto(page, ids.first().copied().unwrap_or(0));
-        self.editor.selection.extend(ids);
+        self.jump(page, ids.first().copied().unwrap_or(0), ids);
         self.cross_in_step();
     }
 
@@ -155,6 +160,67 @@ impl App {
         true
     }
 
+    /// A line of the bill of materials was clicked: its device is the probed one, shown
+    /// in the page, the layout and the 3D view.
+    pub(super) fn probe_bom_line(&mut self, line: usize) {
+        let bom = openecraft_core::integration::bom(&self.session.prj, &self.session.analysis);
+        self.session.probe.from_bom(&bom, line);
+        self.show_probe();
+    }
+
+    /// A PLC point was clicked: its card is the probed device.
+    pub(super) fn probe_plc_point(&mut self, point: &openecraft_core::plc::Point) {
+        self.session.probe.from_plc(point);
+        self.show_probe();
+    }
+
+    /// Selects the probed device in the page and the panel layout (and so its 3D view).
+    fn show_probe(&mut self) {
+        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &[]);
+        if let Some((page, ids)) = cross_select::on_one_page(&shown.schematic, self.session.page) {
+            self.goto_items(page, ids);
+        }
+        if !shown.layout.is_empty() && self.panel_ui.show_pick(&self.session.prj, &self.session.analysis, &shown.layout, false) {
+            self.cross_in_step();
+        }
+        // What was just selected is not a change of the user's to probe from.
+        self.cross.probe_seen = Some((self.page_selection(), self.panel_ui.pick()));
+    }
+
+    /// The symbols of the probed device on the page shown: drawn highlighted while View ›
+    /// Highlight device is on (the coil selected, its contacts on every page).
+    pub(super) fn probed_on_page(&self) -> BTreeSet<u64> {
+        if !self.shell.highlight_device {
+            return BTreeSet::new();
+        }
+        self.session.probe.on_page(&self.session.prj, self.session.page)
+    }
+
+    /// At the end of a frame: the probe was taken from the selections after the pages were
+    /// drawn, so a changed one is drawn highlighted by one more frame.
+    pub(super) fn probe_repaint(&mut self, ctx: &egui::Context) {
+        if self.cross.probe_drawn != self.session.probe.tag {
+            self.cross.probe_drawn = self.session.probe.tag.clone();
+            ctx.request_repaint();
+        }
+    }
+
+    /// The probe follows the selection of the page and of the layout, whatever the mode.
+    fn probe_frame(&mut self) {
+        if self.closed {
+            self.cross.probe_seen = None;
+            return;
+        }
+        let page = self.page_selection();
+        let layout = self.panel_ui.pick();
+        match changed(self.cross.probe_seen.as_ref(), &page, &layout) {
+            Changed::Page => self.session.probe.from_schematic(&self.session.prj, self.session.page, &self.editor.selection),
+            Changed::Layout => self.session.probe.from_layout(&self.session.prj, &layout),
+            Changed::Nothing => {}
+        }
+        self.cross.probe_seen = Some((page, layout));
+    }
+
     /// After the panes: what was deleted is taken out of the selection of the panel
     /// layout, and in Cross-select mode the selection that changed is taken over by the
     /// other view.
@@ -163,6 +229,7 @@ impl App {
             self.cross.rev = self.session.history.rev;
             self.panel_ui.drop_missing(&self.session.prj, &self.session.analysis);
         }
+        self.probe_frame();
         if !self.shell.cross_select || self.closed {
             self.cross.last = None;
             return;

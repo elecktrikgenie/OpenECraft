@@ -23,8 +23,13 @@
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{P as Pt, R};
+use crate::model::structure::{in_places, split_level};
 use crate::model::{natural_cmp, Page, PageKind, Project};
+use crate::sort_key;
 use std::collections::{BTreeMap, BTreeSet};
+
+pub mod segments;
+pub mod tag_fields;
 
 impl Aspect {
     pub const ALL: [Aspect; 6] = [Aspect::Assignment, Aspect::Function, Aspect::Installation, Aspect::Location, Aspect::Other, Aspect::Product];
@@ -218,6 +223,15 @@ impl Dt {
     }
 }
 
+/// A device tag as marked in its enclosure: without the location of the enclosure.
+pub(crate) fn marked_tag(tag: &str, enclosure: &str) -> String {
+    let mut dt = Dt::parse(tag);
+    if !dt.location.is_empty() && dt.location == enclosure.trim_start_matches('+') {
+        dt.location.clear();
+    }
+    dt.tag()
+}
+
 /// Removes prefix signs and blanks from an entered aspect (`"=A1 "` → `"A1"`).
 pub fn clean_aspect(s: &str) -> String {
     s.trim().trim_start_matches(['=', '+', '-', '#']).replace(' ', "")
@@ -238,17 +252,7 @@ pub fn check_identifier(aspect: Aspect, s: &str) -> Result<String, String> {
     Ok(id.to_string())
 }
 
-/// The field of a page that holds `aspect`.
-pub fn page_aspect_mut(page: &mut Page, aspect: Aspect) -> &mut String {
-    match aspect {
-        Aspect::Assignment => &mut page.assignment,
-        Aspect::Function => &mut page.function,
-        Aspect::Installation => &mut page.installation,
-        Aspect::Location => &mut page.location,
-        Aspect::Other => &mut page.other,
-        Aspect::Product => &mut page.product,
-    }
-}
+pub use crate::model::structure_levels::page_aspect_mut;
 
 /// Structure of a page, e.g. `=A1+CAB1` (what the devices on it inherit).
 pub fn page_structure(page: &Page) -> String {
@@ -350,15 +354,13 @@ pub fn description(prj: &Project, aspect: Aspect, id: &str) -> String {
     levels(aspect, id).iter().rev().filter_map(|l| prj.structures.entry(aspect, l)).map(|e| e.description.clone()).find(|d| !d.is_empty()).unwrap_or_default()
 }
 
-/// The rows of the structure management as a tree: every identifier after the levels
-/// above it, missing levels as rows of their own (`None`), with the depth of each.
+/// The rows of the structure management ([`overview`], in its order) as a tree: every
+/// identifier after the levels above it, missing levels as rows of their own (`None`),
+/// with the depth of each.
 pub fn tree_rows(rows: &[Usage]) -> Vec<(usize, Aspect, String, Option<usize>)> {
     let mut out: Vec<(usize, Aspect, String, Option<usize>)> = Vec::new();
     let mut seen: BTreeSet<(Aspect, String)> = BTreeSet::new();
-    let mut order: Vec<usize> = (0..rows.len()).collect();
-    order.sort_by(|&a, &b| rows[a].aspect.cmp(&rows[b].aspect).then_with(|| tree_cmp(&rows[a].id, &rows[b].id)));
-    for i in order {
-        let r = &rows[i];
+    for (i, r) in rows.iter().enumerate() {
         let all = levels(r.aspect, &r.id);
         for (depth, l) in all.iter().enumerate() {
             if seen.insert((r.aspect, l.clone())) {
@@ -368,18 +370,6 @@ pub fn tree_rows(rows: &[Usage]) -> Vec<(usize, Aspect, String, Option<usize>)> 
         }
     }
     out
-}
-
-/// Order of identifiers in a tree: level by level, naturally (`A1`, `A1.2`, `A1.10`, `A2`).
-fn tree_cmp(a: &str, b: &str) -> std::cmp::Ordering {
-    let (pa, pb): (Vec<&str>, Vec<&str>) = (a.split(['.', '-']).collect(), b.split(['.', '-']).collect());
-    for (x, y) in pa.iter().zip(&pb) {
-        match natural_cmp(x, y) {
-            std::cmp::Ordering::Equal => {}
-            o => return o,
-        }
-    }
-    pa.len().cmp(&pb.len())
 }
 
 /// An aspect of the page designation that devices do not inherit.
@@ -469,7 +459,7 @@ pub fn name_taken(prj: &Project, except: Option<usize>, name: &str, designation:
 pub fn parse_designation(s: &str) -> Option<(Dt, BTreeMap<String, String>)> {
     let s = s.trim();
     let is_sign = |c: char| PAGE_ASPECTS.iter().any(|k| k.prefix.starts_with(c));
-    if !(s.starts_with(['=', '+', '-']) || s.starts_with(is_sign)) || s.contains('/') {
+    if !(s.starts_with(['=', '+', '-', '#']) || s.starts_with(is_sign)) || s.contains('/') {
         return None;
     }
     let cut = s.find(is_sign).unwrap_or(s.len());
@@ -680,28 +670,99 @@ impl Structures {
         }
     }
 
-    pub fn entry(&self, aspect: Aspect, id: &str) -> Option<&Entry> {
-        self.entries.iter().find(|e| e.aspect == aspect && e.id == id)
+    /// The defined identifiers, sorted by aspect and identifier.
+    pub fn entries(&self) -> impl Iterator<Item = &StructureSegment> {
+        self.segments.iter().filter(|s| s.defined)
     }
 
-    /// Defines an identifier or changes its description.
+    /// The defined identifier `id` of `aspect`.
+    pub fn entry(&self, aspect: Aspect, id: &str) -> Option<&StructureSegment> {
+        self.segments.iter().find(|e| e.defined && e.aspect == aspect && e.identifier == id)
+    }
+
+    /// The row of `id`, defined or not.
+    pub fn segment(&self, aspect: Aspect, id: &str) -> Option<&StructureSegment> {
+        self.segments.iter().find(|e| e.aspect == aspect && e.identifier == id)
+    }
+
+    /// Defines an identifier or changes its description; the row of an identifier in use
+    /// keeps its id.
     pub fn define(&mut self, aspect: Aspect, id: &str, description: &str) {
-        let id = clean_aspect(id);
-        match self.entries.iter_mut().find(|e| e.aspect == aspect && e.id == id) {
-            Some(e) => e.description = description.to_string(),
-            None => self.entries.push(Entry { aspect, id, description: description.to_string() }),
+        let identifier = clean_aspect(id);
+        match self.segments.iter_mut().find(|e| e.aspect == aspect && e.identifier == identifier) {
+            Some(e) => {
+                e.description = description.to_string();
+                e.defined = true;
+            }
+            None => self.segments.push(StructureSegment { id: 0, aspect, identifier, description: description.to_string(), defined: true, sort_key: String::new() }),
         }
         self.sort();
     }
 
+    /// Takes an identifier out of the structure management. A row that has an id stays
+    /// undefined (pages or devices may use it, and a level above one in use keeps its
+    /// id); [`crate::structure::segments`] drops it once nothing needs it.
     pub fn remove(&mut self, aspect: Aspect, id: &str) -> bool {
-        let n = self.entries.len();
-        self.entries.retain(|e| !(e.aspect == aspect && e.id == id));
-        self.entries.len() != n
+        let Some(i) = self.segments.iter().position(|e| e.defined && e.aspect == aspect && e.identifier == id) else { return false };
+        if self.segments[i].id == 0 {
+            self.segments.remove(i);
+        } else {
+            self.segments[i].defined = false;
+            self.segments[i].description.clear();
+        }
+        true
     }
 
-    fn sort(&mut self) {
-        self.entries.sort_by(|a, b| a.aspect.cmp(&b.aspect).then_with(|| natural_cmp(&a.id, &b.id)));
+    /// Puts the rows in the order of the structure management: by aspect, then level by
+    /// level, those with a key first by key, then by text, each level before those below it.
+    pub(crate) fn sort(&mut self) {
+        let places = self.places(self.segments.iter().map(|s| (s.aspect, s.identifier.as_str())));
+        self.segments = in_places(places, std::mem::take(&mut self.segments));
+    }
+
+    /// Moves the row of `id` before `before`, another identifier of its level (None: to
+    /// the end of the level). The first move in a level gives each of its rows a key in
+    /// their order; after that a move changes the key of the moved row and gives keys to
+    /// the rows added to the level since, after the others.
+    pub fn move_segment(&mut self, aspect: Aspect, id: &str, before: Option<&str>) -> Result<(), String> {
+        let parent = |s: &str| split_level(aspect, s).map(|(up, _, _)| up.to_string());
+        for s in std::iter::once(id).chain(before) {
+            if self.segment(aspect, s).is_none() {
+                return Err(tr_fmt!("{} is not defined", aspect.format(s)));
+            }
+        }
+        if let Some(b) = before.filter(|b| parent(b) != parent(id)) {
+            return Err(tr_fmt!("{} is not on the same level as {}", aspect.format(b), aspect.format(id)));
+        }
+        if before == Some(id) {
+            return Ok(());
+        }
+        let up = parent(id);
+        let level: Vec<usize> = (0..self.segments.len()).filter(|&i| self.segments[i].aspect == aspect && parent(&self.segments[i].identifier) == up).collect();
+        // The rows with a key come first. Rows added since get keys after the last one, so
+        // the others keep theirs; keys from a file may be anything: a level with a foreign
+        // or unordered key, or none, is keyed anew.
+        let key = |i: usize| self.segments[i].sort_key.as_str();
+        let n = level.iter().take_while(|&&i| !key(i).is_empty()).count();
+        let kept = n > 0 && level[..n].iter().all(|&i| sort_key::valid(key(i))) && level[..n].windows(2).all(|w| key(w[0]) < key(w[1])) && level[n..].iter().all(|&i| key(i).is_empty());
+        if kept {
+            let mut last = key(level[n - 1]).to_string();
+            for &i in &level[n..] {
+                last = sort_key::between(&last, "");
+                self.segments[i].sort_key = last.clone();
+            }
+        } else {
+            for (&i, key) in level.iter().zip(sort_key::spread(level.len())) {
+                self.segments[i].sort_key = key;
+            }
+        }
+        let Some(&me) = level.iter().find(|&&i| self.segments[i].identifier == id) else { return Ok(()) };
+        let others: Vec<usize> = level.into_iter().filter(|&i| i != me).collect();
+        let at = before.and_then(|b| others.iter().position(|&i| self.segments[i].identifier == b)).unwrap_or(others.len());
+        let key_at = |p: Option<usize>| p.and_then(|p| others.get(p)).map_or(String::new(), |&i| self.segments[i].sort_key.clone());
+        self.segments[me].sort_key = sort_key::between(&key_at(at.checked_sub(1)), &key_at(Some(at)));
+        self.sort();
+        Ok(())
     }
 
     /// Keys of the aspects and page aspects the pages use, in designation order.
@@ -790,7 +851,7 @@ impl Structures {
 
     /// File of a user template: aspects, identifiers and work areas.
     pub fn to_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap_or_default()
+        serde_json::to_string_pretty(&self.template()).unwrap_or_default()
     }
 
     pub fn from_json(text: &str) -> Result<Structures, String> {
@@ -823,12 +884,22 @@ impl Structures {
                 }
             }
         }
-        for e in &other.entries {
-            if self.entry(e.aspect, &e.id).is_none() {
-                self.define(e.aspect, &e.id, &e.description);
+        // The keys of another project mean nothing in a level this one has: only a level
+        // that comes whole from the file takes its order.
+        let parent = |a: Aspect, id: &str| split_level(a, id).map(|(up, _, _)| up.to_string());
+        let here: BTreeSet<(Aspect, Option<String>)> = self.segments.iter().map(|s| (s.aspect, parent(s.aspect, &s.identifier))).collect();
+        for e in other.entries() {
+            if self.entry(e.aspect, &e.identifier).is_none() {
+                self.define(e.aspect, &e.identifier, &e.description);
+                if !here.contains(&(e.aspect, parent(e.aspect, &e.identifier))) {
+                    if let Some(s) = self.segments.iter_mut().find(|s| s.aspect == e.aspect && s.identifier == e.identifier && s.sort_key.is_empty()) {
+                        s.sort_key = e.sort_key.clone();
+                    }
+                }
                 n += 1;
             }
         }
+        self.sort();
         for w in &other.work_areas {
             if self.work_area(&w.name).is_none() {
                 self.work_areas.push(w.clone());
@@ -889,7 +960,8 @@ pub struct Template {
 }
 
 use Aspect::{Assignment as FA, Function as F, Installation as I, Location as L, Other as O, Product as P};
-pub use crate::model::structure::{Aspect, BoxCorner, BoxLine, Code, Dt, Entry, PageAspect, PageNumbers, StructureBox, Structures, WorkArea};
+use crate::model::structure_levels::renamed;
+pub use crate::model::structure::{Aspect, BoxCorner, BoxLine, Code, Dt, IdentifierOrder, PageAspect, Rank, PageNumbers, StructureBox, StructureSegment, Structures, WorkArea};
 
 pub static TEMPLATES: &[Template] = &[
     Template { name: tr_const!("Function and location"), aspects: &[F, L], entries: &[], scheme: "", codes: &[] },
@@ -1010,7 +1082,7 @@ pub fn template(name: &str) -> Option<&'static Template> {
 pub fn apply_template(s: &mut Structures, t: &Template) -> usize {
     let mut other = Structures {
         aspects: t.aspects.to_vec(),
-        entries: t.entries.iter().map(|(aspect, id, d)| Entry { aspect: *aspect, id: id.to_string(), description: tr(d).to_string() }).collect(),
+        segments: t.entries.iter().map(|(aspect, id, d)| StructureSegment { id: 0, aspect: *aspect, identifier: id.to_string(), description: tr(d).to_string(), defined: true, sort_key: String::new() }).collect(),
         ..Default::default()
     };
     for (key, id, d) in t.codes {
@@ -1104,13 +1176,12 @@ pub struct Usage {
     pub devices: usize,
 }
 
-/// Defined and used identifiers, sorted by aspect and identifier.
+/// Defined and used identifiers in the order of the structure management.
 pub fn overview(prj: &Project) -> Vec<Usage> {
     let mut rows: Vec<Usage> = prj
         .structures
-        .entries
-        .iter()
-        .map(|e| Usage { aspect: e.aspect, id: e.id.clone(), description: e.description.clone(), defined: true, pages: 0, devices: 0 })
+        .entries()
+        .map(|e| Usage { aspect: e.aspect, id: e.identifier.clone(), description: e.description.clone(), defined: true, pages: 0, devices: 0 })
         .collect();
     let mut row = |a: Aspect, id: &str| -> usize {
         match rows.iter().position(|r| r.aspect == a && r.id == id) {
@@ -1143,8 +1214,8 @@ pub fn overview(prj: &Project) -> Vec<Usage> {
             rows[i].devices += 1;
         }
     }
-    rows.sort_by(|a, b| a.aspect.cmp(&b.aspect).then_with(|| natural_cmp(&a.id, &b.id)));
-    rows
+    let places = prj.structures.places(rows.iter().map(|r| (r.aspect, r.id.as_str())));
+    in_places(places, rows)
 }
 
 /// Defines every identifier and code in use that is not defined yet. Returns their
@@ -1175,24 +1246,31 @@ pub fn remove_unused(prj: &mut Project) -> usize {
     unused.len() + codes.len()
 }
 
-/// Renames an identifier and the levels below it (`A1` → `B1` also makes `A1.P2`
-/// `B1.P2`) in the whole project: pages, structure boxes, device tags (with all their
-/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions and work
-/// areas. Returns the number of renamed pages and devices; fails without changes
-/// when a renamed device tag exists already.
-pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
-    let (old, new) = (clean_aspect(old), clean_aspect(new));
+/// What [`rename`] does to the devices: the tags of devices that carry the level, with the
+/// number of pages and devices it renames.
+pub struct DeviceRenames {
+    renames: Vec<(String, String)>,
+    count: usize,
+}
+
+impl DeviceRenames {
+    /// The number of pages and devices the rename changes.
+    pub fn count(&self) -> usize {
+        self.count
+    }
+}
+
+/// What renaming the level `old` of `aspect` to `new` (both clean, see [`clean_aspect`]) does to
+/// the devices, checked: an error when a renamed device tag exists already, nothing changes.
+pub fn plan_rename(prj: &Project, aspect: Aspect, old: &str, new: &str) -> Result<DeviceRenames, String> {
     if old.is_empty() || new.is_empty() {
         return Err(tr("The identifier must not be empty").into());
-    }
-    if old == new {
-        return Ok(0);
     }
     let existing = device_tags(prj);
     let mut renames = Vec::new();
     for tag in &existing {
         let mut dt = Dt::parse(tag);
-        if let Some(id) = renamed(aspect, dt.get(aspect), &old, &new) {
+        if let Some(id) = renamed(aspect, dt.get(aspect), old, new) {
             *dt.get_mut(aspect) = id;
             let to = dt.tag();
             if existing.contains(&to) {
@@ -1201,73 +1279,74 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
             renames.push((tag.clone(), to));
         }
     }
-    let mut n = renames.len();
-    for pg in &mut prj.pages {
-        let mut dt = Dt::of_page(pg);
-        if let Some(id) = renamed(aspect, dt.get(aspect), &old, &new) {
-            *dt.get_mut(aspect) = id;
-            dt.apply_to(pg);
-            n += 1;
-        }
-        for b in &mut pg.structure_boxes {
-            if let Some(id) = renamed(aspect, b.structure.get(aspect), &old, &new) {
-                *b.structure.get_mut(aspect) = id;
-            }
-        }
+    let on_page = |pg: &Page| renamed(aspect, Dt::of_page(pg).get(aspect), old, new).is_some();
+    let count = renames.len() + prj.pages.iter().filter(|pg| on_page(pg)).count();
+    // A released page that holds a renamed identifier or a renamed device changes: the next revision takes the rename.
+    let released = crate::model::released::Refusal::of(prj, prj.pages.iter().filter(|pg| on_page(pg) || pg.symbols.iter().any(|s| renames.iter().any(|(from, _)| *from == s.tag))).map(|pg| pg.id));
+    if !released.is_empty() {
+        return Err(released.refuse());
     }
-    for (from, to) in &renames {
-        crate::ops::rename_device(prj, from, to);
-        if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == *from) {
-            c.tag = to.clone();
-            crate::ops::rename_cable(prj, from, to);
-        }
-        for h in prj.harnesses.iter_mut().filter(|h| h.tag == *from) {
-            h.tag = to.clone();
-        }
-    }
-    for d in prj.devices.values_mut() {
-        let Some(v) = d.values.get_mut(FURTHER_DESIGNATIONS) else { continue };
-        let lines: Vec<String> = v
-            .lines()
-            .map(|l| {
-                let mut dt = Dt::parse(l.trim());
-                match renamed(aspect, dt.get(aspect), &old, &new) {
-                    Some(id) if is_designation(l.trim()) => {
-                        *dt.get_mut(aspect) = id;
-                        dt.tag()
-                    }
-                    _ => l.to_string(),
-                }
-            })
-            .collect();
-        *v = lines.join("\n");
-    }
-    let s = &mut prj.structures;
-    let moved: Vec<(String, String)> = s.entries.iter().filter(|e| e.aspect == aspect).filter_map(|e| renamed(aspect, &e.id, &old, &new).map(|to| (e.id.clone(), to))).collect();
-    for (from, to) in moved {
-        if let Some(e) = s.entries.iter().position(|e| e.aspect == aspect && e.id == from) {
-            let e = s.entries.remove(e);
-            if s.entry(aspect, &to).is_none() {
-                s.define(aspect, &to, &e.description);
-            }
-        }
-    }
-    for w in &mut s.work_areas {
-        if let Some(id) = renamed(aspect, w.filter.get(aspect), &old, &new) {
-            *w.filter.get_mut(aspect) = id;
-        }
-    }
-    Ok(n)
+    Ok(DeviceRenames { renames, count })
 }
 
-/// `id` with its level `old` and the levels below renamed to `new` (`A1.P2` with `A1`
-/// → `B1` is `B1.P2`); None if `id` is not `old` or below it.
-fn renamed(aspect: Aspect, id: &str, old: &str, new: &str) -> Option<String> {
-    if id == old {
-        return Some(new.to_string());
+/// Renames an identifier and the levels below it (`A1` → `B1` also makes `A1.P2`
+/// `B1.P2`) in the whole project: pages, structure boxes, device tags (with all their
+/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions, work
+/// areas, report blocks and pre-planning. Returns the number of renamed pages and devices; fails without changes
+/// when a renamed device tag exists already.
+///
+/// The structure part (the texts of the holders and the rows, [`crate::model::structure_levels`])
+/// is [`Project::rename_level`] when nothing joins with an identifier that exists; the command
+/// `rename_structure` records it as one operation and [`rename_devices`] as the typed ops of the rest.
+pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
+    let (old, new) = (clean_aspect(old), clean_aspect(new));
+    if old.is_empty() || new.is_empty() {
+        return Err(tr("The identifier must not be empty").into());
     }
-    let rest = id.strip_prefix(old)?;
-    (rest.starts_with('.') || (aspect == Aspect::Product && rest.starts_with('-'))).then(|| format!("{new}{rest}"))
+    if old == new {
+        return Ok(0);
+    }
+    let plan = plan_rename(prj, aspect, &old, &new)?;
+    // The rows of the levels exist before they are renamed, so that they keep their ids.
+    prj.sync_structure_ids();
+    prj.rename_level_texts(aspect, &old, &new);
+    prj.rename_level_devices(aspect, &old, &new, &plan);
+    prj.structures.rename_rows(aspect, &old, &new);
+    Ok(plan.count)
+}
+
+impl Project {
+    /// The device part of [`rename`]: the tags (with all their data), cables, harnesses and further
+    /// designations that carry the level.
+    pub fn rename_level_devices(&mut self, aspect: Aspect, old: &str, new: &str, plan: &DeviceRenames) {
+        for (from, to) in &plan.renames {
+            crate::ops::rename_device(self, from, to);
+            if let Some(c) = self.cables.iter_mut().find(|c| c.tag == *from) {
+                c.tag = to.clone();
+                crate::ops::rename_cable(self, from, to);
+            }
+            for h in self.harnesses.iter_mut().filter(|h| h.tag == *from) {
+                h.tag = to.clone();
+            }
+        }
+        for d in self.devices.values_mut() {
+            let Some(v) = d.values.get_mut(FURTHER_DESIGNATIONS) else { continue };
+            let lines: Vec<String> = v
+                .lines()
+                .map(|l| {
+                    let mut dt = Dt::parse(l.trim());
+                    match renamed(aspect, dt.get(aspect), old, new) {
+                        Some(id) if is_designation(l.trim()) => {
+                            *dt.get_mut(aspect) = id;
+                            dt.tag()
+                        }
+                        _ => l.to_string(),
+                    }
+                })
+                .collect();
+            *v = lines.join("\n");
+        }
+    }
 }
 
 /// Identifiers and codes in use that the structure management does not define (only
@@ -1276,7 +1355,7 @@ fn renamed(aspect: Aspect, id: &str, old: &str, new: &str) -> Option<String> {
 pub fn problems(prj: &Project) -> Vec<String> {
     let mut out = Vec::new();
     let usage = overview(prj);
-    if !prj.structures.entries.is_empty() {
+    if prj.structures.entries().next().is_some() {
         out.extend(usage.iter().filter(|u| !u.defined).map(|u| tr_fmt!("Structure identifier {} is not defined in the structure management", u.aspect.format(&u.id))));
     }
     for u in code_overview(prj).into_iter().filter(|u| !u.defined) {
@@ -1294,7 +1373,7 @@ pub fn problems(prj: &Project) -> Vec<String> {
             }
         }
     }
-    if prj.file_format() > crate::model::BASE_FORMAT {
+    if prj.uses_page_aspects() {
         for u in &usage {
             if let Some(kind) = PAGE_ASPECTS.iter().find(|k| u.id.contains(k.prefix)) {
                 out.push(tr_fmt!("Structure identifier {} contains the sign {} of a page aspect: page designations with it are ambiguous", u.aspect.format(&u.id), kind.prefix));

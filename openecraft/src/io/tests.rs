@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectFolder;
 use openecraft_core::sample::demo_project;
 
 /// Empty directory for the files of one test.
@@ -50,7 +51,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     assert!(back == prj && !archive && !conv.converted());
     assert!(read_project(&dir.join("none.oecp").display().to_string(), b"").is_err());
 
-    let zip = openecraft_core::archive::archive(&prj, &Default::default());
+    let zip = openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new());
     let (back, _, archive) = read_project("demo.oecz", &zip).unwrap();
     assert!(back == prj && archive);
 }
@@ -101,6 +102,26 @@ fn the_worker_of_the_web_page_searches_with_the_module() {
     assert!(module.contains("let Some(window) = web_sys::window() else { return };"));
     // The routings of the examples come with a release build of the page.
     assert!(read("Trunk.toml").contains("command_arguments = [\"run\", \"--release\", \"-p\", \"openecraft-core\", \"--example\", \"routings\"]"));
+}
+
+#[test]
+fn project_folders_are_opened_and_saved_through_their_manifest() {
+    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject] {
+        assert!(purpose.filter().1.contains(&layout::EXT), "{purpose:?}");
+    }
+    let dir = temp_dir("io-oecproj");
+    let io = FileIo::default();
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let name = manifest.display().to_string();
+    let o = open_project(&name, &std::fs::read(&manifest).unwrap()).unwrap();
+    assert!(o.project == prj && !o.archive && !o.conversion.converted() && o.tracked.is_none() && o.changed.is_empty());
+    // Saving writes the folder, never the project over the manifest.
+    let mut ours = prj.clone();
+    ours.info.name = "Ours".into();
+    assert_eq!(write_project(&io, &name, &ours, &mut None), Ok(0));
+    assert!(ProjectFolder::open(&manifest).is_ok() && folder.load().unwrap().project.info.name == "Ours");
 }
 
 #[test]
@@ -157,7 +178,7 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     assert_eq!(changed, std::slice::from_ref(&page));
     assert!(folder_changed("plant/", &changed).contains(page.trim_start_matches("plant/")));
     assert!(!folder_changed("plant/", &changed).contains("plant/pages"), "names below the project folder");
-    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), openecraft_core::storage::folder::save_stopped());
+    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), folder::save_stopped());
     // A project file is written whole, an archive as an archive.
     let file = WebTarget::File { handle, archive: false };
     assert!(matches!(file.write(&edited, Vec::new).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));
@@ -175,4 +196,48 @@ fn embedded_files_stay_when_a_folder_is_saved_back_from_the_browser() {
     // A page another program added may use it.
     assert!(removes.is_empty() && !guards.iter().any(|g| g.path.starts_with("files/")));
     assert!(after.contains_key("files/x.pdf"), "known as before, so that the next save leaves it too");
+}
+
+#[test]
+fn a_merged_project_folder_gets_a_note_when_its_data_has_errors() {
+    let prj = demo_project();
+    let changed = vec!["pages/1.json".to_string()];
+    assert_eq!(changed_note(&prj, &changed), None, "the demo has no data errors");
+    let mut merged = prj.clone();
+    let mut copy = merged.pages[0].clone();
+    copy.name.push_str(" (theirs)");
+    merged.pages.push(copy);
+    assert_eq!(changed_note(&merged, &[]), None, "nothing changed outside");
+    let note = changed_note(&merged, &changed).unwrap();
+    assert!(note.starts_with("1 files") && note.contains("verify the project"), "{note}");
+}
+
+#[test]
+fn files_of_an_older_layout_the_project_did_not_change_are_left_as_they_are() {
+    use openecraft_core::storage::{split, INDEX};
+    let prj = demo_project();
+    // The files on one line, as layout 2 wrote them.
+    let old: Files = split(&prj)
+        .unwrap()
+        .into_iter()
+        .map(|(name, content)| {
+            let mut value: serde_json::Value = serde_json::from_slice(&content).unwrap();
+            if name == INDEX {
+                value["layout"] = 2.into();
+            }
+            (name, format!("{value}\n").into_bytes())
+        })
+        .collect();
+    let mut edited = prj.clone();
+    edited.pages[1].description = "Ours".into();
+    let new = split(&edited).unwrap();
+    let (write, after) = folder_write("", "p.oecp", &old, new.clone());
+    let Write::Folder { writes, guards, .. } = write else { unreachable!() };
+    // Only the page we changed: a change another program made to any other file does not refuse the save.
+    let page = format!("pages/{}.json", prj.pages[1].id);
+    assert_eq!(writes, [(page.clone(), new[&page].clone())]);
+    assert_eq!(guards.iter().map(|g| g.path.as_str()).collect::<Vec<_>>(), [folder::JOURNAL, page.as_str()]);
+    for (name, content) in &old {
+        assert!(after[name] == if *name == page { new[&page].clone() } else { content.clone() }, "{name}");
+    }
 }

@@ -84,7 +84,11 @@ carry a functional assignment (`==`), an installation site (`++`), another aspec
 `==PRD=A1++HALL1+CAB1#S1-U1-K1`; *Structure management* chooses which of them the
 pages use. An identifier can have levels separated by a full stop (`=A1.P2`): the
 structure management lists the identifiers as a tree, and the device navigator groups the
-devices by the levels. Renaming a level renames the levels below it too. Projects that
+devices by the levels. Renaming a level renames the levels below it too. *Move up* and
+*Move down* change the place of an identifier among those of its level (command
+`move_structure`, which also orders the codes of a page aspect): the order is saved with
+the project and followed at once by the device navigator, by the pages at *Sort pages by designation* (and with them the page tree),
+nothing is renumbered, and an identifier added later to a reordered level goes to its end. Projects that
 use these aspects or letter codes are written in the file format 3. Templates start the structure of a machine, a process plant,
 a manufacturing line, a power supply system or a building with example identifiers.
 
@@ -138,8 +142,7 @@ management chooses the levels of the pages grouped by structure (e.g. `=` → `+
 for the navigator, the web page of the project server, the PDF bookmarks and the table
 of contents (a column per level); page numbers can count per designation, so that
 `&EFS/1` and `&EMA/1` both exist, and *Sort pages by designation* orders the pages by
-it. Files without a document kind keep the file format 2; older versions open files with
-one and warn that saving loses it. Commands: `define_structure` (aspect `document`),
+it. Commands: `define_structure` (aspect `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Live cross references
@@ -166,7 +169,12 @@ auxiliary contacts* gives motor protection switches, circuit breakers and the ot
 functions one too, listing their contacts. *Below the symbol* or *At the bottom of the
 page* sets where it goes; a symbol can have its own place in *Property placement*, and
 dragging the contact image of a selected symbol places it by hand (*Reset* puts it back).
-Commands: `set_cross_references --contact_image_place`, `place_contact_image`.
+*Contacts with connection points* draws a row per contact with its connection points and
+its cross reference; *Cross with cross references* draws the classic cross instead: a
+normally open and a normally closed contact above a line (the main contacts left of them,
+if there are any) and the cross references of the contacts below it in their columns, a
+changeover contact in both. Commands:
+`set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
 In a chain an outgoing interruption point (its arrow points right or down) refers only
 to the incoming points of the next page with the same name, an incoming point (arrow
@@ -229,7 +237,8 @@ into nets across pages. Selecting a wire highlights its whole potential.
 ## Editing
 
 Select / window select / move with wires that follow and stay square, rotate, mirror,
-copy / cut / paste (via clipboard, devices get new tags), undo / redo, texts, grid
+copy / cut / paste (via clipboard, devices get new tags; on another page at the
+coordinates they were copied from, on their own page at the pointer), undo / redo, texts, grid
 snapping, pan and zoom. A wire attached to something that moves keeps its direction:
 a corner or a junction at its far end slides along the wire there (a junction on a
 rail stays on the rail), otherwise the wire gets a jog or a route around what is in
@@ -255,7 +264,7 @@ disconnect one end, select the wire and drag the square handle at that end: only
 end moves, it connects to what it is dropped on and the wire stays square. Commands:
 `move_items` (`keep_connections`), `move_wire_end`.
 
-Editing aids: grid sizes 1, 2, 4, 8 and 16 mm (View);
+Editing aids: *Edit › Object snap* has six toggles (endpoint, midpoint, intersection, centre, perpendicular, tangent) and shows a marker at the snapped point; perpendicular and tangent start from the last point; grid sizes 1, 2, 4, 8 and 16 mm (View);
 connection points and wire ends off that grid (imported drawings, device boxes of any
 size) add invisible grid lines through them, so the pointer snaps to them where they
 are nearer than the grid, wires can start at such points and things can be connected
@@ -263,7 +272,7 @@ to such wires; a symbol being placed or moved snaps from its own connection poin
 (and a moved wire from its ends), so they land on such lines and auto-connect joins
 them; a
 coordinate field in the tool bar (`x y` absolute or `@dx dy` relative to the last
-point, Enter acts like a click of the current tool); *Home › Align* (edges or
+point, `@length<angle` in degrees, Enter acts like a click of the current tool); *Home › Align* (edges or
 centres), *Distribute* (evenly, horizontally or vertically), *Move selection by…*
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
@@ -289,7 +298,9 @@ MCP: `add_text`, `update_text`.
 Lines, rectangles, circles, ellipses, arcs, polylines and
 polygons (width, colour, dashed, filled), dimensions (aligned / horizontal / vertical,
 scale, unit), PNG / JPEG images (also in the PDF and SVG export). **Layers**
-(navigator › Layers): visible, locked, printed, colour; DXF / DWG export per layer.
+(navigator › Layers): visible, locked, printed, colour, line type, line weight, text height,
+bold / italic, transparency and plot style name; new items land on the default layer of their kind;
+DXF / DWG export per layer.
 *Export…* and *Import…* of the Layers pane carry the layers with their settings to
 other projects as a settings scheme (the whole scheme carries them too).
 
@@ -353,7 +364,8 @@ other side, above or below, whichever is first clear of symbols and wires with a
 lines, the cross references included. The tag of
 a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
-of a row of terminals. A tag block placed by hand stays where it is.
+of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
+placed by hand stays where it is.
 
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property

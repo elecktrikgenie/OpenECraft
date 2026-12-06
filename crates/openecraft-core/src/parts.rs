@@ -40,8 +40,8 @@ pub fn kind_of_symbol(key: &str) -> Option<FnKind> {
         "limit_nc" | "temp_nc" | "nfpa_ls_nc" => FnKind::SensorNc,
         "transmitter" => FnKind::Transmitter,
         "ptc" => FnKind::Thermistor,
-        "fuse" | "nfpa_fuse" => FnKind::Fuse,
-        "fuse3" => FnKind::Fuse3,
+        "fuse" | "nfpa_fuse" | "fuse_sw1" | "fuse_disc1" | "fuse_swdisc1" => FnKind::Fuse,
+        "fuse3" | "fuse_sw3" | "fuse_disc3" | "fuse_swdisc3" => FnKind::Fuse3,
         "cb1" => FnKind::Breaker1,
         "cb2" => FnKind::Breaker2,
         "cb3" | "nfpa_cb3" => FnKind::Breaker3,
@@ -125,8 +125,15 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
     }
-    if !new.eplan_variants.is_empty() {
+    if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
+    } else {
+        // Diagnostics alone (a missing 3D macro) keep the representations of before.
+        for note in &new.eplan_variants {
+            if !old.eplan_variants.contains(note) {
+                old.eplan_variants.push(note.clone());
+            }
+        }
     }
     true
 }
@@ -339,7 +346,7 @@ pub fn purge_unused(prj: &mut Project) -> usize {
 // ---------------------------------------------------------------------- accessories
 
 /// A part from the project, the database or the built-in catalog.
-pub(crate) fn find_part<'a>(prj: &'a Project, db: Option<&'a PartsDb>, number: &str) -> Option<&'a Part> {
+pub fn find_part<'a>(prj: &'a Project, db: Option<&'a PartsDb>, number: &str) -> Option<&'a Part> {
     lookup(prj, db, number).or_else(|| catalog().iter().find(|p| p.number == number))
 }
 

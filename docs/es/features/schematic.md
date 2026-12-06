@@ -98,7 +98,11 @@ identificador `==PRD=A1++HALL1+CAB1#S1-U1-K1`; la *Gestión de identificadores d
 estructura* elige cuáles usan las páginas. Un identificador puede tener niveles
 separados por un punto (`=A1.P2`): la gestión de identificadores los muestra como un
 árbol, y el navegador de dispositivos agrupa los dispositivos por niveles. Renombrar un nivel
-renombra también los niveles que tiene debajo. Los proyectos que usan estos aspectos o
+renombra también los niveles que tiene debajo. *Subir* y *Bajar* cambian el lugar de un
+identificador entre los de su nivel (comando `move_structure`, que también ordena los
+códigos de un aspecto de página): el orden se guarda con el proyecto, el navegador de dispositivos lo
+sigue enseguida y las páginas (y con ellas el árbol de páginas) al *Ordenar páginas por designación*, no se renumera
+nada, y un identificador añadido más tarde a un nivel reordenado va a su final. Los proyectos que usan estos aspectos o
 códigos de letras se escriben en el formato de archivo 3. Las plantillas empiezan la estructura de una máquina, una planta de proceso,
 una línea de fabricación, un sistema de suministro eléctrico o un edificio con
 identificadores de ejemplo.
@@ -159,9 +163,7 @@ estructura elige los niveles de las páginas agrupadas por estructura (p. ej. `=
 `&`) para el navegador, la página web del servidor de proyectos, los marcadores PDF y el
 índice (una columna por nivel); los números de página pueden contar por designación, de
 modo que existan `&EFS/1` y `&EMA/1`, y *Ordenar páginas por designación* ordena las
-páginas según ella. Los archivos sin tipo de documento mantienen el formato de archivo 2;
-las versiones anteriores abren los archivos que lo tienen y avisan de que se pierde al
-guardar. Comandos: `define_structure` (aspecto `document`), `set_page --document`,
+páginas según ella. Comandos: `define_structure` (aspecto `document`), `set_page --document`,
 `set_page_tree`, `sort_pages`.
 
 ## Referencias cruzadas en vivo
@@ -191,8 +193,13 @@ otros dispositivos con contactos auxiliares* da una también a los guardamotores
 interruptores automáticos y las demás funciones principales, con sus contactos. *Debajo
 del símbolo* o *En la parte inferior de la página* fija dónde va; un símbolo puede tener
 su propia posición en *Colocación de propiedades*, y arrastrar la imagen de contactos de
-un símbolo seleccionado la coloca a mano (*Restablecer* la devuelve). Comandos:
-`set_cross_references --contact_image_place`, `place_contact_image`.
+un símbolo seleccionado la coloca a mano (*Restablecer* la devuelve). *Contactos con
+puntos de conexión* dibuja una fila por contacto con sus puntos de conexión y su
+referencia cruzada; *Cruz con referencias cruzadas* dibuja en su lugar la cruz clásica: un
+contacto NA y un contacto NC sobre una línea (los contactos principales a su izquierda, si
+los hay) y debajo las referencias cruzadas de los contactos en sus columnas, un contacto
+conmutado en ambas. Comandos:
+`set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
 En una cadena, un punto de interrupción saliente (su flecha apunta a la derecha o hacia
 abajo) remite solo a los puntos entrantes de la página siguiente con el mismo nombre, y
@@ -262,7 +269,8 @@ potencial.
 
 Seleccionar / seleccionar por ventana / mover con hilos que siguen y se mantienen
 ortogonales, girar, reflejar, copiar / cortar / pegar (a través del portapapeles, los
-dispositivos reciben identificadores nuevos), deshacer / rehacer, textos, ajuste a la
+dispositivos reciben identificadores nuevos; en otra página en las coordenadas de donde
+se copiaron, en su propia página en el puntero), deshacer / rehacer, textos, ajuste a la
 rejilla, desplazamiento y zoom. Un hilo unido a algo que se mueve conserva su dirección:
 una esquina o una derivación en su extremo lejano se desliza allí a lo largo del hilo
 (una derivación sobre una barra se queda en la barra); en otro caso el hilo recibe un
@@ -292,7 +300,7 @@ el hilo y arrastre el tirador cuadrado de ese extremo: solo se mueve ese extremo
 conecta a aquello sobre lo que se suelta y el hilo sigue ortogonal. Comandos:
 `move_items` (`keep_connections`), `move_wire_end`.
 
-Ayudas de edición: tamaños de rejilla de 1, 2, 4, 8 y 16 mm (Ver);
+Ayudas de edición: *Edición › Referencia a objetos* tiene seis interruptores (extremo, punto medio, intersección, centro, perpendicular, tangente) y muestra una marca en el punto capturado; perpendicular y tangente parten del último punto; tamaños de rejilla de 1, 2, 4, 8 y 16 mm (Ver);
 los puntos de conexión y los extremos de hilo fuera de esa rejilla (dibujos importados,
 cajas de dispositivo de cualquier tamaño) añaden líneas de rejilla invisibles que pasan
 por ellos, de modo que el puntero se ajusta a ellos donde están más cerca que la
@@ -301,7 +309,7 @@ hilos; un símbolo que se coloca o se mueve se ajusta desde sus propios puntos d
 conexión (y un hilo movido desde sus extremos), de modo que caen sobre tales líneas y la
 autoconexión los une; un
 campo de coordenadas en la barra de herramientas (`x y` absoluto o `@dx dy` relativo al
-último punto, Enter actúa como un clic de la herramienta actual); *Inicio › Alinear*
+último punto, `@longitud<ángulo` en grados, Enter actúa como un clic de la herramienta actual); *Inicio › Alinear*
 (bordes o centros), *Distribuir* (uniformemente, en horizontal o en vertical), *Mover la
 selección…* y *Copia múltiple…* (n copias a una distancia fija, identificadores y
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
@@ -330,8 +338,9 @@ MCP: `add_text`, `update_text`.
 Líneas, rectángulos, círculos, elipses, arcos, polilíneas y
 polígonos (grosor, color, discontinuo, relleno), cotas (alineadas / horizontales /
 verticales, escala, unidad), imágenes PNG / JPEG (también en la exportación PDF y SVG).
-**Capas** (navegador › Capas): visible, bloqueada, impresa, color; exportación DXF / DWG
-por capa. *Exportar…* e *Importar…* del panel Capas llevan las capas con sus ajustes a
+**Capas** (navegador › Capas): visible, bloqueada, impresa, color, tipo de línea, grosor, altura de texto,
+negrita / cursiva, transparencia y nombre del estilo de trazado; los elementos nuevos van a la capa
+predeterminada de su tipo; exportación DXF / DWG por capa. *Exportar…* e *Importar…* del panel Capas llevan las capas con sus ajustes a
 otros proyectos como esquema de ajustes (el esquema completo también las incluye).
 
 Un elemento seleccionado muestra **tiradores** que cambian su tamaño o su forma al
@@ -399,7 +408,8 @@ otro lado, encima o debajo, lo primero que quede libre de símbolos y de hilos c
 sus líneas, incluidas las referencias cruzadas. El identificador de
 una función situada justo al lado de otra del mismo dispositivo en la misma fila (como
 los descargadores de sobretensiones dibujados polo a polo) se muestra una vez, en la
-primera de ellas, como el identificador de regleta de una fila de bornes. Un bloque de
+primera de ellas, como el identificador de regleta de una fila de bornes y el
+identificador de conector de una fila de clavijas y casquillos. Un bloque de
 identificador colocado a mano se queda donde está.
 
 Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dirección en

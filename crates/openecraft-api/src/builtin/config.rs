@@ -1,8 +1,8 @@
 //! Configurator commands: options, rules and generating pages from a macro library file.
 
 use crate::params::{optional, param, Args, Kind};
-use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use crate::{Ctx, Info, Plugin, Registry};
+use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::config::{ConfigOption, Rule};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr_const, tr_fmt};
@@ -16,24 +16,26 @@ impl Plugin for Configurator {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
-pub static COMMANDS: &[Spec] = &[
-    Spec {
+/// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
+/// others change the project as typed ops.
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
         name: "list_macro_boxes",
         help: tr_const!("Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items"),
         params: &[],
-        run: list_macro_boxes,
+        run: |c, a| list_macro_boxes(c.project(), a),
     },
-    Spec {
+    CtxSpec {
         name: "get_configuration",
         help: tr_const!("Shows the options and rules of the configurator"),
         params: &[],
-        run: get_configuration,
+        run: |c, a| get_configuration(c.project(), a),
     },
-    Spec {
+    CtxSpec {
         name: "set_option",
         help: tr_const!("Creates or changes a configurator option"),
         params: &[
@@ -43,13 +45,13 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_option,
     },
-    Spec {
+    CtxSpec {
         name: "delete_option",
         help: tr_const!("Deletes a configurator option"),
         params: &[param("name", Kind::Str, tr_const!("Option name"))],
         run: delete_option,
     },
-    Spec {
+    CtxSpec {
         name: "add_rule",
         help: tr_const!("Adds a configurator rule: insert a page macro when the condition holds"),
         params: &[
@@ -60,7 +62,7 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: add_rule,
     },
-    Spec {
+    CtxSpec {
         name: "delete_rule",
         help: tr_const!("Deletes a configurator rule"),
         params: &[param("number", Kind::Int, tr_const!("Rule number, from 1"))],
@@ -76,67 +78,75 @@ fn configuration(prj: &Project) -> Result<Value, String> {
     }))
 }
 
-fn get_configuration(prj: &mut Project, _: &Args) -> Result<Value, String> {
+fn get_configuration(prj: &Project, _: &Args) -> Result<Value, String> {
     configuration(prj)
 }
 
-fn set_option(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let cfg = &mut prj.configuration;
-    let name = a.req("name").trim().to_string();
-    if name.is_empty() {
-        return Err(tr_fmt!("Missing parameter: {}", "name"));
-    }
-    let mut o = cfg.options.iter().find(|o| o.name == name).cloned().unwrap_or(ConfigOption { name, ..Default::default() });
-    if let Some(c) = a.str("choices") {
-        o.choices = c.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
-    }
-    if let Some(v) = a.str("value") {
-        o.value = v.trim().into();
-    }
-    if !o.choices.is_empty() && !o.choices.contains(&o.value) {
-        return Err(tr_fmt!("Option {}: {} is not one of its choices", o.name, o.value));
-    }
-    match cfg.options.iter_mut().find(|x| x.name == o.name) {
-        Some(x) => *x = o,
-        None => cfg.options.push(o),
-    }
-    configuration(prj)
+fn set_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let cfg = &mut prj.configuration;
+        let name = a.req("name").trim().to_string();
+        if name.is_empty() {
+            return Err(tr_fmt!("Missing parameter: {}", "name"));
+        }
+        let mut o = cfg.options.iter().find(|o| o.name == name).cloned().unwrap_or(ConfigOption { name, ..Default::default() });
+        if let Some(c) = a.str("choices") {
+            o.choices = c.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
+        }
+        if let Some(v) = a.str("value") {
+            o.value = v.trim().into();
+        }
+        if !o.choices.is_empty() && !o.choices.contains(&o.value) {
+            return Err(tr_fmt!("Option {}: {} is not one of its choices", o.name, o.value));
+        }
+        match cfg.options.iter_mut().find(|x| x.name == o.name) {
+            Some(x) => *x = o,
+            None => cfg.options.push(o),
+        }
+        configuration(prj)
+    })
 }
 
-fn delete_option(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let cfg = &mut prj.configuration;
-    let i = cfg.options.iter().position(|o| o.name == a.req("name")).ok_or_else(|| tr_fmt!("Unknown option {}", a.req("name")))?;
-    cfg.options.remove(i);
-    configuration(prj)
+fn delete_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let cfg = &mut prj.configuration;
+        let i = cfg.options.iter().position(|o| o.name == a.req("name")).ok_or_else(|| tr_fmt!("Unknown option {}", a.req("name")))?;
+        cfg.options.remove(i);
+        configuration(prj)
+    })
 }
 
-fn add_rule(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let condition = a.str("condition").unwrap_or("");
-    prj.configuration.holds(condition)?;
-    if a.req("macro").trim().is_empty() {
-        return Err(tr_fmt!("Missing parameter: {}", "macro"));
-    }
-    let rule = Rule {
-        macro_name: a.req("macro").into(),
-        variant: a.str("variant").unwrap_or("").into(),
-        values: a.str("values").unwrap_or("").into(),
-        condition: a.str("condition").unwrap_or("").into(),
-    };
-    prj.configuration.rules.push(rule);
-    configuration(prj)
+fn add_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let condition = a.str("condition").unwrap_or("");
+        prj.configuration.holds(condition)?;
+        if a.req("macro").trim().is_empty() {
+            return Err(tr_fmt!("Missing parameter: {}", "macro"));
+        }
+        let rule = Rule {
+            macro_name: a.req("macro").into(),
+            variant: a.str("variant").unwrap_or("").into(),
+            values: a.str("values").unwrap_or("").into(),
+            condition: a.str("condition").unwrap_or("").into(),
+        };
+        prj.configuration.rules.push(rule);
+        configuration(prj)
+    })
 }
 
-fn delete_rule(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let cfg = &mut prj.configuration;
-    let n = a.int("number").unwrap_or(0);
-    if n < 1 || n as usize > cfg.rules.len() {
-        return Err(tr_fmt!("No rule {}", n));
-    }
-    cfg.rules.remove(n as usize - 1);
-    configuration(prj)
+fn delete_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let cfg = &mut prj.configuration;
+        let n = a.int("number").unwrap_or(0);
+        if n < 1 || n as usize > cfg.rules.len() {
+            return Err(tr_fmt!("No rule {}", n));
+        }
+        cfg.rules.remove(n as usize - 1);
+        configuration(prj)
+    })
 }
 
-fn list_macro_boxes(prj: &mut Project, _: &Args) -> Result<Value, String> {
+fn list_macro_boxes(prj: &Project, _: &Args) -> Result<Value, String> {
     let boxes: Vec<Value> = openecraft_core::macro_boxes::all(prj)
         .into_iter()
         .map(|(pi, b)| {
@@ -146,3 +156,6 @@ fn list_macro_boxes(prj: &mut Project, _: &Args) -> Result<Value, String> {
         .collect();
     Ok(Value::Array(boxes))
 }
+
+#[cfg(test)]
+mod tests;

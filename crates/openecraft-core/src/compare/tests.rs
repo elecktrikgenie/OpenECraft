@@ -90,3 +90,42 @@ fn baselines_are_shared_and_serialized() {
     assert_eq!(d.len(), 1);
     assert_eq!(d[0].item, Item::Page(prj.pages[0].id));
 }
+
+#[test]
+fn a_page_restored_in_a_working_copy_keeps_the_ids_its_client_gave() {
+    use crate::model::{Page, PageKind, TextItem};
+    let mut cur = demo_project();
+    cur.work_as(&crate::working_copy::Computer::new(|| 1), "p", 4);
+    let (id, text) = (cur.new_id(), cur.new_id());
+    let mut page = Page::new(id, "9", "Mine", PageKind::Schematic);
+    page.texts.push(TextItem { id: text, text: "t".into(), ..Default::default() });
+    cur.pages.push(page);
+    let before = cur.clone();
+    cur.pages.pop();
+    take(&mut cur, &before, &Item::Page(id));
+    let back = cur.pages.iter().find(|p| p.name == "9").unwrap();
+    assert_eq!((back.id, back.texts[0].id), (id, text));
+    // An id of its client it has not given yet is not taken: the counter will give it.
+    let mut other = before.clone();
+    let ahead = crate::objectid::make(cur.client, cur.next_id + 50);
+    other.pages.push(Page::new(ahead, "10", "Ahead", PageKind::Schematic));
+    take(&mut cur, &other, &Item::Page(ahead));
+    assert!(cur.pages.iter().all(|p| p.id != ahead));
+}
+
+#[test]
+fn taking_the_structures_drops_the_keys_of_the_rows_only_this_project_has() {
+    use crate::structure::Aspect::Function as F;
+    let mut from = demo_project();
+    for id in ["M1", "M2"] {
+        from.structures.define(F, id, "");
+    }
+    from.normalize();
+    let mut to = from.clone();
+    to.pages[0].function = "X".into();
+    to.normalize();
+    to.structures.move_segment(F, "X", Some("M1")).unwrap();
+    take(&mut to, &from, &Item::Section(Section::Structures));
+    assert_eq!(to.structures.segment(F, "X").map(|s| s.sort_key.as_str()), Some(""), "a key of the old order");
+    assert!(!diff(&to, &from).iter().any(|d| d.item == Item::Section(Section::Structures)), "{:?}", diff(&to, &from));
+}

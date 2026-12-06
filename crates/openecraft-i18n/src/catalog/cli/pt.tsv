@@ -18,7 +18,6 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	Arquivo compactado (.oecz)
 Assigns a part to a device (from the project, the built-in catalog or the parts server)	Atribui uma peça a um dispositivo (do projeto, do catálogo integrado ou do servidor de peças)
 Author of comments without one (default: the user name)	Autor dos comentários sem autor (padrão: o nome de usuário)
-AutomationML content instead of a file	Conteúdo AutomationML em vez de um arquivo
 AutomationML file	Arquivo AutomationML
 CSV content instead of a file	Conteúdo CSV em vez de um arquivo
 CSV file	Arquivo CSV
@@ -75,7 +74,7 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Arquivo do ou
 File of the other side (%B of git)	Arquivo do outro lado (%B do git)
 File of this side, replaced by the result (%A of git)	Arquivo deste lado, substituído pelo resultado (%A do git)
 File to embed	Arquivo a incorporar
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Arquivo em que o projeto é salvo (.oec; .oecp: um projeto dividido na pasta do arquivo)
+File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)	Arquivo em que o projeto é salvo (.oec; .oecproj: uma pasta de projeto; .oecp: um projeto dividido na pasta do arquivo)
 File to upload	Arquivo a enviar
 File to write	Arquivo a gravar
 Finds projects in the project database or a folder: terms separated by ';', each key=value, key~text or plain text	Localiza projetos no banco de dados de projetos ou em uma pasta: termos separados por ';', cada um chave=valor, chave~texto ou texto simples
@@ -101,7 +100,6 @@ Id of the plugin to disable	ID do plug-in a desativar
 Id of the plugin to enable	ID do plug-in a ativar
 Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page	Importa um desenho DWG (AutoCAD R12 … 2018) como gráficos (linhas, arcos, textos, blocos) em uma nova página de esquema elétrico
 Imports a DXF drawing as graphics (lines, arcs, texts, blocks) on a new schematic page	Importa um desenho DXF como gráficos (linhas, arcos, textos, blocos) em uma nova página de esquema elétrico
-Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importa uma configuração de hardware de CLP do AutomationML (por exemplo, exportada do TIA Portal): estações, módulos, endereços, sub-redes, conexões de portas e comentários de variáveis
 Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts	Importa um arquivo de peças para o servidor de peças; as imagens e macros de um arquivo EDZ são armazenadas com suas peças
 Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into the project	Importa descrições de dispositivo de um arquivo GSDML (PROFINET) ou ESI (EtherCAT) para o projeto
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Não importa nada: diz o que é preciso saber antes da importação (p. ex., quantas folhas não cabem na sua página) e quais parâmetros o importador tem
@@ -196,7 +194,7 @@ Product top group: Electrical, Fluid, Mechanics or Process	Grupo principal de pr
 Profile whose column mapping is used	Perfil cujo mapeamento de colunas é usado
 Project database file (JSON)	Arquivo do banco de dados de projetos (JSON)
 Project database file (JSON) to update	Arquivo do banco de dados de projetos (JSON) a atualizar
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Arquivo de projeto (.oec), índice de um projeto dividido (.oecp) ou arquivo compactado (.oecz)
+Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)	Arquivo de projeto (.oec), pasta de projeto (.oecproj), índice de um projeto dividido (.oecp) ou arquivo compactado (.oecz)
 Project file that gets the pages	Arquivo de projeto que recebe as páginas
 Project file to write (default: the file itself; archives: next to it as .oec)	Arquivo de projeto a gravar (padrão: o próprio arquivo; arquivos compactados: ao lado dele como .oec)
 Project files, separated by ';'	Arquivos de projeto, separados por ';'
@@ -300,7 +298,7 @@ Values to set (name: value; an empty value removes a property)	Valores a definir
 Variant (default A): another variant of a macro of this name	Variante (padrão A): outra variante de uma macro com este nome
 Vault user name (signs in)	Nome de usuário do Vault (entra)
 What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	O que é gravado: oec (arquivo de projeto), oecp (projeto dividido em uma pasta própria) ou oecz (arquivo compactado); padrão: pela extensão da saída
-Width and height must be greater than 0	Largura e altura devem ser maiores que 0
+What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	O que é gravado: oec (arquivo de projeto), oecproj (pasta de projeto em uma pasta própria), oecp (projeto dividido em uma pasta própria) ou oecz (arquivo compactado); padrão: pela extensão da saída
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcula os valores de um modelo de projeto para os parâmetros informados (corrente nominal, faixas de ajuste, peças) sem iniciar um projeto
 Write the table as CSV to this file	Gravar a tabela como CSV neste arquivo
 Writes the check scheme of the project (checks switched off, message levels) to a file	Grava o esquema de verificação do projeto (verificações desativadas, níveis de mensagem) em um arquivo

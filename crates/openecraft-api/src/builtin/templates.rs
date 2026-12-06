@@ -2,8 +2,8 @@
 //! as a template, with the conditions of its pages (`set_page --condition`).
 
 use crate::params::{optional, param, Args, Kind};
-use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use crate::{Ctx, Info, Plugin, Registry};
+use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
 use openecraft_core::project_templates::{self as templates, TemplateFormula, TemplateParameter};
 use openecraft_i18n::{tr_const, tr_fmt};
@@ -18,20 +18,22 @@ impl Plugin for Templates {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
 const NAME: crate::params::Param = param("name", Kind::Str, tr_const!("Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _"));
 
-pub static COMMANDS: &[Spec] = &[
-    Spec {
+/// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
+/// others change the project as typed ops.
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
         name: "get_template",
         help: tr_const!("Shows the open project as a template: name, parameters, formulas with their values at the defaults, the pages with a condition and the mistakes"),
         params: &[],
-        run: get_template,
+        run: |c, a| get_template(c.project(), a),
     },
-    Spec {
+    CtxSpec {
         name: "set_template",
         help: tr_const!("Changes the name and description of the open project as a template (save_project_template saves it)"),
         params: &[
@@ -40,7 +42,7 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_template,
     },
-    Spec {
+    CtxSpec {
         name: "set_template_parameter",
         help: tr_const!("Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project"),
         params: &[
@@ -53,7 +55,7 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_template_parameter,
     },
-    Spec {
+    CtxSpec {
         name: "set_template_formula",
         help: tr_const!("Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}"),
         params: &[
@@ -64,7 +66,7 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_template_formula,
     },
-    Spec {
+    CtxSpec {
         name: "remove_template_parameter",
         help: tr_const!("Removes a parameter or formula of the template"),
         params: &[NAME],
@@ -85,7 +87,7 @@ fn template_json(prj: &Project) -> Value {
     })
 }
 
-fn get_template(prj: &mut Project, _: &Args) -> Result<Value, String> {
+fn get_template(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(template_json(prj))
 }
 
@@ -97,73 +99,81 @@ fn checked(prj: &Project) -> Result<Value, String> {
     }
 }
 
-fn set_template(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    if let Some(n) = a.str("name") {
-        prj.template.name = n.trim().into();
-    }
-    if let Some(d) = a.str("description") {
-        prj.template.description = d.into();
-    }
-    checked(prj)
+fn set_template(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        if let Some(n) = a.str("name") {
+            prj.template.name = n.trim().into();
+        }
+        if let Some(d) = a.str("description") {
+            prj.template.description = d.into();
+        }
+        checked(prj)
+    })
 }
 
-fn set_template_parameter(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let name = a.req("name").trim();
-    let def = &mut prj.template;
-    let i = match def.parameters.iter().position(|p| p.name == name) {
-        Some(i) => i,
-        None => {
-            def.parameters.push(TemplateParameter { name: name.into(), ..Default::default() });
-            def.parameters.len() - 1
-        }
-    };
-    let p = &mut def.parameters[i];
-    for (key, field) in [("label", &mut p.label), ("unit", &mut p.unit), ("default", &mut p.default)] {
-        if let Some(v) = a.str(key) {
-            *field = v.into();
-        }
-    }
-    if let Some(c) = a.str("choices") {
-        p.choices = c.split(',').map(str::trim).filter(|c| !c.is_empty()).map(String::from).collect();
-    }
-    if a.value("number").is_some() {
-        p.number = a.flag("number");
-    }
-    checked(prj)
-}
-
-fn set_template_formula(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let name = a.req("name").trim();
-    let def = &mut prj.template;
-    let i = match def.formulas.iter().position(|f| f.name == name) {
-        Some(i) => i,
-        None => {
-            if a.str("formula").is_none_or(|f| f.trim().is_empty()) {
-                return Err(tr_fmt!("A new formula {} needs its formula", name));
+fn set_template_parameter(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name").trim();
+        let def = &mut prj.template;
+        let i = match def.parameters.iter().position(|p| p.name == name) {
+            Some(i) => i,
+            None => {
+                def.parameters.push(TemplateParameter { name: name.into(), ..Default::default() });
+                def.parameters.len() - 1
             }
-            def.formulas.push(TemplateFormula { name: name.into(), ..Default::default() });
-            def.formulas.len() - 1
+        };
+        let p = &mut def.parameters[i];
+        for (key, field) in [("label", &mut p.label), ("unit", &mut p.unit), ("default", &mut p.default)] {
+            if let Some(v) = a.str(key) {
+                *field = v.into();
+            }
         }
-    };
-    let f = &mut def.formulas[i];
-    for (key, field) in [("formula", &mut f.formula), ("label", &mut f.label), ("unit", &mut f.unit)] {
-        if let Some(v) = a.str(key) {
-            *field = v.into();
+        if let Some(c) = a.str("choices") {
+            p.choices = c.split(',').map(str::trim).filter(|c| !c.is_empty()).map(String::from).collect();
         }
-    }
-    checked(prj)
+        if a.value("number").is_some() {
+            p.number = a.flag("number");
+        }
+        checked(prj)
+    })
 }
 
-fn remove_template_parameter(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let name = a.req("name").trim();
-    let def = &mut prj.template;
-    let before = def.parameters.len() + def.formulas.len();
-    def.parameters.retain(|p| p.name != name);
-    def.formulas.retain(|f| f.name != name);
-    if def.parameters.len() + def.formulas.len() == before {
-        return Err(tr_fmt!("The template has no parameter {}", name));
-    }
-    checked(prj)
+fn set_template_formula(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name").trim();
+        let def = &mut prj.template;
+        let i = match def.formulas.iter().position(|f| f.name == name) {
+            Some(i) => i,
+            None => {
+                if a.str("formula").is_none_or(|f| f.trim().is_empty()) {
+                    return Err(tr_fmt!("A new formula {} needs its formula", name));
+                }
+                def.formulas.push(TemplateFormula { name: name.into(), ..Default::default() });
+                def.formulas.len() - 1
+            }
+        };
+        let f = &mut def.formulas[i];
+        for (key, field) in [("formula", &mut f.formula), ("label", &mut f.label), ("unit", &mut f.unit)] {
+            if let Some(v) = a.str(key) {
+                *field = v.into();
+            }
+        }
+        checked(prj)
+    })
+}
+
+fn remove_template_parameter(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name").trim();
+        let def = &mut prj.template;
+        let before = def.parameters.len() + def.formulas.len();
+        def.parameters.retain(|p| p.name != name);
+        def.formulas.retain(|f| f.name != name);
+        if def.parameters.len() + def.formulas.len() == before {
+            return Err(tr_fmt!("The template has no parameter {}", name));
+        }
+        checked(prj)
+    })
 }
 
 #[cfg(test)]
