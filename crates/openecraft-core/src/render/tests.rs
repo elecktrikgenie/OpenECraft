@@ -1875,3 +1875,30 @@ fn a_symbol_with_a_tag_field_writes_its_tag_once() {
     assert_eq!(d.texts.iter().filter(|t| t.1 == "-B1").count(), 1);
     assert_eq!(d.texts.iter().filter(|t| t.1 == "Level").count(), 1);
 }
+
+#[test]
+fn a_tag_row_of_a_property_block_counts_as_a_tag_field() {
+    use crate::symbols::{BlockAlign, PropertyBlock};
+    let prj = Project::default();
+    for row in [BlockRow::Field(FieldKind::Tag), BlockRow::Property("device.tag".into())] {
+        let mut def = (*prj.symbol("no").unwrap()).clone();
+        assert!(!def.has_tag_field());
+        def.prims.push(Prim::PropertyBlock(PropertyBlock { rows: vec![row], pos: p(4., 0.), step: p(0., 3.), size: 2., anchor: Anchor::Left, angle: 0., align: BlockAlign::End, color: None }));
+        assert!(def.has_tag_field());
+    }
+}
+
+#[test]
+fn a_tag_block_moved_off_its_usual_side_keeps_clear_of_the_card_tag() {
+    let mut prj = Project::default();
+    // The point on the left blocks the usual side; the right one holds the card tag.
+    for (id, x, text) in [(1, 90.0, ""), (2, 100.0, "Pump 1\nthermal\nfault")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), pos: p(x, 100.0), tag: "-A1".into(), label: "I0.0".into(), function_text: text.into(), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let s = &prj.pages[0].symbols[1];
+    let block = tag_block_bounds(&prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s).unwrap();
+    let card_tag = pin_labels::text_box(p(105.6, 104.5), "-A1", 1.8, Anchor::Left, VAnchor::Middle);
+    assert!(!block.overlaps(&card_tag), "{block:?} {card_tag:?}");
+    assert!(block.max.y < 95.5, "above the point: {block:?}");
+}

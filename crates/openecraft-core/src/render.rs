@@ -1440,15 +1440,32 @@ fn neighbours<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<(&'a S
         .collect()
 }
 
+/// Areas of the device tag written by the fields of the symbol (outside its bounds,
+/// like the card tag of a PLC point), which its tag block keeps clear of.
+fn tag_field_boxes(def: &SymbolDef, s: &SymbolInst) -> Vec<R> {
+    if s.tag.is_empty() {
+        return Vec::new();
+    }
+    def.prims
+        .iter()
+        .filter_map(|prim| match prim {
+            Prim::Field { kind: FieldKind::Tag, pos, size, anchor, angle: None } => {
+                Some(pin_labels::text_box(s.pos + pos.transform(s.rot, s.mirror), &s.tag, *size, rotated_anchor(*anchor, s), VAnchor::Middle))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 /// Lines of the tag block (tag, function text and cross references) and the side of
 /// the symbol it goes on.
 ///
 /// The tag of a function right beside one before it of the same device (same row
 /// and turn) is left out where it would run into that function, so that it is shown
 /// once at the first of them, like the strip tag of a row of terminals. A block that
-/// runs into another symbol on its usual side goes on the first other side that is
-/// clear of symbols and wires, else it stays. Blocks placed by hand stay where they
-/// are.
+/// runs into another symbol or a tag field of its own on its usual side goes on the
+/// first other side that is clear of them and of wires, else it stays. Blocks placed
+/// by hand stay where they are.
 fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
     let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { s.function_text.lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
     lines.extend(block_references(prj, idx, page_i, def, s).into_iter().map(|(text, page)| TagLine { text, size: 2.0, reference: true, page, field: None }));
@@ -1474,7 +1491,8 @@ fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
             lines.remove(0);
         }
     }
-    let hits_symbol = |r: &R| near.iter().any(|(_, _, ob)| r.overlaps(ob));
+    let fields = tag_field_boxes(def, s);
+    let hits_symbol = |r: &R| near.iter().any(|(_, _, ob)| r.overlaps(ob)) || fields.iter().any(|f| r.overlaps(f));
     if lines.is_empty() || !hits_symbol(&place(&lines, usual)) {
         return (lines, usual);
     }
