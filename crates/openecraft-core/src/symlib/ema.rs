@@ -683,105 +683,142 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
             return Err("Duplicate EMA variant".into());
         }
         let origin = xy(v.attribute("ReferencePoint").ok_or("Missing EMA reference point")?).ok_or("Invalid EMA reference point")?;
-        let mut defs = Vec::new();
-        v.descendants("O5", &mut defs);
-        let func = if function_type == 1 { crate::symbols::Func::Main { mirror: false } } else { crate::symbols::Func::Overview };
-        let symbol = UserSymbol {
-            key: format!("user:ema:{identity}:{function_type}:{variant_id}"),
-            name: format!("{name} ({function_type}/{variant_id})"),
-            func,
-            single_line: function_type == 2,
-            library: "EPLAN".into(),
-            ..Default::default()
-        };
-        let mut functions = Vec::new();
-        v.descendants("O17", &mut functions);
-        let tags: BTreeSet<_> = functions.iter().copied().filter_map(device_tag).collect();
-        let libraries: BTreeMap<&str, &str> = v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect();
-        // A device with connection symbols that map becomes a window macro of its own;
-        // with none that map it stays a symbol.
-        let mut records = Vec::new();
-        for name in ["O42", "O59", "O70", "O88"] {
-            v.descendants(name, &mut records);
-        }
-        let native = records.iter().any(|el| {
-            el.attribute("A1261").and_then(|id| libraries.get(id)) == Some(&"SPECIAL")
-                && el.attribute("A1262").is_some_and(|n| connections::native(n) && connections::resolves(el, n, mappings))
-        });
-        let mut r = Reader {
-            definitions: defs.into_iter().filter_map(|e| Some((e.attribute("A1")?, e))).collect(),
-            libraries,
-            layers: v.all("O76").filter_map(|e| Some((e.attribute("A1426")?, e))).collect(),
+        let source = Source {
+            name,
+            identity: &identity,
             mappings,
-            split_devices: tags.len() > 1 || (native && !tags.is_empty()),
-            result: Variant {
-                function_type,
-                variant_id,
-                description: openecraft_parts::language_text(v.attribute("Description").unwrap_or("")),
-                symbol,
-                devices: Vec::new(),
-                warnings: BTreeSet::new(),
-                unresolved: Vec::new(),
-                connection_markers: Vec::new(),
-                transfers: Vec::new(),
-                placeholders: Vec::new(),
-                connections: Connections::default(),
-            },
-            budget: 250_000,
-            logic: Default::default(),
-            interruption_directions: Vec::new(),
+            single_measurement: measurements.len() == 1,
+            libraries: v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect(),
+            layers: v.all("O76").filter_map(|e| Some((e.attribute("A1426")?, e))).collect(),
         };
-        let mut channel_pins = Vec::new();
-        if function_type == 1 && !r.split_devices {
-            let contacts: Vec<_> = functions.iter().copied().filter(|el| el.attribute("A185").is_some_and(|s| !s.trim().is_empty())).collect();
-            let channel = analog_channel(&contacts, &identity, &r.libraries, measurements.len() == 1)
-                .or_else(|| digital_point(&contacts, &identity, &r.libraries));
-            if channel.is_some() {
-                channel_pins = contacts.iter().map(|el| terminal_name(el)).collect();
-                r.result.symbol.plc_channel = channel;
-            } else if contacts.iter().any(|el| digital_channel(el, &identity).is_some()) {
-                r.result.warnings.insert("multiple contact functions; PLC channel assignment requires separate points".into());
-            }
-        }
-        if matches!(function_type, 1 | 2 | 4 | 6) {
-            r.walk(v, Frame { origin: p(-origin.x, origin.y), x: p(1., 0.), y: p(0., -1.) }, 0)?;
-            connections::orient(&mut r.result, &r.interruption_directions);
-        } else {
-            r.result.warnings.insert(format!("representation {function_type}"));
-        }
-        if r.result.symbol.plc_channel.is_some() {
-            let mapped = r.result.symbol.pins.len() == channel_pins.len()
-                && channel_pins.iter().all(|name| r.result.symbol.pins.iter().filter(|pin| &pin.label == name).count() == 1);
-            if mapped {
-                r.result.symbol.func = crate::symbols::Func::Plc;
-            } else {
-                r.result.symbol.plc_channel = None;
-                r.result.warnings.insert("PLC channel requires an identifiable mapped signal terminal".into());
-            }
-        }
-        r.logic.finish(&mut r.result);
-        for device in &mut r.result.devices {
-            for prim in &mut device.symbol.prims {
-                super::translate(prim, -device.position);
-            }
-            for pin in &mut device.symbol.pins {
-                pin.pos = pin.pos - device.position;
-            }
-            device.symbol.func = func;
-            device.symbol.single_line = function_type == 2;
-            device.symbol.ema_revision = Some(revision(&device.symbol));
-        }
-        if !r.result.devices.is_empty() && r.result.symbol.pins.is_empty() {
-            r.result.symbol.func = crate::symbols::Func::Overview;
-            r.result.symbol.show_tag = false;
-        }
-        r.result.symbol.ema_revision = Some(revision(&r.result.symbol));
-        out.push(r.result);
+        let description = openecraft_parts::language_text(v.attribute("Description").unwrap_or(""));
+        out.push(decode_variant(v, &source, Which { function_type, variant_id, origin, description })?);
     }
     if out.is_empty() {
         return Err("No EMA variants".into());
     }
     Ok(out)
+}
+
+/// What a drawing is read in: the macro or project it belongs to, the symbol
+/// definitions its placements map to, and the tables of its file (symbol libraries
+/// by the ID the placements name them with, layers by key).
+pub(crate) struct Source<'a> {
+    pub name: &'a str,
+    pub identity: &'a str,
+    pub mappings: &'a [UserSymbol],
+    pub single_measurement: bool,
+    pub libraries: BTreeMap<&'a str, &'a str>,
+    pub layers: BTreeMap<&'a str, &'a Element>,
+}
+
+/// Which drawing of its source an element is: the macro's representation and variant,
+/// or a page, and the point of the file's coordinates that becomes the origin
+/// (Y up in the file, down in the result).
+pub(crate) struct Which {
+    pub function_type: u32,
+    pub variant_id: u32,
+    pub origin: P,
+    pub description: String,
+}
+
+/// The drawing under `v` (a macro variant or a page) as a [`Variant`].
+pub(crate) fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Variant, String> {
+    let Which { function_type, variant_id, origin, description } = which;
+    let (identity, mappings) = (source.identity, source.mappings);
+    let mut defs = Vec::new();
+    v.descendants("O5", &mut defs);
+    let func = if function_type == 1 { crate::symbols::Func::Main { mirror: false } } else { crate::symbols::Func::Overview };
+    let symbol = UserSymbol {
+        key: format!("user:ema:{identity}:{function_type}:{variant_id}"),
+        name: format!("{} ({function_type}/{variant_id})", source.name),
+        func,
+        single_line: function_type == 2,
+        library: "EPLAN".into(),
+        ..Default::default()
+    };
+    let mut functions = Vec::new();
+    v.descendants("O17", &mut functions);
+    let tags: BTreeSet<_> = functions.iter().copied().filter_map(device_tag).collect();
+    let libraries = &source.libraries;
+    // A device with connection symbols that map becomes a window macro of its own;
+    // with none that map it stays a symbol.
+    let mut records = Vec::new();
+    for name in ["O42", "O59", "O70", "O88"] {
+        v.descendants(name, &mut records);
+    }
+    let native = records.iter().any(|el| {
+        el.attribute("A1261").and_then(|id| libraries.get(id)) == Some(&"SPECIAL")
+            && el.attribute("A1262").is_some_and(|n| connections::native(n) && connections::resolves(el, n, mappings))
+    });
+    let mut r = Reader {
+        definitions: defs.into_iter().filter_map(|e| Some((e.attribute("A1")?, e))).collect(),
+        libraries: libraries.clone(),
+        layers: source.layers.clone(),
+        mappings,
+        split_devices: tags.len() > 1 || (native && !tags.is_empty()),
+        result: Variant {
+            function_type,
+            variant_id,
+            description,
+            symbol,
+            devices: Vec::new(),
+            warnings: BTreeSet::new(),
+            unresolved: Vec::new(),
+            connection_markers: Vec::new(),
+            transfers: Vec::new(),
+            placeholders: Vec::new(),
+            connections: Connections::default(),
+        },
+        budget: 250_000,
+        logic: Default::default(),
+        interruption_directions: Vec::new(),
+    };
+    let mut channel_pins = Vec::new();
+    if function_type == 1 && !r.split_devices {
+        let contacts: Vec<_> = functions.iter().copied().filter(|el| el.attribute("A185").is_some_and(|s| !s.trim().is_empty())).collect();
+        let channel = analog_channel(&contacts, identity, &r.libraries, source.single_measurement).or_else(|| digital_point(&contacts, identity, &r.libraries));
+        if channel.is_some() {
+            channel_pins = contacts.iter().map(|el| terminal_name(el)).collect();
+            r.result.symbol.plc_channel = channel;
+        } else if contacts.iter().any(|el| digital_channel(el, identity).is_some()) {
+            r.result.warnings.insert("multiple contact functions; PLC channel assignment requires separate points".into());
+        }
+    }
+    if matches!(function_type, 1 | 2 | 4 | 6) {
+        r.walk(v, Frame { origin: p(-origin.x, origin.y), x: p(1., 0.), y: p(0., -1.) }, 0)?;
+        connections::orient(&mut r.result, &r.interruption_directions);
+    } else {
+        r.result.warnings.insert(format!("representation {function_type}"));
+    }
+    if r.result.symbol.plc_channel.is_some() {
+        let mapped = r.result.symbol.pins.len() == channel_pins.len()
+            && channel_pins.iter().all(|name| r.result.symbol.pins.iter().filter(|pin| &pin.label == name).count() == 1);
+        if mapped {
+            r.result.symbol.func = crate::symbols::Func::Plc;
+        } else {
+            r.result.symbol.plc_channel = None;
+            r.result.warnings.insert("PLC channel requires an identifiable mapped signal terminal".into());
+        }
+    }
+    r.logic.finish(&mut r.result);
+    for device in &mut r.result.devices {
+        for prim in &mut device.symbol.prims {
+            super::translate(prim, -device.position);
+        }
+        for pin in &mut device.symbol.pins {
+            pin.pos = pin.pos - device.position;
+        }
+        device.symbol.func = func;
+        device.symbol.single_line = function_type == 2;
+        device.symbol.ema_revision = Some(revision(&device.symbol));
+    }
+    if !r.result.devices.is_empty() && r.result.symbol.pins.is_empty() {
+        r.result.symbol.func = crate::symbols::Func::Overview;
+        r.result.symbol.show_tag = false;
+    }
+    r.result.symbol.ema_revision = Some(revision(&r.result.symbol));
+    Ok(r.result)
 }
 
 fn revision(symbol: &UserSymbol) -> String {

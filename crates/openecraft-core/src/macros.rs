@@ -43,9 +43,16 @@ pub const FIRST_VARIANT: &str = "A";
 /// native multi-object macro; its wires are the automatic connections.
 /// Its individual definitions are installed with the variant's symbol library.
 pub fn eplan_window(v: &crate::symlib::ema::Variant) -> Option<Macro> {
-    if v.devices.is_empty() && v.connections.is_empty() {
-        return None;
-    }
+    (!v.devices.is_empty() || !v.connections.is_empty()).then(|| window(v))
+}
+
+/// The page macro of a variant read from a page of a project export: what
+/// [`eplan_window`] makes of a window, also for a page that only has graphics.
+pub fn eplan_page(v: &crate::symlib::ema::Variant) -> Macro {
+    Macro { kind: MacroKind::Page, page_description: v.description.clone(), ..window(v) }
+}
+
+fn window(v: &crate::symlib::ema::Variant) -> Macro {
     let mut clip = Clip { anchor: Some(Default::default()), ..Clip::new() };
     for (symbol, tag, pos) in
         std::iter::once((&v.symbol, "", Default::default())).chain(v.devices.iter().map(|d| (&d.symbol, d.tag.as_str(), d.position)))
@@ -70,7 +77,7 @@ pub fn eplan_window(v: &crate::symlib::ema::Variant) -> Option<Macro> {
     clip.junctions.clone_from(&c.junctions);
     clip.conn_defs.clone_from(&c.conn_defs);
     clip.structure_boxes.clone_from(&c.structure_boxes);
-    Some(Macro { name: v.symbol.name.clone(), category: "EPLAN".into(), description: v.description.clone(), clip, autoconnect: true, ..Default::default() })
+    Macro { name: v.symbol.name.clone(), category: "EPLAN".into(), description: v.description.clone(), clip, autoconnect: true, ..Default::default() }
 }
 
 /// The window macro ([`eplan_window`]) of a variant as a part stores it
