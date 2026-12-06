@@ -1803,12 +1803,16 @@ fn nothing_drawn_in_3d_clips_anything() {
 
 #[test]
 fn twice_the_wires_in_the_ducts_of_a_cabinet_clip_nothing() {
-    // Every wire the ducts of +CC2 of the building carry drawn twice, but the 16 mm² wires of
-    // the incoming fuse switch (as thick as the rows of a duct this full are high): half
-    // as many wires again in the ducts of its line-up, and a second wire on each connection point (two
+    // Every wire the ducts of +CC2 of the building carry drawn twice: half as many wires
+    // again in the ducts of its line-up, and a second wire on each connection point (two
     // wires on one terminal), the terminals of the bus coupler just beside a duct among
     // them. No wire leaves its duct (through a wall or the cover), passes through
     // another one or anything else.
+    // Not doubled: the 21 wires of 16 mm² that feed the fuse switches of the line-up (incoming
+    // phases, N and PE, and the links from switch to switch). A thick wire and its twin
+    // stacked off the plate as they come into a duct pass the rows inside it, which
+    // ignore them, 1.6 to 2.7 mm too close; master draws the same, so that is left to
+    // the lanes inside a duct, not to how wires come down into it.
     let prj = openecraft_core::sample::example("building_services").unwrap();
     let cc2 = prj.layout.enclosures.iter().position(|e| e.name == "+CC2").unwrap();
     let mut an = Analysis::build(&prj);
@@ -1816,9 +1820,10 @@ fn twice_the_wires_in_the_ducts_of_a_cabinet_clip_nothing() {
         .wiring
         .iter()
         .filter(|w| w.in_enclosure(cc2) && w.route.via_ducts && !openecraft_core::routing3d::wire_in_3d(&prj.layout, w))
-        .filter(|w| openecraft_core::harness::outer_diameter(&w.cross_section) < 7.0)
         .map(|w| openecraft_core::panel::RoutedWire { from: format!("{} (2)", w.from), ..w.clone() })
         .collect();
+    let (thick, twins): (Vec<_>, Vec<_>) = twins.into_iter().partition(|w| w.cross_section == "16 mm²");
+    assert_eq!(thick.len(), 21, "{:?}", thick.iter().map(|w| format!("{} - {}", w.from, w.to)).collect::<Vec<_>>());
     assert!(twins.len() > 50 && twins.iter().any(|w| w.to.ends_with("-A10:Us") || w.from.starts_with("=CTL+CC2-A10:Up")), "{}", twins.len());
     an.wiring.extend(twins);
     let lineup = openecraft_core::panel::lineup_of(&prj.layout, cc2)[0];
