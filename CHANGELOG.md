@@ -5,19 +5,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.6] - unreleased
 
-- **Cross references of PLC cards** (#424): PLC inputs and outputs refer to the main
-  function of their card (a PLC box or black box with the same tag, such as an own
-  symbol of the whole card) and that main function lists them in its tag block, as a
-  main function lists its contacts; the references are links to their pages and are
-  also in `list_cross_references`. Points of a card without such a symbol refer to
-  nothing, as before.
-- **Function texts of PLC inputs and outputs** (#424): the PLC inputs and outputs of the
-  library show their function text, which they did not draw before. It is in their tag
-  block, left of an upright point, placed like that of the other symbols: clear of the
-  neighbouring symbols, dragged by hand, and with *Property placement* in the properties
-  for further texts such as the symbolic address. The card tag and the address stay in
-  their fields where they were. A symbol that writes the device tag in a field of its
-  own no longer repeats it in its tag block.
 - **The editor no longer freezes while it analyses an edit:** after an edit the netlists, wiring and device index of the project are built on a thread beside the window, and an edit during the build stops it and starts it again for the newest state. Until it is done the views show the analysis before (after a move or a text edit), or stay empty where pages, devices or wires were added or deleted; the status bar shows "Checking the project" meanwhile. Report tables are made beside the window too. Commands that write from the analysis (number wires, import a table, take over cable lengths, connection definitions, integration exports and imports) build it first.
 - **The editor no longer freezes while checking:** after an edit the project check runs on a thread beside the window and the status bar shows "Checking the project" until it ends; the list of messages keeps the earlier results meanwhile. A new edit stops a check that is still running and starts it again for the newest state.
 - **Block properties:** a property definition can have a format (the format language) that computes its value
