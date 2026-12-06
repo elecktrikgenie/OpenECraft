@@ -417,6 +417,11 @@ primera de ellas, como el identificador de regleta de una fila de bornes y el
 identificador de conector de una fila de clavijas y casquillos. Un bloque de
 identificador colocado a mano se queda donde está.
 
+Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dirección en
+campos propios; su bloque de identificador contiene su texto de función y se coloca, se
+arrastra y se ajusta en *Colocación de propiedades* (*Presentación* en las propiedades)
+como el de los demás símbolos.
+
 ## Buscar
 
 **Buscar** (*Inicio › Buscar…*, `Ctrl+F`): busca en todo el proyecto (nombres y

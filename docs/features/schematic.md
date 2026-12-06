@@ -371,6 +371,10 @@ arresters drawn pole by pole) is shown once, at the first of them, like the stri
 of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
 placed by hand stays where it is.
 
+PLC inputs and outputs write their card tag and their address in fields of their own;
+their tag block holds their function text and is placed, dragged and set in *Property
+placement* (*Display* in the properties) like that of the other symbols.
+
 ## Find
 
 **Find** (*Home › Find…*, `Ctrl+F`): searches the whole project (page names and

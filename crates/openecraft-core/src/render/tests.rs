@@ -809,7 +809,8 @@ fn adjacent_functions_of_one_device_show_the_tag_once() {
     assert!(tags[0] < 140.0, "{tags:?}");
     for s in &prj.pages[0].symbols {
         let def = prj.symbol(&s.sym).unwrap();
-        let block = tag_block_bounds(&prj, &Index::build(&prj), 0, &def, s).unwrap();
+        // The repeated tags are not drawn, so they have no block.
+        let Some(block) = tag_block_bounds(&prj, &Index::build(&prj), 0, &def, s) else { continue };
         assert!(other_bodies(&prj, s).iter().all(|b| !b.overlaps(&block)), "{}: {block:?}", s.pos.x);
     }
     // Far enough apart, each shows its tag.
@@ -1822,4 +1823,56 @@ fn jumper_kinds_are_read_from_codes_in_any_language() {
         assert!(texts.contains(&busbar) && texts.contains(&rail), "{lang:?}: {texts:?}");
         assert!(!texts.contains(&JumperKind::PlugIn.title()), "{texts:?}");
     }
+}
+
+#[test]
+fn plc_points_show_their_function_text_beside_the_card_tag_and_address() {
+    let mut prj = Project::default();
+    for (id, sym, x, label, text) in [(1, "plc_in", 60.0, "I0.0", "Start button"), (2, "plc_out", 140.0, "Q0.0", "Motor on"), (3, "plc_ai", 220.0, "IW64", "")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), pos: p(x, 180.0), tag: "-A1".into(), label: label.into(), function_text: text.into(), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let at = |text: &str| d.texts.iter().filter(|t| t.1 == text).map(|t| t.0.x).collect::<Vec<_>>();
+    assert_eq!(at("Start button").len(), 1);
+    assert!(at("Start button")[0] < 55.0, "left of the input: {:?}", at("Start button"));
+    assert!(at("Motor on")[0] < 135.0, "left of the output: {:?}", at("Motor on"));
+    // The card tag and the address stay in their fields, once per point.
+    let tags = at("-A1");
+    assert!(tags.len() == 3 && tags.iter().zip([60.0, 140.0, 220.0]).all(|(t, x)| (t - x - 5.6).abs() < 0.01), "{tags:?}");
+    assert_eq!((at("I0.0"), at("Q0.0")), (vec![60.0], vec![140.0]));
+    // The block is picked and kept clear where it is drawn.
+    let s = &prj.pages[0].symbols[0];
+    let block = tag_block_bounds(&prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s).unwrap();
+    assert!(block.max.x < 55.0 && block.width() > 10.0, "{block:?}");
+}
+
+#[test]
+fn a_plc_point_without_function_text_has_no_tag_block_bounds() {
+    let mut prj = Project::default();
+    for (id, text) in [(1, ""), (2, "Start button")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), pos: p(60.0 * id as f32, 180.0), tag: "-A1".into(), label: "I0.0".into(), function_text: text.into(), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let bounds = |i: usize| {
+        let s = &prj.pages[0].symbols[i];
+        tag_block_bounds(&prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s)
+    };
+    assert!(bounds(0).is_none(), "{:?}", bounds(0));
+    assert!(bounds(1).is_some_and(|b| b.width() > 10.0));
+}
+
+#[test]
+fn a_symbol_with_a_tag_field_writes_its_tag_once() {
+    let mut prj = Project::default();
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:tagged".into(), show_tag: true,
+        prims: vec![Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: false }, Prim::Field { kind: FieldKind::Tag, pos: p(3., 0.), size: 2., anchor: Anchor::Left, angle: None }],
+        pins: vec![crate::symlib::UserPin { pos: p(0., -4.), label: "1".into(), internal: false }], ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:tagged".into(), pos: p(100.0, 100.0), tag: "-B1".into(), function_text: "Level".into(), ..Default::default() });
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    assert_eq!(d.texts.iter().filter(|t| t.1 == "-B1").count(), 1);
+    assert_eq!(d.texts.iter().filter(|t| t.1 == "Level").count(), 1);
 }
