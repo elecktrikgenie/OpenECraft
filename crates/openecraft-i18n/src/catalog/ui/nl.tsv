@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Filter (nummer, type, fabrikant, t
 Filter criteria	Filtercriteria
 Fits these parts	Past op deze artikelen
 Floor mounting	Vloermontage
+Front cutout	Frontuitsparing
+Front cutouts	Frontuitsparingen
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Functies die het artikel biedt. Gebruikt voor de apparaatselectie, het contactbeeld (reservecontacten), de projectcontrole en het toekennen van aansluitbenamingen. Benamingen worden vermeld in de aansluitvolgorde van het symbool, gescheiden door spaties.
 Generate from function template	Genereren uit functiesjabloon
 Group by	Groeperen op
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Kenletter van appara
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT importeren…
 Import SVG…	SVG importeren…
 Import its model…	Model ervan importeren…
+In the door in front of the part when it is mounted on the mounting plate	In de deur voor het artikel als het op de montageplaat is gemonteerd
 In the door, when they differ from the cutouts	In de deur, als ze afwijken van de uitsparingen
 Internal values of the EPLAN part exchange (0: undefined)	Interne waarden van de EPLAN-artikeluitwisseling (0: niet gedefinieerd)
 Isometric view, everything shown	Isometrische weergave, alles zichtbaar
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Het maakt alleen verbinding met de artikelserver die u opgeeft; die ontvangt uw verzoeken, uw aanmelding en de artikelen die u opslaat. De exploitant daarvan heeft een eigen privacyverklaring.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Het werkt alleen bevestigd aan een van de artikelen waarop het past; de projectcontrole meldt het bij een apparaat zonder zo'n artikel
 Largest conductor the clamp takes (0: not known)	Grootste geleider die de klem opneemt (0: onbekend)
+Links of the catalog {}	Links van de catalogus {}
 Loaded the library {}	Bibliotheek {} geladen
 Loaded {} parts (revision {})	{} artikelen geladen (revisie {})
 Loading catalogs…	Catalogi laden…
@@ -108,7 +112,6 @@ Personal access token	Persoonlijk toegangstoken
 Place by clicking into the view	Plaatsen door in de weergave te klikken
 Placing	Plaatsing
 Prices / other	Prijzen / overig
-Rear	Achterkant
 Remember sign-in	Aanmelding onthouden
 Remove all	Alles verwijderen
 Remove picture	Afbeelding verwijderen

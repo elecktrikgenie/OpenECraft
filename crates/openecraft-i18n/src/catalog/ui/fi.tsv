@@ -60,6 +60,8 @@ Filter criteria	Suodatusehdot
 Fits these parts	Sopii näihin osiin
 Floor mounting	Lattia-asennus
 Forget saved token	Poista tallennettu tunniste
+Front cutout	Etuaukko
+Front cutouts	Etuaukot
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Osan tarjoamat toiminnot. Käytetään laitevalintaan, kosketinkuvaan (varakoskettimet), projektin tarkistukseen ja liitäntämerkintöjen määrittämiseen. Merkinnät luetellaan symbolin liitäntäjärjestyksessä välilyönneillä erotettuina.
 Generate from function template	Luo toimintomallista
 Group by	Ryhmittelyperuste
@@ -68,6 +70,7 @@ Identifying letter of devices using this part (K, Q, S …)	Tätä osaa käyttä
 Import STL / OBJ / STEP / IGES / IFC / JT…	Tuo STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Tuo SVG…
 Import its model…	Tuo sen malli…
+In the door in front of the part when it is mounted on the mounting plate	Ovessa osan edessä, kun se on asennettu asennuslevylle
 In the door, when they differ from the cutouts	Ovessa, kun ne poikkeavat aukoista
 Internal values of the EPLAN part exchange (0: undefined)	EPLAN-osasiirron sisäiset arvot (0: määrittelemätön)
 Isometric view, everything shown	Isometrinen näkymä, kaikki näkyvissä
@@ -75,6 +78,7 @@ It connects only to the parts server you name, which receives your requests, you
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Se toimii vain kiinnitettynä johonkin osaan, johon se sopii; projektin tarkistus ilmoittaa siitä laitteessa, jossa tällaista osaa ei ole
 Largest conductor the clamp takes (0: not known)	Suurin johdin, jonka liitin ottaa (0: ei tiedossa)
 Leave blank to use the saved token automatically. Saving a replacement requires Remember token.	Jätä tyhjäksi käyttääksesi tallennettua tunnistetta automaattisesti. Korvaavan tunnisteen tallennus edellyttää Muista tunniste -valintaa.
+Links of the catalog {}	Luettelon {} linkit
 Loaded the library {}	Kirjasto {} ladattu
 Loaded {} parts (revision {})	Ladattu {} osaa (revisio {})
 Loading catalogs…	Ladataan luetteloita…
@@ -112,7 +116,6 @@ Personal access token	Henkilökohtainen käyttöoikeustokeni
 Place by clicking into the view	Sijoita napsauttamalla näkymää
 Placing	Sijoittelu
 Prices / other	Hinnat / muut
-Rear	Takaa
 Remember sign-in	Muista kirjautuminen
 Remember token on this computer	Muista tunniste tällä tietokoneella
 Remove all	Poista kaikki

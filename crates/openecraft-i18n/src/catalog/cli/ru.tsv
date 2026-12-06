@@ -18,7 +18,6 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	Файл архива (.oecz)
 Assigns a part to a device (from the project, the built-in catalog or the parts server)	Назначает изделие устройству (из проекта, встроенного каталога или сервера изделий)
 Author of comments without one (default: the user name)	Автор комментариев без автора (по умолчанию: имя пользователя)
-AutomationML content instead of a file	Содержимое AutomationML вместо файла
 AutomationML file	Файл AutomationML
 CSV content instead of a file	Содержимое CSV вместо файла
 CSV file	Файл CSV
@@ -75,7 +74,7 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Файл др
 File of the other side (%B of git)	Файл другой стороны (%B в git)
 File of this side, replaced by the result (%A of git)	Файл этой стороны, заменяется результатом (%A в git)
 File to embed	Файл для встраивания
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Файл, в который сохраняется проект (.oec; .oecp: разделённый проект в папке файла)
+File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)	Файл, в который сохраняется проект (.oec; .oecproj: папка проекта; .oecp: разделённый проект в папке файла)
 File to upload	Выгружаемый файл
 File to write	Записываемый файл
 Finds projects in the project database or a folder: terms separated by ';', each key=value, key~text or plain text	Ищет проекты в базе данных проектов или папке: условия через ';', каждое в виде ключ=значение, ключ~текст или простой текст
@@ -101,7 +100,6 @@ Id of the plugin to disable	Идентификатор отключаемого 
 Id of the plugin to enable	Идентификатор включаемого плагина
 Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page	Импортирует чертёж DWG (AutoCAD R12 … 2018) как графику (линии, дуги, тексты, блоки) на новый лист схемы
 Imports a DXF drawing as graphics (lines, arcs, texts, blocks) on a new schematic page	Импортирует чертёж DXF как графику (линии, дуги, тексты, блоки) на новый лист схемы
-Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Импортирует аппаратную конфигурацию ПЛК из AutomationML (например, экспортированную из TIA Portal): станции, модули, адреса, подсети, соединения портов и комментарии тегов
 Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts	Импортирует файл изделий на сервер изделий; изображения и макросы файла EDZ сохраняются вместе с их изделиями
 Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into the project	Импортирует описания устройств из файла GSDML (PROFINET) или ESI (EtherCAT) в проект
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Ничего не импортирует: сообщает, что нужно знать перед импортом (например, сколько листов не помещается в свою область чертежа) и какие параметры есть у импортёра
@@ -196,7 +194,7 @@ Product top group: Electrical, Fluid, Mechanics or Process	Основная гр
 Profile whose column mapping is used	Профиль, сопоставление столбцов которого используется
 Project database file (JSON)	Файл базы данных проектов (JSON)
 Project database file (JSON) to update	Обновляемый файл базы данных проектов (JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Файл проекта (.oec), индекс разделённого проекта (.oecp) или архив (.oecz)
+Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)	Файл проекта (.oec), папка проекта (.oecproj), индекс разделённого проекта (.oecp) или архив (.oecz)
 Project file that gets the pages	Файл проекта, который получает листы
 Project file to write (default: the file itself; archives: next to it as .oec)	Записываемый файл проекта (по умолчанию: сам файл; архивы: рядом с ним как .oec)
 Project files, separated by ';'	Файлы проектов через ';'
@@ -300,7 +298,7 @@ Values to set (name: value; an empty value removes a property)	Задаваем�
 Variant (default A): another variant of a macro of this name	Вариант (по умолчанию A): ещё один вариант макроса с этим именем
 Vault user name (signs in)	Имя пользователя Vault (выполняет вход)
 What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Что записывается: oec (файл проекта), oecp (разделённый проект в собственной папке) или oecz (архив); по умолчанию: по расширению выходного файла
-Width and height must be greater than 0	Ширина и высота должны быть больше 0
+What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Что записывается: oec (файл проекта), oecproj (папка проекта в собственной папке), oecp (разделённый проект в собственной папке) или oecz (архив); по умолчанию: по расширению выходного файла
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект
 Write the table as CSV to this file	Записать таблицу в этот файл в формате CSV
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записывает схему проверки проекта (отключённые проверки, уровни сообщений) в файл

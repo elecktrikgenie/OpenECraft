@@ -176,7 +176,8 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   `Name: value` lines of the technical data), sorted and paged, with facets that count
   the matching parts per value.
 - Web page: `http://<server>:8090/` – dashboard, search with facets, part details with
-  files and history, catalogs, sign-in and favorites, in English, German, French and
+  files, links to the manufacturer's pages and files (product page, manuals, EDZ, 3D
+  models, …) and history, catalogs with the manufacturer's download pages, sign-in and favorites, in English, German, French and
   Spanish. The logo and the title at the top left lead back to the start page (all
   parts, no filters). The list shows 10, 25, 50, 100 or 200 parts per page (*Per page*,
   kept by the browser). The address keeps the search and the open part (bookmarks, the
@@ -252,7 +253,8 @@ on its web page (search, catalogs, dashboard, the details of a part with its fro
 and 3D model), in the editor (*Master data › Data portal*), in the parts manager and on
 the command line or by AI agents. It is the preset server of all of them
 (`openecraft_parts::api::PUBLIC_URL`): the editor and the parts manager start with its
-address, the command line uses it without `--server` / `OPENECRAFT_SERVER`. A server of
+address, the command line reads it without `--server` / `OPENECRAFT_SERVER` (changes
+it sends only to a server named that way). A server of
 your own is entered as the server URL instead (`--server`, or `parts_connect` with its
 `url`); the address entered last is kept. It is a place to try the
 data portal and to take parts into your own database; a company keeps its own parts on

@@ -34,6 +34,23 @@ pasos siguientes se pueden probar en él.
   escritorio lo guarda también como proyecto dividido (*Archivo › Guardar como proyecto
   dividido…*): una carpeta con el índice `<name>.oecp` y un archivo pequeño por página,
   dispositivo y artículo, de modo que un cambio solo toca los archivos a los que afecta.
+- El primer *Archivo › Guardar* de un proyecto nuevo escribe, en la versión de escritorio, una **carpeta de proyecto** `Name.oecproj` (la carpeta contiene el archivo `Name.oecproj` con el nombre, el formato
+  de archivo, el ID del proyecto y las normas, `project.json`, las carpetas `pages`,
+  `data`, `documents` para los archivos incrustados, `models` y, cuando el proyecto las
+  usa, `library` con un archivo por artículo, símbolo, cajetín, marco, esquema de informe y macro en
+  `library/general/<kind>/`). Después, una carpeta de proyecto se guarda con cada cambio, también al deshacer y rehacer: ya no hay nada que guardar, y *Archivo › Guardar como…* escribe una
+  carpeta nueva. Esa carpeta es un proyecto propio con un nuevo ID de proyecto. Una carpeta copiada a mano (en el gestor de archivos) conserva el ID de su original: si se abre mientras el original sigue donde este ordenador lo abrió por última vez, el editor pregunta si la copia recibe un nuevo ID de proyecto (*Dar nuevo ID*) o lo conserva (*Conservar*, para una copia que ha de continuar como el mismo proyecto); *Archivo › Información del proyecto › Nuevo ID de proyecto* da uno más tarde. Por una carpeta movida no se pregunta, ni por ninguna carpeta dentro de un árbol de trabajo de git, donde una copia no se distingue de un clon. La carpeta que este ordenador abrió primero cuenta como el original. *Archivar proyecto…* (`.oecz`) empaqueta la carpeta, con sus archivos
+  `library`, en un solo archivo para enviar. Límites: un guardado escribe varios archivos
+  uno tras otro y aún no está registrado en un diario entre ellos, de modo que un fallo
+  en mitad del guardado puede dejar una mezcla de archivos antiguos y nuevos; conserve
+  una copia o use git. Antes del primer cambio de un día la carpeta guarda una copia de
+  seguridad de sus archivos de proyecto, `backup.oecz` (se abre como cualquier archivo
+  comprimido; la hecha por otra versión se guarda siete días). Una carpeta en la que una
+  fusión de git dejó un archivo con las dos versiones, o un archivo que no es JSON
+  válido, no se abre: el mensaje nombra el archivo y la fecha de la copia. Si hay
+  archivos cambiados desde la última escritura de la aplicación (una fusión, un pull) y
+  los datos del proyecto tienen errores, la apertura avisa; *Proyectos › Verificación ›
+  Verificar proyecto* los muestra y los repara. La versión web conserva su archivo único.
 - *Archivo › Cerrar el proyecto* (Ctrl+Shift+F4) cierra el proyecto, pregunta si
   guardar los cambios sin guardar y cierra sus páginas de esquema, disposiciones de
   armario y herramientas: solo queda *Archivo › Inicio* hasta que se abre o se empieza
@@ -97,7 +114,8 @@ pasos siguientes se pueden probar en él.
   un doble clic termina el hilo, Esc o un clic derecho termina la herramienta. Un hilo
   que termina en el vacío lo notifica la comprobación *Extremos de conexión abiertos*.
   Con *Edición › Autoconexión* activada, los símbolos colocados en línea con otros se
-  conectan automáticamente.
+  conectan automáticamente. Un símbolo colocado o movido sobre un hilo recto se inserta
+  en él: el hilo se corta en sus puntos de conexión.
 - Los potenciales (`L1`, `+24V`, `0V`, …) son símbolos de potencial (*Insertar ›
   Potencial* o la biblioteca *Potenciales*); *Conexiones › Potenciales* define su tipo,
   tensión, color de hilo y sección. El navegador *No colocados* lista los potenciales

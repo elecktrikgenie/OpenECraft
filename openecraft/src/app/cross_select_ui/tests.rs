@@ -14,7 +14,7 @@ fn app() -> (App, egui::Context) {
 /// The analysis of the project as it is (the session builds the first one in the
 /// background).
 fn analyse(app: &mut App) {
-    app.session.analysis = openecraft_core::analysis::Analysis::checked(&app.session.prj);
+    app.session.analysis = openecraft_analysis::checked_analysis(&app.session.prj);
     app.session.index = openecraft_core::index::Index::build(&app.session.prj);
 }
 
@@ -81,7 +81,7 @@ fn cross_select_mode_keeps_both_selections_in_step() {
     app.session.page = page;
     app.editor.selection = [sym].into_iter().collect();
     app.cross_select_frame();
-    panel::remove_items(&mut app.session.prj.layout.enclosures[item.0], &[item.1]);
+    panel::remove_items(&mut app.session.prj.legacy_mut().layout.enclosures[item.0], &[item.1]);
     commit(&mut app);
     app.cross_select_frame();
     assert!(app.panel_ui.pick().is_empty());
@@ -102,10 +102,10 @@ fn a_device_deleted_in_one_view_leaves_the_selection_of_the_other() {
     // Deleted with all of its functions in the schematic and from the layout (undo of
     // a placement in another window): the 3D view no longer has it selected.
     let tag = app.session.prj.layout.enclosures[item.0].item(item.1).unwrap().tag.clone();
-    for p in &mut app.session.prj.pages {
+    for p in &mut app.session.prj.legacy_mut().pages {
         p.symbols.retain(|s| s.tag != tag);
     }
-    panel::remove_items(&mut app.session.prj.layout.enclosures[item.0], &[item.1]);
+    panel::remove_items(&mut app.session.prj.legacy_mut().layout.enclosures[item.0], &[item.1]);
     commit(&mut app);
     app.cross_select_frame();
     assert!(app.panel_ui.pick().is_empty());
@@ -190,4 +190,121 @@ fn delete_completely_deletes_the_device_in_every_view() {
     assert!(app.panel_ui.selection.is_empty());
     assert!(!app.session.prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag));
     assert!(!app.session.prj.devices.contains_key(&tag));
+}
+
+/// The tag of the symbol `sym` of `page`.
+fn tag_of(app: &App, page: usize, sym: u64) -> String {
+    app.session.prj.pages[page].symbols.iter().find(|s| s.id == sym).unwrap().tag.clone()
+}
+
+#[test]
+fn a_page_selection_marks_the_probe_with_cross_select_mode_off() {
+    let (mut app, _ctx) = app();
+    let (page, sym, item) = placed_main(&app);
+    assert!(!app.shell.cross_select);
+    app.session.page = page;
+    app.editor.selection = [sym].into_iter().collect();
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, Some(tag_of(&app, page, sym)));
+    assert!(app.panel_ui.pick().is_empty(), "the views do not follow each other in this mode");
+    // Selected in the layout: the probe follows, and clears with the selection.
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick { items: vec![item], ..Default::default() });
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, app.session.prj.layout.enclosures[item.0].item(item.1).map(|i| i.tag.clone()));
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick::default());
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, None);
+}
+
+#[test]
+fn a_bom_line_selects_its_device_in_the_page_and_the_layout() {
+    let (mut app, _ctx) = app();
+    let (page, sym, item) = placed_main(&app);
+    let tag = tag_of(&app, page, sym);
+    let bom = openecraft_core::integration::bom(&app.session.prj, &app.session.analysis);
+    let line = bom.iter().position(|l| l.devices.first() == Some(&tag)).expect("a line of the device");
+    app.session.page = page;
+    app.probe_bom_line(line);
+    assert_eq!(app.session.probe.tag, Some(tag));
+    assert!(app.editor.selection.contains(&sym));
+    assert_eq!(app.panel_ui.pick().items, vec![item]);
+    // The click is not taken for a change of the user's selection.
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, Some(tag_of(&app, page, sym)));
+}
+
+#[test]
+fn a_plc_point_selects_its_card_in_the_page_and_the_layout() {
+    let (mut app, _ctx) = app();
+    let points = openecraft_core::plc::points(&app.session.prj, &app.session.analysis.netlist);
+    let (point, page, sym, item) = points
+        .iter()
+        .find_map(|p| {
+            let s = app.session.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == p.card && !p.card.is_empty()).map(|s| (pi, s)))?;
+            let (ei, it) = panel::locate_symbol(&app.session.prj, s.1)?;
+            Some((p.clone(), s.0, s.1.id, (ei, it.id)))
+        })
+        .expect("a PLC card placed in the layout");
+    app.session.page = page;
+    app.probe_plc_point(&point);
+    assert_eq!(app.session.probe.tag.as_deref(), Some(point.card.as_str()));
+    assert!(app.editor.selection.contains(&sym));
+    assert_eq!(app.panel_ui.pick().items, vec![item]);
+}
+
+/// The symbols of device `tag` on page `page`.
+fn symbols_of(app: &App, page: usize, tag: &str) -> BTreeSet<u64> {
+    app.session.prj.pages[page].symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect()
+}
+
+/// A device of the demo with symbols on two pages: its tag, a page and one of its
+/// symbols there, the other page.
+fn on_two_pages(app: &App) -> (String, usize, u64, usize) {
+    let prj = &app.session.prj;
+    prj.pages
+        .iter()
+        .enumerate()
+        .flat_map(|(pi, p)| p.symbols.iter().filter(|s| !s.tag.is_empty()).map(move |s| (pi, s)))
+        .find_map(|(pi, s)| {
+            let other = (0..prj.pages.len()).find(|&o| o != pi && !symbols_of(app, o, &s.tag).is_empty())?;
+            Some((s.tag.clone(), pi, s.id, other))
+        })
+        .expect("a device on two pages")
+}
+
+#[test]
+fn the_selected_device_is_highlighted_on_every_page() {
+    let (mut app, ctx) = app();
+    let (tag, page, sym, other) = on_two_pages(&app);
+    assert_eq!(app.cmd_checked(Cmd::HighlightDevice), Some(true), "on by default");
+    app.goto_page(page, 0);
+    app.editor.selection = [sym].into_iter().collect();
+    app.cross_select_frame();
+    app.enter_page_view(Pane::Page, false);
+    assert_eq!(app.editor.linked, symbols_of(&app, page, &tag));
+    // Another page, nothing selected there: the device stays the one highlighted.
+    app.goto_page(other, 0);
+    app.cross_select_frame();
+    app.enter_page_view(Pane::Page, false);
+    assert_eq!(app.editor.linked, symbols_of(&app, other, &tag));
+    // Another device selected: the highlight follows it.
+    let next = app.session.prj.pages[other].symbols.iter().find(|s| !s.tag.is_empty() && s.tag != tag).map(|s| (s.id, s.tag.clone()));
+    if let Some((id, next_tag)) = next {
+        app.editor.selection = [id].into_iter().collect();
+        app.cross_select_frame();
+        app.enter_page_view(Pane::Page, false);
+        assert_eq!(app.editor.linked, symbols_of(&app, other, &next_tag));
+    }
+    // Nothing selected on the page: nothing highlighted.
+    app.editor.selection.clear();
+    app.cross_select_frame();
+    app.enter_page_view(Pane::Page, false);
+    assert!(app.editor.linked.is_empty());
+    // Switched off: the selected device alone.
+    app.goto_items(page, vec![sym]);
+    app.cross_select_frame();
+    app.run(&ctx, Cmd::HighlightDevice);
+    assert_eq!(app.cmd_checked(Cmd::HighlightDevice), Some(false));
+    app.enter_page_view(Pane::Page, false);
+    assert!(app.editor.linked.is_empty());
 }

@@ -21,6 +21,7 @@ Add	Dodaj
 Add a PDF of all pages	Dodaj PDF wszystkich stron
 Add an item	Dodaj punkt
 Add cable glands for new cables	Dodawaj dławnice dla nowych kabli
+Add link	Dodaj link
 Add to favorites	Dodaj do ulubionych
 Address	Adres
 Administrator	Administrator
@@ -36,6 +37,7 @@ At rest	W spoczynku
 Automatic	Automatycznie
 Automation	Automatyzacja
 Aux	Pomocn.
+Barrier	Osłona
 Below	Poniżej
 Bill of materials	Zestawienie materiałów
 Bold	Pogrubienie
@@ -66,6 +68,7 @@ Catalog	Katalog
 Catalog id	Identyfikator katalogu
 Category	Kategoria
 Category, e.g. Motors	Kategoria, np. Silniki
+Centre point	Środek
 Centred	Wyśrodkowane
 Certificates	Certyfikaty
 Change	Zmiana
@@ -73,6 +76,7 @@ Changing the data or the results afterwards takes the signature away.	Późniejs
 Channel	Kanał
 Characteristic	Charakterystyka
 Check settings	Ustawienia kontroli
+Check {} failed: {}	Kontrola {} nie powiodła się: {}
 Checks	Kontrole
 Circuit	Obwód
 Circuit breaker	Wyłącznik nadprądowy
@@ -116,11 +120,13 @@ Control voltage	Napięcie sterowania
 Controller	Sterownik
 Cooling	Chłodzenie
 Copper	Miedź
+Copper bars	Szyny miedziane
 Core	Żyła
 Cores	Żyły
 Corner	Narożnik
 Cost of running closer than the segregation distance	Koszt prowadzenia bliżej niż odległość separacji
 Count	Liczba
+Count once for the whole device or terminal strip	Licz raz dla całego aparatu lub listwy zaciskowej
 Cover sheet	Strona tytułowa
 Created by	Utworzone przez
 Cross reference text	Tekst odsyłacza
@@ -140,6 +146,8 @@ Dark	Ciemny
 Data portal	Portal danych
 Data type	Typ danych
 Date	Data
+Default value	Wartość domyślna
+Degree of protection	Stopień ochrony
 Delete	Usuń
 Deny	Odmów
 Depth	Głębokość
@@ -176,6 +184,8 @@ Download the report as an Excel workbook	Pobierz protokół jako skoroszyt Excel
 Downloading {}…	Pobieranie {}…
 Drag to turn the model	Przeciągnij, aby obrócić model
 Drawings	Rysunki
+Drilling pattern	Wzór wierceń
+Drilling pattern {}	Wzór wierceń {}
 EMC clearance	Odstęp EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal i inne nazwy są znakami towarowymi ich właścicieli. OpenECraft jest niezależnym projektem.
 Earth electrode resistance RA (Ω)	Rezystancja uziemienia RA (Ω)
@@ -193,6 +203,7 @@ Enterprise integration	Integracja przedsiębiorstwa
 Equipotential bonding	Połączenia wyrównawcze
 Error	Błąd
 Errors	Błędy
+Exclude from bill of materials	Wyklucz z zestawienia materiałów
 Export as CSV…	Eksportuj jako CSV…
 Export as JSON…	Eksportuj jako JSON…
 Export failed: {}	Eksport nie powiódł się: {}
@@ -219,6 +230,8 @@ Fluid device	Urządzenie płynowe
 Fluid device groups	Grupy urządzeń płynowych
 Fluid netlist	Lista sieci płynowych
 Format	Format
+Frame	Ramka
+Frequency	Częstotliwość
 Frequency converter	Przemiennik częstotliwości
 From	Od
 Full page name	Pełna nazwa strony
@@ -255,6 +268,7 @@ Identifier	Identyfikator
 Identifying letter	Litera kodu
 Image	Obraz
 Import	Import
+Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importuje konfigurację sprzętową PLC z AutomationML (np. wyeksportowaną z TIA Portal): stacje, moduły, adresy, podsieci, połączenia portów i komentarze zmiennych
 Incomplete	Niekompletne
 Input	Wejście
 Insert after this page (default: at the end)	Wstaw po tej stronie (domyślnie: na końcu)
@@ -273,6 +287,7 @@ Insulation resistance (MΩ)	Rezystancja izolacji (MΩ)
 Insulation test voltage (V)	Napięcie probiercze izolacji (V)
 Integration	Integracja
 Internal (bottom)	Wewnętrzny (dół)
+Internal separation	Wewnętrzne przedzielenie
 Interruption point	Punkt przerwania
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nie jest powiązany z właścicielami tych nazw ani przez nich zatwierdzony lub sponsorowany.
 Italic	Kursywa
@@ -290,6 +305,7 @@ Languages	Języki
 Last change	Ostatnia zmiana
 Last changed	Ostatnia zmiana
 Last changed by	Ostatnio zmienione przez
+Layer	Warstwa
 Layers	Warstwy
 Leave out stored baselines and wiring marks	Pomiń zapisane wersje bazowe i znaczniki okablowania
 Left	Lewo
@@ -307,8 +323,11 @@ Limit (%)	Wartość graniczna (%)
 Limits	Wartości graniczne
 Line	Linia
 Linear motor	Silnik liniowy
+Lines	Linie
 Link	Łącze
 Linked	Powiązane
+Links	Linki
+Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current.	Linki do stron i plików producenta: strona produktu, instrukcje, certyfikaty, modele 3D, dane EPLAN (EDZ), opisy urządzeń. Pliki pozostają na stronie producenta i są zawsze aktualne.
 Load	Odbiornik
 Loaded circuits bunched together	Obciążone obwody ułożone wspólnie
 Loading…	Ładowanie…
@@ -400,6 +419,7 @@ No such section	Nie ma takiej sekcji
 No symbol with id {}	Brak symbolu o identyfikatorze {}
 No terminal {} on strip {}	Brak zacisku {} na listwie {}
 No title block of the project named {}	Brak tabliczki rysunkowej projektu o nazwie {}
+No user defined property {}	Brak właściwości zdefiniowanej przez użytkownika {}
 Nominal size	Średnica nominalna
 None	Brak
 Not OK	Nie OK
@@ -424,6 +444,7 @@ OK	OK
 Off	Wył.
 On	Wł.
 Only rows containing this text	Tylko wiersze zawierające ten tekst
+Only web and e-mail addresses (http, https, mailto) are links	Tylko adresy internetowe i e-mail (http, https, mailto) są linkami
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft jest dostarczany bez gwarancji. Jego obliczenia i kontrole wspomagają projektowanie; wykwalifikowana osoba musi sprawdzić wyniki pod kątem obowiązujących norm i przepisów.
 Operating pressure	Ciśnienie robocze
@@ -456,7 +477,6 @@ Page properties	Właściwości strony
 Page templates	Szablony stron
 Page type	Typ strony
 Page {}	Strona {}
-Page {} is locked	Strona {} jest zablokowana
 Page {} of {}	Strona {} z {}
 Page {}: {}	Strona {}: {}
 Pages	Strony
@@ -465,6 +485,7 @@ Panel layout	Zabudowa szafy
 Parameter {} has the wrong type	Parametr {} ma nieprawidłowy typ
 Part	Artykuł
 Part data	Dane artykułu
+Part data is maintained in the parts management	Dane artykułów są utrzymywane w zarządzaniu artykułami
 Part number	Numer artykułu
 Part number already exists	Numer artykułu już istnieje
 Part picture	Obraz artykułu
@@ -549,8 +570,11 @@ Rack	Kaseta
 Rail	Szyna
 Range	Zakres
 Rated current	Prąd znamionowy
+Rated diversity factor	Znamionowy współczynnik obciążenia
 Rated power	Moc znamionowa
 Rated voltage	Napięcie znamionowe
+Read only	Tylko do odczytu
+Rear	Tył
 Rear wall	Ściana tylna
 Reason for the test	Powód badania
 Rectangle	Prostokąt
@@ -622,6 +646,7 @@ Section	Sekcja
 Segment	Odcinek
 Select	Zaznacz
 Select a part in the tree or create a new one.	Wybierz artykuł w drzewie lub utwórz nowy.
+Selection list	Lista wyboru
 Sensor	Czujnik
 Sensors, switches, pushbuttons	Czujniki, łączniki, przyciski
 Server	Serwer
@@ -688,6 +713,7 @@ Table of contents	Spis treści
 Tables	Tabele
 Tag	Oznaczenie
 Technical data	Dane techniczne
+Temperature-rise verification (IEC 61439-1)	Weryfikacja przyrostu temperatury (IEC 61439-1)
 Terminal	Zacisk
 Terminal diagram	Schemat zacisków
 Terminal level	Piętro zacisku
@@ -702,11 +728,13 @@ Tested by	Badał
 Text	Tekst
 Text to find	Tekst do znalezienia
 Texts	Teksty
+The PLC plugin is switched off	Wtyczka PLC jest wyłączona
+The doors shown closed (otherwise they are left out and the inside shows)	Drzwi pokazane jako zamknięte (w przeciwnym razie są pomijane i widać wnętrze)
 The freestanding PV array {} stands outside the plot boundary	Naziemne pole PV {} stoi poza granicą działki
 The identifier must not be empty	Identyfikator nie może być pusty
 The long side of the modules along the rows	Dłuższy bok modułów wzdłuż rzędów
 The macro needs a name	Makro wymaga nazwy
-The page is released	Strona jest wydana
+The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Całkowita szerokość i wysokość zwymiarowane (głębokość w widoku z góry; nie w widoku izometrycznym)
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The sign-in was cancelled	Logowanie zostało anulowane
@@ -714,6 +742,7 @@ The template has no parameter {}	Szablon nie ma parametru {}
 There is a connection symbol at this point already	W tym punkcie jest już symbol połączenia
 Thermal	Termika
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Ta strona nie zapisuje plików cookie, nie stosuje śledzenia i nie ładuje niczego z innych serwerów.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Ten projekt został zapisany przez nowszą wersję (format {}) i nie można go zapisać: otwórz go w tej wersji
 Thyristor, triac, transistor	Tyrystor, triak, tranzystor
 Time	Czas
 Title block	Tabliczka rysunkowa
@@ -731,6 +760,7 @@ Undo	Cofnij
 Unexpected argument: {}	Nieoczekiwany argument: {}
 Unit	Jednostka
 Unknown column: {}	Nieznana kolumna: {}
+Unknown command: {}	Nieznane polecenie: {}
 Unknown connector: {}	Nieznany konektor: {}
 Unknown device: {}	Nieznane urządzenie: {}
 Unknown enclosure system: {}	Nieznany system obudów: {}
@@ -769,6 +799,7 @@ Warning	Ostrzeżenie
 Warnings	Ostrzeżenia
 Weight	Masa
 Width	Szerokość
+Width and height must be greater than 0	Szerokość i wysokość muszą być większe niż 0
 Width in mm	Szerokość w mm
 Window	Okno
 Wire	Przewód
@@ -813,10 +844,13 @@ yes	tak
 {} exists already	{} już istnieje
 {} exists already: pass overwrite to replace it	{} już istnieje: podaj overwrite, aby go zastąpić
 {} is not a PNG or JPEG image	{} nie jest obrazem PNG ani JPEG
+{} is not defined	{} nie jest zdefiniowany
 {} mm	{} mm
+{} must not be negative	{} nie może być ujemne
 {} parts	Artykuły: {}
 {} symbols	Symbole: {}
 {} users	Użytkownicy: {}
+{} was written by a newer version (format {}): open it with that version	{} został zapisany przez nowszą wersję (format {}): otwórz go w tej wersji
 {} wires	Przewody: {}
 {}, together with the wire to {}	{}, razem z przewodem do {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nie stoi na podłodze, wybierz artykuł stojący na podłodze

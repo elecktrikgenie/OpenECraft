@@ -167,6 +167,29 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Schaltern und Sicherungen (die Abgangsseite, wo das diejenige ist, die die anderen
   Betriebsmittel gemeinsam haben: eine Einspeiseleiste), jede Klemme als einen Leiter,
   und folgt den Leitern durch die Primärseiten von Stromwandlern.
+- Gebogene und gebohrte **Kupferschienen** (`add_copper_bar`, siehe die Auswertung
+  *Kupferschienen*) werden mit `place_copper_bar` in ihr Gehäuse gesetzt: die Mitte des
+  Schienenanfangs auf einer Fläche (`x`, `y` und `z`, der Abstand von der Fläche;
+  standardmäßig liegt die Schiene darauf) oder an einem Anschlusspunkt eines Geräts
+  (`to=-Q1:2`, auf der Fläche des Geräts), die Richtung ihres ersten Abschnitts
+  (`along`, Standard `x`) und ihrer Breite (`across`, standardmäßig die, bei der eine
+  Biegung nach oben die Schiene ins Gehäuse dreht: nach oben für eine Schiene längs x
+  auf der Montageplatte) und bei mehreren gleichen Schienen der Versatz von einer zur
+  nächsten (`pitch`; standardmäßig nebeneinander quer zur Schiene, im Abstand der
+  Klassenregel für Sammelschienen, sonst eine Breite; höchstens 16 Schienen werden
+  platziert). Womit ihre Enden verbunden sind, ein Gerätekennzeichen oder der Name einer
+  anderen Schiene, wird mit `start_joint` und `end_joint` angegeben (`to` verbindet den
+  Anfang mit seinem Gerät). Der Montageplan zeichnet die auf seiner Fläche platzierten
+  Schienen, die 3D-Ansicht und die 3D-Exporte (glTF, STEP, IFC, …) zeigen sie so
+  gebogen, wie sie gefertigt werden, und die Prüfungen nehmen sie als Elemente der
+  Kollisionsklasse *Sammelschienensystem*: Kollisionen mit den Elementen und den anderen
+  Schienen und zwischen den gleichen Schienen einer Anzahl, mit den Wänden, dem
+  Türfreiraum, der Montageplatte und den Blechen der Montageebenen, die Abstände der
+  Klassenregeln, die Lüftungsabstände und der Serviceraum der Geräte. Ein verbundenes
+  Ende wird über seine Verbindungsstelle (bis zum fernen Rand seiner Endbohrungen und
+  der Bohrungen seines Abschnitts innerhalb von drei Breiten vom Ende, mindestens die
+  Breite der Schiene) nicht gegen das geprüft, womit es verbunden ist, und die Schiene
+  nicht gegen die Freiräume und die Klassenabstände dessen, womit sie verbunden ist.
 - Montageplan-Seiten (maßstäbliche 2D-Modellansicht mit Bemaßungen) zum Drucken / für
   SVG; Kabelkanäle, Tragschienen und Sammelschienensysteme tragen eine Beschriftung mit
   ihrem Querschnitt und ihrer Zuschnittlänge (*60 × 100 mm, L = 940 mm*) auf dem
@@ -181,6 +204,17 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Seiten mit Modellansicht (*Neue Seite mit Modellansicht*): das Gehäuse, oder mit *Ganze
+  Anreihung* die daran angereihten Gehäuse, in 3D als flach schattierte Polygone
+  gezeichnet, so dass PDF, SVG und DXF den gebauten Schaltschrank zeigen. Eine Seite
+  trägt mehrere Ansichten nebeneinander in einem Maßstab (dem der Seite oder dem
+  größten, der passt): vorne, hinten, linke oder rechte Seite, oben oder isometrisch,
+  jede mit geschlossenen oder weggelassenen Türen (*Türen geschlossen*), bemaßter
+  Gesamtbreite und -höhe (*Gesamtmaße*) und, falls gewünscht, an einen Punkt der Seite
+  gesetzt (*Platziert*). Die erste Ansicht kann geschnitten, explodiert und mit
+  Handbemaßungen versehen werden. Befehle: `add_page --kind model_view`,
+  `set_page --view --lineup --scale`,
+  `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
 - Sprung zwischen einem Betriebsmittel im Schaltplan und seinem Platz im
   Schaltschrankaufbau.
 
@@ -190,7 +224,9 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
 Türabstands, über einem Ausschnitt montiert, innerhalb des Abstands, den ein
 Betriebsmittel laut seinen Artikeldaten oben und unten benötigt (`Clearance: 25 mm`);
 wo ein Betriebsmittel ein 3D-Modell hat, werden die **Modelle** auf Durchdringung
-geprüft, nicht nur ihre Hüllquader.
+geprüft, nicht nur ihre Hüllquader. Platzierte Kupferschienen werden ebenfalls gegen
+die Elemente und gegeneinander geprüft, ein verbundenes Ende nicht gegen das, womit es
+verbunden ist.
 
 ## Gehäusetür
 
@@ -203,6 +239,24 @@ darüber hinausragender Ausschnitt wird gemeldet) und in 3D gegen die Bestückun
 Montageplatte; ihre Drähte werden über das Scharnier geführt; die Montageplan-Seite
 zeigt die Platte und jede Fläche mit Elementen (Tür, Seitenwände, Rückwand, Dach,
 Boden) nebeneinander.
+
+Ein Betriebsmittel auf der Montageplatte, dessen Artikel einen Frontausschnitt hat
+(Artikeldaten `Front cutout`, das erste weitere Bohrbild nur aus Ausschnitten eines
+EPLAN-Artikels), erhält ihn in der Tür vor sich, dort, wo der Artikel ihn hat, und mit
+dem Betriebsmittel gedreht: die Front eines Leistungsschalters, eines Zählers oder eines
+Motorschutzschalters, die durch die Tür reicht. Er steht in den Bohrbildern, den
+Bearbeitungsplänen und den NC-Daten der Tür wie die Ausschnitte der Türgeräte. Der
+Türausschnitt eines Artikels (`Door cutout`) ist sein Ausschnitt, wenn er in die Tür
+eingebaut wird, nicht vor ihm auf der Platte.
+
+Ein Betriebsmittel, dessen Artikel weitere Bohrbilder hat (die Bohrbilder eines
+EPLAN-Artikels für Anschluss von hinten oder um 90° gedreht), wird unter *Bohrbild* in
+seinen Eigenschaften mit einem davon montiert (`pattern` von `set_panel_item`; das
+Element listet die `patterns` seines Artikels): seine Bohrungen und Ausschnitte ersetzen
+die eigenen des Artikels in der Fläche, mit der Bohrungsgröße des Artikels, wo das
+Bohrbild keine hat; ein Betriebsmittel in der Tür behält seinen Türausschnitt, wenn das
+Bohrbild keine Ausschnitte hat. Ein Bohrbild, das sein Artikel nicht (mehr) hat, wird mit
+dem eigenen des Artikels gebohrt, und die Fertigungsprüfungen warnen davor.
 
 Die Tür ist links oder rechts angeschlagen (*Türanschlag* in den Eigenschaften des
 Gehäuses, `door_hinge` von `add_enclosure` / `set_enclosure`, Artikeldaten
@@ -243,9 +297,14 @@ und Größe), wo sie hinzugefügt, geändert und entfernt werden.
 ## Gehäusemodelle des Herstellers
 
 Ein Gehäuse, dessen Artikel ein Herstellerartikel ist (keiner des eingebauten Katalogs)
-mit einem 3D-Modell in der Breite und Höhe des Gehäuses, wie es die Gehäusepakete des
+mit einem 3D-Modell in der Größe des Gehäuses, wie es die Gehäusepakete des
 Rittal-Konfigurators mitbringen, zeigt in der 3D-Ansicht und den 3D-Exporten dieses
-Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Die Tür und
+Modell statt des generischen Korpus, der Wände, der Tür und der Platten. Ein Modell, das
+größer als das Gehäuse ist, weil Teile aus seinem Korpus herausragen (Befestigungslaschen,
+Scharniere, Griffe, Schlösser), wird ebenfalls verwendet: verschoben, nie skaliert, sodass
+sein Korpus, an seinen Außenwänden erkannt, mit dem Gehäuse übereinstimmt; ein Modell
+anderer Größe wird nicht verwendet: Die Prüfung *Gehäusemodelle des Herstellers* warnt,
+und `add_enclosure` / `set_enclosure` sagen es (`model_not_used`). Die Tür und
 das, was auf ihr montiert ist (Scharnierflügel, Schlösser, Dichtungen), wie das Makro
 des Herstellers sie kennzeichnet, sind durchscheinend und öffnen sich mit der Tür; ein
 Modell ohne diese Kennzeichnung öffnet seine Front um 20 mm. Die übrigen Dreiecke gehen
@@ -271,7 +330,9 @@ den Langlöchern einer gelochten Schiene, die 3D-Ansicht zeigt die Schrauben- od
 Nietköpfe darin und die Stückliste die Schrauben, Muttern oder Blindniete. Die
 Auswertung *Bohrbild* listet jede Bohrung und jeden Ausschnitt jeder Fläche mit seinem
 Buchstaben, seinen Maßen von der linken unteren Ecke der Fläche (wie die NC-Daten),
-Größe, Gewinde und Bearbeitung. Eine Seite *Bohrbild* eines Gehäuses (*Neue
+Größe, Gewinde und Bearbeitung; eine Bohrung mit glattem Durchmesser
+(`Mounting holes: Ø6: …`), wo die Platte Gewindebohrungen bekommt, ist eine
+*Durchgangsbohrung*. Eine Seite *Bohrbild* eines Gehäuses (*Neue
 Bohrbild-Seite*, `add_page kind=drilling enclosure=+CAB1`) zeichnet seine Flächen mit
 ihren Bohrungen und Ausschnitten in einem Maßstab, bemaßt von dieser Ecke, daneben die
 Arten der Bohrungen und Ausschnitte mit ihrer Anzahl.
@@ -318,7 +379,14 @@ einer Reihe, frei stehend, an der Wand, mit abgedecktem Dach), Werkstoff
 Aufstellorts), Luft/Luft-Wärmetauscher (W/K, wenn die Schutzart erhalten bleiben muss)
 oder Leistung des Kühlgeräts, Heizleistung, die das Innere auch über dem Taupunkt der
 Umgebungsluft hält (relative Luftfeuchte); Auswertung *Gehäuseklimatisierung*, die
-Prüfung warnt, wenn Kühlung nötig ist.
+Prüfung warnt, wenn Kühlung nötig ist. Das Feld *Kühlungsabschätzung (IEC 60890)*
+legt Lüfter und Kühlgeräte mit einer linearen Wärmebilanz aus; es ist nicht der
+Nachweis der Erwärmung nach IEC 61439-1, 10.10.
+Diesen führt das Feld *Erwärmungsnachweis (IEC 61439-1)* daneben, mit den waagerechten
+Zwischenböden und den Lufteintritts- und -austrittsöffnungen des Gehäuses (IEC/TR 60890)
+und dem Ergebnis: die Verlustleistung bei 80 % der Bemessungsströme gegen die zulässige
+Verlustleistung des Gehäuseartikels oder die Lufterwärmung auf halber Höhe und oben mit
+den zu warmen Betriebsmitteln.
 
 Die Wärmekarte der Montageplatte schichtet die mittlere Temperatur und fügt über jedem
 Betriebsmittel mit Verlustleistungsdaten eine Wärmefahne hinzu; waagerechte Kanäle
@@ -334,6 +402,23 @@ einander zugewandten Seitenwänden oder zueinander offene Seiten); die 3D-Ansich
 die ganze Anreihung, Drähte laufen von einem Gehäuse in das nächste. Die Ansicht *Raum*
 zeigt alle Gehäuse nebeneinander an ihren Plätzen, jede Anreihung an ihrer Position und
 mit ihrer Drehung, von Hand gesetzt oder aus dem Anlagenlayout übernommen.
+
+## Bemessungswerte der Schaltgerätekombination
+
+Die Bemessungswerte einer Schaltgerätekombination (IEC 61439) sind Eigenschaften ihres
+Schranks, des linken Schranks einer Anreihung für die ganze Anreihung (Bereich
+*Bemessungswerte der Schaltgerätekombination (IEC 61439)*): Bemessungsstrom InA,
+Bemessungsbelastungsfaktor, Bemessungskurzzeitstromfestigkeit Icw mit ihrer Zeit,
+Bemessungsstoßstromfestigkeit Ipk, bedingter Bemessungskurzschlussstrom Icc mit der
+größten Schutzeinrichtung, für die er gilt, Schutzart (IP-Code); die Form der inneren Unterteilung ist die ihrer Felder. Die Prüfung *Bemessungswerte der Schaltgerätekombination
+(IEC 61439)* prüft sie gegen die Einspeisung, die Einspeise- und Abgangsstromkreise und
+die Kurzschlussströme an den Einspeiseklemmen (*Elektrische Dimensionierung,
+Berechnungen und Nachweise*); die gleichnamige Auswertung listet sie je
+Schaltgerätekombination wie ein Typenschild, mit Bemessungsspannung und Frequenz der
+Einspeisung, den Einspeisegeräten, den Abgängen mit dem Belastungsfaktor und den
+Kurzschlussströmen an den Einspeiseklemmen. Die Projektvorlage *Verteiler (IEC 61439)*
+beginnt mit einer solchen Schaltgerätekombination: dem Schrank +DB1 mit seinen
+Bemessungswerten, der Einspeisung, einer Eingangssicherung und drei Abgängen.
 
 ## Räume
 
@@ -1161,14 +1246,16 @@ Befehle `add_mounting_plane`, `set_mounting_plane`, `remove_mounting_plane` und
 - Eine **Trennwand** ist an den Wänden ringsum befestigt und unterteilt den Schrank: ein
   Blech parallel zu einer Seite zwischen zwei Abteilen oder ein Boden parallel zum
   Schrankboden.
+- Eine **Abdeckung** aus Isolierstoff unterteilt wie eine Trennwand, etwa vor
+  Sammelschienen oder zwischen Klemmen; die 3D-Ansicht zeichnet sie bernsteinfarben.
 - Ein **Schwenkrahmen** liegt parallel zur Front und ist an seiner linken oder rechten
   Kante angeschlagen. Die Prüfung meldet einen Rahmen, der nicht ausschwenken kann, weil
   seine freie Kante oder ein Betriebsmittel auf seiner Rückseite an die Seite des
   Schranks stoßen würde. *Layoutbereich › Anzeigen › Schwenkrahmen ausgeschwenkt*
   schwenkt die Rahmen in der 3D-Ansicht aus dem offenen Schrank, mit allem, was auf
   ihnen montiert ist, und ihren Drähten bis zum Scharnier.
-- Die Werkzeuge *Layoutbereich › Zeichnen › Platte auf Abstandsbolzen*, *Trennwand* und
-  *Schwenkrahmen* setzen eine Ebene mit der Maus: In der 3D-Ansicht setzt ein Klick auf
+- Die Werkzeuge *Layoutbereich › Zeichnen › Platte auf Abstandsbolzen*, *Trennwand*,
+  *Abdeckung* und *Schwenkrahmen* setzen eine Ebene mit der Maus: In der 3D-Ansicht setzt ein Klick auf
   die Montageplatte, eine Wand, das Dach oder den Boden des Schranks die Ebene vor
   diese Fläche (ihr Umriss folgt dem Mauszeiger), in einer Frontansicht setzt ein Klick
   sie parallel zur gezeigten Fläche. Ein Klick auf das Blech einer Ebene in der
@@ -1209,6 +1296,47 @@ haben keine. Ein Projekt mit Montageebenen wird im neuesten Dateiformat geschrie
 das Versionen vor ihnen nicht lesen können. Das Beispiel *Schaltschrank mit einer Platte auf Abstandsbolzen* zeigt
 ein Relais auf einer Platte vor der Montageplatte mit den Drähten zwischen den beiden
 Ebenen.
+
+## Innere Unterteilung (IEC 61439-2)
+
+Die Trennwände und Abdeckungen eines Schaltschranks unterteilen sein Inneres in
+**Abteile**: die Räume zwischen ihren Blechen und den Wänden. Ein Blech, das keine Wand
+und kein anderes Blech erreicht, oder ein Ausbruch darin lässt eine Lücke, die die Räume
+auf beiden Seiten verbindet. Die Frontansichten zeichnen die Trennwände und Abdeckungen,
+auf deren Kante man blickt, als volle Streifen. Ein Sammelschienensystem, ein
+Betriebsmittel oder eine Klemme liegt im Abteil der Mitte seines Quaders; ein
+Betriebsmittel auf einem Sammelschienensystem darf durch eine Trennwand oder Abdeckung
+reichen, sein eigenes Gehäuse schließt die Öffnung.
+
+Der Abschnitt *Montageebenen* in den Eigenschaften eines Schaltschranks setzt seine
+**Form der inneren Unterteilung** (IEC 61439-2, 8.101) und zeigt die Zahl seiner Abteile;
+auf der Kommandozeile nimmt `set_enclosure` sie als `separation` (`1`, `2a`, `2b`, `3a`,
+`3b`, `4a`, `4b`, leer: nicht angegeben), und `list_compartments` listet die Abteile mit
+ihrem Inhalt. Jeder Schrank einer Anreihung ist ein Feld mit eigener Form.
+
+| Form | Getrennt |
+| --- | --- |
+| 1 | nichts |
+| 2a | Sammelschienen von den Funktionseinheiten |
+| 2b | Sammelschienen von den Funktionseinheiten und den Anschlüssen |
+| 3a | Sammelschienen von den Funktionseinheiten, die Einheiten voneinander, die Anschlüsse von den Einheiten |
+| 3b | wie 3a, dazu die Anschlüsse von den Sammelschienen |
+| 4a | wie 3b, die Anschlüsse jeder Einheit in ihrem Abteil und getrennt von denen der anderen Einheiten |
+| 4b | wie 3b, die Anschlüsse jeder Einheit in einem eigenen Abteil |
+
+Eine **Funktionseinheit** ergibt sich aus dem Schaltplan: die Leistungsschalter,
+Sicherungen, Lasttrennschalter, Fehlerstrom-Schutzschalter und Hauptkontakte, die die
+Leiter ihres Hauptstromkreises (nicht die Schienen) verbinden, sofern einer von ihnen auf
+einem Sammelschienensystem sitzt oder an seinen Leitern liegt. Eine Klemme gehört zur
+Einheit, deren Leiter sie führt; Klemmen sind die Betriebsmittel, deren Funktionen alle
+Klemmen sind. Die Prüfung *Innere Unterteilung* meldet jedes Sammelschienensystem, jedes
+Betriebsmittel und jede Klemme in einem Abteil, das die Form nicht zulässt, am Element auf
+der Aufbauplan-Seite des Schranks.
+
+Das Beispiel `industrial_main_distribution` gibt für seinen Schrank `+HV2` die Form 2b
+an: Abdeckungen umschließen die Verteilschiene, die NH-Leisten reichen durch die
+vordere, die Zähler und Klemmen darüber und die Fehlerstrom-Schutzschalter darunter
+liegen außerhalb.
 
 ## 19-Zoll-Racks
 

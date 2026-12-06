@@ -9,7 +9,7 @@ use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
 use openecraft_parts::{
     default_connection_points, distinct_values, parse_mesh, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
-    Component, Cutout, Mesh3d, Model2d, MountingData, Part, PartFilter, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
+    Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
 };
 use openecraft_parts::portal::{Attachment, Lifecycle};
 use openecraft_parts::{date_from_unix, productgroups};
@@ -76,6 +76,7 @@ pub fn parse_model_3d(file: &str, bytes: &[u8]) -> Result<Mesh3d, String> {
 pub enum PartTab {
     General,
     Commercial,
+    Links,
     Technical,
     Mounting,
     Functions,
@@ -296,6 +297,7 @@ fn mounting_data(ui: &mut egui::Ui, part: &mut Part) {
         num_row(ui, tr("Power loss"), &mut m.power_loss, " W");
         typed_text_row(ui, &number, tr("Mounting holes"), m, "Mounting holes", HOLES_HINT);
         typed_text_row(ui, &number, tr("Door cutout"), m, "Door cutout", CUTOUT_HINT);
+        typed_text_row(ui, &number, tr("Front cutout"), m, "Front cutout", CUTOUT_HINT);
         typed_text_row(ui, &number, tr("Cutout"), m, "Cutout", CUTOUT_HINT);
         text_row(ui, tr("Fastening"), &mut m.fastening);
         text_row(ui, tr("Faces"), &mut m.faces);
@@ -326,6 +328,8 @@ fn mounting_data(ui: &mut egui::Ui, part: &mut Part) {
     cutout_table(ui, "pcut", &mut part.mounting_data.cutouts);
     ui.label(RichText::new(tr("Door cutouts")).strong().color(DOOR_CUTOUT)).on_hover_text(tr("In the door, when they differ from the cutouts"));
     cutout_table(ui, "pdcut", &mut part.mounting_data.door_cutouts);
+    ui.label(RichText::new(tr("Front cutouts")).strong().color(FRONT_CUTOUT)).on_hover_text(tr("In the door in front of the part when it is mounted on the mounting plate"));
+    cutout_table(ui, "pfcut", &mut part.mounting_data.front_cutouts);
     if openecraft_parts::is_enclosure_body(part) || !part.mounting_data.restricted.is_empty() {
         restricted_table(ui, &mut part.mounting_data.restricted);
     }
@@ -453,12 +457,21 @@ fn cutout_table(ui: &mut egui::Ui, id: &str, list: &mut Vec<PlacedCutout>) {
 /// Colour of the door cutouts in the previews.
 const DOOR_CUTOUT: Color32 = Color32::from_rgb(220, 120, 30);
 
-/// The cutouts of a part (dashed) and its own door cutouts (dotted, orange) in a front
-/// view drawn with `map` (part mm to screen).
+/// Colour of the front cutouts (in the door in front of a part on the plate) in the previews.
+const FRONT_CUTOUT: Color32 = Color32::from_rgb(40, 160, 90);
+
+/// The cutouts the previews draw with their colour and dash length: the part's cutouts
+/// (dashed, `color`), its own door cutouts (dotted, orange) and its front cutouts (long
+/// dashes, green).
+fn preview_cutouts(part: &Part, color: Color32) -> [(Vec<PlacedCutout>, Color32, f32); 3] {
+    let md = &part.mounting_data;
+    [(part.cutouts(false), color, 5.0), (md.door_cutouts.clone(), DOOR_CUTOUT, 2.0), (md.front_cutouts.clone(), FRONT_CUTOUT, 9.0)]
+}
+
+/// The cutouts of [`preview_cutouts`] in a front view drawn with `map` (part mm to screen).
 fn paint_cutouts(painter: &egui::Painter, part: &Part, map: &dyn Fn([f32; 2]) -> Pos2, color: Color32) {
     let (w, h) = (part.width, part.height);
-    let lists = [(part.cutouts(false), color, 5.0), (part.mounting_data.door_cutouts.clone(), DOOR_CUTOUT, 2.0)];
-    for (list, color, dash) in lists {
+    for (list, color, dash) in preview_cutouts(part, color) {
         for c in list {
             let mut pts: Vec<Pos2> = c.outline(w, h).into_iter().map(map).collect();
             if let Some(first) = pts.first().copied() {
@@ -488,7 +501,7 @@ fn mounting_preview(ui: &mut egui::Ui, part: &Part, size: egui::Vec2) {
         }
     };
     part.mounting_data.holes.iter().for_each(|q| include(*q));
-    part.cutouts(false).iter().chain(&part.mounting_data.door_cutouts).flat_map(|c| c.outline(w, h)).for_each(&mut include);
+    preview_cutouts(part, Color32::TRANSPARENT).into_iter().flat_map(|(list, ..)| list).flat_map(|c| c.outline(w, h)).for_each(&mut include);
     let zoom = ((size.x - 24.0) / (hi[0] - lo[0])).min((size.y - 24.0) / (hi[1] - lo[1]));
     let origin = resp.rect.center() - vec2(lo[0] + hi[0], lo[1] + hi[1]) * zoom / 2.0;
     let map = |q: [f32; 2]| origin + vec2(q[0], q[1]) * zoom;
@@ -532,6 +545,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
         for (t, name) in [
             (PartTab::General, tr("General")),
             (PartTab::Commercial, tr("Prices / other")),
+            (PartTab::Links, tr("Links")),
             (PartTab::Technical, tr("Technical data")),
             (PartTab::Mounting, tr("Mounting data")),
             (PartTab::Functions, tr("Function template")),
@@ -620,11 +634,19 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 ui.add(egui::TextEdit::singleline(&mut part.quantity_unit).desired_width(60.0));
                 ui.end_row();
                 text_row(ui, tr("Certificates"), &mut part.certificates);
+            });
+        }
+        PartTab::Links => {
+            ui.weak(tr("Links to the manufacturer's pages and files: product page, manuals, certificates, 3D models, EPLAN data (EDZ), device descriptions. The files stay on the manufacturer's site and are always current."));
+            ui.add_space(4.0);
+            egui::Grid::new("pl").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 text_row(ui, tr("Datasheet (URL)"), &mut part.datasheet);
             });
             if openecraft_parts::api::is_web_link(&part.datasheet) {
-                ui.hyperlink_to(tr("Open datasheet"), &part.datasheet);
+                ui.hyperlink_to(tr("Open datasheet"), part.datasheet.trim());
             }
+            ui.add_space(6.0);
+            links_editor(ui, "plinks", &mut part.links);
         }
         PartTab::Technical => {
             egui::Grid::new("pt").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
@@ -1535,6 +1557,61 @@ fn clearance_summary(md: &MountingData) -> String {
     sides.join(", ")
 }
 
+/// The links of a part or a catalog to edit: kind, address and name; a new address
+/// without a kind gets the kind it suggests ([`LinkKind::guess`]).
+pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
+    let hint = "https://…";
+    let mut remove = None;
+    if !links.is_empty() {
+        egui::Grid::new(id).num_columns(4).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+            ui.label(RichText::new(tr("Kind")).strong());
+            ui.label(RichText::new(tr("Address")).strong());
+            ui.label(RichText::new(tr("Name")).strong());
+            ui.label("");
+            ui.end_row();
+            for (i, l) in links.iter_mut().enumerate() {
+                egui::ComboBox::from_id_salt((id, i)).selected_text(tr(l.kind.title())).width(190.0).show_ui(ui, |ui| {
+                    for k in LinkKind::ALL {
+                        ui.selectable_value(&mut l.kind, k, tr(k.title()));
+                    }
+                });
+                if ui.add(egui::TextEdit::singleline(&mut l.url).desired_width(280.0).hint_text(hint)).changed() && l.kind == LinkKind::Other {
+                    l.kind = LinkKind::guess(&l.url);
+                }
+                ui.add(egui::TextEdit::singleline(&mut l.title).desired_width(150.0).hint_text(tr(l.kind.title())));
+                ui.horizontal(|ui| {
+                    if l.is_web() {
+                        ui.hyperlink_to("🔗", l.url.trim()).on_hover_text(tr("Open in the browser"));
+                    } else if !l.url.trim().is_empty() {
+                        ui.colored_label(ui.visuals().warn_fg_color, "⚠").on_hover_text(tr("Only web and e-mail addresses (http, https, mailto) are links"));
+                    }
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        remove = Some(i);
+                    }
+                });
+                ui.end_row();
+            }
+        });
+    }
+    if let Some(i) = remove {
+        links.remove(i);
+    }
+    if icons::text_button(ui, Icon::Plus, tr("Add link")).clicked() {
+        links.push(PartLink::default());
+    }
+}
+
+/// Links to open in the browser: kind, then the name or the site of each.
+pub fn links_list(ui: &mut egui::Ui, links: &[PartLink]) {
+    for l in links.iter().filter(|l| l.is_web()) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(tr(l.kind.title())).weak());
+            let text = if l.title.trim().is_empty() { l.site().to_string() } else { l.title.trim().to_string() };
+            ui.hyperlink_to(text, l.url.trim()).on_hover_text(l.url.trim());
+        });
+    }
+}
+
 /// Read only summary of a part.
 pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
     ui.label(RichText::new(&p.number).monospace().strong());
@@ -1560,6 +1637,7 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
             (tr("Mounting holes"), p.data_value("Mounting holes").unwrap_or_default()),
             (tr("Cutout"), p.data_value("Cutout").unwrap_or_default()),
             (tr("Door cutout"), p.data_value("Door cutout").unwrap_or_default()),
+            (tr("Front cutout"), p.data_value("Front cutout").unwrap_or_default()),
             (tr("Clearances"), clearance_summary(&p.mounting_data)),
             (tr("Wire connection"), wire_summary(p)),
         ] {
@@ -1570,6 +1648,12 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
             }
         }
     });
+    let links = p.all_links();
+    if links.iter().any(PartLink::is_web) {
+        ui.add_space(4.0);
+        ui.strong(tr("Links"));
+        links_list(ui, &links);
+    }
 }
 
 #[cfg(test)]

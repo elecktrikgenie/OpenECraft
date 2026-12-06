@@ -24,6 +24,8 @@ openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --pa
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path drive.edz
 openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part BEC.EK1100
+openecraft-cli --project drawing.oec import_eplan_symbols --path Macros
+openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --part ACME.RELAY
 ```
 
 - On the command line every change is written back to `--project` at once. In an MCP
@@ -43,6 +45,29 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   --edit` opens a template itself, `get_template`, `set_template_parameter`,
   `set_template_formula` and `set_page --condition` change it
   ([project templates](features/schematic.md#project-templates)).
+- A **project folder** `Name.oecproj` keeps the project as readable files: the file
+  `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme and macro in `library/general/<kind>/`). Give a `.oecproj` file as
+  `--project` or `path`: every command that changes the project writes the changed files
+  at once, so there is nothing to save. `convert_project --format oecproj` writes one,
+  `--format oecz` packs it with its `library` files, `--format oec` exports it. A
+  `new_project` with a path without extension makes a project folder. `save_project --path` with a new `.oecproj` writes a project of its own with a new project ID. A folder copied by hand keeps the ID of its original: while the original is still where this computer last opened it, `open_project` and a command run with `--project` name the original in `copy_of` with a note (`copy_note`); `new_project_id` gives the folder a project ID of its own, `new_project_id --keep` keeps the ID and ends the note. A moved folder goes on as the same project, and a folder inside a git work tree is never named, since a copy there cannot be told from a clone; the folder this computer opened first counts as the original. An MCP server confined to a folder (`OPENECRAFT_MCP_ROOT`) does not name an original outside it. A save writes a `.gitattributes` and a `.gitignore` into the folder unless they exist: the `.gitignore` leaves out `/journal/`, `/.cache/`, `/.session/`, `/.save/`, `.lock`, `*.tmp`, `/output/` and `/backup.oecz` (`history/` is committed), and the merge driver applies to `project.json`, `pages/` and `data/`. Limits: the files
+  of one change are written one after the other and not journaled across files yet (a
+  crash in between can leave a mix, unlike a split project).
+- **Integrity and backups of a project folder:** every write records the hashes of the
+  files in `journal/folded.json` (kept out of git). `open_project` checks the files that
+  differ from them: a file git merged as text with both versions in it, or one that is
+  no valid JSON, is named and the project is not opened. When files changed since this
+  app last wrote the folder (a merge, a pull), the answer of `open_project`, of
+  `save_project` that read them in and of a command run with `--project` lists them
+  (`changed_files`) and holds the data check of `check_project_data` (`data_check`: ids,
+  references, options, subprojects, without the other checks; nothing is written); they
+  are listed on every open until the folder is written again. `--repair` renumbers ids
+  used twice. Before the first change of a day the folder gets one backup of its project
+  files, `backup.oecz`, replaced at the first change of a later day; the backup taken when
+  another version (an upgrade or a step back) or the first version with backups changes
+  the project is kept for seven days. A folder larger than 1 GB gets no backup. It opens
+  like any archive (`open_project`).
 - A **split project** keeps the project as many small files for version control (git):
   the index `<name>.oecp` with a folder `pages` (one file per page), `data` (one file
   per device, part, cable … and per area of the project-wide data; the files of a kind
@@ -51,8 +76,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `.oec` file: `convert_project --path plant.oec --format oecp` writes
   `plant/plant.oecp`, `--format oec` or `--format oecz` convert back, and `--project
   plant/plant.oecp` works on it like on a project file – a change rewrites only the
-  files it concerns. Every file is one line of JSON and depends only on the content of
-  the project, so saving an unchanged project changes nothing. A split project needs a
+  files it concerns. Every file is JSON with one property per line (a point stays on
+  one line) and depends only on the content of the project, so saving an unchanged project changes nothing. The first save or commit after
+  opening a project folder or split project of an earlier version writes every file
+  again in this form, and earlier versions cannot open the result: upgrade every copy
+  at once, for example in one commit on the main branch. A split project needs a
   folder of its own; other files in it (a README, `.gitattributes`) are left alone. A
   folder that has no index but already holds JSON files in `pages`, `data` or `files`
   is refused: they are someone else's and would be replaced or removed.
@@ -77,25 +105,38 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   Where both sides changed the same value, the file keeps the value of the current
   branch, the command names the places and git marks the file as conflicted: open the
   project, set what is right and `git add` the file. Without the driver git merges
-  the files as text and writes both versions into them; such a file is named when the
+  the files as text, line by line: changes on lines apart merge without a word, also
+  when together they are wrong (two objects with the same id), and changes on the same
+  or neighbouring lines leave both versions in the file; such a file is named when the
   project is opened: take one version (`git checkout --ours` or `--theirs`) and set
   up the driver.
-- **Ids of new objects.** Every copy of a split project starts the ids of its new
-  objects at a random place above the ids in use, so that two people who add objects
-  on their branches do not give them the same ids (ids therefore grow in steps, by up
-  to 67 million per editing session that adds objects). This is a safeguard with
-  limits, not a guarantee:
-  - The chance of about 1 in 30 000 for two copies edited at the same time holds while
-    each adds fewer than 1 024 objects. A session that imports a large macro or copies
-    many pages spans many of the places ids start at: two copies that each add about
-    50 000 objects meet roughly 1 time in 650.
-  - `openecraft-cli -p plant/plant.oecp check_project_data` reports ids used more than
-    once and `--repair` renumbers them: run it after a merge. A reference to such an id
-    (a connection to an object) cannot tell which of the two objects it meant and may
-    end up on the wrong one, so look at what the repair names.
-  - Only the session that edits a project starts its ids anew; reading one (the
-    comparison, a template, the project database) does not, and a project made from a
-    template counts on.
+- **Ids of new objects.** Every computer that edits a split project or project folder
+  creates its objects under a client number of its own, so two people who add objects
+  on their branches do not give them the same ids. The number is picked at random among
+  the unused ones of 1 to 63 the first time a computer edits the project and is
+  registered in `data/clients/<n>.json` with an ID made from a random ID of the computer
+  and the project, so a new clone on the same computer takes it again. The counter of
+  the ids of a working copy is not part of the project files: each computer keeps it in
+  `computer.json` in its local data folder (on Windows `%LOCALAPPDATA%`, which a roaming
+  profile does not take along), which the editor and the command line share, so an id
+  is not given twice after a branch switch or an undo either. Where that file cannot be
+  written (no data folder, a browser that keeps no storage), a run takes an unused
+  number for itself and registers none.
+  - Two computers that picked the same number before either pushed (about 1 in 63 for
+    two copies) meet in a merge conflict of `data/clients/<n>.json`. The local copy is
+    not renumbered yet: close the project in the editor and end any MCP session on it,
+    abort the merge (`git merge --abort`), reset the branch to the one pulled, open the
+    project again and make the local changes again; the computer then takes another
+    number.
+  - Two copies of one project edited at the same time on one computer (two clones or
+    worktrees open in two editors, or the editor and an MCP session) share its number
+    and can give the same ids. Run `openecraft-cli -p plant/plant.oecp check_project_data`
+    after merging them: it reports ids used more than once and `--repair` renumbers
+    them.
+  - Only the session that edits a project takes a number; reading one (the comparison,
+    a template, the project database) does not. A project made from a template counts
+    on as client 0 until it is saved as a project folder or split project; then it takes
+    the computer's number like any working copy. A single project file stays client 0.
 - **Changes of another program while the project is open** (a `git pull`, a second
   editor): saving writes only the files this side changed and keeps the others; the
   editor and an MCP session then read the project again, so that it shows both. A
@@ -109,6 +150,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   languages are separated by commas or blanks. Values outside their range are refused
   with the allowed range, not clamped, and a command that fails leaves the project
   unchanged. Numbers in answers are rounded to the precision they are stored with.
+- A command that changes the project takes the parameter `start_revision` (`--start_revision true`):
+  when the change would edit released pages, the next revision is started in the same step (it
+  keeps what the released pages look like, as a draft; only the pages the refusal names are
+  unlocked) and the command runs again, one undo step. Without it the command is refused with
+  the names of the pages and the parameter. Pages a subproject holds are never unlocked.
 - Parameters renamed since earlier versions are still taken under their old names:
   `rename_device` `old` / `new` (now `tag` / `new_tag`), `rename` of `set_potential`,
   `set_fluid_group` and `set_pct_loop` (now `new_name`), `replace_text` `text` / `with`
@@ -116,7 +162,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
 - Parts server: `--server` / `--token`, the `OPENECRAFT_SERVER` / `OPENECRAFT_TOKEN`
   environment variables or the `parts_connect` tool (also with `user` / `password`);
   default the public parts server `https://parts-server.openecraft.org`
-  ([public parts server](parts-server.md#public-parts-server)). `parts_connect` with `kind: Eplan` reads the EPLAN
+  ([public parts server](parts-server.md#public-parts-server)), for reading only: changes
+  (`parts_import`, `parts_save`, `parts_attach`, …) go only to a server named with
+  `--server`, `OPENECRAFT_SERVER` or `parts_connect` / `parts_sign_in_access` with its `url`, so that a company's
+  parts file never ends up on the public server by mistake. Sign-in data (`--token`,
+  `parts_connect` with `user` or `token`) go there only too. `parts_connect` with `kind: Eplan` reads the EPLAN
   Data Portal instead (the token is the personal access token; searching, `parts_get`,
   `parts_file` and `parts_check_updates` only). The data portal tools search with facets
   (`parts_search`), manage catalogs, files, favorites and users (`parts_catalog_save`,

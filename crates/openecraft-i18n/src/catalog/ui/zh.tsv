@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	筛选（编号、类型、制造�
 Filter criteria	筛选条件
 Fits these parts	适配这些部件
 Floor mounting	落地安装
+Front cutout	前面板开孔
+Front cutouts	前面板开孔
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	部件提供的功能。用于设备选择、触点映像（备用触点）、项目检查以及分配连接点标识。标识按符号连接点顺序列出，以空格分隔。
 Generate from function template	从功能模板生成
 Group by	分组依据
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	使用此部件的�
 Import STL / OBJ / STEP / IGES / IFC / JT…	导入 STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	导入 SVG…
 Import its model…	导入其模型…
+In the door in front of the part when it is mounted on the mounting plate	安装在安装板上时，柜门上位于其前方的开孔
 In the door, when they differ from the cutouts	在柜门上，当与开孔不同时
 Internal values of the EPLAN part exchange (0: undefined)	EPLAN 部件交换的内部值（0：未定义）
 Isometric view, everything shown	等轴测视图，显示全部
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	它仅连接到您指定的部件服务器，该服务器会收到您的请求、您的登录信息以及您保存的部件。其运营者有自己的隐私声明。
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	它只有安装在其适配的部件上才能工作；项目检查会在没有此类部件的设备上报告它
 Largest conductor the clamp takes (0: not known)	端子可接的最大导线（0：未知）
+Links of the catalog {}	目录 {} 的链接
 Loaded the library {}	已加载库 {}
 Loaded {} parts (revision {})	已加载 {} 个部件（修订 {}）
 Loading catalogs…	正在加载目录…
@@ -107,7 +111,6 @@ Personal access token	个人访问令牌
 Place by clicking into the view	在视图中单击以放置
 Placing	放置
 Prices / other	价格 / 其他
-Rear	后
 Remember sign-in	记住登录
 Remove all	全部移除
 Remove picture	删除图片

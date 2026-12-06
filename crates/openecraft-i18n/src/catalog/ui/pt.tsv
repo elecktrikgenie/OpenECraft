@@ -58,6 +58,8 @@ Filter (number, type, manufacturer, text …)	Filtro (número, tipo, fabricante,
 Filter criteria	Critérios de filtro
 Fits these parts	Serve nestas peças
 Floor mounting	Montagem no piso
+Front cutout	Recorte frontal
+Front cutouts	Recortes frontais
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funções que a peça oferece. Usadas para a seleção de dispositivo, a imagem de contatos (contatos de reserva), a verificação do projeto e para atribuir designações de conexão. As designações são listadas na ordem de conexões do símbolo, separadas por espaços.
 Generate from function template	Gerar a partir do modelo de função
 Group by	Agrupar por
@@ -66,12 +68,14 @@ Identifying letter of devices using this part (K, Q, S …)	Letra de identifica�
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importar STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importar SVG…
 Import its model…	Importar o seu modelo…
+In the door in front of the part when it is mounted on the mounting plate	Na porta à frente da peça, quando ela está montada na placa de montagem
 In the door, when they differ from the cutouts	Na porta, quando diferem dos recortes
 Internal values of the EPLAN part exchange (0: undefined)	Valores internos do intercâmbio de peças EPLAN (0: indefinido)
 Isometric view, everything shown	Vista isométrica, tudo visível
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Ele se conecta apenas ao servidor de peças que você indica, que recebe suas solicitações, seu login e as peças que você salva. O operador desse servidor tem um aviso de privacidade próprio.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Só funciona montado em uma das peças em que serve; a verificação do projeto o indica em um dispositivo sem tal peça
 Largest conductor the clamp takes (0: not known)	Maior condutor que o borne aceita (0: desconhecido)
+Links of the catalog {}	Links do catálogo {}
 Loaded the library {}	Biblioteca {} carregada
 Loaded {} parts (revision {})	{} peças carregadas (revisão {})
 Loading catalogs…	Carregando catálogos…
@@ -108,7 +112,6 @@ Personal access token	Token de acesso pessoal
 Place by clicking into the view	Posicionar clicando na vista
 Placing	Posicionamento
 Prices / other	Preços / outros
-Rear	Traseira
 Remember sign-in	Lembrar login
 Remove all	Remover tudo
 Remove picture	Remover imagem

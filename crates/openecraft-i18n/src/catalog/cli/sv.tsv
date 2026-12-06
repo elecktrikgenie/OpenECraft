@@ -18,7 +18,6 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	Arkivfil (.oecz)
 Assigns a part to a device (from the project, the built-in catalog or the parts server)	Tilldelar en apparat en artikel (från projektet, den inbyggda katalogen eller artikelservern)
 Author of comments without one (default: the user name)	Författare till kommentarer som saknar en (standard: användarnamnet)
-AutomationML content instead of a file	AutomationML-innehåll i stället för en fil
 AutomationML file	AutomationML-fil
 CSV content instead of a file	CSV-innehåll i stället för en fil
 CSV file	CSV-fil
@@ -75,7 +74,7 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Fil från det
 File of the other side (%B of git)	Den andra sidans fil (%B i git)
 File of this side, replaced by the result (%A of git)	Den här sidans fil, ersätts av resultatet (%A i git)
 File to embed	Fil att bädda in
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Fil som projektet sparas i (.oec; .oecp: ett delat projekt i filens mapp)
+File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)	Fil som projektet sparas i (.oec; .oecproj: en projektmapp; .oecp: ett delat projekt i filens mapp)
 File to upload	Fil som ska laddas upp
 File to write	Fil som ska skrivas
 Finds projects in the project database or a folder: terms separated by ';', each key=value, key~text or plain text	Söker projekt i projektdatabasen eller en mapp: termer åtskilda med ';', var och en nyckel=värde, nyckel~text eller vanlig text
@@ -101,7 +100,6 @@ Id of the plugin to disable	ID för plugin som ska inaktiveras
 Id of the plugin to enable	ID för plugin som ska aktiveras
 Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page	Importerar en DWG-ritning (AutoCAD R12 … 2018) som grafik (linjer, bågar, texter, block) på en ny schemasida
 Imports a DXF drawing as graphics (lines, arcs, texts, blocks) on a new schematic page	Importerar en DXF-ritning som grafik (linjer, bågar, texter, block) på en ny schemasida
-Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerar en PLC-hårdvarukonfiguration från AutomationML (t.ex. exporterad från TIA Portal): stationer, moduler, adresser, subnät, portanslutningar och variabelkommentarer
 Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts	Importerar en artikelfil till artikelservern; bilderna och makrona i en EDZ-fil lagras med sina artiklar
 Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into the project	Importerar enhetsbeskrivningar från en GSDML-fil (PROFINET) eller ESI-fil (EtherCAT) till projektet
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Importerar ingenting: säger vad man bör veta före importen (t.ex. hur många blad som inte får plats på sin sida) och vilka parametrar importören har
@@ -196,7 +194,7 @@ Product top group: Electrical, Fluid, Mechanics or Process	Produkthuvudgrupp: El
 Profile whose column mapping is used	Profil vars kolumnmappning används
 Project database file (JSON)	Projektdatabasfil (JSON)
 Project database file (JSON) to update	Projektdatabasfil (JSON) som ska uppdateras
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Projektfil (.oec), index för ett delat projekt (.oecp) eller arkiv (.oecz)
+Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)	Projektfil (.oec), projektmapp (.oecproj), index för ett delat projekt (.oecp) eller arkiv (.oecz)
 Project file that gets the pages	Projektfil som får sidorna
 Project file to write (default: the file itself; archives: next to it as .oec)	Projektfil som ska skrivas (standard: själva filen; arkiv: bredvid som .oec)
 Project files, separated by ';'	Projektfiler, åtskilda med ';'
@@ -300,7 +298,7 @@ Values to set (name: value; an empty value removes a property)	Värden som ska a
 Variant (default A): another variant of a macro of this name	Variant (standard A): ytterligare en variant av ett makro med detta namn
 Vault user name (signs in)	Vault-användarnamn (loggar in)
 What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Vad som skrivs: oec (projektfil), oecp (delat projekt i en egen mapp) eller oecz (arkiv); standard: enligt utdatafilens filändelse
-Width and height must be greater than 0	Bredd och höjd måste vara större än 0
+What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Vad som skrivs: oec (projektfil), oecproj (projektmapp i en egen mapp), oecp (delat projekt i en egen mapp) eller oecz (arkiv); standard: enligt utdatafilens filändelse
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beräknar värdena i en projektmall för de angivna parametrarna (märkström, inställningsområden, artiklar) utan att starta ett projekt
 Write the table as CSV to this file	Skriv tabellen som CSV till den här filen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
