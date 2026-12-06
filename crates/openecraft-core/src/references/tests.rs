@@ -164,3 +164,13 @@ fn the_card_shows_its_plc_points_in_its_tag_block() {
     let links = crate::render::symbol_links(&prj, &idx, 0, &prj.symbol(&s.sym).unwrap(), s);
     assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [1, 1]);
 }
+
+#[test]
+fn a_plc_point_draws_its_reference_to_the_page_of_the_card() {
+    let prj = plc_card();
+    let idx = Index::build(&prj);
+    for s in &prj.pages[1].symbols {
+        let links = crate::render::symbol_links(&prj, &idx, 1, &prj.symbol(&s.sym).unwrap(), s);
+        assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [0], "{}", s.sym);
+    }
+}
