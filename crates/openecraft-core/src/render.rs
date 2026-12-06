@@ -1497,6 +1497,9 @@ pub fn tag_block_bounds(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         return None;
     }
     let (lines, side) = tag_block_layout(prj, idx, page_i, def, s);
+    if lines.is_empty() {
+        return None;
+    }
     let (x, y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
     Some(lines_box(x, y, anchor, &lines))
 }
