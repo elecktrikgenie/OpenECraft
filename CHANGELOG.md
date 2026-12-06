@@ -5,14 +5,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.6] - unreleased
 
-- **Wires into the cable ducts in the 3D view**: where wires laid side by side along
-  the mounting plate ran higher than routed (several from one row of connection points,
-  or two on one terminal) while the way down to a cable duct moved nearer to it, a
-  wire came down through the edge of the duct's cover instead of through its slots.
-  Each lane is now checked as far as it runs with the lanes before and after it, and
-  the cover of a duct is in the way like what is above it. A duct too full for its
-  wires draws their rows closer together inside it instead of stacking them out through
-  the cover; its fill tells that it is over-full.
 - **The editor no longer freezes while it analyses an edit:** after an edit the netlists, wiring and device index of the project are built on a thread beside the window, and an edit during the build stops it and starts it again for the newest state. Until it is done the views show the analysis before (after a move or a text edit), or stay empty where pages, devices or wires were added or deleted; the status bar shows "Checking the project" meanwhile. Report tables are made beside the window too. Commands that write from the analysis (number wires, import a table, take over cable lengths, connection definitions, integration exports and imports) build it first.
 - **The editor no longer freezes while checking:** after an edit the project check runs on a thread beside the window and the status bar shows "Checking the project" until it ends; the list of messages keeps the earlier results meanwhile. A new edit stops a check that is still running and starts it again for the newest state.
 - **Block properties:** a property definition can have a format (the format language) that computes its value
