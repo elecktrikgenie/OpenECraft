@@ -1,4 +1,4 @@
-- **Cross references of PLC cards** (#424): PLC inputs and outputs refer to the main
+- **Cross references of PLC cards (#424):** PLC inputs and outputs refer to the main
   function of their card (a PLC box or black box with the same tag, such as an own
   symbol of the whole card) and that main function lists them in its tag block, as a
   main function lists its contacts; the references are links to their pages and are
