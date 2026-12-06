@@ -244,8 +244,8 @@ const ASK_FIRST: usize = 64 * 1024;
 pub(crate) fn with_content_type(mut req: ehttp::Request, content_type: &str) -> ehttp::Request {
     req.headers.headers.retain(|(k, _)| !k.eq_ignore_ascii_case("content-type"));
     req.headers.insert("Content-Type", content_type);
-    // Browsers handle the header themselves and refuse it.
-    if cfg!(not(target_arch = "wasm32")) && req.body.len() >= ASK_FIRST {
+    // Browsers drop it (a forbidden request header) and handle the request themselves.
+    if req.body.len() >= ASK_FIRST {
         req.headers.insert("Expect", "100-continue");
     }
     req

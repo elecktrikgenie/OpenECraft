@@ -201,7 +201,7 @@ pub fn router(state: AppState) -> Router {
         .route(&api("/bundled/{id}"), post(install_bundled))
         .route(&api("/access"), get(access).put(save_access))
         .layer(DefaultBodyLimit::max(openecraft_parts::api::MAX_BODY))
-        .layer(axum::middleware::from_fn(announced_size))
+        .layer(axum::middleware::from_fn_with_state(openecraft_parts::api::MAX_BODY, openecraft_auth::announced_size))
         .layer(axum::middleware::from_fn_with_state(state.clone(), signed_in_changes))
         .layer(axum::middleware::from_fn_with_state(state.cloudflare.clone(), openecraft_auth::cloudflare::check_token))
         .layer(axum::Extension(state.trusted_proxies.clone()))
@@ -220,18 +220,6 @@ async fn signed_in_changes(State(state): State<AppState>, req: Request, next: Ne
         if let Err(e) = user(&state, req.headers()) {
             return e.into_response();
         }
-    }
-    next.run(req).await
-}
-
-/// Refuses a body larger than the server takes by its announced length, before it is
-/// read: a client that waits for `100 Continue` gets the answer instead of failing to
-/// write the body ("Broken pipe").
-async fn announced_size(req: Request, next: Next) -> Response {
-    let max = openecraft_parts::api::MAX_BODY;
-    let length = req.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<u64>().ok());
-    if length.is_some_and(|n| n > max as u64) {
-        return AppError(StatusCode::PAYLOAD_TOO_LARGE, format!("the request is larger than {} MB, the most the server takes", max >> 20)).into_response();
     }
     next.run(req).await
 }
