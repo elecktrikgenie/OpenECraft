@@ -1055,6 +1055,35 @@ fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_poin
 }
 
 #[test]
+fn a_symbol_whose_own_definition_is_missing_can_still_be_replaced() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:gone".into(), pos: p(60., 180.), tag: "-A1".into(), pins: vec!["X".into()], ..Default::default() });
+    prj.fix_next_id();
+    replace_symbol(&mut prj, 0, 1, "plc_in").unwrap();
+    let now = &prj.pages[0].symbols[0];
+    assert_eq!((now.sym.as_str(), now.tag.as_str(), now.pins.len()), ("plc_in", "-A1", 1));
+    // The new symbol must still exist.
+    prj.pages[0].symbols[0].sym = "user:gone".into();
+    assert!(replace_symbol(&mut prj, 0, 1, "user:nothing").is_err());
+}
+
+#[test]
+fn a_replaced_symbol_drops_a_function_definition_it_does_not_fit() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "plc_in".into(), pos: p(60., 180.), function_def: "fn.plc_di".into(), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "plc_in".into(), pos: p(120., 180.), function_def: "fn.plc_di".into(), ..Default::default() });
+    prj.fix_next_id();
+    replace_symbol(&mut prj, 0, 1, "coil").unwrap();
+    assert_eq!(prj.pages[0].symbols[0].function_def, "");
+    // One that fits is kept.
+    replace_symbol(&mut prj, 0, 2, "plc_in").unwrap();
+    assert_eq!(prj.pages[0].symbols[1].function_def, "fn.plc_di");
+    prj.pages[0].symbols[1].sym = "plc_out".into();
+    replace_symbol(&mut prj, 0, 2, "plc_in").unwrap();
+    assert_eq!(prj.pages[0].symbols[1].function_def, "fn.plc_di");
+}
+
+#[test]
 fn clips_turn_and_mirror_with_their_symbols_and_connection_objects() {
     let mut clip = Clip::new();
     clip.anchor = Some(p(0., 0.));
