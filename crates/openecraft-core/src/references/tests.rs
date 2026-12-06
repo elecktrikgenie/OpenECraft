@@ -173,4 +173,19 @@ fn a_plc_point_draws_its_reference_to_the_page_of_the_card() {
         let links = crate::render::symbol_links(&prj, &idx, 1, &prj.symbol(&s.sym).unwrap(), s);
         assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [0], "{}", s.sym);
     }
+    // The text drawn is the reference of the card, once per point.
+    struct Texts(Vec<String>);
+    impl crate::render::Draw for Texts {
+        fn line(&mut self, _: crate::geom::P, _: crate::geom::P, _: f32, _: crate::render::Ink, _: bool) {}
+        fn poly(&mut self, _: &[crate::geom::P], _: bool, _: f32, _: crate::render::Ink, _: bool) {}
+        fn circle(&mut self, _: crate::geom::P, _: f32, _: f32, _: crate::render::Ink, _: bool) {}
+        fn text(&mut self, _: crate::geom::P, text: &str, _: f32, _: Anchor, _: crate::model::VAnchor, _: crate::render::Ink) {
+            self.0.push(text.to_string());
+        }
+    }
+    let an = crate::analysis::Analysis::build(&prj);
+    let mut drawn = Texts(Vec::new());
+    crate::render::draw_page(&mut drawn, &prj, &an.index, &an, 1, &crate::render::Opts::default());
+    let card = idx.devices["-A1"].mains[0].reference_from(&prj, 1);
+    assert_eq!(drawn.0.iter().filter(|t| **t == card).count(), 2, "{:?}", drawn.0);
 }
