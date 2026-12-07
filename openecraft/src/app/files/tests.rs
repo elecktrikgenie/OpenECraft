@@ -1,4 +1,5 @@
 use super::*;
+// uses of the module
 
 /// The editor with the demo project open on its second page.
 fn app() -> (App, egui::Context) {
@@ -35,7 +36,7 @@ fn sheets_of_all_pages_from_the_export_form() {
     };
     let all = run(&args);
     let pages: Vec<usize> = (0..app.session.prj.pages.len()).collect();
-    assert_eq!(layouts(&all), layouts(&openecraft_formats::dwg::sheets_dxf(&app.session.prj, &app.session.analysis, &pages, true).unwrap()));
+    assert_eq!(layouts(&all), layouts(&openecraft_dwg::dwg::sheets_dxf(&app.session.prj, &app.session.analysis, &pages, true).unwrap()));
     // With the page kept, that page alone, named in the file name.
     texts[field("page")] = current.clone();
     let (name, args) = app.export_form_args(&e, lang.as_deref(), &texts).unwrap();
@@ -46,4 +47,35 @@ fn sheets_of_all_pages_from_the_export_form() {
     let (name, args) = app.export_args(&e, None, Map::new(), true);
     assert_eq!(args["page"], current.as_str());
     assert!(name.contains("_page_"));
+}
+
+#[test]
+fn opening_a_newer_project_keeps_the_open_one() {
+    use openecraft_core::model::FORMAT;
+    let (mut app, ctx) = app();
+    app.session.file_name = Some("open.oec".into());
+    let prj = openecraft_core::sample::demo_project();
+    let text = prj.to_json().replacen(&format!("\"format\": {FORMAT},"), &format!("\"format\": {},", FORMAT + 1), 1);
+    // A project file, and a folder picked in the browser.
+    let folder: Vec<(String, Vec<u8>)> = openecraft_core::storage::split(&prj).unwrap().into_iter()
+        .map(|(name, content)| {
+            if name != openecraft_core::storage::INDEX {
+                return (format!("plant/{name}"), content);
+            }
+            let mut index: serde_json::Value = serde_json::from_slice(&content).unwrap();
+            index["project"]["format"] = (FORMAT + 1).into();
+            ("plant/plant.oecp".into(), serde_json::to_vec(&index).unwrap())
+        })
+        .collect();
+    for (name, bytes, folder) in [("newer.oec", text.into_bytes(), None), ("plant.oecp", Vec::new(), Some(folder))] {
+        let mut loaded = Loaded { purpose: Purpose::Project, name: name.into(), bytes, folder, handle: None };
+        let pages = app.session.prj.pages.len();
+        app.open_loaded_project(&ctx, &mut loaded, false);
+        assert_eq!(app.session.prj.pages.len(), pages, "{name}");
+        assert_eq!(app.session.file_name.as_deref(), Some("open.oec"), "{name}");
+        assert!(!app.editor.read_only, "{name}");
+        let message = app.messages.last().unwrap();
+        assert!(message.level == crate::style::Level::Error && message.detail.contains("newer version"), "{name}: {}", message.detail);
+        app.messages.clear();
+    }
 }

@@ -1,7 +1,18 @@
 use super::*;
+// uses of the module
+use super::super::App;
+use crate::server_save::State;
+use crate::remote::{Link, Remote};
+use openecraft_core::collab::{CopySource, ProjectMeta, ProjectRight, Shared, Snapshot, Target};
+use openecraft_i18n::{tr, tr_fmt};
+use crate::startup::ReconnectState;
 use openecraft_core::model::{Page, PageKind, Project};
-use openecraft_core::collab::{Opened, ProjectAccess, ProjectRole, ProjectSummary, Shared};
-use crate::startup::{Reconnect, ReconnectState, ServerProject};
+use openecraft_core::collab::Opened;
+use openecraft_core::collab::ProjectAccess;
+use openecraft_core::collab::ProjectRole;
+use openecraft_core::collab::ProjectSummary;
+use crate::startup::Reconnect;
+use crate::startup::ServerProject;
 use std::collections::HashMap;
 
 fn frame(app: &mut App, ctx: &egui::Context) {
@@ -563,4 +574,26 @@ fn the_reconnect_dialog_waits_for_a_user_name() {
     app.reconnect_answer(0);
     assert_eq!(app.reconnect, Some(Reconnect { project, state: ReconnectState::Connecting, ask_name: true }));
     assert!(app.remote.busy());
+}
+
+#[test]
+fn a_project_of_a_newer_format_from_the_server_is_not_opened() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(project(), None);
+    let before = app.session.prj.clone();
+    let mut newer = project();
+    newer.format = openecraft_core::model::FORMAT + 1;
+    let opened = Opened { snapshot: Snapshot { project: newer, ..Default::default() }, ..Default::default() };
+    app.remote.deliver_for_test(Reply::Opened("Plant".into(), Ok(Box::new(opened.clone()))));
+    app.poll_remote(&ctx);
+    assert!(app.session.prj == before && app.remote.shared.is_none());
+    let message = app.messages.last().unwrap();
+    assert!(message.level == crate::style::Level::Error && message.text.contains("newer version"), "{}", message.text);
+    // The project of the start: the reconnect dialog says why.
+    app.reconnect = Some(Reconnect { project: ServerProject { url: String::new(), name: "Plant".into() }, state: ReconnectState::Connecting, ask_name: false });
+    app.remote.deliver_for_test(Reply::Opened("Plant".into(), Ok(Box::new(opened))));
+    app.poll_remote(&ctx);
+    assert!(matches!(&app.reconnect.as_ref().unwrap().state, ReconnectState::Failed(e) if e.contains("newer version")));
+    assert!(app.session.prj == before && app.remote.shared.is_none());
 }

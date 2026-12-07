@@ -9,7 +9,7 @@ use crate::vault::Origin;
 use openecraft_api::builtin::integration::connector;
 use openecraft_client::vault::{item_records, Entry, Target, Upload, ROOT};
 use openecraft_core::archive;
-use openecraft_core::integration;
+use openecraft_integration::integration;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -206,7 +206,6 @@ fn open(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (prj, conv) = archive::read_project(&bytes)?;
     let folder = if file.parent_folder_id.is_empty() { ROOT.to_string() } else { file.parent_folder_id.clone() };
     s.replace(prj, None);
-    s.mark_newer(&conv);
     s.vault.origin = Some(Origin { folder, name: file.name.clone() });
     if let Some(path) = a.str("path") {
         s.save(Some(path))?;
@@ -253,7 +252,6 @@ fn upload_content(s: &mut Session, a: &Args, name: Option<&str>) -> Result<(Vec<
         let text = integration::export(prj, &an, c, "");
         return Ok((text.into_bytes(), format!("{stem}_{}.{}", c.id, c.extension)));
     }
-    s.refuse_write()?;
     let prj = s.project()?;
     let default = match &s.vault.origin {
         Some(o) => o.name.clone(),

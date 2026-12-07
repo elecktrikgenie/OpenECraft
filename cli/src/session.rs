@@ -38,9 +38,6 @@ pub struct Session {
     history: Option<History>,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
-    /// The format of the newer version that wrote the file the project was read from:
-    /// the project is never written (this version would stamp it with its own format).
-    newer: Option<u32>,
     /// Files of the project folder changed since this app last wrote it, as [`Session::open`]
     /// or a save that met changes of another program found them (a git merge or pull): the
     /// project data is to be checked.
@@ -81,7 +78,6 @@ impl Session {
             rows_checked: false,
             history: None,
             queries: QueryDb::default(),
-            newer: None,
             changed: Vec::new(),
             server,
             vault,
@@ -149,7 +145,6 @@ impl Session {
     fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
         prj.normalize();
         self.rows_checked = false;
-        self.newer = None;
         self.working = path.as_deref().and_then(layout::project_key).map(|key| {
             let registered = prj.work_here(&key);
             (key, registered)
@@ -176,7 +171,6 @@ impl Session {
         if folder::is_index(Path::new(path)) {
             let (prj, conv, tracked) = folder::open_tracked(Path::new(path))?;
             self.replace_tracked(prj, Some(PathBuf::from(path)), Some(tracked));
-            self.newer = conv.newer().then_some(conv.from);
             return Ok(conv);
         }
         if layout::is_manifest(Path::new(path)) {
@@ -184,7 +178,6 @@ impl Session {
             // The original folder stays as it was (`<folder>.format<N>.bak`).
             layout::backup_original(Path::new(path), &conv)?;
             self.replace(project, Some(PathBuf::from(path)));
-            self.newer = conv.newer().then_some(conv.from);
             self.changed = changed;
             return Ok(conv);
         }
@@ -201,26 +194,11 @@ impl Session {
             self.saved = self.project.clone();
             self.archive = Some(PathBuf::from(path));
         }
-        self.newer = conv.newer().then_some(conv.from);
         Ok(conv)
-    }
-
-    /// Marks the project as read from a file of a newer version (when it was not opened by [`Session::open`]).
-    pub(crate) fn mark_newer(&mut self, conv: &Conversion) {
-        self.newer = conv.newer().then_some(conv.from);
-    }
-
-    /// The error a save gets when a newer version wrote the project: there is no way to write its data correctly.
-    pub fn refuse_write(&self) -> Result<(), String> {
-        match self.newer {
-            Some(f) => Err(tr_fmt!("This project was written by a newer version (format {}) and cannot be saved: open it with that version", f)),
-            None => Ok(()),
-        }
     }
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
-        self.refuse_write()?;
         self.legacy_mut()?.sync_device_ids();
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let no_file = || match &self.archive {
@@ -255,6 +233,10 @@ impl Session {
             return Ok(path);
         }
         if !folder::is_index(&path) {
+            // A file another program rewrote in a newer format is kept (D-R5).
+            if let Ok(bytes) = std::fs::read(&path) {
+                archive::refuse_newer_file(&bytes)?;
+            }
             std::fs::write(&path, prj.to_json()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
             self.saved = Some(prj.clone());
             self.path = Some(path.clone());
@@ -284,9 +266,6 @@ impl Session {
     /// the last write go into the folder. A failed write leaves the project unsaved,
     /// so that `write_back` tries again with a full save and reports the error.
     fn write_folder(&mut self) {
-        if self.newer.is_some() {
-            return;
-        }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
             return;
@@ -341,7 +320,6 @@ impl Session {
     /// a client number registered with the new ID. The counter of the old ID is kept
     /// first: the folder it was copied from goes on with it. Returns the new ID.
     pub fn new_project_id(&mut self) -> Result<String, String> {
-        self.refuse_write()?;
         let id = copies::renew(self.path.as_deref(), || self.keep_counter())?;
         self.work_on_copy();
         Ok(id)
@@ -354,10 +332,9 @@ impl Session {
         Ok(self.copies.keep())
     }
 
-    /// The manifest of the folder this project folder looks like a copy of (canonical);
-    /// none for a project that is read only, which gets no new ID.
+    /// The manifest of the folder this project folder looks like a copy of (canonical).
     pub fn copy_of(&self) -> Option<&str> {
-        self.copies.of().filter(|_| self.newer.is_none())
+        self.copies.of()
     }
 
     /// Keeps the counter of a working copy in the computer's record.
@@ -418,10 +395,15 @@ impl Session {
 
     /// Makes the changes of a tool one undo step.
     pub fn commit(&mut self) {
-        if self.path.as_deref().is_some_and(layout::is_manifest) {
+        let folder = self.path.as_deref().is_some_and(layout::is_manifest);
+        if let Some(prj) = &mut self.project {
             // Devices placed in any way get their hidden id now, so it stays the same in every write.
-            if let Some(prj) = &mut self.project {
+            if folder {
                 prj.sync_device_ids();
+            }
+            // Library items added, removed or renamed get and keep their ids, as in the editor.
+            if let Some(h) = &self.history {
+                prj.follow_library_ids(h.committed());
             }
         }
         if let (Some(h), Some(prj)) = (&mut self.history, &self.project) {

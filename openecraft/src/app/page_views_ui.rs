@@ -1,33 +1,7 @@
-//! Second pages (see `crate::page_views`): the page and its second pages are the page
-//! panes of the main project. `App` holds the state of the one worked in (its page in
-//! `session.page`, its view, selection and tool in `editor`, its tabs in `page_tabs`);
-//! the others wait here and are swapped in while they are drawn. A press into one makes
-//! it the one worked in: the ribbon, the keys and the properties follow it, and it takes
-//! the tool along. The others mark the symbols of the devices selected in it. A frozen
-//! page pane keeps its page: cross references and Go to open their target in another
-//! one (`App::jump`).
-
 use super::*;
 use crate::page_views::{self, Place, Target};
 use crate::projects::MAIN;
-
-/// A page pane that waits: not the one worked in.
-pub(super) struct Slot {
-    view: u32,
-    /// Its page (id): page numbers move when pages are added or deleted.
-    page: u64,
-    editor: Editor,
-    tabs: Vec<u64>,
-}
-
-/// The page panes of the main project.
-#[derive(Default)]
-pub(super) struct Views {
-    pub(super) state: page_views::PageViews,
-    slots: Vec<Slot>,
-    /// The pages of the second pages when the editor was closed last (number, page id).
-    pub(super) stored: Vec<(u32, u64)>,
-}
+pub(crate) use openecraft_panes::app::page_views_ui::*;
 
 impl App {
     /// The page pane worked in.
@@ -256,7 +230,15 @@ impl App {
             Target::New => self.open_second_page(Place::Right, pid),
         };
         match view {
-            Some(n) if n != self.views.state.focus => self.show_in_view(n, page, id, select),
+            Some(n) if n != self.views.state.focus => {
+                // The page pane that receives the page goes to the window marked as main
+                // working window; the frozen one stays where it is.
+                let pane = page_views::pane(n);
+                if self.shell.windows.page_to_main(&mut self.dock, pane) {
+                    self.floating.retain(|p| *p != pane);
+                }
+                self.show_in_view(n, page, id, select);
+            }
             _ => {
                 self.goto_page(page, id);
                 self.editor.selection.extend(select);

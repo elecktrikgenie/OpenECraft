@@ -7,35 +7,22 @@
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 mod app;
-mod assistant;
-mod autosave;
-mod shutdown;
 #[cfg(test)]
 mod conventions;
-mod frame_stats;
 #[cfg(test)]
 mod glyphs;
-mod insert_center;
-mod io;
-mod mounting_ui;
-mod plugin_commands;
-mod startup;
-mod stored;
-mod parts_ui;
-mod remote;
-mod vault;
-mod server_save;
-mod updater;
-mod wiring_ui;
 
 use openecraft_canvas::{editor, handles, jobs, panel_ui};
 use openecraft_session::session;
+use openecraft_panes::{io, mounting_ui, wiring_ui, parts_ui, insert_center, plugin_commands, frame_stats, stored, vault, assistant, updater, autosave, shutdown};
+use openecraft_remote::{remote, startup, server_save};
 use openecraft_shell::{commands, dock, gestures, monitors, page_views, pane_windows, projects, ribbon, shortcuts, style, workspaces};
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
     env_logger::init();
     io::install_computer();
+    io::install_ids();
     // `--system-title-bar` keeps the title bar of the system from the start and turns its
     // setting on: for graphics drivers that draw the window shifted without it (#339).
     let system_title_bar = std::env::args().any(|a| a == "--system-title-bar");
@@ -72,6 +59,7 @@ fn main() {
     use wasm_bindgen::JsCast;
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     io::install_computer();
+    io::install_ids();
     openecraft_ui::io::send_site_cookies();
     // The language chosen before (as `App` stores it), otherwise the one of the browser.
     let stored = web_sys::window()
