@@ -2,12 +2,13 @@
 //! file whose root `EplanPxfRoot` is of the type `Project` (the window macros `.ema`
 //! share the format, `symlib::ema`). Step one reads the pages: every schematic page
 //! becomes a page with the drawing and the devices on it, drawn with the symbols the
-//! export itself defines (`symlib::ema::definitions`); step two reads the parts the
-//! project uses (`O117`). One way only; terminals, cables, potentials and the panel
-//! layout come in later steps. Every function placement is a symbol of its own, tagged by its
-//! designation (the same tag on two pages of the same page structure is one device; a
-//! tag reused under another structure is left untagged, as the export does not name the
-//! structure texts); the wires are the automatic connections.
+//! export itself defines (`symlib::ema::definitions`); step two reads the parts the project
+//! uses (`O117`) and gives each device the parts its functions name. One way only;
+//! terminals, cables, potentials and the panel layout come in later steps. Every function
+//! placement is a symbol of its own, tagged by its designation (the same tag on two pages
+//! of the same page structure is one device; a tag reused under another structure is left
+//! untagged, as the export does not name the structure texts); the wires are the automatic
+//! connections.
 //!
 //! Exports are large (hundreds of MB), so there is no DOM of the file: the pages are
 //! found as `O4` blocks and only schematic ones are parsed, the symbol definitions
@@ -26,6 +27,7 @@
 //! | `O21` | `A902` | form record, named; `P11` `P12033` width, `P12034` height in mm |
 //! | `O117/P11` | `P22001`, `P22002`, `P22007` … | part record: the properties of the part by number (`P22001` the part number, `P22002` the type number, `P22007` the manufacturer, …); the function templates `S99x5` are left out |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
+//! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
 //! | root | `Name` | project name |
 
 use crate::frame::{self, Paper, PlotFrame};
@@ -37,7 +39,7 @@ use crate::symlib::ema::{self, definitions, Source, Which};
 use crate::symlib::UserSymbol;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::xml::{self, Element};
-use openecraft_parts::{from_project_properties, Part};
+use openecraft_parts::{from_project_properties, Part, PartRef};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A project read from an export.
@@ -185,7 +187,8 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     }
     one_main_function(&mut project);
     project.sync_device_ids();
-    left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
+    let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
+    left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
     Ok(Import { project, left_out })
 }
 
@@ -195,8 +198,10 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
 fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key: &str, owners: &mut BTreeMap<String, String>, clashes: &mut BTreeSet<(String, String)>) -> usize {
     let mut page = macros::eplan_page(variant);
     let mut tags = Vec::new();
+    let mut parts = Vec::new();
     for symbol in &mut page.clip.symbols {
         tags.push(symbol.tag.clone());
+        parts.push(variant.devices.iter().find(|d| d.symbol.key == symbol.sym).map(|d| d.parts.clone()).unwrap_or_default());
         symbol.set_tag("");
     }
     let at = macros::insert_page(project, after, &page, &BTreeMap::new());
@@ -204,19 +209,33 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
     // page itself names none), then its designation.
     let page = &mut project.pages[at];
     let first = page.symbols.len().saturating_sub(tags.len());
-    let full: Vec<(usize, String)> = tags
+    let full: Vec<(usize, String, Vec<PartRef>)> = tags
         .into_iter()
+        .zip(parts)
         .enumerate()
-        .filter(|(_, tag)| !tag.is_empty())
-        .map(|(i, tag)| (first + i, crate::structure::complete_at(page, page.symbols[first + i].pos, &tag)))
+        .filter(|(_, (tag, _))| !tag.is_empty())
+        .map(|(i, (tag, parts))| (first + i, crate::structure::complete_at(page, page.symbols[first + i].pos, &tag), parts))
         .collect();
-    for (i, tag) in full {
+    let mut linked = Vec::new();
+    for (i, tag, parts) in full {
         // The same tag under another structure key is another device the import cannot
         // tell apart: the first keeps the tag, the later ones are left without.
         if owners.entry(tag.clone()).or_insert_with(|| key.to_string()) == key {
-            page.symbols[i].set_tag(tag);
+            page.symbols[i].set_tag(tag.clone());
+            if !parts.is_empty() {
+                linked.push((tag, parts));
+            }
         } else {
             clashes.insert((key.to_string(), tag));
+        }
+    }
+    // The parts of a device's functions are the parts of the device, each part once.
+    for (tag, parts) in linked {
+        let device = project.devices.entry(tag).or_default();
+        for part in parts {
+            if !device.parts.iter().any(|p| p.number == part.number) {
+                device.parts.push(part);
+            }
         }
     }
     at
@@ -474,6 +493,7 @@ struct Summary<'a> {
     pages: &'a Pages,
     imported: usize,
     parts: usize,
+    linked: usize,
     renamed: usize,
     scaled: usize,
     guessed: usize,
@@ -532,7 +552,10 @@ fn summary(s: &Summary) -> Vec<String> {
     }
     out.push(tr_fmt!("{} wires were drawn between the connection points that meet; the wires, numbers and cables of the export were not read", s.wires));
     if s.parts > 0 {
-        out.push(tr_fmt!("{} parts of the project were imported, without their function templates; the devices are not linked to them yet", s.parts));
+        out.push(tr_fmt!("{} parts of the project were imported, without their function templates", s.parts));
+    }
+    if s.linked > 0 {
+        out.push(tr_fmt!("{} devices were linked to their parts", s.linked));
     }
     out.push(tr("Terminals, cables, potentials and the panel layout of the export were not imported yet").into());
     out

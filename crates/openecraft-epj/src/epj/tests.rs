@@ -59,6 +59,17 @@ fn a_function_is_tagged_by_its_designation() {
 }
 
 #[test]
+fn a_function_names_its_parts_with_their_counts() {
+    let function = |inner: &str| xml::parse(&format!("<O17>{inner}</O17>")).unwrap();
+    let el = function(r#"<P11 P20100_2="ACME.B-2" P20100_1="ACME.A-1" P20101_1="3" P20100_3=" "/>"#);
+    let pairs: Vec<(String, u32)> = ema::part_refs(&el).into_iter().map(|r| (r.number, r.count)).collect();
+    assert_eq!(pairs, [("ACME.A-1".to_string(), 3), ("ACME.B-2".to_string(), 1)]);
+    // A function without part numbers names no parts.
+    let plain = function(r#"<P11 P20006="X"/><P150 P20013="H" P20014="1"/>"#);
+    assert!(ema::part_refs(&plain).is_empty());
+}
+
+#[test]
 fn the_structure_of_a_page_is_the_numbers_before_its_page_number() {
     let page = |id: &str| xml::parse(&format!("<O4 A1101=\"{id}\"/>")).unwrap();
     assert_eq!(structure_key(&page("2 5:6")), "2 5");

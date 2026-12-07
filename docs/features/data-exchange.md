@@ -225,8 +225,8 @@ project of its own through the same commands as above (*File › Import › Impo
 of another program…*, also *File › Open* in the editor, and `import_project` on the command line). The file is not loaded as a tree: the pages and
 the symbol definitions they need are read from its text, so exports of hundreds of
 megabytes are possible. This first step brings the pages of the drawing; one way only. The
-parts the project uses are imported too, with their data; their function templates and the
-link of the devices to them follow later.
+parts the project uses are imported too, with their data, and each device gets the parts
+its functions name; the function templates of the parts follow later.
 
 | In the export | In the project |
 | --- | --- |
