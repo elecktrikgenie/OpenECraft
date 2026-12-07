@@ -224,7 +224,7 @@ Zeichnung; nur in einer Richtung.
 | --- | --- |
 | Stromlaufplanseite (mehrzeilig) | Stromlaufplanseite in der Reihenfolge des Exports, mit Nummer (`3`, Unterseite `3.a`) und Beschreibung; eine Nummer, die eine andere Seite schon hat, erhält `_2`, `_3` … |
 | Formular und Zeichnungsmaßstab einer Seite | das Blatt der Seite: die Größe ihres Formulars mal ihr Maßstab, als eingebauter oder eigener Plotrahmen; eine Seite ohne Formular erhält das kleinste Standardblatt ab A3, das ihren Inhalt aufnimmt |
-| Funktionsplatzierung | ein eigenes Symbol, mit dem Symbol gezeichnet, das der Export definiert, und mit der Bezeichnung seines Geräts (`-K11`) als Kennzeichen, davor die `=`- und `+`-Texte des Strukturkastens, in dem sein Platz liegt (`=A+B-K11`); dieselbe Bezeichnung auf zwei Seiten ist ein Gerät; eine Funktion ohne nummerierte Bezeichnung hat kein Kennzeichen |
+| Funktionsplatzierung | ein eigenes Symbol, mit dem Symbol gezeichnet, das der Export definiert, und mit der Bezeichnung seines Geräts (`-K11`) als Kennzeichen, davor die `=`- und `+`-Texte des Strukturkastens, in dem sein Platz liegt (`=A+B-K11`); dieselbe Bezeichnung auf zwei Seiten ist ein Gerät, seine erste Funktion die Hauptfunktion, die anderen Hilfsfunktionen; eine Funktion ohne nummerierte Bezeichnung hat kein Kennzeichen |
 | Auf der Seite gezeichnete Linien, Polygone, Kreise und Texte | Linien, Polygone, Kreise und Texte der Seite |
 | Übersichts-, Kabelübersichts-, Aufbau- und Modellansichtsseiten | ausgelassen: der Export enthält keine Zeichnung der Übersichtsseiten, sie werden aus dem Projekt erzeugt; der Aufbau folgt in einem späteren Schritt |
 

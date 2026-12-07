@@ -5,5 +5,6 @@
   texts, and the automatic wires. Devices are tagged by their designation, with the `=` and
   `+` texts of the structure box they lie in. The page structure is not imported, as the
   export does not link its numbers to the structure texts: the same tag under the same page
-  structure is one device, a tag reused under another structure is left untagged and counted.
+  structure is one device (its first function the main function, the others auxiliary), a
+  tag reused under another structure is left untagged and counted.
   One broken page does not stop the import; what is left out is named (#403).

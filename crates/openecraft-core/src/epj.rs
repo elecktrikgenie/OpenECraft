@@ -155,7 +155,8 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
         // A break point is used (it stops the wires), so it is no unreadable record.
         warnings.extend(v.warnings.iter().filter(|w| !w.starts_with(ema::BREAK_POINT)).cloned());
         (markers, placeholders, transfers, unresolved) = (markers + v.connection_markers.iter().filter(|m| m.kind != ema::BREAK_POINT).count(), placeholders + v.placeholders.len(), transfers + v.transfers.len(), unresolved + v.unresolved.len());
-        scaled += usize::from(scale(page) != 1.0);
+        // The scale only sizes the sheet of a page that names its form.
+        scaled += usize::from(!d.guessed && scale(page) != 1.0);
         guessed += usize::from(d.guessed);
         let key = structure_key(page);
         structured += usize::from(!key.is_empty());
@@ -177,6 +178,7 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     if imported == 0 {
         return Err(tr("None of the schematic pages of the export could be read").into());
     }
+    one_main_function(&mut project);
     project.sync_device_ids();
     left_out.extend(summary(&Summary { pages: &pages, imported, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
     Ok(Import { project, left_out })
@@ -213,6 +215,26 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
         }
     }
     at
+}
+
+/// The first function placement of a device, in page order, is its main function; its
+/// further ones are auxiliary functions (a coil and its contacts). Every function has a
+/// definition of its own, so turning one into an auxiliary function changes no other.
+fn one_main_function(project: &mut Project) {
+    let mut seen = BTreeSet::new();
+    let mut auxiliary = BTreeSet::new();
+    for s in project.pages.iter().flat_map(|p| &p.symbols) {
+        let key = crate::symlib::scale_of(&s.sym).0;
+        if !s.tag.is_empty() && key.contains(":device:") && !seen.insert(s.tag.clone()) {
+            auxiliary.insert(key.to_string());
+        }
+    }
+    for definition in project.symbols.iter_mut().filter(|d| auxiliary.contains(&d.key)) {
+        if matches!(definition.func, crate::symbols::Func::Main { .. }) {
+            definition.func = crate::symbols::Func::Auxiliary;
+            ema::restamp(definition);
+        }
+    }
 }
 
 /// Whether the segment `a` – `b` passes through `q` between its ends: a break point at

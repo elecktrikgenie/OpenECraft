@@ -850,6 +850,12 @@ pub(crate) fn decode_variant(v: &Element, source: &Source, which: Which) -> Resu
     Ok(r.result)
 }
 
+/// Stamps a decoded definition changed by its importer with the revision of its new
+/// content, so that it still counts as unedited.
+pub(crate) fn restamp(symbol: &mut UserSymbol) {
+    symbol.ema_revision = Some(revision(symbol));
+}
+
 fn revision(symbol: &UserSymbol) -> String {
     // FNV-1a over the serialized definition, excluding the revision itself.
     let mut definition = symbol.clone();

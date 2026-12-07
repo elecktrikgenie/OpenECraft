@@ -226,7 +226,7 @@ sentido.
 | --- | --- |
 | Página de esquema (multifilar) | página de esquema en el orden de la exportación, con su número (`3`, subpágina `3.a`) y descripción; un número que otra página ya tiene recibe `_2`, `_3` … |
 | Formulario y escala de dibujo de una página | la hoja de la página: el tamaño de su formulario por su escala, como marco de trazado integrado o propio; una página sin formulario recibe la hoja estándar más pequeña desde A3 que contiene su contenido |
-| Colocación de función | un símbolo propio, dibujado con el símbolo que define la exportación, con la designación de su aparato (`-K11`) como identificador, precedida de los textos `=` y `+` del cuadro de estructura donde está su lugar (`=A+B-K11`); la misma designación en dos páginas es un solo aparato; una función sin designación numerada no tiene identificador |
+| Colocación de función | un símbolo propio, dibujado con el símbolo que define la exportación, con la designación de su aparato (`-K11`) como identificador, precedida de los textos `=` y `+` del cuadro de estructura donde está su lugar (`=A+B-K11`); la misma designación en dos páginas es un solo aparato, su primera función la función principal y las demás funciones auxiliares; una función sin designación numerada no tiene identificador |
 | Líneas, polígonos, círculos y textos dibujados en la página | líneas, polígonos, círculos y textos de la página |
 | Páginas de resumen, resumen de cables, disposición y vista del modelo | omitidas: la exportación no contiene dibujo de las páginas de resumen, se generan a partir del proyecto; la disposición llegará en un paso posterior |
 

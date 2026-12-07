@@ -233,7 +233,7 @@ du dessin ; dans un seul sens.
 | --- | --- |
 | Page de schéma (multifilaire) | page de schéma dans l'ordre de l'export, avec son numéro (`3`, sous-page `3.a`) et sa description ; un numéro qu'une autre page a déjà reçoit `_2`, `_3` … |
 | Formulaire et échelle de dessin d'une page | la feuille de la page : la taille de son formulaire multipliée par son échelle, comme cadre de tracé intégré ou propre ; une page sans formulaire reçoit la plus petite feuille standard à partir de A3 qui contient son contenu |
-| Placement de fonction | un symbole à part, dessiné avec le symbole que l'export définit, avec la désignation de son appareil (`-K11`) comme repère, précédée des textes `=` et `+` du cadre de structure où se trouve son emplacement (`=A+B-K11`) ; la même désignation sur deux pages est un seul appareil ; une fonction sans désignation numérotée n'a pas de repère |
+| Placement de fonction | un symbole à part, dessiné avec le symbole que l'export définit, avec la désignation de son appareil (`-K11`) comme repère, précédée des textes `=` et `+` du cadre de structure où se trouve son emplacement (`=A+B-K11`) ; la même désignation sur deux pages est un seul appareil, sa première fonction la fonction principale, les autres des fonctions auxiliaires ; une fonction sans désignation numérotée n'a pas de repère |
 | Lignes, polygones, cercles et textes dessinés sur la page | lignes, polygones, cercles et textes de la page |
 | Pages de vue d'ensemble, de vue d'ensemble des câbles, d'implantation et de vue du modèle | omises : l'export ne contient aucun dessin des pages de vue d'ensemble, elles sont générées à partir du projet ; l'implantation viendra à une étape ultérieure |
 

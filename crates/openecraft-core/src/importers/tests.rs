@@ -132,6 +132,29 @@ fn a_tag_has_the_texts_of_its_structure_box_and_a_clashing_tag_is_not_merged() {
 }
 
 #[test]
+fn a_device_has_one_main_function_and_its_further_functions_are_auxiliary() {
+    let imported = import_export(EXPORT).unwrap();
+    let project = &imported.project;
+    let func = |s: &crate::model::SymbolInst| project.symbols.iter().find(|d| d.key == s.sym).map(|d| d.func);
+    // -H1 twice on page 1 and once on 3.a: one device, the first placement its main function.
+    let h1: Vec<_> = project.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == "-H1").map(func).collect();
+    assert_eq!(h1.len(), 3);
+    assert!(matches!(h1[0], Some(crate::symbols::Func::Main { .. })), "{h1:?}");
+    assert!(h1[1..].iter().all(|f| *f == Some(crate::symbols::Func::Auxiliary)), "{h1:?}");
+    // A device placed once keeps its main function.
+    let h2 = project.pages[0].symbols.iter().find(|s| s.tag == "-H2").and_then(func);
+    assert!(matches!(h2, Some(crate::symbols::Func::Main { .. })), "{h2:?}");
+}
+
+#[test]
+fn a_scale_counts_only_on_a_page_with_a_form() {
+    // Two pages without a form get a scale: their sheet is a standard one, not scaled.
+    let scaled = EXPORT.replace("<P11/>", r#"<P11 P11048="2"/>"#);
+    let left_out = import_export(&scaled).unwrap().left_out;
+    assert!(left_out.iter().any(|s| s.starts_with("1 pages have a drawing scale")), "{left_out:?}");
+}
+
+#[test]
 fn the_wires_are_the_automatic_connections_except_across_a_break_point() {
     let imported = import_export(EXPORT).unwrap();
     let pages = &imported.project.pages;
