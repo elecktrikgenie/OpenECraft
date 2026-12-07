@@ -777,11 +777,16 @@ fn packed(c: &Channel, axis: usize, ways: &[(V3, f32)], order: &[usize]) -> Vec<
     let depth = hi[up] - lo[up];
     let thickest = diameters.iter().fold(0.0f32, |m, d| m.max(*d));
     let (lowest, highest) = lanes.iter().fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), l| (a.min(l[1]), b.max(l[1])));
+    // The rows from the bottom of their lowest way to the top of their highest one.
+    let (bottom, top) = lanes.iter().zip(&diameters).fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), (l, d)| (a.min(l[1] - d / 2.0), b.max(l[1] + d / 2.0)));
     // (Rows higher than the channel is deep drawn together into it.)
+    let over = top - bottom > depth;
     let room = (depth - thickest).max(0.0);
-    let squeeze = if highest - lowest > room { room / (highest - lowest) } else { 1.0 };
+    let squeeze = if over && highest - lowest > room { room / (highest - lowest) } else { 1.0 };
+    // The highest the lowest middle may lie with the top of the rows under the cover.
+    let ceiling = if over { (depth - thickest / 2.0 - (highest - lowest) * squeeze).max(thickest / 2.0) } else { (depth - (top - lowest)).max(lowest - bottom) };
     let routed = ways.iter().map(|w| (w.0[up] - base) * sign).fold(f32::INFINITY, f32::min);
-    let floor_row = routed.max(c.rim + thickest / 2.0).min((depth - thickest / 2.0 - (highest - lowest) * squeeze).max(thickest / 2.0));
+    let floor_row = routed.max(c.rim + thickest / 2.0).min(ceiling);
     ways.iter()
         .zip(lanes)
         .map(|(&(at, diameter), [x, y])| {
