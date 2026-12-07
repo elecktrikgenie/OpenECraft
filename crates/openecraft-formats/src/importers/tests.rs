@@ -176,6 +176,27 @@ fn the_wires_are_the_automatic_connections_except_across_a_break_point() {
 }
 
 #[test]
+fn a_cable_definition_line_makes_a_cable_of_the_wires_it_crosses() {
+    // A cable line across the wire of page 1, designated -W1 by the export.
+    let text = EXPORT.replace(
+        r#"<P150 P20013="H"/><S40x1201 A762="220/120"/></O17>
+ </O4>"#,
+        r#"<P150 P20013="H"/><S40x1201 A762="220/120"/></O17>
+  <O17 A1="17/20" A1261="0" A1262="4" A1263="0"><P150 P20013="W" P20014="1"/><S31x5 A531="90/180" A532="160/180"/></O17>
+ </O4>"#);
+    let imported = import_export(&text).unwrap();
+    let project = &imported.project;
+    // The cable keeps the designation of the export; the wire it crosses is its core.
+    assert_eq!(project.cables.iter().map(|c| c.tag.as_str()).collect::<Vec<_>>(), ["-W1"]);
+    let cores: Vec<_> = project.pages[0].wires.iter().filter(|w| !w.cable.is_empty()).map(|w| (w.cable.as_str(), w.core.as_str())).collect();
+    assert_eq!(cores, [("-W1", "1")]);
+    assert_eq!(project.pages[0].cable_defs.len(), 1);
+    // The line is no device of its own.
+    assert!(!tags(&project.pages[0]).contains(&"-W1"));
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 cable definition lines became cables")), "{:?}", imported.left_out);
+}
+
+#[test]
 fn a_page_has_the_sheet_of_its_form_and_scale() {
     let imported = import_export(EXPORT).unwrap();
     let project = &imported.project;

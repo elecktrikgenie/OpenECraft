@@ -228,8 +228,8 @@ megabytes are possible. This first step brings the pages of the drawing; one way
 parts the project uses are imported too, with their data and their function templates, and
 each device gets the parts its functions name. A function of the terminal category is a
 terminal of its strip, labelled with the designation the export gives it there, so the
-strip keeps its terminals in the order of their designations; cables and potentials
-follow in later steps.
+strip keeps its terminals in the order of their designations; the cable definition lines
+become cables, while potentials follow in a later step.
 
 | In the export | In the project |
 | --- | --- |
@@ -237,13 +237,14 @@ follow in later steps.
 | Form and drawing scale of a page | the sheet of the page: the size of its form times its scale, as a built-in or a custom plot frame; a page without a form gets the smallest standard sheet from A3 up that holds its content |
 | Function placement | a symbol of its own, drawn with the symbol the export defines, tagged by the designation of its device (`-K11`), with the `=` and `+` texts of the structure box its place lies in, if any (`=A+B-K11`); the same tag on two pages is one device, its first function the main function and the others auxiliary functions; a function without a numbered designation has no tag |
 | Lines, polygons, circles and texts drawn on the page | lines, polygons, circles and texts of the page |
+| Cable definition line (a `SPECIAL/4` function with a line across wires) | a cable definition: the wires it crosses become the cores of its cable, which its designation names (`-W1`); a line without a length stays a connection marker |
 | Overview, cable overview, panel layout and model view pages | left out: the export holds no drawing for the overview pages, they are generated from the project; the panel layout follows in a later step |
 
 The wires of a page are the automatic connections between connection points that meet;
-the wires of the export are not read. The import says what it left out: the pages of
-each kind and those it could not read (one broken page does not stop the import), the
+the wires and wire numbers of the export are not read. The import says what it left out:
+the pages of each kind and those it could not read (one broken page does not stop the import), the
 placements whose symbol it cannot draw, connection markers, placeholders and transfers,
-and the records it did not understand. Cables and potentials are not imported yet.
+and the records it did not understand. Potentials are not imported yet.
 
 The numbers in front of the page number of a page identifier (`1 2:5`) are not structure
 texts, and the export holds no link from them to the texts, so the structure of the pages

@@ -5,7 +5,8 @@
 //! export itself defines (`symlib::ema::definitions`); step two reads the parts the project
 //! uses (`O117`) and gives each device the parts its functions name. One way only; the
 //! terminals of a terminal strip arrive as the terminals of their strips, ordered by their
-//! designation, while cables, potentials and the panel layout come in later steps. Every
+//! designation, the cable definition lines become cables of the wires they cross, while
+//! potentials and the panel layout come in later steps. Every
 //! function placement is a symbol of its own, tagged by its designation (the same tag on two pages
 //! of the same page structure is one device; a tag reused under another structure is left
 //! untagged, as the export does not name the structure texts); the wires are the automatic
@@ -31,9 +32,11 @@
 //! | `O17` | `A1381`, `A1382`, `A1383` | the function definition of the placement: the category (`A1381`) 100 is a terminal, the group and the id name it within its category |
 //! | `O17/P11` | `P20030` | the designation a terminal has on its strip: the label of its symbol; the terminals of a strip stay ordered by it |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
+//! | `O17` | `A1261`, `A1262` 4; `S31x5` `A531`, `A532` | cable definition line: a SPECIAL/4 function with a line across wires; it becomes a cable definition and the wires it crosses the cores of its cable, which its `P150` names |
 //! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
 //! | root | `Name` | project name |
 
+use crate::cabledef;
 use crate::frame::{self, Paper, PlotFrame};
 use crate::geom::p;
 use crate::macros;
@@ -155,6 +158,7 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     let parts_added = project.parts.len();
     let mut used = BTreeSet::new();
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
+    let (mut cables, mut cores) = (0, 0);
     let mut owners: BTreeMap<String, String> = BTreeMap::new();
     let mut clashes: BTreeSet<(String, String)> = BTreeSet::new();
     let mut warnings = BTreeSet::new();
@@ -184,6 +188,18 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
         let before = project.pages[at].wires.len();
         project.pages[at].wires.retain(|w| !added.contains(&w.id) || !breaks.iter().any(|q| touches(w.a, w.b, *q)));
         wires += added.len() - (before - project.pages[at].wires.len());
+        // A cable definition line becomes a cable: the wires it crosses are its cores.
+        for line in &v.cable_lines {
+            let id = cabledef::add(&mut project, at, line.a, line.b, &line.cable);
+            // The cable could not be named (a clash): no definition stays behind.
+            let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).is_some_and(|d| project.cable(&d.cable).is_some());
+            if !named {
+                project.pages[at].cable_defs.retain(|d| d.id != id);
+                continue;
+            }
+            cables += 1;
+        }
+        cores += project.pages[at].wires.iter().filter(|w| !w.cable.is_empty()).count();
         imported += 1;
     }
     if imported == 0 {
@@ -193,6 +209,10 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
     left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
+    if cables > 0 {
+        left_out.push(tr_fmt!("{} cable definition lines became cables; {} wires are their cores", cables, cores));
+    }
+    left_out.push(tr("Potentials and the panel layout of the export were not imported yet").into());
     Ok(Import { project, left_out })
 }
 
@@ -558,14 +578,13 @@ fn summary(s: &Summary) -> Vec<String> {
     if s.warnings > 0 {
         out.push(tr_fmt!("{} kinds of records or drawings on the schematic pages could not be read (missing drawings, unknown records)", s.warnings));
     }
-    out.push(tr_fmt!("{} wires were drawn between the connection points that meet; the wires, numbers and cables of the export were not read", s.wires));
+    out.push(tr_fmt!("{} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read", s.wires));
     if s.parts > 0 {
         out.push(tr_fmt!("{} parts of the project were imported with their function templates", s.parts));
     }
     if s.linked > 0 {
         out.push(tr_fmt!("{} devices were linked to their parts", s.linked));
     }
-    out.push(tr("Cables, potentials and the panel layout of the export were not imported yet").into());
     out
 }
 

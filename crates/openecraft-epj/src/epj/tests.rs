@@ -145,6 +145,60 @@ fn a_function_of_the_terminal_category_is_a_terminal_of_its_strip() {
     assert!(project.strips.is_empty());
 }
 
+/// The same small project with a cable definition line: two lamps whose pins meet in
+/// one wire and a SPECIAL/4 line across it, designated as cable -W1.
+const CABLE_EXPORT: &str = r#"<?xml version="1.0" encoding="utf-8" ?>
+<EplanPxfRoot Name="ACME" Type="Project">
+ <ESymLib Name="SPECIAL" ID="0"/>
+ <ESymLib Name="LIB" ID="1"/>
+ <O21 A902="Form"><P11 P12033="420" P12034="297"/></O21>
+ <O46 A1="46/1"/>
+ <O46 A1="46/2">
+  <O20 A1="20/1" A241="Lamp" A242="20">
+   <O45 A1="45/1">
+    <S48x823 A861="0" A862="0/0" A863="1"/>
+    <S48x823 A861="1" A862="0/10" A863="2"/>
+   </O45>
+  </O20>
+ </O46>
+ <O4 A1="4/1" A47="1" A1101="1 1:1" A1102="">
+  <P11 P11016="Form"/>
+  <O17 A1="17/1" A1261="1" A1262="20" A1263="0" A185="1;2"><P150 P20013="H" P20014="1"/><S40x1201 A762="100/200"/></O17>
+  <O17 A1="17/2" A1261="1" A1262="20" A1263="0" A185="1;2"><P150 P20013="H" P20014="2"/><S40x1201 A762="100/150"/></O17>
+  <O17 A1="17/3" A1261="0" A1262="4" A1263="0"><P150 P20013="W" P20014="1"/><S31x5 A531="90/180" A532="160/180"/></O17>
+ </O4>
+</EplanPxfRoot>"#;
+
+#[test]
+fn a_cable_definition_line_becomes_a_cable_of_the_wires_it_crosses() {
+    let imported = import(CABLE_EXPORT.as_bytes()).unwrap();
+    let project = &imported.project;
+    // The cable keeps the designation of the export; the wire it crosses is its core.
+    assert_eq!(project.cables.iter().map(|c| c.tag.as_str()).collect::<Vec<_>>(), ["-W1"]);
+    let cores: Vec<_> = project.pages[0].wires.iter().filter(|w| !w.cable.is_empty()).map(|w| (w.cable.as_str(), w.core.as_str())).collect();
+    assert_eq!(cores, [("-W1", "1")]);
+    // The line is a cable definition in page coordinates (the sheet is 297 mm high).
+    assert_eq!(project.pages[0].cable_defs.len(), 1);
+    let def = &project.pages[0].cable_defs[0];
+    assert_eq!(def.cable, "-W1");
+    assert_eq!((def.a, def.b), (crate::geom::p(90., 117.), crate::geom::p(160., 117.)));
+    // The line is no device of its own and no connection marker.
+    assert!(!project.pages[0].symbols.iter().any(|s| s.tag == "-W1"));
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 cable definition lines became cables")), "{:?}", imported.left_out);
+}
+
+#[test]
+fn a_cable_definition_line_without_a_length_stays_a_marker() {
+    // PXF omits zero-valued positions: a line record without points has no length.
+    let text = CABLE_EXPORT.replace(r#" A531="90/180" A532="160/180""#, "");
+    let imported = import(text.as_bytes()).unwrap();
+    assert!(imported.project.cables.is_empty());
+    assert!(imported.project.pages[0].cable_defs.is_empty());
+    // The wire between the lamps stays; the line is counted among the markers left out.
+    assert_eq!(imported.project.pages[0].wires.len(), 1);
+    assert!(imported.left_out.iter().any(|s| s.contains("connection markers")), "{:?}", imported.left_out);
+}
+
 #[test]
 fn a_segment_touches_a_point_on_it_only() {
     let q = |x, y| crate::geom::p(x, y);

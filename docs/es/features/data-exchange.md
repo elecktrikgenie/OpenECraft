@@ -247,7 +247,8 @@ sentido. Los artículos que usa el proyecto también se importan, con sus datos 
 de función, y cada dispositivo recibe los artículos que nombran sus funciones. Una función de la
 categoría borne se convierte en un borne de su regleta y recibe la designación que la
 exportación le da allí; la regleta conserva así sus bornes en el orden de sus designaciones.
-Los cables y los potenciales llegarán más tarde.
+Las líneas de definición de cable se convierten en cables, mientras que los potenciales llegarán
+en un paso posterior.
 
 | En la exportación | En el proyecto |
 | --- | --- |
@@ -255,13 +256,14 @@ Los cables y los potenciales llegarán más tarde.
 | Formulario y escala de dibujo de una página | la hoja de la página: el tamaño de su formulario por su escala, como marco de trazado integrado o propio; una página sin formulario recibe la hoja estándar más pequeña desde A3 que contiene su contenido |
 | Colocación de función | un símbolo propio, dibujado con el símbolo que define la exportación, con la designación de su aparato (`-K11`) como identificador, precedida de los textos `=` y `+` del cuadro de estructura donde está su lugar (`=A+B-K11`); la misma designación en dos páginas es un solo aparato, su primera función la función principal y las demás funciones auxiliares; una función sin designación numerada no tiene identificador |
 | Líneas, polígonos, círculos y textos dibujados en la página | líneas, polígonos, círculos y textos de la página |
+| Línea de definición de cable (una función `SPECIAL/4` con una línea a través de hilos) | una definición de cable: los hilos que cruza pasan a ser los conductores de su cable, que su designación nombra (`-W1`); una línea sin longitud sigue siendo una marca de conexión |
 | Páginas de resumen, resumen de cables, disposición y vista del modelo | omitidas: la exportación no contiene dibujo de las páginas de resumen, se generan a partir del proyecto; la disposición llegará en un paso posterior |
 
 Los hilos de una página son las conexiones automáticas entre puntos de conexión que coinciden;
-los hilos de la exportación no se leen. La importación indica lo que omitió: las páginas de cada
-clase y las que no pudo leer (una página defectuosa no detiene la importación), las colocaciones
-cuyo símbolo no puede dibujar, marcas de conexión, marcadores de posición y transferencias,
-y los registros que no entendió. Los cables y los potenciales aún no se importan.
+los hilos y los números de hilo de la exportación no se leen. La importación indica lo que
+omitió: las páginas de cada clase y las que no pudo leer (una página defectuosa no detiene la
+importación), las colocaciones cuyo símbolo no puede dibujar, marcas de conexión, marcadores de
+posición y transferencias, y los registros que no entendió. Los potenciales aún no se importan.
 
 Los números delante del número de página de un identificador de página (`1 2:5`) no son textos de
 estructura, y la exportación no los vincula con los textos; por eso la estructura de las páginas no
