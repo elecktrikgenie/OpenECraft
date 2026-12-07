@@ -358,14 +358,59 @@ const PROJECT_FIELDS: &[(&str, &str)] = &[
     ("P_ARTICLE_MIDDLEOFFSET", "P22215"),
 ];
 
+/// The values of the attributes `NAME_1`, `NAME_2` … of an element, in index order.
+fn indexed(el: Option<&Element>, name: &str) -> Vec<String> {
+    let attrs: &[(String, String)] = el.map(|e| e.attributes.as_slice()).unwrap_or_default();
+    let mut found: Vec<(usize, String)> =
+        attrs.iter().filter_map(|(k, v)| Some((k.strip_prefix(name)?.strip_prefix('_')?.parse::<usize>().ok()?, v.clone()))).collect();
+    found.sort_by_key(|(i, _)| *i);
+    found.into_iter().map(|(_, v)| v).collect()
+}
+
+/// One `S99x5` child of an `O117` record of an EPLAN project export as the
+/// `functiontemplate` element the parts XML holds: `A1381`, `A1382` and `A1383` are
+/// the function definition, the `P11` child of the record holds the connection point
+/// (`P21000_n` its designations and `P21007_n` their descriptions, each joined in index
+/// order as the parts XML joins them, `P20030` the plug of its points).
+fn template_of_s99x5(s99: &Element) -> Element {
+    let p11 = s99.child("P11");
+    let mut attributes: Vec<(String, String)> = Vec::new();
+    let mut add = |name: &str, value: Option<&str>| {
+        if let Some(v) = value {
+            attributes.push((name.into(), v.into()));
+        }
+    };
+    for (name, from) in [("functiondefcategory", "A1381"), ("functiondefgroup", "A1382"), ("functiondefid", "A1383")] {
+        add(name, attr(s99, from));
+    }
+    add("terminalNr", p11.and_then(|p| attr(p, "P20030")));
+    let designations = indexed(p11, "P21000");
+    match designations.first() {
+        Some(_) => add("connectionDesignation", Some(&designations.join("\n"))),
+        None => add("connectionDesignation", p11.and_then(|p| attr(p, "P21000"))),
+    }
+    let descriptions = indexed(p11, "P21007");
+    if !descriptions.is_empty() {
+        add("connectiondescription", Some(&descriptions.join("\n")));
+    }
+    Element { name: "functiontemplate".into(), attributes, ..Default::default() }
+}
+
+/// The function templates of one `O117` record of an EPLAN project export: every
+/// `S99x5` child becomes a `functiontemplate` element ([`template_of_s99x5`]), in the
+/// order of the record; empty when the record holds none.
+pub fn function_templates_from_export(el: &Element) -> Vec<Element> {
+    el.all("S99x5").map(template_of_s99x5).collect()
+}
+
 /// The part of the properties of one `O117` record of an EPLAN project export (its `P11`
-/// attributes by their numbers, [`PROJECT_FIELDS`]); `None` when the record names no
-/// part number. Function templates are not in the properties; they come later.
-pub fn from_project_properties(props: &BTreeMap<String, String>) -> Option<Part> {
+/// attributes by their numbers, [`PROJECT_FIELDS`]) and its function templates
+/// ([`function_templates_from_export`]); `None` when the record names no part number.
+pub fn from_project_properties(props: &BTreeMap<String, String>, templates: &[Element]) -> Option<Part> {
     let get = |name: &str| {
         PROJECT_FIELDS.iter().find(|(n, _)| *n == name).and_then(|(_, number)| props.get(*number)).map(String::as_str)
     };
-    part_from(&get, Vec::new())
+    part_from(&get, templates.iter().collect())
 }
 
 fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>) -> Option<Part> {

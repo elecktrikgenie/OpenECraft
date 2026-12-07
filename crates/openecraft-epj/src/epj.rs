@@ -25,7 +25,8 @@
 //! | `O4/P11` | `P11011` | page description (language texts) |
 //! | `O4/P11` | `P11016` | name of the page's form (plot frame); `P11048` the drawing scale: the sheet is the form's size times the scale |
 //! | `O21` | `A902` | form record, named; `P11` `P12033` width, `P12034` height in mm |
-//! | `O117/P11` | `P22001`, `P22002`, `P22007` … | part record: the properties of the part by number (`P22001` the part number, `P22002` the type number, `P22007` the manufacturer, …); the function templates `S99x5` are left out |
+//! | `O117/P11` | `P22001`, `P22002`, `P22007` … | part record: the properties of the part by number (`P22001` the part number, `P22002` the type number, `P22007` the manufacturer, …) |
+//! | `O117/S99x5` | `A1381`, `A1382`, `A1383`; `P11` `P21000_n`, `P21007_n`, `P20030` | the function templates of the part: the function definition (category, group, id) and its connection point (designations, description, plug), read as the `functiontemplate` elements of the parts XML; one without connection designations is a main function and gives no template |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
 //! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
 //! | root | `Name` | project name |
@@ -39,7 +40,7 @@ use crate::symlib::ema::{self, definitions, Source, Which};
 use crate::symlib::UserSymbol;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::xml::{self, Element};
-use openecraft_parts::{from_project_properties, Part, PartRef};
+use openecraft_parts::{from_project_properties, function_templates_from_export, Part, PartRef};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A project read from an export.
@@ -360,8 +361,8 @@ fn forms(text: &str) -> BTreeMap<String, (f32, f32)> {
 }
 
 /// The parts the project uses (`O117` records): the attributes of each record's first
-/// `P11` child by number, read into a part. Two records of the same part number give
-/// one part.
+/// `P11` child by number and its `S99x5` function templates, read into a part. Two
+/// records of the same part number give one part.
 fn parts(text: &str) -> Vec<Part> {
     let mut out: Vec<Part> = Vec::new();
     let mut numbers = BTreeSet::new();
@@ -376,7 +377,8 @@ fn parts(text: &str) -> Vec<Part> {
         if let Ok(el) = xml::parse(&format!("<O117>{}</O117>", &text[at..end])) {
             if let Some(p11) = el.child("P11") {
                 let props: BTreeMap<String, String> = p11.attributes.iter().cloned().collect();
-                if let Some(part) = from_project_properties(&props) {
+                let templates = function_templates_from_export(&el);
+                if let Some(part) = from_project_properties(&props, &templates) {
                     if numbers.insert(part.number.clone()) {
                         out.push(part);
                     }
@@ -552,7 +554,7 @@ fn summary(s: &Summary) -> Vec<String> {
     }
     out.push(tr_fmt!("{} wires were drawn between the connection points that meet; the wires, numbers and cables of the export were not read", s.wires));
     if s.parts > 0 {
-        out.push(tr_fmt!("{} parts of the project were imported, without their function templates", s.parts));
+        out.push(tr_fmt!("{} parts of the project were imported with their function templates", s.parts));
     }
     if s.linked > 0 {
         out.push(tr_fmt!("{} devices were linked to their parts", s.linked));

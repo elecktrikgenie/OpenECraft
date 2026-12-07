@@ -83,14 +83,19 @@ fn the_structure_of_a_page_is_the_numbers_before_its_page_number() {
 fn the_parts_of_the_export_records_are_read() {
     let text = "<EplanPxfRoot Type=\"Project\">\n\
  <O117 A1=\"117/907\"><P11 P22001=\"ACME.RELAY-1\" P22002=\"RELAY\" P22007=\"ACME\"/><S99x5 A3=\"0\"/></O117>\n\
- <O117 A1=\"117/908\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22007=\"ACME\"/></O117>\n\
+ <O117 A1=\"117/908\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22007=\"ACME\"/><S99x5 A1381=\"200\" A1382=\"1\" A1383=\"1\"><P11 P20030=\"X1\" P21000_1=\"13\" P21000_2=\"14\"/></S99x5></O117>\n\
  <O117 A1=\"117/909\"><P11 P22001=\"ACME.RELAY-1\" P22007=\"OTHER\"/></O117>\n\
 </EplanPxfRoot>";
     let parts = parts(text);
     // Two records of the same part number give one part, the first of them.
     assert_eq!(parts.len(), 2);
     assert_eq!((parts[0].number.as_str(), parts[0].manufacturer.as_str()), ("ACME.RELAY-1", "ACME"));
+    // The S99x5 without a connection point is the main function: no template.
+    assert!(parts[0].functions.is_empty());
     assert_eq!((parts[1].number.as_str(), parts[1].manufacturer.as_str()), ("ACME.KONTAKTOR-1", "ACME"));
+    let f = &parts[1].functions;
+    assert_eq!(f.len(), 1);
+    assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13\n14", ""));
 }
 
 #[test]

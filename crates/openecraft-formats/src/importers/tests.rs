@@ -212,13 +212,19 @@ fn the_parts_of_the_export_are_imported() {
     let text = EXPORT.replace(
         "</EplanPxfRoot>",
         "<O117 A1=\"117/901\"><P11 P22001=\"ACME.RELAY-1\" P22002=\"RELAY\" P22007=\"ACME\"/><S99x5 A3=\"0\"/></O117>\n\
-         <O117 A1=\"117/902\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22003=\"K-24\" P22007=\"ACME\"/></O117>\n\
+         <O117 A1=\"117/902\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22003=\"K-24\" P22007=\"ACME\"/><S99x5 A1381=\"200\" A1382=\"1\" A1383=\"1\"><P11 P20030=\"X1\" P21000_1=\"13\" P21000_2=\"14\" P21007_1=\"A1\"/></S99x5></O117>\n\
          </EplanPxfRoot>",
     );
     let imported = import_export(&text).unwrap();
     let parts = &imported.project.parts;
     assert_eq!(parts.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["ACME.RELAY-1", "ACME.KONTAKTOR-1"]);
-    assert!(parts.iter().all(|p| p.manufacturer == "ACME" && p.functions.is_empty()));
+    assert!(parts.iter().all(|p| p.manufacturer == "ACME"));
+    // The S99x5 without a connection point is the main function: no template; the
+    // other one becomes the function template of its part.
+    assert!(parts[0].functions.is_empty());
+    let f = &parts[1].functions;
+    assert_eq!(f.len(), 1);
+    assert_eq!((f[0].pins.as_str(), f[0].description.as_str()), ("X1.13\n14", "A1"));
     assert!(imported.left_out.iter().any(|s| s.starts_with("2 parts of the project")), "{:?}", imported.left_out);
 }
 

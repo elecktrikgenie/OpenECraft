@@ -243,8 +243,8 @@ Programms importieren…*, im Editor auch *Datei › Öffnen*, und `import_proje
 und die Symboldefinitionen, die sie brauchen, werden aus ihrem Text gelesen; Exporte von
 mehreren hundert Megabyte sind daher möglich. Dieser erste Schritt bringt die Seiten der
 Zeichnung; nur in einer Richtung. Die Artikel, die das Projekt verwendet, werden ebenfalls
-importiert, mit ihren Daten, und jedes Gerät erhält die Artikel, die seine Funktionen nennen;
-die Funktionsvorlagen der Artikel folgen später.
+mit ihren Daten und ihren Funktionsvorlagen importiert, und jedes Gerät erhält die Artikel,
+die seine Funktionen nennen.
 
 | Im Export | Im Projekt |
 | --- | --- |
