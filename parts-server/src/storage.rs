@@ -1,5 +1,6 @@
-//! Data of the portal: parts, catalogs, history, accounts, favorites, files and
-//! libraries (JSON documents shared by all projects, e.g. the company's forms).
+//! Data of the portal: parts, catalogs, history, accounts, favorites, files,
+//! libraries (JSON documents shared by all projects, e.g. the company's forms) and
+//! submissions (part proposals awaiting approval).
 //! [`Store`] holds the rules (revisions, history, attachments); a [`Backend`] only
 //! persists them: SQLite (default) or JSON files.
 
@@ -10,7 +11,7 @@ use crate::auth::{sha256_hex, Account};
 use crate::bundled::{self, Bundle};
 use openecraft_parts::api::{ExportInfo, HistoryRetention, Installed, PartQuery};
 use openecraft_parts::dashboard::{Dashboard, Tally};
-use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Catalog, ChangeKind, HistoryEntry, SearchResult};
+use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Catalog, ChangeKind, HistoryEntry, SearchResult, Submission};
 use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Shared};
 use std::collections::{HashMap, HashSet};
 use std::io;
@@ -104,6 +105,9 @@ pub struct Change {
     pub favorites: Vec<(String, Vec<String>)>,
     /// Libraries by name (JSON text).
     pub libraries: Vec<(String, String)>,
+    /// Submissions awaiting approval.
+    pub submissions: Vec<Submission>,
+    pub deleted_submissions: Vec<String>,
     pub files: Vec<StoredFile>,
     /// Ids of files no part or history entry refers to any more.
     pub deleted_files: Vec<String>,
@@ -132,6 +136,8 @@ pub trait Backend: Send {
     fn favorites(&self, user: &str) -> io::Result<Vec<String>>;
     /// A library (JSON text) by name.
     fn library(&self, name: &str) -> io::Result<Option<String>>;
+    /// Submissions awaiting approval, oldest first.
+    fn submissions(&self) -> io::Result<Vec<Submission>>;
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>>;
     /// Ids of all stored files.
     fn file_ids(&self) -> io::Result<Vec<String>>;
@@ -518,9 +524,9 @@ impl Store {
     }
 
     /// A copy of the whole database (parts with history and files, catalogs, accounts,
-    /// favorites) as one SQLite file, which the server opens with `--data` or copies
-    /// with `--migrate-from`. Its `meta` table keeps the fields of `info` (the version
-    /// of the server, `export.` before their names).
+    /// favorites, submissions) as one SQLite file, which the server opens with `--data`
+    /// or copies with `--migrate-from`. Its `meta` table keeps the fields of `info`
+    /// (the version of the server, `export.` before their names).
     pub fn backup(&self, info: &ExportInfo) -> io::Result<Vec<u8>> {
         let dir = std::env::temp_dir().join(format!("openecraft-backup-{}-{}", std::process::id(), now_nanos()));
         // The copy holds the password hashes: only this user may read it.
@@ -575,6 +581,24 @@ impl Store {
     /// Stores a library (JSON text), replacing the one of that name.
     pub fn put_library(&mut self, name: &str, json: String) -> io::Result<()> {
         self.commit(Change { libraries: vec![(name.into(), json)], ..Default::default() }, false)
+    }
+
+    /// Submissions awaiting approval, oldest first.
+    pub fn submissions(&self) -> io::Result<Vec<Submission>> {
+        self.backend.submissions()
+    }
+
+    pub fn put_submission(&mut self, submission: Submission) -> io::Result<()> {
+        self.commit(Change { submissions: vec![submission], ..Default::default() }, false)
+    }
+
+    /// Removes a submission (approved or rejected); false if it did not exist.
+    pub fn delete_submission(&mut self, id: &str) -> io::Result<bool> {
+        if !self.submissions()?.iter().any(|s| s.id == id) {
+            return Ok(false);
+        }
+        self.commit(Change { deleted_submissions: vec![id.into()], ..Default::default() }, false)?;
+        Ok(true)
     }
 
     /// Stores a file and attaches it to a part (a file of the same name is replaced).
@@ -693,6 +717,7 @@ pub fn migrate(from: &dyn Backend, to: &mut dyn Backend) -> io::Result<usize> {
     }
     let n = parts.len();
     change.parts = parts;
+    change.submissions = from.submissions()?;
     to.commit(change)?;
     Ok(n)
 }

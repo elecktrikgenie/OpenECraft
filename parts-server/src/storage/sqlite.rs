@@ -6,7 +6,7 @@ mod packed;
 
 use super::{join_models, search_text, split_models, Backend, Change, HistoryLimit, Snapshot, StoredFile, Trimmed};
 use crate::auth::Account;
-use openecraft_parts::portal::{Catalog, HistoryEntry};
+use openecraft_parts::portal::{Catalog, HistoryEntry, Submission};
 use openecraft_parts::Part;
 use packed::{pack, pack_file, unpack, unpack_file, unpack_optional};
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS catalogs (id TEXT PRIMARY KEY COLLATE NOCASE, data TE
 CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS favorites (user TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS libraries (name TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS submissions (id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, name TEXT NOT NULL, data BLOB NOT NULL, packed INTEGER NOT NULL DEFAULT 0);
 ";
 
@@ -348,6 +349,10 @@ impl Backend for SqliteBackend {
         self.conn.query_row("SELECT data FROM libraries WHERE name = ?", [name], |r| r.get(0)).optional().map_err(err)
     }
 
+    fn submissions(&self) -> io::Result<Vec<Submission>> {
+        self.rows("SELECT data FROM submissions ORDER BY rowid", &[])
+    }
+
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>> {
         let row: Option<(String, Vec<u8>, bool)> =
             self.conn.query_row("SELECT name, data, packed FROM files WHERE id = ?", [id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional().map_err(err)?;
@@ -434,6 +439,12 @@ impl Backend for SqliteBackend {
         }
         for (name, data) in &change.libraries {
             tx.execute("INSERT OR REPLACE INTO libraries (name, data) VALUES (?, ?)", params![name, data]).map_err(err)?;
+        }
+        for s in &change.submissions {
+            tx.execute("INSERT OR REPLACE INTO submissions (id, data) VALUES (?, ?)", params![s.id, json(s)?]).map_err(err)?;
+        }
+        for id in &change.deleted_submissions {
+            tx.execute("DELETE FROM submissions WHERE id = ?", [id]).map_err(err)?;
         }
         for (f, packed) in change.files.iter().zip(files) {
             let (data, is_packed) = match &packed {

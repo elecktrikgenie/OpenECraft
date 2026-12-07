@@ -4,7 +4,7 @@
 
 use super::{Backend, Change, HistoryLimit, Snapshot, StoredFile, Trimmed};
 use crate::auth::Account;
-use openecraft_parts::portal::{brief, Catalog};
+use openecraft_parts::portal::{brief, Catalog, Submission};
 use openecraft_parts::Part;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -24,6 +24,8 @@ struct StoredDb {
     favorites: BTreeMap<String, Vec<String>>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     libraries: BTreeMap<String, serde_json::Value>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    submissions: Vec<Submission>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     history: Vec<Snapshot>,
     /// Names of the stored files by id.
@@ -132,6 +134,11 @@ fn apply(db: &mut StoredDb, change: Change) {
     for (name, json) in change.libraries {
         db.libraries.insert(name, serde_json::from_str(&json).unwrap_or(serde_json::Value::Null));
     }
+    for s in change.submissions {
+        db.submissions.retain(|x| x.id != s.id);
+        db.submissions.push(s);
+    }
+    db.submissions.retain(|s| !change.deleted_submissions.contains(&s.id));
     for f in change.files {
         db.files.insert(f.id, f.name);
     }
@@ -221,6 +228,10 @@ impl Backend for JsonBackend {
 
     fn library(&self, name: &str) -> io::Result<Option<String>> {
         Ok(self.db.libraries.get(name).map(|v| v.to_string()))
+    }
+
+    fn submissions(&self) -> io::Result<Vec<Submission>> {
+        Ok(self.db.submissions.clone())
     }
 
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>> {

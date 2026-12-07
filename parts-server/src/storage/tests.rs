@@ -1,6 +1,6 @@
 use super::*;
 use openecraft_parts::api::HISTORY_KEEP;
-use openecraft_parts::portal::{Lifecycle, Role, User};
+use openecraft_parts::portal::{Lifecycle, Role, SubmissionKind, User};
 
 pub(crate) fn temp_file(name: &str) -> std::path::PathBuf {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -276,6 +276,9 @@ impl Backend for Counting {
     fn library(&self, name: &str) -> io::Result<Option<String>> {
         self.0.library(name)
     }
+    fn submissions(&self) -> io::Result<Vec<Submission>> {
+        self.0.submissions()
+    }
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>> {
         self.0.file(id)
     }
@@ -336,6 +339,7 @@ fn migrate_copies_everything() {
     let token = account.start_session();
     store.put_account(account).unwrap();
     store.set_favorites("ann", vec!["A".into()]).unwrap();
+    store.put_submission(Submission { id: "s".into(), user: "ann".into(), ..Default::default() }).unwrap();
     let from = store.into_backend();
     let mut to = SqliteBackend::in_memory().unwrap();
     assert_eq!(migrate(from.as_ref(), &mut to).unwrap(), 1);
@@ -346,6 +350,7 @@ fn migrate_copies_everything() {
     assert_eq!(copy.catalogs().unwrap().len(), 1);
     assert!(copy.session(&token).is_some());
     assert_eq!(copy.favorites("ann").unwrap(), ["A"]);
+    assert_eq!(copy.submissions().unwrap().len(), 1);
     let id = &copy.get("A").unwrap().unwrap().attachments[0].id;
     assert_eq!(copy.file(id).unwrap().unwrap().data, b"data");
 }
@@ -468,6 +473,44 @@ fn libraries_are_stored_by_name() {
     drop(store);
     let store = Store::open(StorageKind::Json, &path).unwrap();
     assert_eq!(store.library("forms").unwrap().as_deref(), Some(r#"{"frames":[]}"#));
+}
+
+#[test]
+fn submissions_round_trip() {
+    for mut store in stores() {
+        let revision = store.revision;
+        assert!(store.submissions().unwrap().is_empty());
+        let new = Submission {
+            id: "s1".into(),
+            kind: SubmissionKind::NewPart,
+            part: part("TEST.NEW"),
+            licence_confirmed: true,
+            user: "ann".into(),
+            time: 100,
+            ..Default::default()
+        };
+        let removal = Submission { id: "s2".into(), kind: SubmissionKind::Removal, number: "TEST.OLD".into(), reason: "licence".into(), user: "bob".into(), time: 101, ..Default::default() };
+        store.put_submission(new.clone()).unwrap();
+        store.put_submission(removal.clone()).unwrap();
+        // Replacing by id keeps one entry.
+        store.put_submission(Submission { id: "s2".into(), reason: "another reason".into(), ..removal }).unwrap();
+        assert_eq!(store.submissions().unwrap(), [new.clone(), Submission { id: "s2".into(), kind: SubmissionKind::Removal, number: "TEST.OLD".into(), reason: "another reason".into(), user: "bob".into(), time: 101, ..Default::default() }]);
+        assert_eq!(store.revision, revision, "submissions do not change the parts revision");
+        assert!(store.delete_submission("s1").unwrap());
+        assert!(!store.delete_submission("s1").unwrap());
+        let after = store.submissions().unwrap();
+        assert_eq!(after.len(), 1);
+        assert_eq!(after[0].id, "s2");
+    }
+    // The JSON file keeps them.
+    let path = temp_file("submissions.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let mut store = Store::open(StorageKind::Json, &path).unwrap();
+    store.put_submission(Submission { id: "s".into(), user: "ann".into(), ..Default::default() }).unwrap();
+    drop(store);
+    let store = Store::open(StorageKind::Json, &path).unwrap();
+    assert_eq!(store.submissions().unwrap().len(), 1);
+    std::fs::remove_dir_all(path.parent().unwrap()).ok();
 }
 
 #[test]
