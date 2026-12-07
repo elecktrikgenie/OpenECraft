@@ -40,6 +40,9 @@ pub struct Variant {
     pub connections: Connections,
 }
 
+/// The kind of the connection marker that stops automatic connections.
+pub const BREAK_POINT: &str = "autoconnect break point";
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConnectionMarker {
     pub object: String,
@@ -87,6 +90,23 @@ impl Variant {
 
 fn device_tag(el: &Element) -> Option<&str> {
     el.child("P11")?.attribute("P20006").filter(|tag| !tag.is_empty())
+}
+
+/// The designation of the device a function of a project page belongs to, as a device
+/// tag (`-K11`): the letter code and the counter its `P150` (else `P144`) names. Empty
+/// when the function has none, the counter is missing (the device is not numbered yet)
+/// or the letters are marked as unknown (`?`).
+pub(crate) fn designation_of(el: &Element) -> String {
+    for name in ["P150", "P144"] {
+        let Some(d) = el.child(name) else { continue };
+        let (letters, counter) = (d.attribute("P20013").unwrap_or_default().trim(), d.attribute("P20014").unwrap_or_default().trim());
+        let tag = format!("-{letters}{counter}");
+        let plain = |c: char| !c.is_whitespace() && !c.is_control() && !matches!(c, ';' | '|' | ',' | ':' | '?');
+        if !letters.is_empty() && !counter.is_empty() && tag.chars().all(plain) {
+            return tag;
+        }
+    }
+    String::new()
 }
 
 fn number(s: &str) -> Option<f32> {
@@ -157,6 +177,9 @@ struct Reader<'a> {
     layers: BTreeMap<&'a str, &'a Element>,
     mappings: &'a [UserSymbol],
     split_devices: bool,
+    /// Project pages: every function is a device of its own, tagged by its designation
+    /// when it has one; functions are never merged by tag.
+    per_function: bool,
     result: Variant,
     budget: usize,
     logic: transfer::Logic,
@@ -458,18 +481,20 @@ impl Reader<'_> {
 
     fn walk(&mut self, el: &Element, frame: Frame, depth: usize) -> Result<(), String> {
         if self.split_devices && el.name == "O17" {
-            if let Some(tag) = device_tag(el) {
-                let index = self.result.devices.iter().position(|m| m.tag == tag);
+            let tag = if self.per_function { Some(designation_of(el)) } else { device_tag(el).map(str::to_string) };
+            if let Some(tag) = tag {
+                let index = if self.per_function { None } else { self.result.devices.iter().position(|m| m.tag == tag) };
                 let mut member = match index {
                     Some(i) => self.result.devices.remove(i),
                     None => {
+                        let n = self.result.devices.len();
                         let symbol = UserSymbol {
-                            key: format!("{}:device:{tag}", self.result.symbol.key),
-                            name: tag.into(),
+                            key: format!("{}:device:{}", self.result.symbol.key, if self.per_function { n.to_string() } else { tag.clone() }),
+                            name: if tag.is_empty() { format!("{} {}", self.result.symbol.name, n + 1) } else { tag.clone() },
                             library: "EPLAN".into(),
                             ..Default::default()
                         };
-                        Device { tag: tag.into(), position: frame.local(el).unwrap_or(frame).origin, symbol }
+                        Device { tag, position: frame.local(el).unwrap_or(frame).origin, symbol }
                     }
                 };
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
@@ -514,7 +539,7 @@ impl Reader<'_> {
             "O42" | "O59" | "O93" | "O33" | "O70" | "O106" => {
                 let lib = el.attribute("A1261").and_then(|id| self.libraries.get(id).copied());
                 match (el.name.as_str(), lib, el.attribute("A1262")) {
-                    ("O42", Some("SPECIAL"), Some("255")) => self.marker(el, f, "autoconnect break point"),
+                    ("O42", Some("SPECIAL"), Some("255")) => self.marker(el, f, BREAK_POINT),
                     ("O59", Some("SPECIAL"), Some("311")) => self.marker(el, f, "connection definition point"),
                     ("O59", Some("SPECIAL"), Some("308")) => {
                         self.marker(el, f, "connection definition point");
@@ -688,6 +713,7 @@ pub fn decode_source(text: &str, source: Option<&str>, mappings: &[UserSymbol]) 
             identity: &identity,
             mappings,
             single_measurement: measurements.len() == 1,
+            per_function: false,
             libraries: v.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect(),
             layers: v.all("O76").filter_map(|e| Some((e.attribute("A1426")?, e))).collect(),
         };
@@ -708,6 +734,8 @@ pub(crate) struct Source<'a> {
     pub identity: &'a str,
     pub mappings: &'a [UserSymbol],
     pub single_measurement: bool,
+    /// A project page: each function is a device of its own.
+    pub per_function: bool,
     pub libraries: BTreeMap<&'a str, &'a str>,
     pub layers: BTreeMap<&'a str, &'a Element>,
 }
@@ -756,7 +784,8 @@ pub(crate) fn decode_variant(v: &Element, source: &Source, which: Which) -> Resu
         libraries: libraries.clone(),
         layers: source.layers.clone(),
         mappings,
-        split_devices: tags.len() > 1 || (native && !tags.is_empty()),
+        split_devices: source.per_function || tags.len() > 1 || (native && !tags.is_empty()),
+        per_function: source.per_function,
         result: Variant {
             function_type,
             variant_id,

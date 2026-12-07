@@ -212,7 +212,9 @@ Layers, bottom up (a module may use its own layer and the layers below):
    layout as a FreeCAD macro, device positions from a FreeCAD document), `epr` (projects
    of Elektroplanung read as a project: the container, its records, the drawing of a
    symbol for a placed symbol, the conversion, the rooms and doors in the drawing of a
-   floor plan and their building in the layout; `docs/epr-format.md`).
+   floor plan and their building in the layout; `docs/epr-format.md`), `epj` (the pages of an EPLAN
+   project export read as a project: schematic pages with their devices, drawn with the symbols
+   the export defines).
 8. Project files, sharing, verification: `archive`, `storage` (the project as a set of
    files: the split format for version control; `storage::canonical` is the one writer of
    its files, one property per line, defaults left out, the same bytes for the same project

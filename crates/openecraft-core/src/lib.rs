@@ -26,6 +26,7 @@ pub mod devdesc;
 pub mod device_boxes;
 pub mod dxf;
 pub mod dxf_import;
+pub mod epj;
 pub mod epr;
 pub mod electrical;
 pub mod electrofluid;
