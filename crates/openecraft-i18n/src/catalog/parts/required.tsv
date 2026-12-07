@@ -35,7 +35,6 @@ Also groups of groups (Active Directory)	Auch Gruppen von Gruppen (Active Direct
 Amplifiers, controllers	Verstärker, Regler	Amplificateurs, régulateurs	Amplificadores, reguladores
 An administrator checks and approves the suggestion before the part is added	Ein Administrator prüft den Vorschlag und gibt ihn frei, bevor der Artikel hinzugefügt wird	Un administrateur vérifie la proposition et l'approuve avant que l'article ne soit ajouté	Un administrador revisa la propuesta y la aprueba antes de que el artículo se añada
 Analog sensor	Analoger Sensor	Capteur analogique	Sensor analógico
-Anyone may ask for a part to be removed; an administrator decides	Jeder darf das Entfernen eines Artikels verlangen; ein Administrator entscheidet	Tout le monde peut demander le retrait d'un article ; un administrateur décide	Cualquiera puede pedir que se elimine un artículo; un administrador decide
 Approval of new accounts	Freigabe neuer Konten	Approbation des nouveaux comptes	Aprobación de cuentas nuevas
 Approved user {}	Benutzer {} freigegeben	Utilisateur {} approuvé	Usuario {} aprobado
 At least {} characters	Mindestens {} Zeichen	Au moins {} caractères	Al menos {} caracteres
@@ -517,6 +516,7 @@ Signal device, optical	Meldeeinrichtung, optisch	Unité d'alarme, optique	Dispos
 Signature	Unterschrift	Signature	Firma
 Signed in	Angemeldet	Connectés	Con sesión abierta
 Signed in with Cloudflare Access. You can close this window and go back to OpenECraft.	Mit Cloudflare Access angemeldet. Sie können dieses Fenster schließen und zu OpenECraft zurückkehren.	Connecté avec Cloudflare Access. Vous pouvez fermer cette fenêtre et revenir à OpenECraft.	Sesión iniciada con Cloudflare Access. Puede cerrar esta ventana y volver a OpenECraft.
+Signed-in users may ask for a part to be removed; an administrator decides	Angemeldete Benutzer dürfen das Entfernen eines Artikels verlangen; ein Administrator entscheidet	Les utilisateurs connectés peuvent demander le retrait d'un article ; un administrateur décide	Los usuarios con sesión iniciada pueden pedir que se elimine un artículo; un administrador decide
 Silencers	Schalldämpfer	Amortisseurs	Silenciadores
 Silo	Silo	Silo	Silo
 Single-phase motor	Wechselstrommotor	Moteur monophasé	Motor monofásico

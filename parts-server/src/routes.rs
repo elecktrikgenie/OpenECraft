@@ -151,8 +151,8 @@ type Result<T> = std::result::Result<T, AppError>;
 
 /// Largest body of a request anybody may send (sign-in, search).
 const SMALL_BODY: usize = 64 * 1024;
-/// Largest body of a submission (part data without models or files).
-const SUBMISSION_BODY: usize = 1024 * 1024;
+/// Most submissions one user may have waiting for an administrator.
+const SUBMISSIONS_PER_USER: usize = 20;
 
 pub fn router(state: AppState) -> Router {
     let api = |path: &str| format!("{API_PREFIX}{path}");
@@ -202,7 +202,7 @@ pub fn router(state: AppState) -> Router {
         .route(&api("/users/{name}"), axum::routing::put(put_user).delete(delete_user))
         .route(&api("/users/{name}/sessions"), delete(end_sessions))
         .route(&api("/users/{name}/approval"), post(approve_user))
-        .route(&api("/submissions"), get(submissions).post(add_submission).layer(DefaultBodyLimit::max(SUBMISSION_BODY)))
+        .route(&api("/submissions"), get(submissions).post(add_submission).layer(DefaultBodyLimit::max(SMALL_BODY)))
         .route(&api("/submissions/{id}"), delete(reject_submission))
         .route(&api("/submissions/{id}/approval"), post(approve_submission))
         .route(&api("/bundled"), get(bundled_catalogs))
@@ -1127,6 +1127,9 @@ async fn add_submission(State(state): State<AppState>, headers: HeaderMap, Json(
     let hash = sha256_hex(format!("{}|{:?}|{}|{}|{}", user.name, submission.kind, submission.number, now_nanos(), std::process::id()).as_bytes());
     submission.id = hash[..24].to_string();
     let mut store = store(&state);
+    if store.submissions()?.iter().filter(|s| s.user == user.name).count() >= SUBMISSIONS_PER_USER {
+        return Err(AppError(StatusCode::TOO_MANY_REQUESTS, format!("{SUBMISSIONS_PER_USER} suggestions are waiting for an administrator already")));
+    }
     match submission.kind {
         SubmissionKind::NewPart => {
             if !submission.licence_confirmed {
@@ -1135,6 +1138,9 @@ async fn add_submission(State(state): State<AppState>, headers: HeaderMap, Json(
             let mut part = submission.part.clone();
             strip_models(&mut part);
             check_part(&part)?;
+            // Only the fields of a new part are kept.
+            submission.number = part.number.clone();
+            submission.reason.clear();
             if store.get(&part.number)?.is_some() {
                 return Err(AppError(StatusCode::CONFLICT, format!("part '{}' already exists", part.number)));
             }
@@ -1151,7 +1157,10 @@ async fn add_submission(State(state): State<AppState>, headers: HeaderMap, Json(
             submission.part = part;
         }
         SubmissionKind::Removal => {
-            if submission.number.trim().is_empty() {
+            // Only the number and the reason are kept.
+            submission.part = Part::default();
+            submission.number = submission.number.trim().to_string();
+            if submission.number.is_empty() {
                 return Err(bad("the part number must not be empty"));
             }
             if submission.reason.trim().is_empty() {
@@ -1169,7 +1178,8 @@ fn submission_of(store: &Store, id: &str) -> Result<Submission> {
     store.submissions()?.into_iter().find(|s| s.id == id).ok_or_else(|| not_found(format!("submission '{id}' not found")))
 }
 
-/// Applies a submission as if the submitter had written it, then removes it (fails
+/// Applies a submission (a new part as if the submitter had written it, a removal in
+/// the name of the approving administrator), then removes it (fails
 /// before that if it cannot be applied, so the submission stays pending).
 async fn approve_submission(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<Json<Submission>> {
     let (admin, access) = with_right(&state, &headers, PartsRight::Administer, SERVER)?;
@@ -1184,6 +1194,12 @@ async fn approve_submission(State(state): State<AppState>, headers: HeaderMap, P
                 return Err(AppError(StatusCode::CONFLICT, format!("part '{}' already exists", part.number)));
             }
             check_new_number(&store, &part.number)?;
+            if part.successor == part.number {
+                return Err(bad("a part cannot be its own successor"));
+            }
+            if !part.successor.is_empty() && store.get(&part.successor)?.is_none() {
+                return Err(bad(format!("successor '{}' not found", part.successor)));
+            }
             check_catalog(&store, &admin, &access, &part, None)?;
             store.put_parts(&submission.user, vec![part])?;
         }
@@ -1191,7 +1207,7 @@ async fn approve_submission(State(state): State<AppState>, headers: HeaderMap, P
             if store.get(&submission.number)?.is_none() {
                 return Err(AppError(StatusCode::CONFLICT, format!("part '{}' does not exist", submission.number)));
             }
-            store.delete(&submission.user, &submission.number)?;
+            store.delete(&admin.name, &submission.number)?;
         }
     }
     store.delete_submission(&submission.id)?;

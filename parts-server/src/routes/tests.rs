@@ -1280,15 +1280,79 @@ async fn removal_submissions_are_approved_or_rejected() {
     assert_eq!(call(&app, "DELETE", &format!("/api/v1/submissions/{}", submission.id), Some(TOKEN), "").await.0, StatusCode::NO_CONTENT);
     assert_eq!(call(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC", None, "").await.0, StatusCode::OK);
 
-    // Approving deletes it, as the submitter did.
+    // Approving deletes it; the history names the approving administrator.
     let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await;
     let submission: Submission = serde_json::from_str(&text).unwrap();
     assert_eq!(status, StatusCode::CREATED, "{text}");
     json::<Submission>(&app, "POST", &format!("/api/v1/submissions/{}/approval", submission.id), Some(TOKEN), "").await;
     assert_eq!(call(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC", None, "").await.0, StatusCode::NOT_FOUND);
     let history: Vec<HistoryEntry> = json(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC/history", None, "").await;
-    assert_eq!((history[0].user.as_str(), history[0].change), ("russ", ChangeKind::Deleted));
+    assert_eq!((history[0].user.as_str(), history[0].change), (ADMIN, ChangeKind::Deleted));
     // Once the part is gone the submission cannot be applied again.
     let again = r#"{"kind": "Removal", "number": "GEN.CT-9A-24DC", "reason": "gone"}"#;
     assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&reader), again).await.0, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_user_has_a_limited_number_of_pending_submissions() {
+    let app = app(Some(TOKEN));
+    let reader = sign_up(&app, "russ", "Reader", "").await;
+    let other = sign_up(&app, "rita", "Reader", "").await;
+    let body = r#"{"kind": "Removal", "number": "GEN.CT-9A-24DC", "reason": "licence expired"}"#;
+    for _ in 0..20 {
+        assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await.0, StatusCode::CREATED);
+    }
+    assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await.0, StatusCode::TOO_MANY_REQUESTS);
+    // The cap is per user, and deciding on a submission frees a place.
+    assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&other), body).await.0, StatusCode::CREATED);
+    let list: Vec<Submission> = json(&app, "GET", "/api/v1/submissions", Some(TOKEN), "").await;
+    let id = &list.iter().find(|s| s.user == "russ").unwrap().id;
+    assert_eq!(call(&app, "DELETE", &format!("/api/v1/submissions/{id}"), Some(TOKEN), "").await.0, StatusCode::NO_CONTENT);
+    assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await.0, StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn submissions_keep_only_the_fields_of_their_kind() {
+    let app = app(Some(TOKEN));
+    let reader = sign_up(&app, "russ", "Reader", "").await;
+    // A removal keeps its trimmed number and reason, not a part.
+    let removal = r#"{"kind": "Removal", "number": " GEN.CT-9A-24DC ", "reason": "licence expired", "part": {"number": "OTHER", "description": "Smuggled"}}"#;
+    let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&reader), removal).await;
+    assert_eq!(status, StatusCode::CREATED, "{text}");
+    let stored: Submission = serde_json::from_str(&text).unwrap();
+    assert_eq!((stored.number.as_str(), stored.part), ("GEN.CT-9A-24DC", Part::default()));
+    json::<Submission>(&app, "POST", &format!("/api/v1/submissions/{}/approval", stored.id), Some(TOKEN), "").await;
+    assert_eq!(call(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC", None, "").await.0, StatusCode::NOT_FOUND);
+    // A new part keeps its number from the part and has no reason.
+    let new = r#"{"kind": "NewPart", "number": "OTHER", "reason": "made up", "part": {"number": "TEST.NORM", "description": "Suggested"}, "licence_confirmed": true}"#;
+    let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&reader), new).await;
+    assert_eq!(status, StatusCode::CREATED, "{text}");
+    let stored: Submission = serde_json::from_str(&text).unwrap();
+    assert_eq!((stored.number.as_str(), stored.reason.as_str()), ("TEST.NORM", ""));
+}
+
+#[tokio::test]
+async fn approving_a_new_part_checks_its_successor_again() {
+    let app = app(Some(TOKEN));
+    let reader = sign_up(&app, "russ", "Reader", "").await;
+    let add = |number: &str, successor: &str| format!(r#"{{"number": "{number}", "description": "Made up", "successor": "{successor}"}}"#);
+    assert_eq!(call(&app, "PUT", "/api/v1/parts/TEST.NEXT", Some(TOKEN), &add("TEST.NEXT", "")).await.0, StatusCode::CREATED);
+    let body = r#"{"kind": "NewPart", "part": {"number": "TEST.OLD", "description": "Made up", "successor": "TEST.NEXT"}, "licence_confirmed": true}"#;
+    let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await;
+    assert_eq!(status, StatusCode::CREATED, "{text}");
+    let submission: Submission = serde_json::from_str(&text).unwrap();
+    // The successor is gone by the time an administrator decides.
+    assert_eq!(call(&app, "DELETE", "/api/v1/parts/TEST.NEXT", Some(TOKEN), "").await.0, StatusCode::NO_CONTENT);
+    let approval = format!("/api/v1/submissions/{}/approval", submission.id);
+    assert_eq!(call(&app, "POST", &approval, Some(TOKEN), "").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(call(&app, "GET", "/api/v1/parts/TEST.OLD", None, "").await.0, StatusCode::NOT_FOUND);
+    // It stays pending, and works once the successor exists again.
+    assert_eq!(call(&app, "PUT", "/api/v1/parts/TEST.NEXT", Some(TOKEN), &add("TEST.NEXT", "")).await.0, StatusCode::CREATED);
+    assert_eq!(call(&app, "POST", &approval, Some(TOKEN), "").await.0, StatusCode::OK);
+}
+
+#[test]
+fn the_removal_text_does_not_promise_too_much() {
+    assert!(web::SUBMIT_SCRIPT.contains("Signed-in users may ask for a part to be removed"));
+    assert!(!web::SUBMIT_SCRIPT.contains("Anyone may ask"));
 }

@@ -214,7 +214,7 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   exige l'article et un motif. Un administrateur approuve ou refuse les propositions dans
   *Administration › Propositions* : approuver ajoute l'article comme l'utilisateur qui
   l'a proposé (son historique nomme cet utilisateur), approuver une demande de retrait
-  supprime l'article. Le serveur enregistre qui a proposé un article ou demandé son
+  supprime l'article (son historique nomme l'administrateur qui a approuvé). Le serveur enregistre qui a proposé un article ou demandé son
   retrait. (`POST /submissions`, `GET /submissions`, `POST /submissions/{id}/approval`,
   `DELETE /submissions/{id}`.)
 - Administration sur la page web (*Administration*, montrée aux administrateurs et aux

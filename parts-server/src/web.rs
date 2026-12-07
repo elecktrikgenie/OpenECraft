@@ -260,7 +260,7 @@ const TEXTS: &[&str] = &[
     tr_const!("I confirm that all of the input is licence free"),
     tr_const!("An administrator checks and approves the suggestion before the part is added"),
     tr_const!("Request removal"),
-    tr_const!("Anyone may ask for a part to be removed; an administrator decides"),
+    tr_const!("Signed-in users may ask for a part to be removed; an administrator decides"),
     tr_const!("Reason"),
     tr_const!("Submit"),
     tr_const!("The suggestion was sent; an administrator will check it"),

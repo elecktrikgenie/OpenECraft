@@ -212,7 +212,7 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   und einen Grund. Ein Administrator gibt die Vorschläge in *Verwaltung › Vorschläge*
   frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer hinzu, der ihn
   vorgeschlagen hat (sein Verlauf nennt diesen Benutzer), die Freigabe einer
-  Entfernungsanfrage entfernt den Artikel. Der Server speichert, wer einen Artikel
+  Entfernungsanfrage entfernt den Artikel (sein Verlauf nennt den freigebenden Administrator). Der Server speichert, wer einen Artikel
   vorgeschlagen oder seine Entfernung verlangt hat. (`POST /submissions`,
   `GET /submissions`, `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`.)
 - Verwaltung auf der Webseite (*Verwaltung*, Administratoren und Benutzern gezeigt, die

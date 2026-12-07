@@ -33,7 +33,7 @@ async function submissionForm() {
     '<p class="hint muted">' + esc(t("An administrator checks and approves the suggestion before the part is added")) + "</p>" +
     '<div class="buttons sticky"><button class="primary">' + esc(t("Submit")) + '</button><button type="button" id="sf-cancel">' + esc(t("Cancel")) + '</button><span id="sf-msg"></span></div></form>';
   html += '<form id="rf" class="box section" style="margin-top:18px"><h3>' + esc(t("Request removal")) + "</h3>" +
-    '<p class="hint muted">' + esc(t("Anyone may ask for a part to be removed; an administrator decides")) + '</p><div class="form">';
+    '<p class="hint muted">' + esc(t("Signed-in users may ask for a part to be removed; an administrator decides")) + '</p><div class="form">';
   html += field("Part number", '<input id="rf-number" required autocomplete="off"' + (submitNumber ? ' value="' + esc(submitNumber) + '"' : "") + ">");
   html += field("Reason", '<textarea id="rf-reason" rows="3" required></textarea>');
   html += '</div><div class="buttons"><button class="primary">' + esc(t("Request removal")) + '</button><span id="rf-msg"></span></div></form>';

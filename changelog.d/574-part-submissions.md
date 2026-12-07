@@ -4,6 +4,6 @@
   `#remove=<number>`). A new part needs the confirmation that all of its input is
   licence free, which the server checks again; an administrator approves or rejects the
   suggestions in the new *Administration › Submissions* tab: approving adds the part as
-  the user who suggested it, approving a removal removes it. The API answers
+  the user who suggested it, approving a removal removes it in the name of the approving administrator. The API answers
   `GET|POST /submissions`, `POST /submissions/{id}/approval` and
   `DELETE /submissions/{id}` (#574).

@@ -210,7 +210,7 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   eliminación exige el artículo y un motivo. Un administrador aprueba o rechaza las
   propuestas en *Administración › Propuestas*: aprobar añade el artículo como el usuario
   que lo propuso (su historial nombra a ese usuario), aprobar una solicitud de eliminación
-  elimina el artículo. El servidor registra quién propuso un artículo o pidió su
+  elimina el artículo (su historial nombra al administrador que aprobó). El servidor registra quién propuso un artículo o pidió su
   eliminación. (`POST /submissions`, `GET /submissions`, `POST /submissions/{id}/approval`,
   `DELETE /submissions/{id}`.)
 - Administración en la página web (*Administración*, se muestra a los administradores y a

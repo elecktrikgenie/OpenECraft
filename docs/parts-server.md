@@ -193,7 +193,7 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   the confirmation that all of its input is licence free, which the server checks again;
   a removal needs the part and a reason. An administrator approves or rejects the
   suggestions in *Administration › Submissions*: approving adds the part as the user who
-  suggested it (its history names that user), approving a removal removes the part. The
+  suggested it (its history names that user), approving a removal removes the part (its history names the approving administrator). The
   server records who suggested a part or asked for its removal. (`POST /submissions`,
   `GET /submissions`, `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`.)
 - Administration on the web page (*Administration*, shown to administrators and to
