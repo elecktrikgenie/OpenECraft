@@ -1514,6 +1514,27 @@ fn old_folders_without_a_record_open_without_a_notice() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn a_backup_leaves_out_git_and_never_copies_into_itself() {
+    let dir = temp_dir("backup-git");
+    std::fs::create_dir_all(dir.join("plant/.git/objects")).unwrap();
+    std::fs::write(dir.join("plant/project.json"), "{}").unwrap();
+    // The target inside the source, as at the root of a drive.
+    copy_dir(&fsys::Native, &dir.join("plant"), &dir.join("plant/inside.bak")).unwrap();
+    assert!(dir.join("plant/inside.bak/project.json").is_file());
+    assert!(!dir.join("plant/inside.bak/inside.bak").exists());
+    assert!(!dir.join("plant/inside.bak/.git").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_folder_at_the_root_of_a_drive_gets_no_backup() {
+    let conv = Conversion { from: 0, steps: Vec::new() };
+    let root = std::env::temp_dir().ancestors().last().unwrap().join("plant.oecp");
+    let e = backup_original(&root, &conv).unwrap_err();
+    assert!(e.contains("root of a drive"), "{e}");
+}
+
 /// A folder of layout 7 (split layout 4) of `prj` in `dir`: a file per cable and harness, in
 /// 16 folders. Returns its manifest and the files this layout writes of `prj`.
 fn layout_4_folder(dir: &Path, prj: &Project) -> (PathBuf, BTreeMap<String, Vec<u8>>) {
