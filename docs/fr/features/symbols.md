@@ -61,7 +61,7 @@ champs de repère / d'étiquette, points de connexion sur la grille de 4 mm, fon
 que fonction principale, contact, borne, point API), ou se copient à partir d'un symbole
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
 bibliothèque.
-**Modifier le symbole…** dans le menu contextuel d'un symbole placé ouvre l'éditeur de
+**Modifier le symbole** dans le menu contextuel d'un symbole placé ouvre l'éditeur de
 symboles sur sa définition ; une modification de celui-ci vaut pour chaque placement du
 symbole dans le projet.
 **Depuis une image…** fait un symbole d'une image (PNG, JPEG) ou d'un dessin SVG, nommé
