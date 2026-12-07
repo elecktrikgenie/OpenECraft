@@ -216,6 +216,22 @@ fn many_ways_along_a_duct_stay_inside_it_apart_and_inside_when_it_is_over_full()
 }
 
 #[test]
+fn ways_of_different_thickness_that_fit_a_duct_lie_apart_in_it() {
+    // A duct along x, 12 wide (y) and 14 deep (z): a wire of 10 mm with one of 1.5 beside
+    // it and another one of 1.5 in the row above fit, so their rows are not drawn
+    // together: none lies in another, all inside the duct.
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [100.0, 12.0, 14.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0 };
+    let ways: [(V3, f32); 3] = [([50.0, 6.0, 7.0], 10.0), ([50.0, 6.0, 7.0], 1.5), ([50.0, 6.0, 7.0], 1.5)];
+    assert!(crate::panel::duct_lanes_in_order(12.0, 14.0, &[10.0, 1.5, 1.5], &[0, 1, 2]).1);
+    let laid: Vec<(V3, f32)> = ways.iter().zip(packed(&duct, 0, &ways, &[0, 1, 2])).map(|(&(at, d), to)| (add(at, to), d)).collect();
+    for (i, &(a, da)) in laid.iter().enumerate() {
+        let r = da / 2.0;
+        assert!(a[1] >= r - 0.01 && a[1] <= 12.0 - r + 0.01 && a[2] >= r - 0.01 && a[2] <= 14.0 - r + 0.01, "{laid:?}");
+        assert!(laid[i + 1..].iter().all(|&(b, db)| dist(a, b) >= (da + db) / 2.0 - 0.01), "{laid:?}");
+    }
+}
+
+#[test]
 fn a_stretch_lifted_onto_its_lane_takes_the_one_coming_down_from_it_into_no_obstacle() {
     // Six wires from connection points beside a cable duct: out of their openings, along
     // the plate at their height to just before the duct, down to its middle and into it.
