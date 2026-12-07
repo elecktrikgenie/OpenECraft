@@ -279,7 +279,7 @@ structure, et l'export ne les relie pas aux textes ; la structure des pages n'es
 importée : les pages gardent leurs numéros et les appareils leurs repères simples. Seul un appareil
 ou un câble dans un cadre de structure de la page prend les textes `=` et `+` du cadre. Un repère sous deux
 numéros de structure différents ne peut pas être distingué : le premier le garde, les suivants
-restent sans repère, et l'import les compte. Aucun fil n'est tracé à travers un point
+restent sans repère, et l'import les compte. Un câble parmi eux n'est pas importé du tout. Aucun fil n'est tracé à travers un point
 d'interruption de connexion automatique de l'export.
 
 ## Autodesk Vault

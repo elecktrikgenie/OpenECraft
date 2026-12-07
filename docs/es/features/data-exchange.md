@@ -270,7 +270,7 @@ estructura, y la exportación no los vincula con los textos; por eso la estructu
 se importa: las páginas conservan sus números y los aparatos sus identificadores simples. Solo un
 aparato o un cable en un cuadro de estructura de la página toma los textos `=` y `+` del cuadro. Un
 identificador bajo dos números de estructura distintos no se puede distinguir: el primero lo
-conserva, los siguientes quedan sin identificador, y la importación los cuenta. No se dibujan hilos
+conserva, los siguientes quedan sin identificador, y la importación los cuenta. Un cable entre ellos no se importa. No se dibujan hilos
 a través de un punto de interrupción de conexión automática de la exportación.
 
 ## Autodesk Vault

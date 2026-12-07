@@ -251,7 +251,7 @@ texts, and the export holds no link from them to the texts, so the structure of 
 is not imported: pages keep their numbers and devices their plain tags. Only a device or a
 cable in a structure box of the page takes the box's `=` and `+` texts. A tag under two different
 structure numbers cannot be told apart: the first keeps it, the later ones are left without
-a tag, and the import counts them. Wires are not drawn across an autoconnect break point of
+a tag, and the import counts them. A cable among them is not imported at all. Wires are not drawn across an autoconnect break point of
 the export.
 
 ## Autodesk Vault

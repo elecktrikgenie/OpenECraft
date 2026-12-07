@@ -270,7 +270,7 @@ Export verknüpft sie nicht mit den Texten; die Struktur der Seiten wird deshalb
 Seiten behalten ihre Nummern, Geräte ihre einfachen Kennzeichen. Nur ein Gerät oder Kabel in einem
 Strukturkasten der Seite erhält dessen `=`- und `+`-Texte. Ein Kennzeichen unter zwei verschiedenen
 Strukturnummern lässt sich nicht unterscheiden: das erste behält es, die späteren bleiben ohne
-Kennzeichen, und der Import zählt sie. Über einen Unterbrechungspunkt der automatischen Verbindung
+Kennzeichen, und der Import zählt sie. Ein Kabel darunter wird gar nicht importiert. Über einen Unterbrechungspunkt der automatischen Verbindung
 des Exports werden keine Leitungen gezogen.
 
 ## Autodesk Vault
