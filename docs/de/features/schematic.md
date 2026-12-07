@@ -185,6 +185,11 @@ neue Projekte* unter der Seiteneinstellung ist eine Benutzereinstellung: die
 Seitennennung der Projekte, die mit *Neues Projekt* angelegt werden (eine Projektvorlage
 bringt ihre eigene mit).
 
+SPS-Ein- und -Ausgänge verweisen auf die Hauptfunktion ihrer Karte, die SPS-Box oder
+Black Box mit demselben Kennzeichen (`/2.1`), und diese Hauptfunktion listet sie auf,
+wie eine Hauptfunktion ihre Kontakte; Punkte ohne eine solche Box verweisen auf
+nichts.
+
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts
 seiner Anschlusspunkte, so dass er die Leiter aller Pole frei lässt. *Kontaktspiegel von
 Spulen und Motorschutzrelais* schaltet ihn ab; *Auch für andere Geräte mit

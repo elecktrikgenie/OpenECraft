@@ -162,6 +162,10 @@ name of another page (a top-level page `19` beside `1.4.19`). *Default for new
 projects* below the page setting is a user setting: the page naming of the projects
 created with *New project* (a project template carries its own).
 
+PLC inputs and outputs refer to the main function of their card, the PLC box or black
+box with the same tag (`/2.1`), and that main function lists them, as a main function
+lists its contacts; points without such a box refer to nothing.
+
 Coils and thermal overload relays draw their contact image below the symbol, right of
 its connection points, so that it stays clear of the conductors of all poles. *Contact
 image of coils and overload relays* switches it off; *Also for other devices with

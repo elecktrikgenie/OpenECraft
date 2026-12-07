@@ -16,6 +16,8 @@ pub(super) enum Done {
     Parts { list: Result<Vec<parts::Part>, String>, merge: bool, source: openecraft_edz::report::Source },
     /// The sheets of a floor plan for a level (its id).
     FloorPlan { level: u64, name: String, sheets: Result<Vec<openecraft_scan::Sheet>, String> },
+    /// Drawing files read for reference drawings.
+    RefDrawings(Vec<super::ref_drawings_ui::Reading>),
 }
 
 impl App {
@@ -446,6 +448,7 @@ impl App {
                     self.notify(ctx, msg);
                 }
                 Ok(Done::FloorPlan { sheets: Err(e), .. }) => self.notify_error(ctx, tr_fmt!("Floor plan import failed: {}", e)),
+                Ok(Done::RefDrawings(read)) => self.ref_drawings_read(ctx, read),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }
@@ -544,7 +547,6 @@ impl App {
                 self.release_handles();
             }
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
-                Ok((_, conv, _)) if conv.newer() => self.notify_error(ctx, tr_fmt!("{} was written by a newer version (format {}): open it with that version", io::short_name(&loaded.name), conv.from)),
                 Ok((t, _, _)) => {
                     let prj = openecraft_core::project_templates::from_template(&t, tr("New project"), &openecraft_ui::io::today());
                     self.replace_project(prj, None);
@@ -599,6 +601,7 @@ impl App {
             Purpose::Forms => self.import_forms(ctx, &loaded.text()),
             Purpose::ImportProject => self.import_project(ctx, &loaded),
             Purpose::Drawing => self.import_drawing(ctx, &loaded),
+            Purpose::RefDrawing(target) => self.ref_drawing_file(ctx, target, &loaded),
             Purpose::KicadBoard => self.import_kicad_board(ctx, &loaded),
             Purpose::FloorPlan(level) => {
                 // Large scans take a moment.
@@ -775,7 +778,6 @@ impl App {
         match (importer.run)(bytes, &Args(&args)) {
             Ok(got) => {
                 self.opened = None;
-                self.opened_newer = None;
                 self.replace_project(got.project, None);
                 let note = if got.left_out.is_empty() { tr_fmt!("Imported {}", name) } else { tr_fmt!("Imported {}. Not imported: {}", name, got.left_out.join("; ")) };
                 self.notify_ok(ctx, note);
@@ -820,7 +822,6 @@ impl App {
             Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed }) => {
                 let merged = io::changed_note(&prj, &changed);
                 self.opened = tracked;
-                self.opened_newer = conv.newer().then_some(conv.from);
                 let note = opened_note(&loaded.name, &loaded.bytes, &conv, is_archive);
                 // An archive is opened like a new project: saving writes a project file.
                 // Opened in the browser with a handle, saving writes it back.

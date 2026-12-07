@@ -40,6 +40,8 @@ pub enum Purpose {
     Drawing,
     /// The netlist of a board designed in KiCad, to add the board as a device.
     KicadBoard,
+    /// A drawing (DXF, DWG) of another trade as a reference drawing.
+    RefDrawing(RefTarget),
     /// A floor plan on paper (PDF, picture) to put under a level (its id).
     FloorPlan(u64),
     /// A table (CSV) changed in a spreadsheet.
@@ -96,6 +98,15 @@ pub enum Purpose {
     Favorites,
 }
 
+/// What a drawing file is read for as a reference drawing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefTarget {
+    /// A new reference drawing under a page or a level.
+    New(openecraft_core::ref_drawing::Owner),
+    /// A new revision of the reference drawing with this id.
+    Revision(u64),
+}
+
 impl FileKind for Purpose {
     fn writable(self) -> bool {
         self == Purpose::Project
@@ -130,7 +141,7 @@ impl FileKind for Purpose {
             Purpose::Dictionary => ("CSV", &["csv", "txt"]),
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "*"]),
-            Purpose::Drawing => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
+            Purpose::Drawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
             Purpose::Aml => ("AutomationML", &["aml", "xml"]),
@@ -147,6 +158,12 @@ pub type Loaded = openecraft_ui::io::Loaded<Purpose>;
 
 pub const PROJECT_EXT: &str = "oec";
 pub use openecraft_core::storage::INDEX_EXT;
+
+/// Gives the hidden IDs of library items (`openecraft_core::uuid`) the clock and the random
+/// numbers of the platform: std has neither in the browser.
+pub fn install_ids() {
+    openecraft_core::uuid::set_source(openecraft_ui::io::unix_millis, openecraft_ui::io::random);
+}
 
 /// Puts the record of this computer's working copies in place
 /// ([`openecraft_core::working_copy`]), made with a new computer ID the first time: on
@@ -298,6 +315,11 @@ fn folder_write(dir: &str, index: &str, old: &Files, new: Files) -> (Write, File
     let mut guards = vec![Guard { path: format!("{dir}{}", folder::JOURNAL), was: None }];
     // An embedded file is named by its content: any file of its name is the same.
     guards.extend(writes.iter().chain(&removes).filter(|name| !name.starts_with(EMBEDDED)).map(|name| Guard { path: path(name), was: old.get(name).cloned() }));
+    // The index names the format: nothing is written beside one another program rewrote
+    // (a newer version's, D-R5), as on the desktop.
+    if !writes.iter().any(|name| name == INDEX) {
+        guards.push(Guard { path: path(INDEX), was: old.get(INDEX).cloned() });
+    }
     let write = Write::Folder { writes: writes.iter().map(|name| (path(name), new[name].clone())).collect(), removes: removes.iter().map(|name| path(name)).collect(), guards };
     let mut after = new;
     for name in unchanged {
@@ -342,6 +364,10 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
     } else if is_split(path) {
         folder::save_tracked(Path::new(path), prj, tracked).map(|saved| saved.foreign)
     } else {
+        // A file another program rewrote in a newer format is kept (D-R5).
+        if let Ok(bytes) = std::fs::read(path) {
+            openecraft_core::archive::refuse_newer_file(&bytes)?;
+        }
         io.save_to(path, &prj.to_json()).map(|_| 0)
     }
 }

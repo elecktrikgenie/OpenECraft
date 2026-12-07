@@ -48,6 +48,7 @@
 3D view in new window	3D nézet új ablakban
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = még nincs a kapcsolási rajzon
+A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Más szakág DXF- vagy DWG-fájlja a rajz alatt: a fájljához kapcsolva, beágyazott másolatként tárolva, az eredeténél fogva elhelyezve
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Az alapállapot a teljes projektet tárolja (oldalak, készülékek, alkatrészek, beállítások). Egy revízió kiadása létrehoz egyet.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCadben tervezett NYÁK eszközdobozként, csatlakozóinak minden érintkezőjéhez egy csatlakozási ponttal, a hálózati listája alapján
 A bug report takes along what the import knows about the file; the file itself is not sent.	A hibajelentés tartalmazza, amit az importálás a fájlról tud; maga a fájl nem kerül elküldésre.
@@ -896,6 +897,7 @@ Extend guides to canvas edges	Segédvonalak kiterjesztése a vászon széléig
 Extras	Extrák
 FOR APPROVAL	JÓVÁHAGYÁSRA
 Facing	Tájolás
+Faded	Halványított
 Fans, filters, cable glands, lights, handles: choose one, then click where it goes	Ventilátorok, szűrők, kábeltömszelencék, lámpák, fogantyúk: válasszon egyet, majd kattintson a beépítés helyére
 Fastening hardware in the bill of materials	Rögzítőelemek az anyagjegyzékben
 Fault	Hiba
@@ -1020,6 +1022,7 @@ Go back to before this request: the project and the chat	Visszatérés a kérés
 Go on working locally; Save saves to a local file	Munka folytatása helyben; a Mentés helyi fájlba ment
 Go to page	Ugrás az oldalra
 Goes back by itself while nothing moves it forward	Magától visszatér, amíg semmi sem mozgatja előre
+Goes to the next of all open panes: tabs behind others, floating panes, panes in windows of their own and panes hidden to an edge	Az összes nyitott panel közül a következőre lép: mások mögötti lapok, lebegő panelek, saját ablakban lévő panelek és szélre elrejtett panelek
 Graphic line	Grafikus vonal
 Graphic rectangle	Grafikus téglalap
 Graphical form	Grafikus űrlap
@@ -1236,6 +1239,7 @@ Later in the order of the pages	Hátrébb az oldalak sorrendjében
 Latitude, longitude	Szélesség, hosszúság
 Layer {}	{} réteg
 Layer: {}	Réteg: {}
+Layers ({})	Rétegek ({})
 Layers of graphics, texts, dimensions and images	Grafikák, szövegek, méretezések és képek rétegei
 Laying in rooms	Fektetés a helyiségekben
 Laying out the wires, cables and tubes…	Vezetékek, kábelek és csövek elrendezése…
@@ -1283,6 +1287,7 @@ Line width	Vonalvastagság
 Line-up	Szekrénysor
 Line-up and cable passages	Szekrénysor és kábelátvezetések
 Linked data	Kapcsolt adatok
+Linked file	Kapcsolt fájl
 Linked to this request	Ehhez a kérelemhez kapcsolva
 Links between buildings	Épületek közötti kapcsolatok
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Összekapcsolja a mágnesszelepeket az azonos számú tekerccsel (-QM3 › -MB3), és átmásolja a funkciószövegeket
@@ -1329,6 +1334,7 @@ Macros ({})	Makrók ({})
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
 Main part of the device	Az eszköz fő alkatrésze
+Main working window	Fő munkaablak
 Make the selected elements of this project equal to the compared ones	A projekt kijelölt elemeinek az összehasonlítottakhoz igazítása
 Maker	Gyártó
 Makes the current page content of the option	Az aktuális oldalt az opció tartalmává teszi
@@ -1345,6 +1351,7 @@ Markers	Feliratok
 Marking…	Jelölés…
 Marks of items that no longer exist	Már nem létező elemek jelölései
 Marks of wires that no longer exist	Már nem létező vezetékek jelölései
+Marks the window in use as the main working window, where the pages you open go; when a window of panes is marked, Page in new window puts the page there too	A használt ablakot fő munkaablakként jelöli meg, ahová a megnyitott oldalak kerülnek; ha panelek ablaka van megjelölve, az Oldal új ablakban is oda teszi az oldalt
 Markup	Jelölés
 Markup on this page	Korrektúra ezen az oldalon
 Markup text	Korrektúraszöveg
@@ -1368,6 +1375,7 @@ Middle	Középen
 Middle button	Középső gomb
 Middle of the PV array in the floor plan of the building	A PV-mező közepe az épület alaprajzán
 Middle of the PV array in the plant	A PV-mező közepe a létesítményben
+Millimetres of the drawing per millimetre of the page	A rajz milliméterei az oldal egy milliméterére
 Min. bend radius	Min. hajlítási sugár
 Minimize	Kis méret
 Minimize the ribbon	A menüszalag kis méretre állítása
@@ -1498,9 +1506,11 @@ New, empty placement scheme	Új, üres elhelyezési séma
 Newer version: {}	Újabb verzió: {}
 Next free contact numbers on this device	A készülék következő szabad érintkezőszámai
 Next item	Következő elem
+Next open pane	Következő nyitott panel
 Next page tab	Következő oldallap
 Next pane	Következő panel
 Next row	Következő sor
+Next tab	Következő lap
 Next wire	Következő vezeték
 No PLC cards in the project.	Nincsenek PLC-kártyák a projektben.
 No PLC inputs / outputs placed.	Nincsenek elhelyezett PLC-bemenetek / -kimenetek.
@@ -1696,6 +1706,9 @@ Ordinary cable	Normál kábel
 Orientation	Tájolás
 Origin	Eredet
 Origin of the plant	A létesítmény origója
+Origin x	Eredet x
+Origin y	Eredet y
+Origin z	Eredet z
 Other service (OpenAI compatible)	Más szolgáltatás (OpenAI-kompatibilis)
 Other values ({})	Egyéb értékek ({})
 Otherwise from the plant layout, or next to the other line-ups	Különben a létesítmény-elrendezésből, vagy a többi szekrénysor mellett
@@ -1732,10 +1745,12 @@ PV array {} lies outside the protection of the air-termination system	A(z) {} PV
 PV array {} of building {}: {} modules	{} PV mező, {} épület: {} modul
 PV array {} of building {}: {} modules, {} kWp	{} PV mező, {} épület: {} modul, {} kWp
 PV arrays	PV-mezők
+Page back to main window	Oldal vissza a főablakba
 Page beside the 3D view	Oldal a 3D nézet mellett
 Page conditions	Oldalfeltételek
 Page graphics	Oldalgrafika
 Page heading	Oldalcím
+Page in new window	Oldal új ablakban
 Page list, devices, parts, panel layout and settings	Oldallista, készülékek, alkatrészek, szekrényelrendezés és beállítások
 Page macro	Oldalmakró
 Page macro {} inserted as page {}	A(z) {} oldalmakró beszúrva {}. oldalként
@@ -1886,12 +1901,15 @@ Press a key…	Nyomjon le egy billentyűt…
 Pressure: {} bar	Nyomás: {} bar
 Preview	Előnézet
 Previous item	Előző elem
+Previous open pane	Előző nyitott panel
 Previous page tab	Előző oldallap
 Previous pane	Előző panel
+Previous tab	Előző lap
 Previous wire	Előző vezeték
 Print	Nyomtatás
 Print all pages…	Összes oldal nyomtatása…
 Print current page…	Aktuális oldal nyomtatása…
+Printed	Nyomtatott
 Printing and export	Nyomtatás és exportálás
 Printing failed: {}	A nyomtatás sikertelen: {}
 Priority	Prioritás
@@ -1938,6 +1956,8 @@ Put the pane back into the main window	A panel visszahelyezése a főablakba
 Put the pane back into the workspace	A panel visszahelyezése a munkaterületre
 Puts a pane hidden to an edge back into the workspace	Egy szélre rejtett panelt visszahelyez a munkaterületre
 Puts every device of the simulation back to rest and its time to zero	A szimuláció minden készülékét nyugalmi állapotba, az idejét pedig nullára állítja vissza
+Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Egy más szakág DXF- / DWG-rajzát az oldal alá helyezi, a fájljához kapcsolva és az eredeténél fogva, az oldal léptékében elhelyezve; az elemei nem szerkeszthetők
+Puts the page back into the main window	Visszateszi az oldalt a főablakba
 Puts the project into the folder it was opened from	A projektet abba a mappába helyezi, amelyből megnyitották
 Quick guide	Gyors útmutató
 Quit	Kilépés
@@ -1950,7 +1970,12 @@ Read a file of the other system (CSV or JSON) and review the changes	A másik re
 Readdress card	Kártya újracímzése
 Reading the folder…	A mappa olvasása…
 Reading the parts file	Alkatrészfájl beolvasása
+Reading the reference drawing failed: {}	A referenciarajz beolvasása nem sikerült: {}
+Reading the reference drawings	Referenciarajzok beolvasása
 Reading {}	{} beolvasása
+Reads a new revision from another file and links that file	Új változatot olvas be egy másik fájlból, és ezt a fájlt kapcsolja
+Reads the linked file again: placement and the layers switched stay	Újra beolvassa a kapcsolt fájlt: az elhelyezés és az átkapcsolt rétegek megmaradnak
+Reads the linked files of the reference drawings again; placement and the layers switched stay	Újra beolvassa a referenciarajzok kapcsolt fájljait; az elhelyezés és az átkapcsolt rétegek megmaradnak
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Valós hossz az oldal milliméterenként, pl. 10 egy 1:10 léptékű rajznál
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Valós hossz az oldal milliméterenként: ebben jelennek meg az alakzatok méretei, és ebben mérnek az új méretezések
 Real time	Valós idő
@@ -1963,11 +1988,18 @@ Record	Rögzítés
 Record: do the gesture in the field that appears, holding a modifier if wanted (Esc cancels). Add keeps the gestures there are. Right click in the select tool opens the context menu.	Rögzítés: végezze el a kézmozdulatot a megjelenő mezőben, igény szerint módosítóbillentyűt nyomva tartva (Esc megszakítja). A Hozzáadás megtartja a meglévő kézmozdulatokat. A kijelölőeszközben a jobb kattintás a helyi menüt nyitja meg.
 Recorded values (CSV)	Rögzített értékek (CSV)
 Redline: to be changed · Greenline: changed as built	Redline: módosítandó · Greenline: kivitelezés szerint módosítva
+Reference drawing {} placed: {} drawing elements	{} referenciarajz elhelyezve: {} rajzelem
+Reference drawing {} placed: {} drawing elements (not shown: {})	{} referenciarajz elhelyezve: {} rajzelem (nem jelenik meg: {})
+Reference drawing {} read again: {} drawing elements	{} referenciarajz újra beolvasva: {} rajzelem
+Reference drawing {} read again: {} drawing elements (not shown: {})	{} referenciarajz újra beolvasva: {} rajzelem (nem jelenik meg: {})
+Reference drawings	Referenciarajzok
+Reference drawing…	Referenciarajz…
 Reference point	Referenciapont
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referenciapont elhelyezve: x {} m, z {} m; adja meg koordinátáit az Épületek panelen
 Refresh example catalog parts (GEN.*)	Példakatalógus-alkatrészek frissítése (GEN.*)
 Rejected and closed ones too	Az elutasítottak és lezártak is
 Relative column width	Relatív oszlopszélesség
+Relative to the project folder where the file lies in it or beside it	A projektmappához képest relatív, ha a fájl abban vagy mellette van
 Release	Kiadás
 Release all	Összes feloldása
 Release page	A kiadás oldala
@@ -1981,6 +2013,8 @@ Released pages keep their name.	A kiadott oldalak megtartják a nevüket.
 Released revisions, baselines, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Az eredeti kiadott revíziói, alapállapotai, megjegyzései, jelölései, jóváhagyásai és módosítási kérelmei. Nélkülük a másolat új projektként indul.
 Releases all locks; the project stays open as a local copy	Feloldja az összes zárolást; a projekt helyi másolatként nyitva marad
 Releasing…	Zárolás feloldása…
+Reload from…	Újratöltés innen…
+Reload reference drawings	Referenciarajzok újratöltése
 Remove all control points	Összes támpont eltávolítása
 Remove control point	Támpont eltávolítása
 Remove from cable	Eltávolítás a kábelből
@@ -2200,6 +2234,7 @@ Saving failed: {}	Sikertelen mentés: {}
 Saving the project access…	A projekthozzáférés mentése…
 Saving the properties of {}…	{} tulajdonságainak mentése…
 Saving to the project server…	Mentés a projektszerverre…
+Scale 1 :	Lépték 1 :
 Schematic crosshair	Kapcsolási rajz célkeresztje
 Scheme	Séma
 Scheme name	Séma neve
@@ -2336,8 +2371,10 @@ Shows a second page of the project on the right of the page, with its own zoom; 
 Shows it in the other view: the panel layout or the schematic	Megmutatja a másik nézetben: a szekrényelrendezésben vagy a kapcsolási rajzon
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	A szekrényelrendezés 3D nézetét saját ablakban mutatja, amely másik monitorra helyezhető és teljes méretűre nagyítható
 Shows the differences of your version to the open project; selected ones can be taken over	Megmutatja a változata eltéréseit a megnyitott projekttől; a kijelöltek átvehetők
+Shows the next tab of the tabs the pane in use is one of	Megjeleníti a következő lapot azok közül a lapok közül, amelyekhez a használt panel tartozik
 Shows the page and the 3D view side by side in this workspace	Ebben a munkaterületben egymás mellett mutatja az oldalt és a 3D nézetet
 Shows the page as a second page in a window of its own, to move to another monitor	Az oldalt második oldalként mutatja saját ablakban, amely másik monitorra helyezhető
+Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Az oldalt saját ablakban mutatja a menüszalaggal, másik monitorra helyezhető; a szerkesztések összhangban maradnak a főablakkal
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	A projektszerveren mentett tulajdonságokat mutatja; itt módosíthatja őket, ha van rá joga, és senki sem zárolta a projektadatokat
 Shows the window in use full screen; F11 again ends it	A használt ablakot teljes képernyőn mutatja; újabb F11 kilép belőle
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Oldalfalak, hátfal, tető és fenék kívülről nézve: ventilátorok, kábeltömszelencék, kivágások
@@ -2546,6 +2583,8 @@ The items selected on the page go along with the request	Az oldalon kijelölt el
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Az utolsó mentés sikertelen volt: {}. A módosításai nincsenek mentve a projektszerverre; az automatikus mentés újra megpróbálja.
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	A struktúra szerint csoportosított oldalak szintjei: navigátor, PDF-könyvjelzők, tartalomjegyzék és rendezés. Szintek nélkül az oldalak a teljes jelölésük szerint csoportosulnak.
+The linked file changed since it was read	A kapcsolt fájl a beolvasás óta megváltozott
+The linked file is not found; the embedded copy is drawn	A kapcsolt fájl nem található; a beágyazott másolat jelenik meg
 The local recovery copy is of {}: your latest changes are not in it yet	A helyi helyreállítási másolat {} időpontú: a legutóbbi módosításai még nincsenek benne
 The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre
@@ -2584,6 +2623,7 @@ The project check	A projekt ellenőrzése
 The project data is locked by {}: the properties cannot be changed now.	A projektadatokat {} zárolta: a tulajdonságok most nem módosíthatók.
 The project database needs the desktop version: the browser cannot search folders.	A projektadatbázishoz az asztali verzió szükséges: a böngésző nem tud mappákban keresni.
 The project folder has a new project ID	A projektmappa új projektazonosítót kapott
+The project has no reference drawings	A projektnek nincsenek referenciarajzai
 The project server does not answer: changes are not saved on it until the connection is back	A projektkiszolgáló nem válaszol: a módosítások nem kerülnek oda mentésre, amíg a kapcsolat helyre nem áll
 The project server has confirmed no save of this session yet	A projektszerver még nem erősítette meg ennek a munkamenetnek egyetlen mentését sem
 The project server {} could not open {}.	A(z) {} projektkiszolgáló nem tudta megnyitni ezt: {}.
@@ -2595,6 +2635,7 @@ The properties of the selection in a window beside the page	A kijelölés tulajd
 The properties were changed on the project server meanwhile. Reload shows them; your entries are replaced.	A tulajdonságokat időközben módosították a projektszerveren. Az újratöltés megmutatja őket; a beírt adatok lecserélődnek.
 The rail or mounting base; its accessories are the hooks, clamps and ballast	A sín vagy szerelőtalp; tartozékai a kampók, szorítók és ballaszt
 The recalculation keeps frozen routes as long as they are still possible	Az újraszámítás megtartja a rögzített nyomvonalakat, amíg lehetséges
+The recovery copy of the last session could not be opened; it is kept until the open project changes.	Az előző munkamenet helyreállítási másolata nem nyitható meg; megmarad, amíg a megnyitott projekt meg nem változik.
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	A(z) Csatornák és sínek összesítője (szálak) jelentés a gyűjtősínrendszerek sínjeit is felsorolja
 The report as tables and report pages	A jegyzőkönyv táblázatként és kimutatásoldalakként
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	A Fájl lappal rendelkező menüszalag felváltja a menüket; a Ctrl+Shift+P bármely parancsot megtalál.
@@ -2773,6 +2814,7 @@ When it differs from the page	Ha eltér az oldaltól
 Where	Hely
 Where it is on its way; drag to put it there by hand	Hol tart az útján; húzással kézzel oda állítható
 Where neither wire has a termination chosen for it	Ahol egyik vezetékhez sincs lezárás kiválasztva
+Where the drawing's origin lies	Hol van a rajz eredete
 Where the point is in the plant; y: its height above the ground level of the plant	Hol van a pont a létesítményben; y: magassága a létesítmény terepszintje felett
 Where the roof was clicked in the 3D view	Ahol a 3D nézetben a tetőre kattintottak
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Honnan származik a készülék struktúrája: a szimbólum körüli struktúrával egyező aspektusok öröklődnek, és követik, ha a szimbólum struktúrakeretbe kerül vagy kikerül onnan; a többi aspektus a készülék sajátja és megmarad.

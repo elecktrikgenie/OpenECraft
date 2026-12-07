@@ -48,6 +48,7 @@
 3D view in new window	Vista 3D em nova janela
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = ainda não está no esquema elétrico
+A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Um DXF ou DWG de outra disciplina sob o desenho: vinculado ao seu arquivo, mantido como cópia incorporada, posicionado pela sua origem
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Uma linha de base armazena o projeto inteiro (páginas, dispositivos, peças, configurações). A liberação de uma revisão armazena uma.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Uma placa projetada no KiCad como caixa de dispositivo com um ponto de conexão para cada pino de seus conectores, a partir de sua netlist
 A bug report takes along what the import knows about the file; the file itself is not sent.	Um relatório de bug leva o que a importação sabe sobre o arquivo; o arquivo em si não é enviado.
@@ -896,6 +897,7 @@ Extend guides to canvas edges	Estender guias até às bordas da área de desenho
 Extras	Extras
 FOR APPROVAL	PARA APROVAÇÃO
 Facing	Orientação
+Faded	Esmaecido
 Fans, filters, cable glands, lights, handles: choose one, then click where it goes	Ventiladores, filtros, prensa-cabos, luminárias, manoplas: escolha um e clique onde ele deve ficar
 Fastening hardware in the bill of materials	Material de fixação na lista de materiais
 Fault	Falha
@@ -1020,6 +1022,7 @@ Go back to before this request: the project and the chat	Voltar ao estado anteri
 Go on working locally; Save saves to a local file	Continuar trabalhando localmente; Salvar salva em um arquivo local
 Go to page	Ir para a página
 Goes back by itself while nothing moves it forward	Retorna sozinho enquanto nada o move para a frente
+Goes to the next of all open panes: tabs behind others, floating panes, panes in windows of their own and panes hidden to an edge	Vai para o próximo de todos os painéis abertos: guias atrás de outras, painéis flutuantes, painéis em janelas próprias e painéis ocultos em uma borda
 Graphic line	Linha gráfica
 Graphic rectangle	Retângulo gráfico
 Graphical form	Formulário gráfico
@@ -1236,6 +1239,7 @@ Later in the order of the pages	Depois na ordem das páginas
 Latitude, longitude	Latitude, longitude
 Layer {}	Camada {}
 Layer: {}	Camada: {}
+Layers ({})	Camadas ({})
 Layers of graphics, texts, dimensions and images	Camadas de gráficos, textos, cotas e imagens
 Laying in rooms	Instalação nas salas
 Laying out the wires, cables and tubes…	Dispondo fios, cabos e tubos…
@@ -1283,6 +1287,7 @@ Line width	Espessura da linha
 Line-up	Fileira
 Line-up and cable passages	Fileira e passagens de cabos
 Linked data	Dados vinculados
+Linked file	Arquivo vinculado
 Linked to this request	Vinculado a esta solicitação
 Links between buildings	Ligações entre edifícios
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Vincula as válvulas solenoides à bobina de mesmo número (-QM3 › -MB3) e copia os textos de função
@@ -1329,6 +1334,7 @@ Macros ({})	Macros ({})
 Macro…	Macro…
 Main earthing busbar	Barramento de equipotencialização principal
 Main part of the device	Peça principal do equipamento
+Main working window	Janela de trabalho principal
 Make the selected elements of this project equal to the compared ones	Igualar os elementos selecionados deste projeto aos comparados
 Maker	Fabricante
 Makes the current page content of the option	Torna a página atual conteúdo da opção
@@ -1345,6 +1351,7 @@ Markers	Marcadores
 Marking…	Marcação…
 Marks of items that no longer exist	Marcas de itens que não existem mais
 Marks of wires that no longer exist	Marcas de fios que não existem mais
+Marks the window in use as the main working window, where the pages you open go; when a window of panes is marked, Page in new window puts the page there too	Marca a janela em uso como janela de trabalho principal, para onde vão as páginas que você abre; quando uma janela de painéis está marcada, Página em nova janela também coloca a página nela
 Markup	Marcação
 Markup on this page	Marcações nesta página
 Markup text	Texto de marcação
@@ -1368,6 +1375,7 @@ Middle	Centro
 Middle button	Botão do meio
 Middle of the PV array in the floor plan of the building	Centro do sistema fotovoltaico na planta do edifício
 Middle of the PV array in the plant	Centro do arranjo FV na instalação
+Millimetres of the drawing per millimetre of the page	Milímetros do desenho por milímetro da página
 Min. bend radius	Raio mín. de curvatura
 Minimize	Minimizar
 Minimize the ribbon	Minimizar a faixa de opções
@@ -1498,9 +1506,11 @@ New, empty placement scheme	Novo esquema de posicionamento vazio
 Newer version: {}	Versão mais recente: {}
 Next free contact numbers on this device	Próximos números de contato livres neste dispositivo
 Next item	Próximo item
+Next open pane	Próximo painel aberto
 Next page tab	Próxima guia de página
 Next pane	Próximo painel
 Next row	Próxima linha
+Next tab	Próxima guia
 Next wire	Próximo fio
 No PLC cards in the project.	Nenhum cartão de CLP no projeto.
 No PLC inputs / outputs placed.	Nenhuma entrada / saída de CLP posicionada.
@@ -1696,6 +1706,9 @@ Ordinary cable	Cabo comum
 Orientation	Orientação
 Origin	Origem
 Origin of the plant	Origem da instalação
+Origin x	Origem x
+Origin y	Origem y
+Origin z	Origem z
 Other service (OpenAI compatible)	Outro serviço (compatível com OpenAI)
 Other values ({})	Outros valores ({})
 Otherwise from the plant layout, or next to the other line-ups	Caso contrário, a partir do layout da planta ou ao lado das outras fileiras
@@ -1732,10 +1745,12 @@ PV array {} lies outside the protection of the air-termination system	O arranjo 
 PV array {} of building {}: {} modules	Arranjo FV {} do edifício {}: {} módulos
 PV array {} of building {}: {} modules, {} kWp	Arranjo FV {} do edifício {}: {} módulos, {} kWp
 PV arrays	Sistemas fotovoltaicos
+Page back to main window	Página de volta à janela principal
 Page beside the 3D view	Página ao lado da vista 3D
 Page conditions	Condições de página
 Page graphics	Gráficos da página
 Page heading	Título da página
+Page in new window	Página em nova janela
 Page list, devices, parts, panel layout and settings	Lista de páginas, dispositivos, peças, layout do painel e configurações
 Page macro	Macro de página
 Page macro {} inserted as page {}	Macro de página {} inserida como página {}
@@ -1886,12 +1901,15 @@ Press a key…	Pressione uma tecla…
 Pressure: {} bar	Pressão: {} bar
 Preview	Pré-visualização
 Previous item	Item anterior
+Previous open pane	Painel aberto anterior
 Previous page tab	Guia de página anterior
 Previous pane	Painel anterior
+Previous tab	Guia anterior
 Previous wire	Fio anterior
 Print	Imprimir
 Print all pages…	Imprimir todas as páginas…
 Print current page…	Imprimir a página atual…
+Printed	Impresso
 Printing and export	Impressão e exportação
 Printing failed: {}	Falha na impressão: {}
 Priority	Prioridade
@@ -1938,6 +1956,8 @@ Put the pane back into the main window	Colocar o painel de volta na janela princ
 Put the pane back into the workspace	Devolver o painel ao espaço de trabalho
 Puts a pane hidden to an edge back into the workspace	Devolve ao espaço de trabalho um painel oculto em uma borda
 Puts every device of the simulation back to rest and its time to zero	Coloca todos os dispositivos da simulação de volta em repouso e zera o tempo dela
+Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Coloca o desenho DXF / DWG de outra disciplina sob a página, vinculado ao seu arquivo e posicionado pela sua origem na escala da página; seus elementos não podem ser editados
+Puts the page back into the main window	Coloca a página de volta na janela principal
 Puts the project into the folder it was opened from	Coloca o projeto na pasta da qual ele foi aberto
 Quick guide	Guia rápido
 Quit	Sair
@@ -1950,7 +1970,12 @@ Read a file of the other system (CSV or JSON) and review the changes	Ler um arqu
 Readdress card	Reendereçar cartão
 Reading the folder…	Lendo a pasta…
 Reading the parts file	Lendo o arquivo de peças
+Reading the reference drawing failed: {}	Falha ao ler o desenho de referência: {}
+Reading the reference drawings	Lendo os desenhos de referência
 Reading {}	Lendo {}
+Reads a new revision from another file and links that file	Lê uma nova revisão de outro arquivo e vincula esse arquivo
+Reads the linked file again: placement and the layers switched stay	Lê novamente o arquivo vinculado: o posicionamento e as camadas alternadas permanecem
+Reads the linked files of the reference drawings again; placement and the layers switched stay	Lê novamente os arquivos vinculados dos desenhos de referência; o posicionamento e as camadas alternadas permanecem
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Comprimento real por milímetro na página, por exemplo, 10 para um desenho 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Comprimento real por milímetro na página: os tamanhos das formas são mostrados nela, as novas cotas medem nela
 Real time	Tempo real
@@ -1963,11 +1988,18 @@ Record	Gravar
 Record: do the gesture in the field that appears, holding a modifier if wanted (Esc cancels). Add keeps the gestures there are. Right click in the select tool opens the context menu.	Gravar: faça o gesto no campo que aparece, mantendo uma tecla modificadora se quiser (Esc cancela). Adicionar mantém os gestos existentes. O clique direito na ferramenta de seleção abre o menu de contexto.
 Recorded values (CSV)	Valores registrados (CSV)
 Redline: to be changed · Greenline: changed as built	Redline: a alterar · Greenline: alterado conforme construído
+Reference drawing {} placed: {} drawing elements	Desenho de referência {} posicionado: {} elementos de desenho
+Reference drawing {} placed: {} drawing elements (not shown: {})	Desenho de referência {} posicionado: {} elementos de desenho (não mostrados: {})
+Reference drawing {} read again: {} drawing elements	Desenho de referência {} lido novamente: {} elementos de desenho
+Reference drawing {} read again: {} drawing elements (not shown: {})	Desenho de referência {} lido novamente: {} elementos de desenho (não mostrados: {})
+Reference drawings	Desenhos de referência
+Reference drawing…	Desenho de referência…
 Reference point	Ponto de referência
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Ponto de referência colocado em x {} m, z {} m; insira suas coordenadas no painel Edifícios
 Refresh example catalog parts (GEN.*)	Atualizar peças do catálogo de exemplo (GEN.*)
 Rejected and closed ones too	Também as rejeitadas e fechadas
 Relative column width	Largura relativa da coluna
+Relative to the project folder where the file lies in it or beside it	Relativo à pasta do projeto quando o arquivo está dentro dela ou ao lado
 Release	Liberar
 Release all	Liberar tudo
 Release page	Página da versão
@@ -1981,6 +2013,8 @@ Released pages keep their name.	Páginas liberadas mantêm seu nome.
 Released revisions, baselines, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Revisões liberadas, linhas de base, comentários, marcações, aprovações e solicitações de alteração do original. Sem eles, a cópia começa como um projeto novo.
 Releases all locks; the project stays open as a local copy	Libera todos os bloqueios; o projeto permanece aberto como cópia local
 Releasing…	Liberando…
+Reload from…	Recarregar de…
+Reload reference drawings	Recarregar desenhos de referência
 Remove all control points	Remover todos os pontos de passagem
 Remove control point	Remover ponto de passagem
 Remove from cable	Remover do cabo
@@ -2200,6 +2234,7 @@ Saving failed: {}	Falha ao salvar: {}
 Saving the project access…	Salvando o acesso ao projeto…
 Saving the properties of {}…	Salvando as propriedades de {}…
 Saving to the project server…	Salvando no servidor de projetos…
+Scale 1 :	Escala 1 :
 Schematic crosshair	Mira do esquema elétrico
 Scheme	Esquema
 Scheme name	Nome do esquema
@@ -2336,8 +2371,10 @@ Shows a second page of the project on the right of the page, with its own zoom; 
 Shows it in the other view: the panel layout or the schematic	Mostra-o na outra vista: o layout do painel ou o esquema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Mostra a vista 3D do layout do painel numa janela própria, para mover para outro monitor e maximizar
 Shows the differences of your version to the open project; selected ones can be taken over	Mostra as diferenças da sua versão em relação ao projeto aberto; as selecionadas podem ser adotadas
+Shows the next tab of the tabs the pane in use is one of	Mostra a próxima guia das guias das quais o painel em uso faz parte
 Shows the page and the 3D view side by side in this workspace	Mostra a página e a vista 3D lado a lado neste espaço de trabalho
 Shows the page as a second page in a window of its own, to move to another monitor	Mostra a página como segunda página em uma janela própria, para mover para outro monitor
+Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Mostra a página numa janela própria com a faixa de opções, para mover para outro monitor; as edições ficam em sincronia com a janela principal
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Mostra as propriedades salvas no servidor de projetos; você as altera aqui se tiver permissão e se ninguém tiver bloqueado os dados do projeto
 Shows the window in use full screen; F11 again ends it	Mostra a janela em uso em ecrã inteiro; F11 novamente termina
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Paredes laterais, parede traseira, teto e fundo vistos de fora: ventiladores, prensa-cabos, recortes
@@ -2546,6 +2583,8 @@ The items selected on the page go along with the request	Os itens selecionados n
 The key {} cannot be written in a format.	A chave {} não pode ser escrita em um formato.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	O último salvamento falhou: {}. As suas alterações não estão salvas no servidor de projetos; o salvamento automático tenta novamente.
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Os níveis das páginas agrupadas por estrutura: navegador, marcadores PDF, sumário e ordenação. Sem níveis, as páginas são agrupadas por sua designação completa.
+The linked file changed since it was read	O arquivo vinculado mudou desde que foi lido
+The linked file is not found; the embedded copy is drawn	O arquivo vinculado não foi encontrado; a cópia incorporada é desenhada
 The local recovery copy is of {}: your latest changes are not in it yet	A cópia de recuperação local é de {}: as suas últimas alterações ainda não estão nela
 The lock was refused	O bloqueio foi recusado
 The logo is fitted into this area keeping its aspect ratio	O logotipo é ajustado a esta área mantendo a proporção
@@ -2584,6 +2623,7 @@ The project check	A verificação do projeto
 The project data is locked by {}: the properties cannot be changed now.	Os dados do projeto estão bloqueados por {}: as propriedades não podem ser alteradas agora.
 The project database needs the desktop version: the browser cannot search folders.	O banco de dados de projetos precisa da versão desktop: o navegador não pode pesquisar pastas.
 The project folder has a new project ID	A pasta de projeto tem um novo ID de projeto
+The project has no reference drawings	O projeto não tem desenhos de referência
 The project server does not answer: changes are not saved on it until the connection is back	O servidor de projetos não responde: as alterações não são salvas nele até a conexão voltar
 The project server has confirmed no save of this session yet	O servidor de projetos ainda não confirmou nenhum salvamento desta sessão
 The project server {} could not open {}.	O servidor de projetos {} não conseguiu abrir {}.
@@ -2595,6 +2635,7 @@ The properties of the selection in a window beside the page	As propriedades da s
 The properties were changed on the project server meanwhile. Reload shows them; your entries are replaced.	As propriedades foram alteradas no servidor de projetos nesse meio-tempo. Recarregar as mostra; o que você digitou é substituído.
 The rail or mounting base; its accessories are the hooks, clamps and ballast	O trilho ou a base de montagem; seus acessórios são os ganchos, grampos e lastro
 The recalculation keeps frozen routes as long as they are still possible	O recálculo mantém as rotas congeladas enquanto ainda forem possíveis
+The recovery copy of the last session could not be opened; it is kept until the open project changes.	Não foi possível abrir a cópia de recuperação da última sessão; ela é mantida até que o projeto aberto mude.
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	O relatório Totais de canaletas e trilhos (barras) lista também as barras dos sistemas de barramentos
 The report as tables and report pages	O relatório como tabelas e páginas de relatório
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	A faixa de opções com a guia Arquivo substitui os menus; Ctrl+Shift+P encontra qualquer comando.
@@ -2773,6 +2814,7 @@ When it differs from the page	Quando difere da página
 Where	Posição
 Where it is on its way; drag to put it there by hand	Onde ele está em seu curso; arraste para colocá-lo ali manualmente
 Where neither wire has a termination chosen for it	Onde nenhum dos dois fios tem uma terminação escolhida
+Where the drawing's origin lies	Onde fica a origem do desenho
 Where the point is in the plant; y: its height above the ground level of the plant	Onde o ponto está na instalação; y: sua altura acima do nível do solo da instalação
 Where the roof was clicked in the 3D view	Onde o telhado foi clicado na vista 3D
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	De onde vem a estrutura do dispositivo: aspectos iguais à estrutura em torno do símbolo são herdados e acompanham quando ele entra ou sai de uma caixa de estrutura; os outros aspectos são do próprio dispositivo e permanecem.

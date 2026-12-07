@@ -47,7 +47,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   --condition` le modifient ([modèles de projet](features/schematic.md#modèles-de-projet)).
 - Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
   le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json`
-  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport et macro dans `library/general/<kind>/`). Indiquez un
+  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page et calque dans `library/general/<kind>/`). Indiquez un
   fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
   écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
   `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
@@ -232,6 +232,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ou un scénario du projet (`--scenario`) sur le circuit au repos et répond avec ce que
   les attentes ont trouvé et l'état des appareils ; `simulation_step` continue là où
   l'appel précédent s'est arrêté ([simulation des circuits](features/simulation.md)).
+- **Dessins de référence** : `add_reference_drawing --path ../architect/ground.dwg --page 3`
+  place un DXF ou DWG d'un autre corps de métier sous une page (`--building`, `--level` :
+  sous un niveau), lié au fichier et conservé en copie incorporée ;
+  `reload_reference_drawings` (`--changed` : seulement ceux dont le fichier a changé)
+  relit les fichiers liés, `set_reference_drawing` en déplace, met à l'échelle et tourne
+  un et bascule ses calques. `export --format dxf --options "reference=ground"` écrit la
+  page dans les coordonnées de ce dessin
+  ([dessins de référence](features/data-exchange.md#sorties--échange-de-données)).
 
 Le serveur MCP est le `openecraft-cli` des paquets : sous Windows le composant d'installation
 *Ligne de commande et serveur MCP pour les agents IA* (type d'installation *Installation
