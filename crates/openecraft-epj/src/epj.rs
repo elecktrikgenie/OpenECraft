@@ -2,9 +2,9 @@
 //! file whose root `EplanPxfRoot` is of the type `Project` (the window macros `.ema`
 //! share the format, `symlib::ema`). Step one reads the pages: every schematic page
 //! becomes a page with the drawing and the devices on it, drawn with the symbols the
-//! export itself defines (`symlib::ema::definitions`). One way only; the parts of the
-//! project are imported as well; terminals, cables, potentials and the panel layout
-//! come in later steps. Every function placement is a symbol of its own, tagged by its
+//! export itself defines (`symlib::ema::definitions`); step two reads the parts the
+//! project uses (`O117`). One way only; terminals, cables, potentials and the panel
+//! layout come in later steps. Every function placement is a symbol of its own, tagged by its
 //! designation (the same tag on two pages of the same page structure is one device; a
 //! tag reused under another structure is left untagged, as the export does not name the
 //! structure texts); the wires are the automatic connections.
@@ -144,15 +144,9 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     let mut project = Project::default();
     project.pages.clear();
     project.info.name = name.trim().to_string();
-    // The parts of the project (O117 records); a number the project already has is skipped.
-    let mut numbers: BTreeSet<String> = project.parts.iter().map(|p| p.number.clone()).collect();
-    let mut parts_added = 0;
-    for part in parts(text) {
-        if numbers.insert(part.number.clone()) {
-            project.parts.push(part);
-            parts_added += 1;
-        }
-    }
+    // The parts of the project (O117 records), one per part number.
+    project.parts = parts(text);
+    let parts_added = project.parts.len();
     let mut used = BTreeSet::new();
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
     let mut owners: BTreeMap<String, String> = BTreeMap::new();
