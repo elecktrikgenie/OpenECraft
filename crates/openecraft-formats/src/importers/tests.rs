@@ -244,6 +244,29 @@ fn the_devices_are_linked_to_the_parts_their_functions_name() {
 }
 
 #[test]
+fn the_functions_of_the_terminal_category_are_terminals_of_their_strip() {
+    // The two lamps of page 5 become the two terminals of one strip.
+    let text = EXPORT
+        .replace(r#"A185="1;2"><P150 P20013="H" P20014="5"/>"#, r#"A185="1;2" A1381="100"><P11 P20030="1"/><P150 P20013="X" P20014="1"/>"#)
+        .replace(r#"A185="1;2"><P150 P20013="H" P20014="6"/>"#, r#"A185="1;2" A1381="100"><P11 P20030="2"/><P150 P20013="X" P20014="1"/>"#);
+    let imported = import_export(&text).unwrap();
+    let project = &imported.project;
+    let func = |s: &crate::model::SymbolInst| project.symbols.iter().find(|d| d.key == s.sym).map(|d| d.func);
+    let strip: Vec<_> = project.pages[3].symbols.iter().filter(|s| s.tag == "-X1").collect();
+    assert_eq!(strip.len(), 2);
+    // Both placements of the strip are terminals: neither is demoted to an auxiliary
+    // function because they share the tag of the strip.
+    let kinds: Vec<_> = strip.iter().copied().map(func).collect();
+    assert!(kinds.iter().all(|f| *f == Some(crate::symbols::Func::Terminal)), "{kinds:?}");
+    assert_eq!(strip.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["1", "2"]);
+    // A function of another category stays what it is.
+    let lamp = project.pages[0].symbols.iter().find(|s| s.tag == "-H2").and_then(func);
+    assert!(matches!(lamp, Some(crate::symbols::Func::Main { .. })), "{lamp:?}");
+    // The export names no order, jumpers, levels or spares of the strip.
+    assert!(project.strips.is_empty());
+}
+
+#[test]
 fn a_page_that_parses_but_cannot_be_drawn_is_left_out() {
     let (open, close) = ("<O37>".repeat(200), "</O37>".repeat(200));
     let deep = format!(r#"<O4 A1="4/9" A47="1" A1101="1 1:9"><P11/>{open}{close}</O4>"#);

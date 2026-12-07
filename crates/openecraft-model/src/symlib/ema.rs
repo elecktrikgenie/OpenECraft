@@ -134,6 +134,12 @@ pub fn designation_of(el: &Element) -> String {
     String::new()
 }
 
+/// A function of the terminal category (`A1381` 100) is a terminal: its designation on
+/// its strip is the `P20030` of its `P11`, empty when the export names none.
+fn terminal(el: &Element) -> Option<String> {
+    el.attribute("A1381").is_some_and(|a| a.trim() == "100").then(|| el.child("P11").and_then(|p| p.attribute("P20030")).unwrap_or("").trim().to_string())
+}
+
 fn number(s: &str) -> Option<f32> {
     s.parse::<f32>().ok().filter(|n| n.is_finite() && n.abs() <= 1_000_000.)
 }
@@ -530,6 +536,10 @@ impl Reader<'_> {
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
                 let result = self.object(el, frame, depth);
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
+                if let Some(label) = terminal(el) {
+                    member.symbol.func = crate::symbols::Func::Terminal;
+                    member.symbol.default_label = label;
+                }
                 self.result.devices.push(member);
                 return result;
             }
@@ -868,7 +878,10 @@ pub fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Vari
         for pin in &mut device.symbol.pins {
             pin.pos = pin.pos - device.position;
         }
-        device.symbol.func = func;
+        // A terminal of a multi-line page stays a terminal.
+        if !(function_type == 1 && device.symbol.func == crate::symbols::Func::Terminal) {
+            device.symbol.func = func;
+        }
         device.symbol.single_line = function_type == 2;
         device.symbol.ema_revision = Some(revision(&device.symbol));
     }

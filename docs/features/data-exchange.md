@@ -226,7 +226,10 @@ of another program…*, also *File › Open* in the editor, and `import_project`
 the symbol definitions they need are read from its text, so exports of hundreds of
 megabytes are possible. This first step brings the pages of the drawing; one way only. The
 parts the project uses are imported too, with their data and their function templates, and
-each device gets the parts its functions name.
+each device gets the parts its functions name. A function of the terminal category is a
+terminal of its strip, labelled with the designation the export gives it there, so the
+strip keeps its terminals in the order of their designations; cables and potentials
+follow in later steps.
 
 | In the export | In the project |
 | --- | --- |
@@ -240,8 +243,7 @@ The wires of a page are the automatic connections between connection points that
 the wires of the export are not read. The import says what it left out: the pages of
 each kind and those it could not read (one broken page does not stop the import), the
 placements whose symbol it cannot draw, connection markers, placeholders and transfers,
-and the records it did not understand. Parts, terminals, cables and potentials are not
-imported yet.
+and the records it did not understand. Cables and potentials are not imported yet.
 
 The numbers in front of the page number of a page identifier (`1 2:5`) are not structure
 texts, and the export holds no link from them to the texts, so the structure of the pages

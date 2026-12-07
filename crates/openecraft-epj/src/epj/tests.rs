@@ -98,6 +98,53 @@ fn the_parts_of_the_export_records_are_read() {
     assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13\n14", ""));
 }
 
+/// A small project export with a terminal strip: two functions of the terminal category
+/// on one strip and a plain function on another.
+const STRIP_EXPORT: &str = r#"<?xml version="1.0" encoding="utf-8" ?>
+<EplanPxfRoot Name="ACME" Type="Project">
+ <ESymLib Name="LIB" ID="1"/>
+ <O21 A902="Form"><P11 P12033="420" P12034="297"/></O21>
+ <O46 A1="46/1">
+  <O20 A1="20/1" A241="Terminal" A242="20">
+   <O45 A1="45/1">
+    <S48x823 A861="0" A862="0/0" A863="1"/>
+    <S48x823 A861="1" A862="0/10" A863="2"/>
+   </O45>
+  </O20>
+  <O20 A1="20/2" A241="Relay" A242="21">
+   <O45 A1="45/2">
+    <S48x823 A861="0" A862="0/0" A863="1"/>
+    <S48x823 A861="1" A862="0/10" A863="2"/>
+   </O45>
+  </O20>
+ </O46>
+ <O4 A1="4/1" A47="1" A1101="1 1:1" A1102="">
+  <P11 P11016="Form"/>
+  <O17 A1="17/1" A1261="1" A1262="20" A1263="0" A185="1;2" A1381="100"><P11 P20030="1"/><P150 P20013="X" P20014="1"/><S40x1201 A762="100/200"/></O17>
+  <O17 A1="17/2" A1261="1" A1262="20" A1263="0" A185="1;2" A1381="100"><P11 P20030="2"/><P150 P20013="X" P20014="1"/><S40x1201 A762="140/200"/></O17>
+  <O17 A1="17/3" A1261="1" A1262="21" A1263="0" A185="1;2"><P150 P20013="R" P20014="1"/><S40x1201 A762="180/200"/></O17>
+ </O4>
+</EplanPxfRoot>"#;
+
+#[test]
+fn a_function_of_the_terminal_category_is_a_terminal_of_its_strip() {
+    let imported = import(STRIP_EXPORT.as_bytes()).unwrap();
+    let project = &imported.project;
+    let func = |s: &crate::model::SymbolInst| project.symbols.iter().find(|d| d.key == s.sym).map(|d| d.func);
+    let strip: Vec<_> = project.pages[0].symbols.iter().filter(|s| s.tag == "-X1").collect();
+    assert_eq!(strip.len(), 2);
+    // Both placements of the strip are terminals: neither is demoted to an auxiliary
+    // function because they share the tag of the strip.
+    let kinds: Vec<_> = strip.iter().copied().map(func).collect();
+    assert!(kinds.iter().all(|f| *f == Some(crate::symbols::Func::Terminal)), "{kinds:?}");
+    assert_eq!(strip.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["1", "2"]);
+    // A function of another category stays what it is.
+    let relay = project.pages[0].symbols.iter().find(|s| s.tag == "-R1").unwrap();
+    assert!(matches!(func(relay), Some(crate::symbols::Func::Main { .. })), "{:?}", func(relay));
+    // The export names no order, jumpers, levels or spares of the strip.
+    assert!(project.strips.is_empty());
+}
+
 #[test]
 fn a_segment_touches_a_point_on_it_only() {
     let q = |x, y| crate::geom::p(x, y);
