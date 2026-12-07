@@ -237,7 +237,7 @@ become cables, while potentials follow in a later step.
 | Form and drawing scale of a page | the sheet of the page: the size of its form times its scale, as a built-in or a custom plot frame; a page without a form gets the smallest standard sheet from A3 up that holds its content |
 | Function placement | a symbol of its own, drawn with the symbol the export defines, tagged by the designation of its device (`-K11`), with the `=` and `+` texts of the structure box its place lies in, if any (`=A+B-K11`); the same tag on two pages is one device, its first function the main function and the others auxiliary functions; a function without a numbered designation has no tag |
 | Lines, polygons, circles and texts drawn on the page | lines, polygons, circles and texts of the page |
-| Cable definition line (a `SPECIAL/4` function with a line across wires) | a cable definition: the wires it crosses become the cores of its cable, which its designation names (`-W1`); a line without a length stays a connection marker |
+| Cable definition line (a `SPECIAL/4` function with a line across wires) | a cable definition: the wires it crosses become the cores of its cable, which its designation names (`-W1`) and which takes the `=` and `+` texts of the structure box its line lies in; a line without a length stays a connection marker; a cable drawn on a further page keeps the cores of the first one and gets one for every wire it has left |
 | Overview, cable overview, panel layout and model view pages | left out: the export holds no drawing for the overview pages, they are generated from the project; the panel layout follows in a later step |
 
 The wires of a page are the automatic connections between connection points that meet;
@@ -248,8 +248,8 @@ and the records it did not understand. Potentials are not imported yet.
 
 The numbers in front of the page number of a page identifier (`1 2:5`) are not structure
 texts, and the export holds no link from them to the texts, so the structure of the pages
-is not imported: pages keep their numbers and devices their plain tags. Only a device in a
-structure box of the page takes the box's `=` and `+` texts. A tag under two different
+is not imported: pages keep their numbers and devices their plain tags. Only a device or a
+cable in a structure box of the page takes the box's `=` and `+` texts. A tag under two different
 structure numbers cannot be told apart: the first keeps it, the later ones are left without
 a tag, and the import counts them. Wires are not drawn across an autoconnect break point of
 the export.

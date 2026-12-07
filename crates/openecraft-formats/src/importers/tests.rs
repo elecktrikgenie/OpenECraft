@@ -124,7 +124,7 @@ fn a_tag_has_the_texts_of_its_structure_box_and_a_clashing_tag_is_not_merged() {
     assert!(devices.contains(&"=BX+LC-H1"));
     // The same -H1 in another structure is not merged with it: it keeps no tag.
     assert_eq!(tags(&pages[4]), [""]);
-    assert!(imported.left_out.iter().any(|s| s.starts_with("1 devices have the tag of a device in another structure")), "{:?}", imported.left_out);
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 devices or cables have the tag")), "{:?}", imported.left_out);
     // Unknown letters and no designation give no tag.
     assert_eq!(tags(&pages[2]), ["", ""]);
     // The numbers of the page identifiers never become part of a tag.
@@ -193,7 +193,7 @@ fn a_cable_definition_line_makes_a_cable_of_the_wires_it_crosses() {
     assert_eq!(project.pages[0].cable_defs.len(), 1);
     // The line is no device of its own.
     assert!(!tags(&project.pages[0]).contains(&"-W1"));
-    assert!(imported.left_out.iter().any(|s| s.starts_with("1 cable definition lines became cables")), "{:?}", imported.left_out);
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 cables are defined by the cable definition lines")), "{:?}", imported.left_out);
 }
 
 #[test]

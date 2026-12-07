@@ -560,11 +560,16 @@ impl Reader<'_> {
 
     fn walk(&mut self, el: &Element, frame: Frame, depth: usize) -> Result<(), String> {
         if self.split_devices && el.name == "O17" {
-            // A cable definition line is a cable of the page, not a device of its own.
-            if self.is_cable_line(el) {
-                return self.object(el, frame, depth);
-            }
-            let tag = if self.per_function { Some(designation_of(el)) } else { device_tag(el).map(str::to_string) };
+            let tag = if self.per_function {
+                // A cable definition line of a page is a cable of that page, not a device
+                // of its own; in a window macro it stays the device it is drawn as.
+                if self.is_cable_line(el) {
+                    return self.object(el, frame, depth);
+                }
+                Some(designation_of(el))
+            } else {
+                device_tag(el).map(str::to_string)
+            };
             if let Some(tag) = tag {
                 let index = if self.per_function { None } else { self.result.devices.iter().position(|m| m.tag == tag) };
                 let mut member = match index {

@@ -32,7 +32,7 @@
 //! | `O17` | `A1381`, `A1382`, `A1383` | the function definition of the placement: the category (`A1381`) 100 is a terminal, the group and the id name it within its category |
 //! | `O17/P11` | `P20030` | the designation a terminal has on its strip: the label of its symbol; the terminals of a strip stay ordered by it |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
-//! | `O17` | `A1261`, `A1262` 4; `S31x5` `A531`, `A532` | cable definition line: a SPECIAL/4 function with a line across wires; it becomes a cable definition and the wires it crosses the cores of its cable, which its `P150` names |
+//! | `O17` | `A1261`, `A1262` 4; `S31x5` `A531`, `A532` | cable definition line: a SPECIAL/4 function with a line across wires; it becomes a cable definition and the wires it crosses the cores of its cable, which its `P150` names; the cable takes the structure texts of the box its line lies in, as a device does |
 //! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
 //! | root | `Name` | project name |
 
@@ -158,7 +158,9 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     let parts_added = project.parts.len();
     let mut used = BTreeSet::new();
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
-    let (mut cables, mut cores) = (0, 0);
+    // The cables of the export by their tags (one cable can be drawn on several pages).
+    let mut cables: BTreeSet<String> = BTreeSet::new();
+    let mut cores = 0;
     let mut owners: BTreeMap<String, String> = BTreeMap::new();
     let mut clashes: BTreeSet<(String, String)> = BTreeSet::new();
     let mut warnings = BTreeSet::new();
@@ -190,14 +192,33 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
         wires += added.len() - (before - project.pages[at].wires.len());
         // A cable definition line becomes a cable: the wires it crosses are its cores.
         for line in &v.cable_lines {
-            let id = cabledef::add(&mut project, at, line.a, line.b, &line.cable);
-            // The cable could not be named (a clash): no definition stays behind.
+            // The cable has the structure texts of the box its line lies in, as a device
+            // has; the same designation under another structure is another cable.
+            let mid = (line.a + line.b) * 0.5;
+            let tag = if line.cable.is_empty() { String::new() } else { crate::structure::complete_at(&project.pages[at], mid, &line.cable) };
+            // A cable the export names twice under another structure is a second cable
+            // the import cannot tell apart: the first keeps the tag, this line is left out.
+            if !tag.is_empty() && *owners.entry(tag.clone()).or_insert_with(|| key.to_string()) != key {
+                clashes.insert((key.to_string(), tag));
+                continue;
+            }
+            // A cable drawn on a further page is the cable of the first one, whose cores
+            // are already numbered: the line gets as many cores as it has wires left.
+            if !tag.is_empty() && project.cable(&tag).is_some() {
+                let plan = cabledef::plan(&project, at, line.a, line.b, &tag);
+                add_cores(&mut project, &tag, plan.missing.len());
+            }
+            let id = cabledef::add(&mut project, at, line.a, line.b, &tag);
+            // The crossed wires already belong to another cable, so no cable is created
+            // for the line: no definition stays behind.
             let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).is_some_and(|d| project.cable(&d.cable).is_some());
             if !named {
                 project.pages[at].cable_defs.retain(|d| d.id != id);
                 continue;
             }
-            cables += 1;
+            if let Some(def) = project.pages[at].cable_defs.iter().find(|d| d.id == id) {
+                cables.insert(def.cable.clone());
+            }
         }
         cores += project.pages[at].wires.iter().filter(|w| !w.cable.is_empty()).count();
         imported += 1;
@@ -209,8 +230,8 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
     left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
-    if cables > 0 {
-        left_out.push(tr_fmt!("{} cable definition lines became cables; {} wires are their cores", cables, cores));
+    if !cables.is_empty() {
+        left_out.push(tr_fmt!("{} cables are defined by the cable definition lines; {} wires are their cores", cables.len(), cores));
     }
     left_out.push(tr("Potentials and the panel layout of the export were not imported yet").into());
     Ok(Import { project, left_out })
@@ -266,6 +287,23 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
         }
     }
     at
+}
+
+/// Numbers as many further cores of a cable as `n` wires still need: a cable drawn on a
+/// further page keeps the cores its wires already have, so the new ones follow them.
+fn add_cores(project: &mut Project, tag: &str, n: usize) {
+    let Some(cable) = project.cables.iter_mut().find(|c| c.tag == tag) else { return };
+    let mut cores = cable.core_list();
+    let want = cores.len() + n;
+    let mut i = 1;
+    while cores.len() < want {
+        let name = i.to_string();
+        i += 1;
+        if !cores.iter().any(|c| *c == name) {
+            cores.push(name);
+        }
+    }
+    cable.cores = cores.join(" ");
 }
 
 /// The first function placement of a device, in page order, is its main function; its
@@ -567,7 +605,7 @@ fn summary(s: &Summary) -> Vec<String> {
         out.push(tr_fmt!("{} pages have structure numbers in their identifier; the export does not link them to the structure texts, so only structure boxes give tags their = and + texts", s.structured));
     }
     if s.clashes > 0 {
-        out.push(tr_fmt!("{} devices have the tag of a device in another structure and were left without a tag", s.clashes));
+        out.push(tr_fmt!("{} devices or cables have the tag of a device or cable in another structure and were left without a tag", s.clashes));
     }
     if s.unresolved > 0 {
         out.push(tr_fmt!("{} placements on the schematic pages were left out: the export holds no symbol definition OpenECraft can draw for them", s.unresolved));

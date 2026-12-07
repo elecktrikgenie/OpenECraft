@@ -255,7 +255,7 @@ Kabeln, während die Potenziale in einem späteren Schritt folgen.
 | Formular und Zeichnungsmaßstab einer Seite | das Blatt der Seite: die Größe ihres Formulars mal ihr Maßstab, als eingebauter oder eigener Plotrahmen; eine Seite ohne Formular erhält das kleinste Standardblatt ab A3, das ihren Inhalt aufnimmt |
 | Funktionsplatzierung | ein eigenes Symbol, mit dem Symbol gezeichnet, das der Export definiert, und mit der Bezeichnung seines Geräts (`-K11`) als Kennzeichen, davor die `=`- und `+`-Texte des Strukturkastens, in dem sein Platz liegt (`=A+B-K11`); dieselbe Bezeichnung auf zwei Seiten ist ein Gerät, seine erste Funktion die Hauptfunktion, die anderen Hilfsfunktionen; eine Funktion ohne nummerierte Bezeichnung hat kein Kennzeichen |
 | Auf der Seite gezeichnete Linien, Polygone, Kreise und Texte | Linien, Polygone, Kreise und Texte der Seite |
-| Kabeldefinitionslinie (eine `SPECIAL/4`-Funktion mit einer Linie über Leitungen) | eine Kabeldefinition: die gekreuzten Leitungen werden Adern ihres Kabels, das seine Bezeichnung nennt (`-W1`); eine Linie ohne Länge bleibt eine Verbindungsmarke |
+| Kabeldefinitionslinie (eine `SPECIAL/4`-Funktion mit einer Linie über Leitungen) | eine Kabeldefinition: die gekreuzten Leitungen werden Adern ihres Kabels, das seine Bezeichnung nennt (`-W1`) und die `=`- und `+`-Texte des Strukturkastens erhält, in dem seine Linie liegt; eine Linie ohne Länge bleibt eine Verbindungsmarke; ein Kabel, das auf einer weiteren Seite gezeichnet ist, behält die Adern des ersten und bekommt eine für jede Leitungen, die ihm noch fehlen |
 | Übersichts-, Kabelübersichts-, Aufbau- und Modellansichtsseiten | ausgelassen: der Export enthält keine Zeichnung der Übersichtsseiten, sie werden aus dem Projekt erzeugt; der Aufbau folgt in einem späteren Schritt |
 
 Die Leitungen einer Seite sind die automatischen Verbindungen zwischen Anschlusspunkten, die
@@ -267,7 +267,7 @@ verstanden hat. Potenziale werden noch nicht importiert.
 
 Die Zahlen vor der Seitennummer einer Seitenkennung (`1 2:5`) sind keine Strukturtexte, und der
 Export verknüpft sie nicht mit den Texten; die Struktur der Seiten wird deshalb nicht importiert:
-Seiten behalten ihre Nummern, Geräte ihre einfachen Kennzeichen. Nur ein Gerät in einem
+Seiten behalten ihre Nummern, Geräte ihre einfachen Kennzeichen. Nur ein Gerät oder Kabel in einem
 Strukturkasten der Seite erhält dessen `=`- und `+`-Texte. Ein Kennzeichen unter zwei verschiedenen
 Strukturnummern lässt sich nicht unterscheiden: das erste behält es, die späteren bleiben ohne
 Kennzeichen, und der Import zählt sie. Über einen Unterbrechungspunkt der automatischen Verbindung
