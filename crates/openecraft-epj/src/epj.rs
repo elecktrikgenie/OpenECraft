@@ -299,7 +299,7 @@ fn add_cores(project: &mut Project, tag: &str, n: usize) {
     while cores.len() < want {
         let name = i.to_string();
         i += 1;
-        if !cores.iter().any(|c| *c == name) {
+        if !cores.contains(&name) {
             cores.push(name);
         }
     }
