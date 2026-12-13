@@ -4,12 +4,12 @@ use super::*;
 fn page_names_are_numbers_with_sub_pages_and_unique() {
     let page = |id: &str, sub: &str| xml::parse(&format!("<O4 A1101=\"{id}\" A1102=\"{sub}\"/>")).unwrap();
     let mut used = BTreeSet::new();
-    assert_eq!(page_name(&page("1 1:7", ""), &mut used), ("7".into(), false));
-    assert_eq!(page_name(&page("1 1:7", "a"), &mut used), ("7.a".into(), false));
+    assert_eq!(page_name(&page_number(&page("1 1:7", "")), &mut used), ("7".into(), false));
+    assert_eq!(page_name(&page_number(&page("1 1:7", "a")), &mut used), ("7.a".into(), false));
     // The same number again, in whatever structure: the number with a count.
-    assert_eq!(page_name(&page("1 1:7", ""), &mut used), ("7_2".into(), true));
-    assert_eq!(page_name(&page("2 5:7", ""), &mut used), ("7_3".into(), true));
-    assert_eq!(page_name(&page("", ""), &mut used), ("1".into(), false));
+    assert_eq!(page_name(&page_number(&page("1 1:7", "")), &mut used), ("7_2".into(), true));
+    assert_eq!(page_name(&page_number(&page("2 5:7", "")), &mut used), ("7_3".into(), true));
+    assert_eq!(page_name(&page_number(&page("", "")), &mut used), ("1".into(), false));
 }
 
 #[test]
@@ -237,6 +237,47 @@ fn two_wires_through_one_cable_definition_line_are_two_cores() {
     assert_eq!(project.pages[0].cable_defs.len(), 1);
     let core_at = |x: i32| project.pages[0].wires.iter().find(|w| w.a.x.round() as i32 == x).map(|w| (w.cable.as_str(), w.core.as_str()));
     assert_eq!((core_at(100), core_at(200)), (Some(("-W1", "1")), Some(("-W1", "2"))));
+}
+
+/// A connection definition point at `at` of the cable 17/9, whose core it names `core`.
+fn core_point(n: u32, at: &str, core: &str) -> String {
+    format!("  <O59 A1=\"59/{n}\" R1031=\"17/9\" A1261=\"0\" A1262=\"311\"><P11 P31004=\"{core}\"/><S40x1201 A762=\"{at}\"/></O59>\n")
+}
+
+#[test]
+fn the_points_on_a_cable_definition_line_name_its_cores() {
+    let line = r#"<S31x5 A531="60/180" A532="340/180"/>"#;
+    let cores = |points: &str| {
+        let text = cable_export(&cable_page(1, "1 1:1", &format!("{}{points}", cable_lamps("H", &[100., 200., 300.], line))));
+        let Import { project, left_out } = import(text.as_bytes()).unwrap();
+        let mut wires: Vec<_> = project.pages[0].wires.iter().map(|w| (w.a.x.round() as i32, w.core.clone())).collect();
+        wires.sort();
+        (project.cables[0].cores.clone(), wires.into_iter().map(|w| w.1).collect::<Vec<_>>(), left_out.iter().any(|s| s.contains("connection markers")))
+    };
+    let named = [core_point(1, "100/180", "BN"), core_point(2, "200/180", "GN YE"), core_point(3, "300/180", "BU")].concat();
+    assert_eq!(cores(&named), ("BN GNYE BU".into(), vec!["BN".into(), "GNYE".into(), "BU".into()], false));
+    // Numbers in another order than along the line.
+    let turned = [core_point(1, "100/180", "3"), core_point(2, "200/180", "1")].concat();
+    assert_eq!(cores(&turned), ("3 1 2".into(), vec!["3".into(), "1".into(), "2".into()], false));
+    // A name the cable has already, and a point beside the crossing, name no core.
+    let twice = [core_point(1, "100/180", "BN"), core_point(2, "200/180", "BN"), core_point(3, "300/170", "BU")].concat();
+    assert_eq!(cores(&twice), ("BN 2 3".into(), vec!["BN".into(), "2".into(), "3".into()], true));
+}
+
+#[test]
+fn the_objects_keep_their_eplan_ids_as_foreign_keys() {
+    let text = cable_export(&cable_page(1, "1 1:1", &cable_lamps("H", &[100.], LINE)));
+    let project = import(text.as_bytes()).unwrap().project;
+    let page = &project.pages[0];
+    let id = |foreign: &str| project.foreign_keys.object("eplan", foreign);
+    assert_eq!(id("4/1"), Some(page.id));
+    for (foreign, tag) in [("17/1", "-H1"), ("17/2", "-H2")] {
+        assert_eq!(id(foreign), page.symbols.iter().find(|s| s.tag == tag).map(|s| s.id), "{foreign}");
+    }
+    assert_eq!(id("17/9"), Some(page.cable_defs[0].id));
+    let objects: BTreeSet<u64> = project.object_ids().into_iter().collect();
+    assert_eq!(project.foreign_keys.iter().count(), 4);
+    assert!(project.foreign_keys.iter().all(|k| objects.contains(&k.object)));
 }
 
 #[test]

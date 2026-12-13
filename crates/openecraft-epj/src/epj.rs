@@ -33,6 +33,8 @@
 //! | `O17/P11` | `P20030` | the designation a terminal has on its strip: the label of its symbol; the terminals of a strip stay ordered by it |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
 //! | `O17` | `A1261`, `A1262` 4; `S31x5` `A531`, `A532` | cable definition line: a SPECIAL/4 function with a line across wires; it becomes a cable definition and the wires it crosses the cores of its cable, which its `P150` names; the cable takes the structure texts of the box its line lies in, as a device does |
+//! | `O59/P11` | `P31004` | connection definition point where a cable definition line crosses a wire: the number or colour of the core |
+//! | `O4`, `O17` | `A1` | the object ID in EPLAN: a page, a placement and a cable definition line keep it as a foreign key of the system `eplan` |
 //! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
 //! | root | `Name` | project name |
 
@@ -61,10 +63,19 @@ pub struct Import {
 /// here.
 const A3: (f32, f32) = (420.0, 297.0);
 
+/// The system of the foreign keys: the object IDs of EPLAN.
+const SYSTEM: &str = "eplan";
+
 /// The pages of the export by what is done with them.
 #[derive(Default)]
 struct Pages {
     schematic: Vec<Element>,
+    left_out: LeftOut,
+}
+
+/// The pages of the export that are not read, by the reason.
+#[derive(Default)]
+struct LeftOut {
     /// Overview and cable overview pages: the export holds only their settings, no drawing.
     generated: usize,
     /// Panel layout and model view pages: a later step.
@@ -72,17 +83,44 @@ struct Pages {
     other: usize,
     /// Schematic page records that could not be read.
     unreadable: usize,
+    /// Schematic pages whose records could not be drawn.
+    undrawable: usize,
 }
 
-/// A page's decoded drawing and the sheet it is drawn on.
-struct Decoded {
+/// What [`read`] takes from an export, in the terms of the export: no project yet, so
+/// that only [`apply`] depends on how a project stores it.
+struct Export {
+    name: String,
+    /// The parts of the project (`O117` records), one per part number.
+    parts: Vec<Part>,
+    pages: Vec<ExportPage>,
+    left_out: LeftOut,
+    /// What could not be read besides pages, for the user.
+    notes: Vec<String>,
+}
+
+/// A schematic page of the export.
+struct ExportPage {
+    /// The object ID of the page record.
+    object: String,
+    /// The page number with its sub-page ([`page_number`]).
+    number: String,
+    /// The structure of the page ([`structure_key`]).
+    structure: String,
     variant: ema::Variant,
     sheet: (f32, f32),
     /// The export names no form with a size for the page.
     guessed: bool,
+    /// The page names its form and has a drawing scale.
+    scaled: bool,
 }
 
 pub fn import(bytes: &[u8]) -> Result<Import, String> {
+    Ok(apply(read(bytes)?))
+}
+
+/// Reads the records of an export into an [`Export`].
+fn read(bytes: &[u8]) -> Result<Export, String> {
     let text = match std::str::from_utf8(bytes) {
         Ok(text) => std::borrow::Cow::Borrowed(text),
         Err(_) => String::from_utf8_lossy(bytes),
@@ -93,14 +131,13 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     }
     let header = header(text)?;
     let name = root_name(text);
-    let pages = pages(text);
-    if pages.schematic.is_empty() && pages.unreadable == 0 {
+    let Pages { schematic, mut left_out } = pages(text);
+    if schematic.is_empty() && left_out.unreadable == 0 {
         return Err(tr("The export holds no schematic pages").into());
     }
     let forms = forms(text);
     let libraries: BTreeMap<&str, &str> = header.all("ESymLib").filter_map(|e| Some((e.attribute("ID")?, e.attribute("Name")?))).collect();
     let layers: BTreeMap<&str, &Element> = header.all("O76").filter_map(|e| Some((e.attribute("A1426")?, e))).collect();
-    let sheets: Vec<Option<(f32, f32)>> = pages.schematic.iter().map(|page| sheet(page, &forms)).collect();
     let decode = |page: &Element, n: usize, height: f32, mappings: &[UserSymbol]| {
         let source = Source { name: &name, identity: "epj", mappings, single_measurement: false, per_function: true, libraries: libraries.clone(), layers: layers.clone() };
         ema::decode_variant(page, &source, Which { function_type: 1, variant_id: n as u32, origin: p(0., height), description: description(page) })
@@ -108,26 +145,35 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     // The first pass names the symbols the placements need; the definitions are read
     // for those only, then the pages are read again with them. A page that cannot be
     // read is left out, not the whole import.
-    let mut decoded: Vec<Option<Decoded>> = pages
-        .schematic
+    let mut decoded: Vec<Option<ExportPage>> = schematic
         .iter()
-        .zip(&sheets)
         .enumerate()
-        .map(|(n, (page, sheet))| {
-            let size = sheet.unwrap_or(A3);
-            decode(page, n, size.1, &[]).ok().map(|variant| Decoded { variant, sheet: size, guessed: sheet.is_none() })
+        .map(|(n, page)| {
+            let form = sheet(page, &forms);
+            let size = form.unwrap_or(A3);
+            let variant = decode(page, n, size.1, &[]).ok()?;
+            Some(ExportPage {
+                object: page.attribute("A1").unwrap_or_default().to_string(),
+                number: page_number(page),
+                structure: structure_key(page),
+                variant,
+                sheet: size,
+                guessed: form.is_none(),
+                // The scale only sizes the sheet of a page that names its form.
+                scaled: form.is_some() && scale(page) != 1.0,
+            })
         })
         .collect();
-    let mut left_out = Vec::new();
+    let mut notes = Vec::new();
     let wanted = wanted(decoded.iter().flatten().map(|d| &d.variant));
     let mut found = Vec::new();
     if !wanted.is_empty() && text.contains("<O46") {
         match definitions::read(text, &wanted) {
             Ok((symbols, _)) => found = symbols,
-            Err(reason) => left_out.push(tr_fmt!("The symbol definitions of the export could not be read, so devices are not drawn: {}", reason)),
+            Err(reason) => notes.push(tr_fmt!("The symbol definitions of the export could not be read, so devices are not drawn: {}", reason)),
         }
     }
-    for (n, (page, slot)) in pages.schematic.iter().zip(&mut decoded).enumerate() {
+    for (n, (page, slot)) in schematic.iter().zip(&mut decoded).enumerate() {
         let Some(d) = slot else { continue };
         let mut size = d.sheet;
         if !found.is_empty() {
@@ -150,11 +196,21 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
             }
         }
     }
+    left_out.undrawable = decoded.iter().filter(|d| d.is_none()).count();
+    let pages: Vec<ExportPage> = decoded.into_iter().flatten().collect();
+    if pages.is_empty() {
+        return Err(tr("None of the schematic pages of the export could be read").into());
+    }
+    Ok(Export { name: name.trim().to_string(), parts: parts(text), pages, left_out, notes })
+}
+
+/// Makes a project of an [`Export`].
+fn apply(export: Export) -> Import {
+    let Export { name, parts, pages, left_out: not_read, notes: mut left_out } = export;
     let mut project = Project::default();
     project.pages.clear();
-    project.info.name = name.trim().to_string();
-    // The parts of the project (O117 records), one per part number.
-    project.parts = parts(text);
+    project.info.name = name;
+    project.parts = parts;
     let parts_added = project.parts.len();
     let mut used = BTreeSet::new();
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
@@ -166,21 +222,18 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     let mut undrawn = Vec::new();
     let mut warnings = BTreeSet::new();
     let (mut markers, mut placeholders, mut transfers, mut unresolved) = (0, 0, 0, 0);
-    let mut imported = 0;
-    for (page, slot) in pages.schematic.iter().zip(&decoded) {
-        let Some(d) = slot else { continue };
+    for d in &pages {
         let v = &d.variant;
+        let key = d.structure.as_str();
         // A break point is used (it stops the wires), so it is no unreadable record.
         warnings.extend(v.warnings.iter().filter(|w| !w.starts_with(ema::BREAK_POINT)).cloned());
         (markers, placeholders, transfers, unresolved) = (markers + v.connection_markers.iter().filter(|m| m.kind != ema::BREAK_POINT).count(), placeholders + v.placeholders.len(), transfers + v.transfers.len(), unresolved + v.unresolved.len());
-        // The scale only sizes the sheet of a page that names its form.
-        scaled += usize::from(!d.guessed && scale(page) != 1.0);
+        scaled += usize::from(d.scaled);
         guessed += usize::from(d.guessed);
-        let key = structure_key(page);
         structured += usize::from(!key.is_empty());
         let after = project.pages.len().saturating_sub(1);
-        let at = insert_page(&mut project, after, v, &key, &mut owners, &mut clashes, &mut undrawn);
-        let (page_name, taken) = page_name(page, &mut used);
+        let at = insert_page(&mut project, after, v, key, &mut owners, &mut clashes, &mut undrawn);
+        let (page_name, taken) = page_name(&d.number, &mut used);
         renamed += usize::from(taken);
         project.pages[at].name = page_name;
         project.pages[at].frame = frame_of(&mut project, d.sheet);
@@ -192,6 +245,7 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
         project.pages[at].wires.retain(|w| !added.contains(&w.id) || !breaks.iter().any(|q| touches(w.a, w.b, *q)));
         wires += added.len() - (before - project.pages[at].wires.len());
         // A cable definition line becomes a cable: the wires it crosses are its cores.
+        let mut naming = BTreeSet::new();
         for line in &v.cable_lines {
             // The cable has the structure texts of the box its line lies in, as a device
             // has; the same designation under another structure is another cable.
@@ -212,20 +266,20 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
             let id = cabledef::add(&mut project, at, line.a, line.b, &tag);
             // The crossed wires already belong to another cable, so no cable is created
             // for the line: no definition stays behind.
-            let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).is_some_and(|d| project.cable(&d.cable).is_some());
-            if !named {
+            let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).filter(|d| project.cable(&d.cable).is_some()).map(|d| d.cable.clone());
+            let Some(cable) = named else {
                 project.pages[at].cable_defs.retain(|d| d.id != id);
                 continue;
-            }
-            if let Some(def) = project.pages[at].cable_defs.iter().find(|d| d.id == id) {
-                cables.insert(def.cable.clone());
-            }
+            };
+            naming.extend(name_cores(&mut project, at, line, &cable, &v.connection_markers));
+            cables.insert(cable);
+            keep_object_id(&mut project, &line.object, id);
         }
+        // The points that name cores are used, so they are no markers left out.
+        markers -= naming.len();
         cores += project.pages[at].wires.iter().filter(|w| !w.cable.is_empty()).count();
-        imported += 1;
-    }
-    if imported == 0 {
-        return Err(tr("None of the schematic pages of the export could be read").into());
+        let page = project.pages[at].id;
+        keep_object_id(&mut project, &d.object, page);
     }
     // A placement the export draws no symbol for still names parts of its device, when the
     // device is in the project through its other placements.
@@ -238,12 +292,68 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
     let terminals = project.symbols.iter().filter(|d| d.func == crate::symbols::Func::Terminal).count();
-    left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, terminals, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
+    left_out.extend(summary(&Summary { pages: &not_read, parts: parts_added, linked, terminals, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
     if !cables.is_empty() {
         left_out.push(tr_fmt!("{} cables are defined by the cable definition lines; {} wires are their cores", cables.len(), cores));
     }
     left_out.push(tr("Potentials and the panel layout of the export were not imported yet").into());
-    Ok(Import { project, left_out })
+    Import { project, left_out }
+}
+
+/// Keeps the object ID a record has in EPLAN as the foreign key of what it became.
+fn keep_object_id(project: &mut Project, foreign: &str, object: u64) {
+    if !foreign.is_empty() {
+        project.foreign_keys.put(SYSTEM, foreign, Some(object));
+    }
+}
+
+/// Gives the cores of a cable definition line the names the export has for them: a
+/// connection definition point where the line crosses a wire names its core by a number
+/// or a colour. A core without one, or with a name the cable has already, keeps a number.
+/// Returns the points that named one, by their index.
+fn name_cores(project: &mut Project, at: usize, line: &ema::CableLine, tag: &str, points: &[ema::ConnectionMarker]) -> Vec<usize> {
+    const NEAR: f32 = 0.5;
+    let name_at = |q: crate::geom::P| {
+        points.iter().enumerate().filter(|(_, m)| m.kind != ema::BREAK_POINT && m.position.dist(q) <= NEAR).find_map(|(i, m)| {
+            // Blanks separate the cores of a cable, so a name has none.
+            let name: String = m.properties.get("P31004")?.split_whitespace().collect();
+            (!name.is_empty()).then_some((i, name))
+        })
+    };
+    let page = &project.pages[at];
+    let crossed: Vec<(u64, String, Option<(usize, String)>)> = cabledef::crossed_wires(page, line.a, line.b)
+        .into_iter()
+        .filter_map(|id| page.wires.iter().find(|w| w.id == id && w.cable == tag))
+        .map(|w| (w.id, w.core.clone(), cabledef::wire_crossing(w, line.a, line.b).and_then(|(t, _)| name_at(line.a + (line.b - line.a) * t))))
+        .collect();
+    if crossed.iter().all(|(_, _, name)| name.is_none()) {
+        return Vec::new();
+    }
+    let Some(cable) = project.cables.iter_mut().find(|c| c.tag == tag) else { return Vec::new() };
+    let mut list: Vec<String> = cable.core_list().into_iter().filter(|c| !crossed.iter().any(|(_, core, _)| core == c)).collect();
+    let mut given: BTreeMap<u64, String> = BTreeMap::new();
+    let mut used = Vec::new();
+    for (id, _, name) in &crossed {
+        if let Some((point, name)) = name.as_ref().filter(|(_, n)| !list.contains(n) && !given.values().any(|g| g == n)) {
+            given.insert(*id, name.clone());
+            used.push(*point);
+        }
+    }
+    for (id, core, _) in &crossed {
+        if !given.contains_key(id) {
+            let free = |c: &String| !list.contains(c) && !given.values().any(|g| g == c);
+            let number = std::iter::once(core.clone()).chain((1..).map(|n: usize| n.to_string())).find(|c| free(c)).unwrap_or_default();
+            given.insert(*id, number);
+        }
+    }
+    list.extend(crossed.iter().map(|(id, ..)| given[id].clone()));
+    cable.cores = list.join(" ");
+    for w in &mut project.pages[at].wires {
+        if let Some(core) = given.remove(&w.id) {
+            w.core = core;
+        }
+    }
+    used
 }
 
 /// Inserts the drawing of a page after page `after`. Devices keep their tags on every
@@ -254,11 +364,13 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
     let mut page = macros::eplan_page(variant);
     let devices: BTreeMap<&str, &ema::Device> = variant.devices.iter().map(|d| (d.symbol.key.as_str(), d)).collect();
     let mut placed = Vec::new();
+    let mut objects = Vec::new();
     for symbol in &mut page.clip.symbols {
         let device = devices.get(symbol.sym.as_str());
         // A terminal keeps the designation it has on its strip as its label.
         let label = device.filter(|d| d.symbol.func == crate::symbols::Func::Terminal).map_or("", |d| d.symbol.default_label.as_str()).to_string();
         placed.push((symbol.tag.clone(), label, device.map(|d| d.parts.clone()).unwrap_or_default()));
+        objects.push(device.map_or("", |d| d.object.as_str()));
         symbol.set_tag("");
     }
     let at = macros::insert_page(project, after, &page, &BTreeMap::new());
@@ -266,6 +378,7 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
     // page itself names none), then its designation.
     let page = &mut project.pages[at];
     let first = page.symbols.len().saturating_sub(placed.len());
+    let objects: Vec<(&str, u64)> = objects.into_iter().zip(page.symbols[first..].iter().map(|s| s.id)).collect();
     let full: Vec<(usize, String, String, Vec<PartRef>)> = placed
         .into_iter()
         .enumerate()
@@ -293,6 +406,9 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
     }
     for (tag, parts) in linked {
         add_parts(project, tag, parts);
+    }
+    for (foreign, symbol) in objects {
+        keep_object_id(project, foreign, symbol);
     }
     at
 }
@@ -505,31 +621,31 @@ fn pages(text: &str) -> Pages {
     let mut at = 0;
     while let Some(start) = text[at..].find("<O4 ").map(|i| at + i) {
         let Some(head) = text[start..].find('>').map(|i| start + i) else {
-            out.unreadable += 1;
+            out.left_out.unreadable += 1;
             break;
         };
         at = head + 1;
         let empty = text[..head].ends_with('/');
         let Ok(tag) = xml::parse(&format!("{}/>", text[start..head].trim_end_matches('/'))) else {
-            out.unreadable += 1;
+            out.left_out.unreadable += 1;
             continue;
         };
         match tag.attribute("A47") {
             Some("1") => {
                 let end = if empty { Some(at) } else { text[at..].find("</O4>").map(|i| at + i + "</O4>".len()) };
                 let Some(end) = end else {
-                    out.unreadable += 1;
+                    out.left_out.unreadable += 1;
                     break;
                 };
                 match xml::parse(&text[start..end]) {
                     Ok(page) => out.schematic.push(page),
-                    Err(_) => out.unreadable += 1,
+                    Err(_) => out.left_out.unreadable += 1,
                 }
                 at = end;
             }
-            Some("3" | "21") => out.generated += 1,
-            Some("8" | "40") => out.layout += 1,
-            _ => out.other += 1,
+            Some("3" | "21") => out.left_out.generated += 1,
+            Some("8" | "40") => out.left_out.layout += 1,
+            _ => out.left_out.other += 1,
         }
     }
     out
@@ -553,18 +669,22 @@ fn description(page: &Element) -> String {
     openecraft_parts::language_text(page.child("P11").and_then(|p| p.attribute("P11011")).unwrap_or_default())
 }
 
-/// The page number with its sub-page (`3`, `3.a`); a name that is taken already in the
-/// project gets `_2`, `_3` ... Also whether it was taken.
-fn page_name(page: &Element, used: &mut BTreeSet<String>) -> (String, bool) {
+/// The page number with its sub-page (`3`, `3.a`).
+fn page_number(page: &Element) -> String {
     let id = page.attribute("A1101").unwrap_or_default();
     let number = id.rsplit_once(':').map_or(id, |(_, n)| n).trim();
     let sub = page.attribute("A1102").unwrap_or_default().trim();
-    let base = match (number, sub) {
+    match (number, sub) {
         ("", _) => "1".to_string(),
         (n, "") => n.to_string(),
         (n, s) => format!("{n}.{s}"),
-    };
-    let mut name = base.clone();
+    }
+}
+
+/// The name of the page with the number `base`: one that is taken already in the project
+/// gets `_2`, `_3` ... Also whether it was taken.
+fn page_name(base: &str, used: &mut BTreeSet<String>) -> (String, bool) {
+    let mut name = base.to_string();
     let mut n = 2;
     while !used.insert(name.clone()) {
         name = format!("{base}_{n}");
@@ -575,8 +695,7 @@ fn page_name(page: &Element, used: &mut BTreeSet<String>) -> (String, bool) {
 }
 
 struct Summary<'a> {
-    pages: &'a Pages,
-    imported: usize,
+    pages: &'a LeftOut,
     parts: usize,
     linked: usize,
     terminals: usize,
@@ -600,8 +719,8 @@ fn summary(s: &Summary) -> Vec<String> {
     if pages.unreadable > 0 {
         out.push(tr_fmt!("{} schematic pages could not be read and were left out", pages.unreadable));
     }
-    if pages.schematic.len() > s.imported {
-        out.push(tr_fmt!("{} schematic pages could not be drawn and were left out", pages.schematic.len() - s.imported));
+    if pages.undrawable > 0 {
+        out.push(tr_fmt!("{} schematic pages could not be drawn and were left out", pages.undrawable));
     }
     if pages.generated > 0 {
         out.push(tr_fmt!("{} overview pages were left out; the export holds no drawing for them, they are generated from the project", pages.generated));

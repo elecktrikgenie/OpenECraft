@@ -95,6 +95,9 @@ pub struct Device {
     pub tag: String,
     pub position: P,
     pub symbol: UserSymbol,
+    /// The object ID of the function, for a page of a project export.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub object: String,
     /// The parts the device's functions name ([`part_refs`]), each part once.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<PartRef>,
@@ -582,7 +585,8 @@ impl Reader<'_> {
                             library: "EPLAN".into(),
                             ..Default::default()
                         };
-                        Device { tag, position: frame.local(el).unwrap_or(frame).origin, symbol, parts: Vec::new() }
+                        let object = if self.per_function { el.attribute("A1").unwrap_or_default().to_string() } else { String::new() };
+                        Device { tag, position: frame.local(el).unwrap_or(frame).origin, symbol, object, parts: Vec::new() }
                     }
                 };
                 for part in part_refs(el) {
