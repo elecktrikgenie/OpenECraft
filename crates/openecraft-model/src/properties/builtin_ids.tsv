@@ -476,3 +476,9 @@
 476	device.board_overview
 477	device.bounce_time
 478	device.runup_time
+479	project.warn_moved
+480	project.reopen_last_project
+481	project.reopen_last_page
+482	function.interruption_direction
+483	function.xref_display
+484	device.xref_display

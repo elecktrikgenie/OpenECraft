@@ -9,7 +9,11 @@ fn demo_folder(name: &str) -> PathBuf {
 
 /// The same project written as `file` (a project folder or a split project) in a folder.
 fn demo_as(name: &str, file: &str) -> PathBuf {
-    let dir = temp_dir(name);
+    demo_into(temp_dir(name), file)
+}
+
+/// The same project written as `file` into the empty folder `dir`.
+fn demo_into(dir: PathBuf, file: &str) -> PathBuf {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     for page in ["2", "3"] {
@@ -112,13 +116,16 @@ fn find_device_finds_a_full_tag_and_a_plain_tag() {
     assert_eq!(found["devices"][0]["places"].as_array().unwrap().len(), places.len(), "{found}");
 }
 
-/// `path` relative to the folder the tests run in.
-fn relative(path: &Path) -> PathBuf {
+/// `path` relative to the folder the tests run in; none when it is on another drive (Windows).
+fn relative(path: &Path) -> Option<PathBuf> {
     let cwd = std::env::current_dir().unwrap();
+    if cwd.components().next() != path.components().next() {
+        return None;
+    }
     let common = cwd.components().zip(path.components()).take_while(|(a, b)| a == b).count();
     let mut rel: PathBuf = cwd.components().skip(common).map(|_| "..").collect();
     rel.extend(path.components().skip(common));
-    rel
+    Some(rel)
 }
 
 /// The file on one line with `locked` written at its default: not canonical. Returns the file
@@ -133,16 +140,24 @@ fn edit(file: &Path) -> Vec<u8> {
 
 #[test]
 fn fmt_names_and_types_files_given_by_a_relative_path() {
-    let dir = demo_folder("files-relative");
+    let mut dir = demo_folder("files-relative");
+    if relative(&dir).is_none() {
+        // The temporary folder is on another drive than the tests: the project goes beside the test program.
+        let near = std::env::current_exe().unwrap().with_file_name(format!("openecraft-cli-{}-files-relative", std::process::id()));
+        let _ = std::fs::remove_dir_all(&near);
+        std::fs::create_dir_all(&near).unwrap();
+        dir = demo_into(near, "demo.oecproj");
+    }
+    let base = relative(&dir).expect("the test program is on the drive the tests run in");
     let mut s = session();
     let page = dir.join("pages").join("3.json");
     let original = edit(&page);
-    let rel = relative(&dir).join("pages").join("..").join("pages").join("3.json");
+    let rel = base.join("pages").join("..").join("pages").join("3.json");
     assert!(rel.is_relative(), "{}", rel.display());
     let out = run(&mut s, "fmt", json!({ "files": rel.to_str().unwrap() })).unwrap();
     assert_eq!(out["changed"], json!(["pages/3.json"]), "{out}");
     assert_eq!(std::fs::read(&page).unwrap(), original);
-    let out = run(&mut s, "fmt", json!({ "path": relative(&dir).to_str().unwrap(), "check": true })).unwrap();
+    let out = run(&mut s, "fmt", json!({ "path": base.to_str().unwrap(), "check": true })).unwrap();
     assert!(out["files"].as_u64().unwrap() > 10, "{out}");
 }
 
@@ -339,4 +354,171 @@ fn fmt_takes_a_file_given_twice_once() {
     let out = run(&mut s, "fmt", json!({ "path": path, "files": files })).unwrap();
     assert_eq!(out["changed"], json!(["pages/3.json"]), "{out}");
     assert_eq!(std::fs::read(&page).unwrap(), original);
+}
+
+/// The findings of an error of `check_files`: the JSON of its last line.
+fn findings(err: &str) -> Vec<Value> {
+    let last: Value = serde_json::from_str(err.lines().last().unwrap()).unwrap_or_else(|e| panic!("{e}: {err}"));
+    last["findings"].as_array().unwrap().clone()
+}
+
+/// `text` with both sides of a merge conflict of git, as a merge leaves it.
+fn conflicted(text: &[u8]) -> Vec<u8> {
+    [b"<<<<<<< ours\n".as_slice(), text, b"=======\n", text, b">>>>>>> theirs\n"].concat()
+}
+
+#[test]
+fn check_files_names_missing_pages_and_files_that_do_not_parse_with_their_lines() {
+    let mut s = session();
+    for (name, file) in [("files-check-folder", "demo.oecproj"), ("files-check-split", "demo.oecp")] {
+        let dir = demo_as(name, file);
+        let path = dir.to_str().unwrap();
+        let out = run(&mut s, "check_files", json!({ "path": path })).unwrap();
+        assert_eq!(out["findings"], json!([]), "{out}");
+        assert!(out["files"].as_u64().unwrap() > 10, "{out}");
+
+        // A page the index names without its file, and a page file that does not parse.
+        let on = OnDisk::named(&dir).unwrap();
+        let index = dir.join(&on.index);
+        let original = std::fs::read(&index).unwrap();
+        let mut v: Value = serde_json::from_slice(&original).unwrap();
+        v["pages"].as_array_mut().unwrap().push(json!("9301"));
+        std::fs::write(&index, storage::canonical(&v).unwrap()).unwrap();
+        let line = String::from_utf8(std::fs::read(&index).unwrap()).unwrap().lines().position(|l| l.contains("9301")).unwrap() + 1;
+        let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
+        assert!(err.contains(&format!("{}:{line}: ", on.index)) && err.contains("pages/9301.json") && err.contains("(missing_object)"), "{err}");
+
+        let page = dir.join("pages").join("3.json");
+        let page_original = std::fs::read(&page).unwrap();
+        std::fs::write(&page, b"{\n  \"id\": 3,\n  \"name\"\n}\n").unwrap();
+        let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
+        assert!(err.contains("(2)") && err.contains("pages/3.json:4: ") && err.contains("(parse)"), "{err}");
+        // The findings again as JSON on the last line.
+        let found = findings(&err);
+        assert_eq!(found.len(), 2, "{err}");
+        assert!(found.iter().any(|f| f["file"] == json!(on.index) && f["line"] == json!(line) && f["problem"] == "missing_object"), "{err}");
+        assert!(found.iter().any(|f| f["file"] == "pages/3.json" && f["line"] == 4 && f["problem"] == "parse" && f["message"].is_string()), "{err}");
+
+        // Repaired, the files pass again.
+        std::fs::write(&page, page_original).unwrap();
+        std::fs::write(&index, &original).unwrap();
+        run(&mut s, "check_files", json!({ "path": path })).unwrap();
+    }
+}
+
+#[test]
+fn check_files_names_a_merge_conflict_in_the_index_and_the_manifest_with_its_line() {
+    let mut s = session();
+    for (name, file) in [("files-check-conflict-folder", "demo.oecproj"), ("files-check-conflict-split", "demo.oecp")] {
+        let dir = demo_as(name, file);
+        let path = dir.to_str().unwrap();
+        let on = OnDisk::named(&dir).unwrap();
+        let index = dir.join(&on.index);
+        let original = std::fs::read(&index).unwrap();
+        // Before the version check, which reads the index; a page that does not parse is named too.
+        std::fs::write(&index, conflicted(&original)).unwrap();
+        let page = dir.join("pages").join("3.json");
+        let page_original = std::fs::read(&page).unwrap();
+        std::fs::write(&page, b"{\n  \"id\": 3,\n").unwrap();
+        let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
+        assert!(err.contains(&format!("{}:1: ", on.index)) && err.contains("(parse)"), "{err}");
+        let found = findings(&err);
+        let files: BTreeSet<&str> = found.iter().map(|f| f["file"].as_str().unwrap()).collect();
+        assert_eq!(files, BTreeSet::from([on.index.as_str(), "pages/3.json"]), "{err}");
+        assert_eq!(found.len(), 2, "{err}");
+        assert!(found.iter().all(|f| f["problem"] == "parse"), "{err}");
+        std::fs::write(&index, &original).unwrap();
+        std::fs::write(&page, page_original).unwrap();
+        run(&mut s, "check_files", json!({ "path": path })).unwrap();
+    }
+    // The manifest of a project folder.
+    let dir = demo_as("files-check-conflict-manifest", "demo.oecproj");
+    let manifest = dir.join("demo.oecproj");
+    let original = std::fs::read(&manifest).unwrap();
+    std::fs::write(&manifest, conflicted(&original)).unwrap();
+    let err = run(&mut s, "check_files", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    assert!(err.contains("demo.oecproj:1: ") && err.contains("(parse)"), "{err}");
+    assert_eq!(findings(&err).len(), 1, "{err}");
+}
+
+#[test]
+fn check_files_names_ids_used_twice_and_records_in_the_wrong_file() {
+    let mut s = session();
+    let dir = demo_as("files-check-twice", "demo.oecproj");
+    let path = dir.to_str().unwrap();
+    // A page file copied by hand under another name: its IDs are used twice, and the page
+    // is in the file of another one.
+    let page = std::fs::read(dir.join("pages").join("3.json")).unwrap();
+    std::fs::write(dir.join("pages").join("9401.json"), &page).unwrap();
+    let index = dir.join("project.json");
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["pages"].as_array_mut().unwrap().push(json!("9401"));
+    std::fs::write(&index, storage::canonical(&v).unwrap()).unwrap();
+    let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
+    let found = findings(&err);
+    let of = |problem: &str| found.iter().filter(|f| f["problem"] == problem).map(|f| f["file"].as_str().unwrap().to_string()).collect::<BTreeSet<_>>();
+    assert!(of("duplicate_id").contains("pages/9401.json") && of("duplicate_id").contains("pages/3.json"), "{err}");
+    assert!(of("wrong_file").contains("pages/9401.json"), "{err}");
+    assert!(found.iter().all(|f| f["file"] != storage::INDEX), "the index of a folder is named project.json: {err}");
+}
+
+#[test]
+fn check_files_refuses_a_project_of_an_older_version() {
+    let dir = demo_as("files-check-older", "demo.oecp");
+    let index = dir.join("demo.oecp");
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["layout"] = (storage::LAYOUT - 1).into();
+    std::fs::write(&index, serde_json::to_vec(&v).unwrap()).unwrap();
+    let err = run(&mut session(), "check_files", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    assert!(err.contains("older version") && err.contains("check its files"), "{err}");
+    // A project folder whose manifest names an older layout.
+    let dir = demo_as("files-check-older-folder", "demo.oecproj");
+    let manifest = dir.join("demo.oecproj");
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&manifest).unwrap()).unwrap();
+    v["layout"] = (v["layout"].as_u64().unwrap() - 1).into();
+    std::fs::write(&manifest, serde_json::to_vec(&v).unwrap()).unwrap();
+    let err = run(&mut session(), "check_files", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    assert!(err.contains("older version") && err.contains("check its files"), "{err}");
+}
+
+#[test]
+fn check_files_names_a_file_that_does_not_parse_in_a_project_of_an_older_version() {
+    let dir = demo_as("files-check-older-parse", "demo.oecp");
+    let index = dir.join("demo.oecp");
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["layout"] = (storage::LAYOUT - 1).into();
+    std::fs::write(&index, serde_json::to_vec(&v).unwrap()).unwrap();
+    std::fs::write(dir.join("pages").join("3.json"), b"{\n  \"id\": 3,\n").unwrap();
+    let err = run(&mut session(), "check_files", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    let found = findings(&err);
+    assert_eq!(found.len(), 1, "{err}");
+    assert!(found[0]["file"] == "pages/3.json" && found[0]["problem"] == "parse", "{err}");
+}
+
+#[test]
+fn check_files_reads_the_hidden_files_the_reader_of_the_project_reads() {
+    let mut s = session();
+    for (name, file) in [("files-check-hidden-folder", "demo.oecproj"), ("files-check-hidden-split", "demo.oecp")] {
+        let dir = demo_as(name, file);
+        let path = dir.to_str().unwrap();
+        // The reader joins every file of the folder of the devices, a hidden one too.
+        std::fs::write(dir.join("data").join("devices").join(".hidden.json"), b"{ \"a\": ").unwrap();
+        assert!(OnDisk::named(&dir).unwrap().open().is_err(), "{name}");
+        let err = run(&mut s, "check_files", json!({ "path": path })).unwrap_err();
+        assert!(findings(&err).iter().any(|f| f["file"] == "data/devices/.hidden.json" && f["problem"] == "parse"), "{err}");
+    }
+}
+
+#[test]
+fn check_files_leaves_a_stopped_save_of_a_split_project_as_it_is_and_names_it() {
+    let dir = demo_as("files-check-journal", "demo.oecp");
+    let journal = dir.join(".oecp-save");
+    let content = br#"{"index": "demo.oecp", "new": false, "write": [], "remove": ["pages/3.json"]}"#;
+    std::fs::write(&journal, content).unwrap();
+    let page = std::fs::read(dir.join("pages").join("3.json")).unwrap();
+    let err = run(&mut session(), "check_files", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    assert!(findings(&err).iter().any(|f| f["file"] == ".oecp-save" && f["line"] == 1 && f["problem"] == "parse"), "{err}");
+    // Nothing written: the journal and the page it would remove are still there.
+    assert_eq!(std::fs::read(&journal).unwrap(), content);
+    assert_eq!(std::fs::read(dir.join("pages").join("3.json")).unwrap(), page);
 }

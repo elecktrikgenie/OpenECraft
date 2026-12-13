@@ -149,7 +149,23 @@ jusqu'à ce qu'une plus récente paraisse ; *Pas cette fois* empêche un setup W
 téléchargé de s'exécuter à la fermeture de l'éditeur, il est proposé de nouveau au
 prochain démarrage. La variable d'environnement `OPENECRAFT_NO_UPDATE_CHECK` (valeur
 quelconque) désactive la recherche au démarrage pour tous les utilisateurs d'un
-ordinateur. La version web n'a pas de mise à jour propre.
+ordinateur. Un fichier `installation.json` en décide pour tous les utilisateurs de l'installation :
+sous macOS dans `/Library/Application Support/OpenECraft` (un fichier dans le paquet
+d'application signé le briserait et disparaîtrait à la mise à jour suivante), ailleurs à
+côté du programme (pour une AppImage, à côté du fichier `.AppImage`), sous Linux aussi dans
+`/etc/openecraft` ; le premier fichier trouvé
+compte. `{"update_check": false}` désactive la recherche au démarrage,
+`{"update_check": true}` cherche à chaque démarrage, même avec *Ne pas rechercher de
+mises à jour*, qui agit alors comme *Me signaler les nouvelles versions, les installer
+quand je le décide*. La valeur est `true`, `yes`, `1`, `on`, `x` ou `false`, `no`, `0`,
+`off`, en majuscules ou minuscules ; le fichier est en UTF-8, ou en UTF-16 avec une marque
+d'ordre des octets (comme l'écrit Windows PowerShell 5.1).
+`OPENECRAFT_NO_UPDATE_CHECK` l'emporte sur le fichier. *Paramètres › Mises à jour* nomme le
+fichier qui décide ; un fichier illisible ne change rien et y est signalé, de même que
+les clés qu'OpenECraft ne connaît pas (un `update_check` mal écrit) ; toute autre valeur de
+`update_check` ne change rien et y est aussi signalée. Le Flatpak et
+le Snap ne voient aucun de ces emplacements : seuls la variable et le réglage y comptent.
+La version web n'a pas de mise à jour propre.
 
 Au premier démarrage d'une nouvelle version, la fenêtre *Nouveautés d'OpenECraft*
 montre les modifications des versions parues depuis celle utilisée en dernier, telles
@@ -320,8 +336,9 @@ aux navigateurs qui le demandent, ce qu'ils ne font qu'en HTTPS, 12 Mo avec gzip
 Un serveur à vous devrait aussi envoyer de telles copies au lieu de compresser le fichier
 pour chaque visiteur. Placez un proxy inverse TLS devant lui pour les autres machines,
 comme pour les serveurs. À côté de la page se trouvent
-`worker.js`, un worker qui cherche le routage 3D d'un projet ouvert pour que la page
-reste réactive pendant ce temps, `routing/`, les routages des exemples issus de la
+`worker.js`, des workers qui cherchent le routage 3D d'un projet ouvert et vérifient le
+projet après son ouverture, une modification ou un changement de langue, pour que la page
+reste réactive pendant ce temps (*Annuler* dans la barre d'état arrête une vérification), `routing/`, les routages des exemples issus de la
 construction, afin qu'un exemple s'ouvre immédiatement, et `i18n/`, les textes des
 langues autres que l'anglais, l'allemand, le français et l'espagnol (`<code>.tsv`) : la
 page récupère le fichier d'une langue quand elle est utilisée au lieu de les embarquer

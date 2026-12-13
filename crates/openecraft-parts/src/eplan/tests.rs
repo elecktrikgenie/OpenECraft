@@ -357,3 +357,9 @@ fn an_export_record_and_the_parts_xml_give_the_same_function_templates() {
     let f = &from_export.functions[0];
     assert_eq!((f.kind, f.pins.as_str(), f.description.as_str()), (FnKind::Generic, "X1.1\n2", "A1\nA2"));
 }
+
+#[test]
+fn eplan_numbers_that_are_not_finite_are_read_as_zero() {
+    assert_eq!(num(Some("45,5")), 45.5);
+    assert_eq!([num(Some("NaN")), num(Some("inf")), num(Some("-infinity")), num(None)], [0.0; 4]);
+}
