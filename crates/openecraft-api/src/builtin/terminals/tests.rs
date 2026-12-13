@@ -2,6 +2,40 @@ use super::*;
 use crate::builtin::testing::*;
 
 #[test]
+fn a_new_strip_takes_spare_terminals_and_is_saved() {
+    let mut s = new_session();
+    assert_eq!(run(&mut s, "add_strip", json!({ "strip": " -X1 " })).unwrap()["strip"], "-X1");
+    assert_eq!(run(&mut s, "list_strips", json!({})).unwrap()[0]["strip"], "-X1");
+    for label in ["1", "2"] {
+        let added = run(&mut s, "add_spare_terminal", json!({ "strip": "-X1" })).unwrap();
+        assert_eq!(added["terminal"], label);
+    }
+    let strip = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap();
+    let terminals = strip["terminals"].as_array().unwrap();
+    assert_eq!(terminals.len(), 2);
+    assert!(terminals.iter().all(|t| t["spare"] == true));
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert_eq!(strips::strip_tags(&saved), ["-X1"]);
+    assert_eq!(saved.strips["-X1"].spares, 2);
+    // An empty strip is kept too.
+    run(&mut s, "add_strip", json!({ "strip": "-X2" })).unwrap();
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert_eq!(strips::strip_tags(&saved), ["-X1", "-X2"]);
+}
+
+#[test]
+fn strips_are_added_only_with_free_tags() {
+    let mut s = demo_session();
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    for tag in ["", "X2", "-X 2", "-X1", "-K1"] {
+        assert!(run(&mut s, "add_strip", json!({ "strip": tag })).is_err(), "{tag}");
+    }
+    assert!(run(&mut s, "add_spare_terminal", json!({ "strip": "-X404" })).is_err());
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before);
+    assert!(run(&mut s, "set_strip", json!({ "strip": "-X1", "spares": strips::MAX_SPARES + 1 })).is_err());
+}
+
+#[test]
 fn strips_levels_jumpers_and_order() {
     let mut s = demo_session();
     let list = run(&mut s, "list_strips", json!({})).unwrap();
@@ -327,7 +361,7 @@ fn only_terminals_answer_a_level() {
 fn the_terminal_commands_make_typed_steps_that_undo() {
     use crate::builtin::step_testing::{setup, step};
     let (p, prj) = setup();
-    for name in ["set_terminal", "set_jumper_kind", "set_strip", "move_terminal", "renumber_strip"] {
+    for name in ["list_strips", "get_strip", "set_terminal", "set_jumper_kind", "set_strip", "move_terminal", "renumber_strip", "renumber_jumpers"] {
         assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
     }
     let jumpered = step(&p, &prj, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "jumper": 5 }), true, &[]);
@@ -396,4 +430,18 @@ fn terminals_without_designation_or_with_blanks_are_moved_as_written() {
     assert_eq!(order(&strip)[0], " 5");
     let strip = run(&mut s, "move_terminal", json!({ "strip": "-X1", "terminal": "5" })).unwrap();
     assert_eq!(order(&strip).last().map(String::as_str), Some(" 5"));
+}
+
+#[test]
+fn the_strip_reads_run_through_a_context_and_change_nothing() {
+    use crate::builtin::step_testing::{attempt, refused, Chain};
+    let c = Chain::new(openecraft_core::sample::demo_project());
+    c.reads(CTX_COMMANDS, &[("list_strips", json!({})), ("get_strip", json!({ "strip": "-X1" }))]);
+    let read = |name: &str, args| attempt(&c.plugins, &c.prj, name, args).0.unwrap();
+    let list = read("list_strips", json!({}));
+    assert_eq!((list[0]["strip"].as_str(), list[0]["terminals"].as_u64()), (Some("-X1"), Some(4)));
+    let strip = read("get_strip", json!({ "strip": "-X1" }));
+    assert_eq!((strip["strip"].as_str(), strip["terminals"].as_array().unwrap().len()), (Some("-X1"), 4));
+    // A failing read changes nothing and makes no step.
+    assert!(refused(&c.plugins, &c.prj, "get_strip", json!({ "strip": "-X9" })).contains("-X9"));
 }

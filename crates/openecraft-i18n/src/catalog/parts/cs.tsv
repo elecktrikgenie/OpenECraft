@@ -14,6 +14,8 @@ A project names who changed it last.	Projekt uvádí, kdo jej naposledy změnil.
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Role je sada práv. Přidělení dávají uživateli nebo skupině roli pro projekty (* a ? jako zástupné znaky, * pro všechny); odepírající přidělení práva role odebere bez ohledu na jiná přidělení.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Role je sada práv. Přidělení dávají uživateli nebo skupině roli pro artikly výrobce (* a ? jako zástupné znaky, * pro všechny); odepírající přidělení práva role odebere bez ohledu na jiná přidělení.
 A user name must not be empty or contain blanks	Uživatelské jméno nesmí být prázdné ani obsahovat mezery
+A workspace named {} exists already	Pracovní prostor s názvem {} již existuje
+A workspace needs a name	Pracovní prostor potřebuje název
 Accept any certificate (test installations only)	Přijmout jakýkoli certifikát (jen testovací instalace)
 Access rights	Přístupová práva
 Access settings saved	Nastavení přístupu uloženo
@@ -75,7 +77,6 @@ Central lubrication power units	Agregáty centrálního mazání
 Centrifugal pumps	Odstředivá čerpadla
 Centrifuge	Odstředivka
 Certificate	Certifikát
-Changed	Změněno
 Changed last	Naposledy změněné
 Changes allowed	Změny povoleny
 Check control valve	Zpětná armatura
@@ -123,7 +124,6 @@ DC-DC converter	Měnič DC-DC
 Dashboard	Přehled
 Data recorder	Zapisovač naměřených hodnot
 Database backup	Záloha databáze
-Datasheet	Katalogový list
 Defined roles	Definované role
 Delete catalog {} from the server?	Odstranit katalog {} ze serveru?
 Delete catalog {}?	Odstranit katalog {}?
@@ -316,10 +316,12 @@ No grants: users have the rights of their role	Žádná přidělení: uživatel�
 No groups	Žádné skupiny
 No open sessions	Žádné otevřené relace
 No projects found	Nebyly nalezeny žádné projekty
+No settings file for the level {}	Žádný soubor nastavení pro úroveň {}
 No users	Žádní uživatelé
 Nobody works on a project	Na žádném projektu nikdo nepracuje
 Non-return valves	Zpětné ventily
 None (only grants)	Žádná (jen přidělení)
+Not a workspace file: {}	Není soubor pracovních prostorů: {}
 Not mounted	Nemontováno
 Not saved	Neuloženo
 Nothing to save	Nic k uložení
@@ -602,7 +604,9 @@ Transmitter	Převodník
 Transporter	Transportér
 Undefined	Nedefinováno
 Under the part (base)	Pod dílem (základna)
+Unknown conflict rule: {} (refuse or rename)	Neznámé pravidlo konfliktu: {} (refuse nebo rename)
 Unknown format	Neznámý formát
+Unknown workspace template: {} ({})	Neznámá šablona pracovního prostoru: {} ({})
 Uploading {} to Vault ({} %)…	Nahrávání {} do Vault ({} %)…
 Uploading {} to Vault…	Nahrávání {} do Vault…
 User account	Uživatelský účet

@@ -134,8 +134,19 @@ or *Do not look for updates* (only *Check for updates* looks, and it only offers
 *Skip this version* passes a release over until a newer one comes out; *Not this time*
 keeps a downloaded Windows setup from running when the editor is closed, it is offered
 again at the next start. The environment variable `OPENECRAFT_NO_UPDATE_CHECK` (any
-value) switches the check at start off for all users of a computer. The web version has
-no update of its own.
+value) switches the check at start off for all users of a computer. A file
+`installation.json` decides it for every user of the installation: on macOS in
+`/Library/Application Support/OpenECraft` (a file inside the signed app bundle would break
+it and go with the next update), elsewhere beside the program (for an AppImage beside the `.AppImage` file), on Linux also
+in `/etc/openecraft`; the first file found counts. `{"update_check": false}` switches the
+check at start off, `{"update_check": true}` looks at every start, even with *Do not look
+for updates*, which then acts like *Tell me of new releases, install them when I say so*.
+The value is `true`, `yes`, `1`, `on`, `x` or `false`, `no`, `0`, `off`, in any case;
+the file is UTF-8, or UTF-16 with a byte order mark (as Windows PowerShell 5.1 writes it). `OPENECRAFT_NO_UPDATE_CHECK` wins over the file. *Settings ›
+Updates* names the file that decides, a file that cannot be read switches nothing
+and is shown there, as are keys OpenECraft does not know (a misspelt `update_check`); any other value of
+`update_check` switches nothing and is shown there too. The Flatpak and the Snap see neither place: there only the variable
+and the policy count. The web version has no update of its own.
 
 At the first start of a new version the window *What's new in OpenECraft* shows the
 changes of the versions since the one used last, as `CHANGELOG.md` lists them (in
@@ -294,8 +305,9 @@ to browsers that ask for it, which they do over HTTPS only, 12 MB with gzip othe
 A server of your own should send such copies as well instead of compressing the file
 for every visitor. Put a TLS reverse
 proxy in front of it for other machines, as for the servers. Beside the page are
-`worker.js`, a worker that searches the 3D routing of an opened project so the page
-stays responsive meanwhile, `routing/`, the routings of the examples from the
+`worker.js`, workers that search the 3D routing of an opened project and check the
+project after it was opened, edited or shown in another language, so the page stays
+responsive meanwhile (*Cancel* in the status bar stops a check), `routing/`, the routings of the examples from the
 build, so that an example opens at once, and `i18n/`, the texts of the languages
 other than English, German, French and Spanish (`<code>.tsv`): the page fetches the
 file of a language when it is used instead of carrying all of them, and shows the

@@ -37,13 +37,16 @@ pub struct Analysis {
     pub open_wires: Vec<OpenWire>,
     /// Changes since the last revision (revision marks).
     pub changes: Vec<crate::revision::PageChanges>,
-    /// Point-to-point connections.
-    pub connections: Vec<Connection>,
+    /// Point-to-point connections: the same `Arc` from analysis to analysis of one [`QueryDb`] while they stay
+    /// equal.
+    pub connections: Arc<Vec<Connection>>,
     /// The wires at each connection point, for the termination of their ends (twin
     /// ferrules).
     pub ends: crate::production::Ends,
     /// Fill levels of the cable ducts the wiring runs through.
     pub duct_fill: Vec<panel::DuctFill>,
+    /// The weight of each enclosure, by index ([`panel::enclosure_weight`]).
+    pub weights: Vec<panel::Weight>,
     /// 3D routing of wires, cables and tubes.
     pub routing: crate::routing3d::Routing,
     /// `routing` is what is left of the routing of an earlier state until the routing
@@ -236,8 +239,8 @@ impl Analysis {
         step(Step::Wiring);
         panels.sync_changed(prj, &conns, changes.as_ref());
         let (mut wiring, open_wires) = panels.wiring(prj, &conns);
-        // The queries are not shared between threads: these two run before the routing.
-        let (field, changes) = (panels.field(prj, &conns), panels.changes(prj));
+        // The queries are not shared between threads: these run before the routing.
+        let (field, changes, weights) = (panels.field(prj, &conns), panels.changes(prj), panels.weights(prj));
         step(Step::Routing);
         let (routing, routes_pending) = match before {
             None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
@@ -262,6 +265,7 @@ impl Analysis {
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
+            weights,
             routing,
             routes_pending,
             field,
@@ -290,7 +294,7 @@ impl Analysis {
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
-        Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())))
+        crate::frame::with_column_offsets(prj, || Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default()))))
     }
 
     /// How many report tables the queries computed so far, for tests.

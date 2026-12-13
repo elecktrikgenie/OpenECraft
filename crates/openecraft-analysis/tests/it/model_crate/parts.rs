@@ -216,8 +216,12 @@ fn scaled_ema_channels_still_find_their_card() {
     prj.pages[0].symbols.push(SymbolInst { id: 2, sym: openecraft_core::symlib::scaled_key(&key, 0.5), tag: "-A3".into(), ..Default::default() });
     let mut card = Part { number: "BEC.EL3174".into(), width: 12., height: 100., depth: 68., ..Default::default() };
     card.eplan_variants.push(serde_json::json!({"symbol":{"key":key}}).into());
-    link_unassigned_plc_parts(&mut prj, &PartsDb { parts: vec![card] }, None);
+    let db = PartsDb { parts: vec![card] };
+    assert_eq!(unassigned_plc_links(&prj, &db, None), [("-A3".to_string(), "BEC.EL3174".to_string())]);
+    assert!(unassigned_plc_links(&prj, &db, Some("-A4")).is_empty());
+    link_unassigned_plc_parts(&mut prj, &db, None);
     assert_eq!(prj.devices["-A3"].parts[0].number, "BEC.EL3174");
+    assert!(unassigned_plc_links(&prj, &db, None).is_empty(), "nothing left to link");
 }
 
 #[test]
@@ -284,4 +288,15 @@ fn fuse_switches_and_fuse_disconnectors_are_fuses() {
     for key in ["fuse_sw3", "fuse_disc3", "fuse_swdisc3"] {
         assert_eq!(kind_of_symbol(key), Some(FnKind::Fuse3), "{key}");
     }
+}
+
+#[test]
+fn a_part_imported_again_keeps_or_takes_the_light_distribution() {
+    let light = |flux: f32| -> Option<Shared<Photometry>> { Some(Photometry::diffuse(flux).into()) };
+    let mut prj = Project::default();
+    prj.parts.push(Part { number: "LAMP.1".into(), photometry: light(1000.0), ..Default::default() });
+    assert!(refresh_in_project(&mut prj, &Part { number: "LAMP.1".into(), description: "Lamp".into(), ..Default::default() }));
+    assert_eq!(prj.parts[0].photometry, light(1000.0), "a missing light distribution leaves the old one");
+    assert!(refresh_in_project(&mut prj, &Part { number: "LAMP.1".into(), photometry: light(2000.0), ..Default::default() }));
+    assert_eq!(prj.parts[0].photometry, light(2000.0));
 }

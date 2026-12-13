@@ -171,7 +171,7 @@ fn the_program_of_the_plc_is_set_and_runs_in_the_simulation() {
 }
 
 #[test]
-fn faults_trips_and_the_direction_of_motors_are_part_of_the_steps_and_the_state() {
+fn faults_trips_short_circuits_and_the_direction_of_motors_are_part_of_the_steps_and_the_state() {
     let mut s = relay();
     let v = run(&mut s, "simulate", json!({ "steps": "fault -K1 short; wait 0.1; expect -F1 off" })).unwrap();
     assert_eq!(v["passed"], true, "{v}");
@@ -181,8 +181,14 @@ fn faults_trips_and_the_direction_of_motors_are_part_of_the_steps_and_the_state(
     assert_eq!(trips.len(), 1);
     assert!(trips[0]["device"].as_str().unwrap().ends_with("-F1") && trips[0]["current"].as_f64().unwrap() > 60.0, "{trips:?}");
     assert_eq!(trips[0]["time"], 0.01);
+    // The short circuit began with the fault and ended with the trip.
+    let shorts = v["state"]["shorts"].as_array().unwrap();
+    assert_eq!(shorts.len(), 1, "{shorts:?}");
+    assert!(shorts[0]["through"].as_array().unwrap().iter().any(|t| t.as_str().unwrap().ends_with("-K1")), "{shorts:?}");
+    assert_eq!((shorts[0]["time"].clone(), shorts[0]["present"].clone()), (json!(0.0), json!(false)));
     // At rest nothing has tripped.
-    assert!(run(&mut s, "simulate", json!({})).unwrap()["state"].get("trips").is_none());
+    let rest = run(&mut s, "simulate", json!({})).unwrap();
+    assert!(rest["state"].get("trips").is_none() && rest["state"].get("shorts").is_none());
     // A motor that runs says how it turns.
     let mut s = with_project(sample::demo_project());
     let v = run(&mut s, "simulate", json!({ "steps": "press -S3; wait 0.2; release -S3; wait 0.5; expect -M1 forward" })).unwrap();
@@ -391,4 +397,69 @@ fn the_stamp_of_the_models_is_their_generation_and_does_not_depend_on_addresses(
     // The same models set again are another generation: a freed address cannot make them look like the old ones.
     models.write().unwrap().set(models::builtin());
     assert_ne!(set, models_stamp(&models));
+}
+
+#[test]
+fn the_simulation_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::Chain;
+    let mut c = Chain::new(sample::example("pneumatic_press").unwrap());
+    c.step("set_simulation_scenario", json!({ "name": "Start", "steps": "set -S2 on; wait 0.5; expect -MM1 forward" }));
+    c.step("set_simulation_scenario", json!({ "name": "Start", "new_name": "Press", "description": "Presses once" }));
+    c.step("delete_simulation_scenario", json!({ "name": "Press" }));
+    c.step("set_plc_program", json!({ "program": "Fault := FALSE;", "cycle_ms": 20 }));
+    c.step("set_simulation_options", json!({ "contact_bounce": true }));
+    c.step("set_simulation_motion", json!({ "name": "Slide", "forward": "-MB2", "time": 2, "switches": "-BG2 95-100" }));
+    c.step("delete_simulation_motion", json!({ "name": "Slide" }));
+    // The commands that read make no step; `simulate` and `list_simulation_devices` read the models of the host and keep their own body.
+    let reads = [
+        ("list_simulation_scenarios", json!({})),
+        ("get_plc_program", json!({})),
+        ("list_simulation_motions", json!({})),
+        ("simulate", json!({ "steps": "set -S2 on; wait 0.5" })),
+        ("list_simulation_devices", json!({})),
+    ];
+    c.reads(CTX_COMMANDS, &reads);
+    c.covers(CTX_COMMANDS);
+}
+
+#[test]
+fn simulation_numbers_that_are_no_finite_number_are_refused() {
+    let mut s = relay();
+    let before = s.project().unwrap().clone();
+    for bad in [json!({ "name": "Slide", "time": 1e300 }), json!({ "name": "Slide", "switches": "-BG1 0-inf" }), json!({ "name": "Slide", "switches": "-BG1 NaN-5" })] {
+        assert!(run(&mut s, "set_simulation_motion", bad.clone()).is_err(), "{bad}");
+    }
+    assert!(run(&mut s, "set_plc_program", json!({ "cycle_ms": 1e39 })).is_err());
+    for bad in ["wait inf", "wait NaN", "expect -K1 current > inf"] {
+        assert!(run(&mut s, "set_simulation_scenario", json!({ "name": "Start", "steps": bad })).is_err(), "{bad}");
+    }
+    assert_eq!(s.project().unwrap(), &before);
+}
+
+#[test]
+fn simulate_and_the_device_list_read_through_a_context_and_make_no_step() {
+    use crate::builtin::step_testing::{read, refused, Chain};
+    let mut c = Chain::new(sample::example("self_holding_relay").unwrap());
+    let builtin = models::builtin();
+    let steps = json!({ "steps": "press -S2; wait 0.2; release -S2; wait 0.5; expect -K1 on" });
+    let got = read(&c.plugins, &c.prj, "simulate", steps.clone()).unwrap();
+    assert_eq!(got, simulate(&c.prj, &crate::Args(steps.as_object().unwrap()), &builtin).unwrap());
+    assert_eq!(got["passed"], true);
+    let at_rest = read(&c.plugins, &c.prj, "simulate", json!({})).unwrap();
+    assert_eq!(at_rest, simulate(&c.prj, &crate::Args(&serde_json::Map::new()), &builtin).unwrap());
+    let list = read(&c.plugins, &c.prj, "list_simulation_devices", json!({})).unwrap();
+    assert_eq!(list, devices(&circuit(&c.prj, &builtin)));
+    c.prepare("set_simulation_scenario", json!({ "name": "Start", "steps": "press -S2; wait 0.2; expect -K1 on" }));
+    let played = read(&c.plugins, &c.prj, "simulate", json!({ "scenario": "Start" })).unwrap();
+    assert_eq!(played["passed"], true);
+    assert!(refused(&c.plugins, &c.prj, "simulate", json!({ "scenario": "Nope" })).contains("Nope"));
+    refused(&c.plugins, &c.prj, "simulate", json!({ "steps": "jump" }));
+}
+
+#[test]
+fn the_context_commands_of_the_area_are_typed() {
+    let p = crate::Plugins::new(Vec::<String>::new());
+    for name in ["simulate", "list_simulation_devices"] {
+        assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
+    }
 }

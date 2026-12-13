@@ -7,6 +7,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
+pub use crate::symbols::LabelSide;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};
@@ -17,6 +18,7 @@ use std::sync::{Mutex, OnceLock};
 
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
+pub mod allocation;
 pub mod translation;
 pub mod wiring;
 pub mod marking;
@@ -37,9 +39,11 @@ pub mod project_template;
 pub mod structure;
 pub mod structure_levels;
 pub mod structure_refs;
+pub mod region;
 pub mod names;
 pub mod by_device;
 pub mod name_table;
+pub mod foreign_keys;
 pub mod device_ref;
 pub use by_device::ByDevice;
 pub mod subproject;
@@ -47,6 +51,7 @@ pub mod review;
 pub mod inspection;
 pub mod revision;
 pub mod released;
+pub mod protection;
 pub mod compare;
 pub mod properties;
 pub mod prop_value;
@@ -72,12 +77,16 @@ pub mod electrofluid;
 pub mod frame;
 pub mod manufacturing;
 pub mod climate;
+pub mod lighting;
 pub mod props;
 pub mod arrangement;
+pub mod standards;
 pub mod ref_drawing;
 pub use ref_drawing::{RefDrawing, RefLayer};
 pub use arrangement::*;
 pub mod extra;
+pub mod page_graphics;
+pub use page_graphics::{PageGraphics, PageGraphicsMut};
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -85,8 +94,19 @@ pub mod extra;
 /// structure boxes by the id of their row ([`structure_refs`]), 7 those of report blocks and
 /// pre-planning segments too, 8 the names of devices, cables and harnesses as rows
 /// ([`crate::names`]). Files of the formats 0 to 7 are converted when opened
-/// ([`crate::archive::convert`]).
+/// ([`crate::archive::convert`]). A project with data the builds of format 8 cannot read
+/// is written in a newer format instead ([`Project::file_format`], up to [`NEWEST_FORMAT`]);
+/// every other stays in this one.
 pub const FORMAT: u32 = 8;
+/// The file format 9: standards other than General ([`standards`]), which the builds of
+/// format 8 would open as General alone (roadmap 3.6). Only a project that has them and no
+/// regions is written in it, so that those builds refuse it and still open every other one.
+pub const STANDARDS_FORMAT: u32 = 9;
+/// The newest file format this version reads and writes: 10 holds regions ([`region`]), whose
+/// identifiers are written by row, so that a version of an older format refuses the file instead
+/// of keeping the regions as unknown data and dropping their rows. Nothing else changed: a
+/// project without regions is still written in [`STANDARDS_FORMAT`] or [`FORMAT`].
+pub const NEWEST_FORMAT: u32 = 10;
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct IdFloor(pub u64);
@@ -117,18 +137,30 @@ pub struct Project {
     /// Source-format records retained by importers for data without a native field.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub import_sources: BTreeMap<String, openecraft_parts::Shared<serde_json::Value>>,
+    /// The IDs other systems gave the objects ([`foreign_keys`]), set by `TypedOp::ForeignKey`.
+    #[serde(default, skip_serializing_if = "foreign_keys::ForeignKeys::is_empty")]
+    pub foreign_keys: foreign_keys::ForeignKeys,
     /// Device level data (article assignment etc.) by device; calls by tag ([`ByDevice`]).
     pub devices: ByDevice<DeviceData>,
     /// Panel layout (enclosures, mounting plates, rails, ducts, devices).
     pub layout: Layout,
     pub cables: Vec<Cable>,
     pub wire_numbering: WireNumbering,
+    /// How the tags of new devices are made (roadmap 2.31, F25.7).
+    #[serde(skip_serializing_if = "allocation::DeviceTags::is_default")]
+    pub device_tags: allocation::DeviceTags,
+    /// The counters of automatic values (roadmap 2.31).
+    #[serde(skip_serializing_if = "allocation::Numbering::is_empty")]
+    pub numbering: allocation::Numbering,
     /// Potential definitions (kind, voltage, wire colour and cross-section).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub potentials: Vec<potentials::PotentialDef>,
     /// Wire colour and cross-section of nets without a defined potential.
     #[serde(skip_serializing_if = "potentials::WireDefaults::is_default")]
     pub wire_defaults: potentials::WireDefaults,
+    /// Connection classes: colour, cross-section and wire type that wires refer to by name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub connection_classes: Vec<potentials::ConnectionClass>,
     /// Wires are drawn in their colour (schematic, PDF, SVG).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub wire_colors: bool,
@@ -243,6 +275,9 @@ pub struct Project {
     /// Checks switched off, message levels and accepted messages of the project check.
     #[serde(skip_serializing_if = "checks::CheckSettings::is_default")]
     pub check_settings: checks::CheckSettings,
+    /// Protected objects and devices (roadmap 2.36).
+    #[serde(skip_serializing_if = "protection::Protections::is_empty")]
+    pub protection: protection::Protections,
     /// Links to ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines.
     #[serde(skip_serializing_if = "integration::Integration::is_empty")]
     pub integration: integration::Integration,
@@ -264,6 +299,10 @@ pub struct Project {
     /// them into the library files (`storage::library`), not into `project.json`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub library_ids: BTreeMap<String, BTreeMap<String, String>>,
+    /// The project's ordered standards, the pins and the items of the standards other than
+    /// General (roadmap 3.6, [`standards`]); none: General alone.
+    #[serde(skip_serializing_if = "standards::Standards::is_default")]
+    pub standards: standards::Standards,
     /// Values of custom and unit properties by object and property id
     /// ([`crate::properties::rows`]), also rows this version cannot read.
     #[serde(skip_serializing_if = "crate::model::prop_rows::PropRows::is_empty")]
@@ -293,7 +332,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, names, stored_names: _, library_ids, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -301,12 +340,16 @@ impl Project {
             sections: sections.clone(),
             parts: parts.clone(),
             import_sources: import_sources.clone(),
+            foreign_keys: foreign_keys.clone(),
             devices: devices.clone(),
             layout: layout.clone(),
             cables: cables.clone(),
             wire_numbering: wire_numbering.clone(),
+            device_tags: device_tags.clone(),
+            numbering: numbering.clone(),
             potentials: potentials.clone(),
             wire_defaults: wire_defaults.clone(),
+            connection_classes: connection_classes.clone(),
             wire_colors: *wire_colors,
             wire_settings: wire_settings.clone(),
             strips: strips.clone(),
@@ -345,12 +388,14 @@ impl Project {
             model_options: model_options.clone(),
             xref: xref.clone(),
             check_settings: check_settings.clone(),
+            protection: protection.clone(),
             simulation: simulation.clone(),
             integration: integration.clone(),
             clients: clients.clone(),
             names: names.clone(),
             stored_names: Default::default(),
             library_ids: library_ids.clone(),
+            standards: standards.clone(),
             property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
@@ -370,12 +415,16 @@ impl Default for Project {
             sections: Vec::new(),
             parts: Vec::new(),
             import_sources: BTreeMap::new(),
+            foreign_keys: Default::default(),
             devices: ByDevice::new(),
             layout: Layout::default(),
             cables: Vec::new(),
             wire_numbering: WireNumbering::default(),
+            device_tags: Default::default(),
+            numbering: Default::default(),
             potentials: Vec::new(),
             wire_defaults: Default::default(),
+            connection_classes: Vec::new(),
             wire_colors: false,
             wire_settings: Default::default(),
             strips: ByDevice::new(),
@@ -412,6 +461,7 @@ impl Default for Project {
             subprojects: Default::default(),
             model_options: Default::default(),
             check_settings: Default::default(),
+            protection: protection::Protections::default(),
             xref: Default::default(),
             accept_properties_from_macros: Default::default(),
             integration: Default::default(),
@@ -419,6 +469,7 @@ impl Default for Project {
             names: name_table::NameTable::new(),
             stored_names: Default::default(),
             library_ids: BTreeMap::new(),
+            standards: Default::default(),
             property_rows: Default::default(),
             simulation: Default::default(),
             next_id: 1,
@@ -436,6 +487,11 @@ impl Default for Project {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProjectInfo {
+    /// The permanent ID of the project (a UUID, given when it is created; empty in older
+    /// files): with the id of an object it makes the GUID of the object in exchange files
+    /// ([`crate::objectid::guid`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub name: String,
     pub description: String,
     pub company: String,
@@ -469,6 +525,7 @@ pub struct CoverLogo {
 impl Default for ProjectInfo {
     fn default() -> Self {
         ProjectInfo {
+            id: String::new(),
             name: "New project".into(),
             description: String::new(),
             company: String::new(),
@@ -595,6 +652,8 @@ pub enum ReportKind {
     RackElevation,
     PvStrings,
     InstallationCircuits,
+    /// The rooms with the light they ask for and the light their luminaires give.
+    Lighting,
     /// The identifiers and codes of the structure with their descriptions.
     StructureOverview,
     /// Cable lengths summed per cable type.
@@ -611,7 +670,7 @@ pub enum ReportKind {
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 55] = [
+    pub const ALL: [ReportKind; 56] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -665,6 +724,7 @@ impl ReportKind {
         ReportKind::RackElevation,
         ReportKind::PvStrings,
         ReportKind::InstallationCircuits,
+        ReportKind::Lighting,
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
     ];
@@ -721,6 +781,7 @@ impl ReportKind {
             ReportKind::RackElevation => tr_const!("19-inch rack elevation"),
             ReportKind::PvStrings => tr_const!("PV strings"),
             ReportKind::InstallationCircuits => tr_const!("Installation circuits (cable lengths, voltage drop)"),
+            ReportKind::Lighting => tr_const!("Lighting of the rooms (illuminance)"),
             ReportKind::StructureOverview => tr_const!("Structure overview"),
             ReportKind::CableTotals => tr_const!("Cable totals per type"),
             ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
@@ -787,6 +848,7 @@ impl ReportKind {
             ReportKind::RackElevation => "rack_elevation",
             ReportKind::PvStrings => "pv_strings",
             ReportKind::InstallationCircuits => "installation_circuits",
+            ReportKind::Lighting => "lighting",
             ReportKind::StructureOverview => "structure_overview",
             ReportKind::CableTotals => "cable_totals",
             ReportKind::DuctsRailsTotals => "ducts_rails_totals",
@@ -934,6 +996,10 @@ pub struct Page {
     /// sizes of shapes are shown in it, new dimensions measure in it.
     #[serde(skip_serializing_if = "is_unit")]
     pub scale: f32,
+    /// Grid size of the page in mm (EPLAN's page property): the editor snaps to it on this
+    /// page; 0 = none of its own, the user's grid size applies.
+    #[serde(skip_serializing_if = "no_grid_size", deserialize_with = "grid_size")]
+    pub grid: f32,
     /// File of a document page.
     #[serde(skip_serializing_if = "document_left_out")]
     pub document: Option<document::Document>,
@@ -985,6 +1051,10 @@ pub struct Page {
     /// the page's (`crate::structure::scope`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub structure_boxes: Vec<structure::StructureBox>,
+    /// Regions: outlines whose objects take their structure identifiers and property
+    /// values (`region::Region`, roadmap 2.37).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub regions: Vec<region::Region>,
     /// Lines left open by a move of their device ([`WireSettings::warn_moved`]): the
     /// check "Lines left by a move" lists those that still end open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1154,6 +1224,19 @@ pub struct ModelView {
 
 fn is_zero_f32(v: &f32) -> bool {
     *v == 0.0
+}
+
+/// A stored grid size (`Page::grid`) that is none of [`Page::GRIDS`]: not written, so a file never
+/// gets one (a non-finite size would be written as `null`, which no `f32` reads).
+fn no_grid_size(v: &f32) -> bool {
+    !Page::GRIDS.contains(v)
+}
+
+/// Reads a stored grid size: one that is none of [`Page::GRIDS`] (too large for an `f32`, negative,
+/// `null`, a size of a file edited by hand) is read as 0, none of its own.
+fn grid_size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
+    let g = Option::<f64>::deserialize(d)?.unwrap_or(0.0) as f32;
+    Ok(if Page::GRIDS.contains(&g) { g } else { 0.0 })
 }
 
 impl ModelView {
@@ -1358,6 +1441,27 @@ impl Page {
         self.kind.is_drawing() && !self.locked
     }
 
+    /// The grid sizes in mm a page can keep, the editor offers and `set_page --grid` takes: EPLAN's
+    /// sizes. On 8 and 16 mm some of the 4 mm connection points sit between grid points; the snap
+    /// lines catch them.
+    pub const GRIDS: [f32; 5] = [1.0, 2.0, 4.0, 8.0, 16.0];
+
+    /// The grid size the page keeps, as shown and snapped to; none when the user's applies. A size
+    /// that is none of [`Page::GRIDS`] (set in memory, NaN) or on a page that is no drawing gives
+    /// none; files are read and written through `grid_size` and `no_grid_size`.
+    pub fn own_grid(&self) -> Option<f32> {
+        Some(self.grid).filter(|g| self.kind.is_drawing() && Page::GRIDS.contains(g))
+    }
+
+    /// Sets the type of the page; one that is no drawing keeps no grid size, which nothing could
+    /// show or clear there and which would come back with a drawing type.
+    pub fn set_kind(&mut self, kind: PageKind) {
+        self.kind = kind;
+        if !kind.is_drawing() {
+            self.grid = 0.0;
+        }
+    }
+
     pub fn new(id: u64, name: &str, description: &str, kind: PageKind) -> Page {
         Page {
             id,
@@ -1377,6 +1481,7 @@ impl Page {
             title_block: String::new(),
             frame: String::new(),
             scale: 1.0,
+            grid: 0.0,
             document: None,
             kind,
             plan: PlanView::default(),
@@ -1395,6 +1500,7 @@ impl Page {
             values: BTreeMap::new(),
             macro_boxes: Vec::new(),
             structure_boxes: Vec::new(),
+            regions: Vec::new(),
             moved_lines: Vec::new(),
             extra: Default::default(),
         }
@@ -1404,13 +1510,14 @@ impl Page {
         self.symbols.is_empty()
             && self.wires.is_empty()
             && self.texts.is_empty()
-            && self.shapes.is_empty()
-            && self.dimensions.is_empty()
-            && self.images.is_empty()
+            && self.graphics().shapes().is_empty()
+            && self.graphics().dimensions().is_empty()
+            && self.graphics().images().is_empty()
             && self.conn_defs.is_empty()
             && self.cable_defs.is_empty()
             && self.junctions.is_empty()
             && self.structure_boxes.is_empty()
+            && self.regions.is_empty()
     }
 }
 
@@ -1524,6 +1631,10 @@ pub struct SymbolInst {
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pin_label: Option<PinLabel>,
+    /// Connection points that preset the end of their connections, by pin index; it
+    /// wins over [`WireSettings::source_by`].
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pin_ends: BTreeMap<usize, ConnectionEnd>,
     /// What a device box does for the device of its tag (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "DeviceBoxRole::is_device")]
     pub box_role: DeviceBoxRole,
@@ -1715,6 +1826,7 @@ impl Default for SymbolInst {
             plc_bindings: BTreeMap::new(),
             size: None,
             pin_label: None,
+            pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,
             extra: Default::default(),
         }
@@ -1842,62 +1954,6 @@ pub struct TextPlace {
     pub angle: f32,
 }
 
-/// Side of a connection point designation, in the symbol's own orientation (before
-/// rotation and mirroring), so that it turns with the symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum LabelSide {
-    Left,
-    Right,
-    Above,
-    Below,
-}
-
-impl LabelSide {
-    pub const ALL: [LabelSide; 4] = [LabelSide::Left, LabelSide::Right, LabelSide::Above, LabelSide::Below];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            LabelSide::Left => "left",
-            LabelSide::Right => "right",
-            LabelSide::Above => "above",
-            LabelSide::Below => "below",
-        }
-    }
-
-    pub fn from_name(name: &str) -> Option<LabelSide> {
-        LabelSide::ALL.into_iter().find(|s| s.name() == name)
-    }
-
-    pub fn dir(self) -> P {
-        match self {
-            LabelSide::Left => P { x: -1.0, y: 0.0 },
-            LabelSide::Right => P { x: 1.0, y: 0.0 },
-            LabelSide::Above => P { x: 0.0, y: -1.0 },
-            LabelSide::Below => P { x: 0.0, y: 1.0 },
-        }
-    }
-
-    fn of_dir(d: P) -> LabelSide {
-        match (d.x.round() as i32, d.y.round() as i32) {
-            (x, _) if x < 0 => LabelSide::Left,
-            (x, _) if x > 0 => LabelSide::Right,
-            (_, y) if y < 0 => LabelSide::Above,
-            _ => LabelSide::Below,
-        }
-    }
-
-    /// The side on the page of a symbol turned by `rot` and mirrored.
-    pub fn on_page(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().transform(rot, mirror))
-    }
-
-    /// The symbol's own side of a side on the page.
-    pub fn in_symbol(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().untransform(rot, mirror))
-    }
-}
-
 /// Placement of a connection point designation set by hand. Side and offset are in
 /// the symbol's own orientation; the default is automatic placement.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -2009,6 +2065,9 @@ pub struct Wire {
     /// Conductor construction/type, e.g. H07V-K or MKEM; empty = unspecified.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub wire_type: String,
+    /// Name of the connection class whose values the wire takes unless set on it; empty = none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub class: String,
     /// Medium of a hose / pipe; None = the project's default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub medium: Option<fluid::Medium>,
@@ -2120,7 +2179,7 @@ impl Wire {
     }
 
     pub fn same_properties(&self,other:&Self)->bool {
-        self.bend.is_none() && other.bend.is_none() && self.color==other.color && self.cross_section==other.cross_section && self.wire_type==other.wire_type
+        self.bend.is_none() && other.bend.is_none() && self.color==other.color && self.cross_section==other.cross_section && self.wire_type==other.wire_type && self.class==other.class
             && self.medium==other.medium && self.length==other.length && self.hose==other.hose
             && self.number_fixed==other.number_fixed && (!self.number_fixed || self.number==other.number) && self.hide_labels==other.hide_labels
             && self.cable==other.cable && self.core==other.core && self.explicit_junctions==other.explicit_junctions
@@ -2439,9 +2498,10 @@ pub enum InterruptionMode {
     Star,
     /// In schematic order, the 1st and 2nd, 3rd and 4th … refer to each other.
     Pairs,
-    /// From page to page: an outgoing point (arrow to the right or down) refers to the
-    /// incoming points of the next page with the name, an incoming point to the
-    /// outgoing points of the previous one (`+24V` running over many pages).
+    /// From page to page: an outgoing point (arrow to the right or down, or the property
+    /// `function.interruption_direction` `Outgoing`) refers to the incoming points of the
+    /// next page with the name, an incoming point to the outgoing points of the previous
+    /// one (`+24V` running over many pages).
     Chain,
 }
 
@@ -2480,6 +2540,10 @@ pub struct CrossRefs {
     /// How contact images are drawn: rows of contacts or a cross of references.
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_form: ContactImageForm,
+    /// A function lists only the first cross reference to the functions of each
+    /// representation type (the first main function, device box), not all.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub first_only: bool,
 }
 
 impl Default for CrossRefs {
@@ -2496,6 +2560,7 @@ impl Default for CrossRefs {
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
             contact_image_form: ContactImageForm::Mirror,
+            first_only: false,
         }
     }
 }
@@ -2620,6 +2685,29 @@ pub struct WireSettings {
     /// to review ([`crate::checks`]) instead of reconnecting them with corners.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub warn_moved: bool,
+    /// Which end of a connection is its source where neither an exchange, a preset on a
+    /// connection point nor the drawing (directed T-junctions, drawn wire targets, cable
+    /// sources) decides: the drawing overrides it (`netlist::ends`).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub source_by: SourceBy,
+}
+
+/// How the source of a connection is chosen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SourceBy {
+    /// The end placed first (page, then left to right, top to bottom), as the
+    /// connections are chained.
+    #[default]
+    Placement,
+    /// The end whose device tag (with its structure identifiers) comes first.
+    TagOrder,
+}
+
+/// The end of a connection a connection point presets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConnectionEnd {
+    Source,
+    Target,
 }
 
 impl WireSettings {
@@ -2648,6 +2736,8 @@ macro_rules! keyed {
 keyed!(JumpStyle { None => "none", Arc => "arc", Bridge => "bridge", Gap => "gap" });
 keyed!(JumpWire { Vertical => "vertical", Horizontal => "horizontal" });
 keyed!(TeeStyle { Dot => "dot", LargeDot => "large_dot", None => "none" });
+keyed!(SourceBy { Placement => "placement", TagOrder => "tag_order" });
+keyed!(ConnectionEnd { Source => "source", Target => "target" });
 
 /// Settings of the automatic wire numbering.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -2918,6 +3008,11 @@ pub struct Shape {
     /// Arc angle in degrees.
     #[serde(skip_serializing_if = "is_zero")]
     pub sweep: f32,
+    /// Arcs: closed by the two radii into a sector (pie of a circle). Stored beside
+    /// the kind `Arc`: versions before this field show a sector as its arc and turn it
+    /// into an arc for good when they save.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pie: bool,
     /// Rectangles and ellipses: turned about the middle of `a` – `b` by this many
     /// degrees, counter-clockwise. Other shapes turn their points.
     #[serde(skip_serializing_if = "is_zero")]
@@ -2933,6 +3028,9 @@ pub struct Shape {
     pub fill: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub layer: String,
+    /// Fields this version does not know, kept as they were read ([`extra::Extra`]).
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -3024,6 +3122,9 @@ pub struct ConnDef {
     pub color: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub cross_section: String,
+    /// Connection class the wires of the connection take.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub class: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub cable: String,
@@ -3467,9 +3568,17 @@ impl Project {
         if stored == written { text } else { text.replacen(&stored, &written, 1) }
     }
 
-    /// File format the project is written in: always [`FORMAT`].
+    /// File format the project is written in: [`NEWEST_FORMAT`] while a page (parked pages of
+    /// model options included) holds regions, else [`STANDARDS_FORMAT`] when a standard other
+    /// than General holds items, else [`FORMAT`].
     pub fn file_format(&self) -> u32 {
-        FORMAT
+        let mut parked = self.model_options.options.iter().flat_map(|o| o.parked.iter());
+        let parked_regions = parked.any(|p| matches!(&p.item, options::Item::Page(pg) if !pg.regions.is_empty()));
+        if parked_regions || self.pages.iter().any(|pg| !pg.regions.is_empty()) {
+            return NEWEST_FORMAT;
+        }
+        let held = self.standards.libraries.iter().any(|(name, l)| name != standards::GENERAL && !l.is_empty());
+        if held { STANDARDS_FORMAT } else { FORMAT }
     }
 
     /// Whether pages have page aspects (designations): their signs are then reserved
@@ -3479,6 +3588,7 @@ impl Project {
     }
 
     pub fn normalize(&mut self) {
+        self.standards.normalize_names();
         self.format = self.file_format();
         self.fix_next_id();
         if self.clients.get(0).is_none() {
@@ -3582,26 +3692,6 @@ impl Project {
             .chain(self.layout.enclosures.iter().map(|e|e.device_tag.as_str()))
             .chain(parked)
             .filter(|t| !t.is_empty())
-    }
-
-    /// Next free device tag for an identifying letter within a structure, e.g.
-    /// `=A1-K3` (counted per structure, as `=A1-K1` and `=A2-K1` are different devices).
-    pub fn next_tag(&self, structure: &str, letter: &str) -> String {
-        self.next_tag_reserved(structure,letter,&Default::default())
-    }
-
-    pub fn next_tag_reserved(&self,structure:&str,letter:&str,reserved:&std::collections::BTreeSet<String>)->String {
-        let prefix = format!("{structure}-{letter}");
-        let tags = self.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str()));
-        let max = tags
-            .chain(self.cables.iter().map(|c| c.tag.as_str()))
-            .chain(self.harnesses.iter().map(|h| h.tag.as_str()))
-            .chain(self.unplaced_tags())
-            .chain(reserved.iter().map(String::as_str))
-            .filter_map(|t| t.strip_prefix(&prefix)?.parse::<u32>().ok())
-            .max()
-            .unwrap_or(0);
-        format!("{prefix}{}", max + 1)
     }
 
     pub fn cable(&self, tag: &str) -> Option<&Cable> {
