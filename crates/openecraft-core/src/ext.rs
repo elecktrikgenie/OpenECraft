@@ -9,6 +9,7 @@ pub use crate::model::structure::LetterScheme;
 use crate::model::Project;
 use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
+use crate::charset::{Changed, Charset};
 use crate::issue::Issue;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::Model;
@@ -22,17 +23,21 @@ pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send
 /// The body of a command that works through a [`Ctx`] and so makes typed ops only.
 pub type CtxFn = dyn Fn(&mut Ctx, &Args) -> Result<Value, String> + Send + Sync;
 pub type CheckFn = dyn Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync;
+/// The issues of a local check on some pages (their indices): the entry of a scoped run ([`Check::pages`]).
+pub type PageCheckFn = dyn Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync;
 pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync;
 /// A report that declares what it reads ([`Report::reads`]).
 pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
 /// What a report reads that is neither the project nor its analysis: a number that is another when it changed.
 pub type StampFn = dyn Fn() -> u64 + Send + Sync;
-pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Export, String> + Send + Sync;
+pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Exported, String> + Send + Sync;
 pub type ImportFn = dyn Fn(&[u8], &Args) -> Result<Imported, String> + Send + Sync;
 /// What a check of [`Check::declared`] reads of the project, compared by value.
 pub type SliceFn = dyn Fn(&Project) -> Slice + Send + Sync;
 /// A check that declares what it reads ([`Declared`]).
 pub type DeclaredFn = dyn Fn(&Reader) -> Result<Vec<Issue>, String> + Send + Sync;
+/// Reads a file into records to import into the open project ([`Merger`]).
+pub type MergeFn = dyn Fn(&[u8], &Args) -> Result<crate::interchange::Incoming, String> + Send + Sync;
 pub type NotesFn = dyn Fn(&[u8]) -> Result<Vec<String>, String> + Send + Sync;
 pub type PromptFn = dyn Fn(&Project, &Args) -> Result<String, String> + Send + Sync;
 
@@ -66,6 +71,31 @@ impl Export {
             Export::Text(t) => Some(t),
             Export::Binary(_) => None,
         }
+    }
+}
+
+/// What an exporter produced with the names it had to change for its target
+/// ([`Exporter::accepts`]): the front ends show them, so no name is changed silently.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Exported {
+    pub content: Export,
+    pub changed: Vec<Changed>,
+}
+
+impl From<Export> for Exported {
+    fn from(content: Export) -> Exported {
+        Exported { content, changed: Vec::new() }
+    }
+}
+
+impl Exported {
+    pub fn into_bytes(self) -> Vec<u8> {
+        self.content.into_bytes()
+    }
+
+    /// The content of a text export; `None` for a binary one.
+    pub fn text(self) -> Option<String> {
+        self.content.text()
     }
 }
 
@@ -112,6 +142,11 @@ pub struct Command {
     /// The body of a command that makes typed ops through a [`Ctx`] (`Registry::command_ctx`):
     /// `Plugins::run_txn` records the ops as the step instead of finding the change by comparison.
     pub ctx: Option<Arc<CtxFn>>,
+    /// The command reads the project (the default). One that only reads shipped data
+    /// ([`Registry::without_project`]) runs in the editor (File › Start), on the command line
+    /// and in the MCP server before a project is open, on an empty project; only a command
+    /// with the effect [`Effect::Read`] may say so (`openecraft_api::Plugins::add` refuses others).
+    pub needs_project: bool,
 }
 
 /// Adds its issues to the project check.
@@ -127,6 +162,61 @@ pub struct Check {
     pub run: Arc<CheckFn>,
     pub scope: Scope,
     pub reads: Reads,
+    /// The issues on some pages, for a local check: a run on some pages calls it once with
+    /// those pages. Without it a scoped run runs the check whole and keeps the issues in
+    /// the scope ([`CheckRun`]).
+    pub pages: Option<Arc<PageCheckFn>>,
+}
+
+/// What a check run covers (roadmap F15.3): the whole project, pages, or objects on
+/// pages (a selection, the objects of a function); the front ends turn a structure node
+/// or a device tag into pages or objects.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum RunScope {
+    #[default]
+    Project,
+    /// Page indices.
+    Pages(Vec<usize>),
+    /// Objects as (page index, item id).
+    Items(Vec<(usize, u64)>),
+}
+
+/// A check run: its scope, "apply to the entire project" (the scope is ignored, the
+/// whole project is checked) and "check only completed findings" (only the findings
+/// accepted as checked are checked again, see `openecraft_api::Plugins::check_run`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CheckRun {
+    pub scope: RunScope,
+    pub entire_project: bool,
+    pub completed_only: bool,
+}
+
+impl CheckRun {
+    /// The scope that applies: the whole project with [`CheckRun::entire_project`].
+    pub fn scope(&self) -> &RunScope {
+        if self.entire_project { &RunScope::Project } else { &self.scope }
+    }
+
+    /// The pages a local check is asked about; `None` for all.
+    pub fn pages(&self) -> Option<std::collections::BTreeSet<usize>> {
+        match self.scope() {
+            RunScope::Project => None,
+            RunScope::Pages(p) => Some(p.iter().copied().collect()),
+            RunScope::Items(items) => Some(items.iter().map(|i| i.0).collect()),
+        }
+    }
+
+    /// The issue lies in the scope: every issue for the whole project, otherwise one
+    /// whose target is on a page or is an object of the scope (an issue without a target
+    /// belongs to no scope).
+    pub fn covers(&self, issue: &Issue) -> bool {
+        match (self.scope(), issue.target) {
+            (RunScope::Project, _) => true,
+            (_, None) => false,
+            (RunScope::Pages(p), Some((page, _))) => p.contains(&page),
+            (RunScope::Items(items), Some(t)) => items.contains(&t),
+        }
+    }
 }
 
 /// Whether the findings of a check depend only on the objects it is asked about and their
@@ -195,6 +285,7 @@ impl Check {
             title: title.into(),
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
+            pages: None,
             reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))) }),
         }
     }
@@ -208,6 +299,7 @@ impl Check {
             title: title.into(),
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
+            pages: None,
             reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run }),
         }
     }
@@ -215,6 +307,13 @@ impl Check {
     /// Marks the check as local.
     pub fn local(mut self) -> Check {
         self.scope = Scope::Local;
+        self
+    }
+
+    /// Marks the check as local with `run` as its entry for some pages ([`Check::pages`]).
+    pub fn on_pages(mut self, run: impl Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> Check {
+        self.scope = Scope::Local;
+        self.pages = Some(Arc::new(run));
         self
     }
 }
@@ -267,6 +366,10 @@ pub struct Exporter {
     /// The export is binary (it can only be written to a file).
     pub binary: bool,
     pub params: Vec<Param>,
+    /// The characters the target accepts in the names the export writes (PLC tags,
+    /// block names); `None` if it takes every name as it is. The export maps the rest
+    /// and lists every name it changed ([`Exported::changed`]).
+    pub accepts: Option<Charset>,
     pub run: Arc<ExportFn>,
 }
 
@@ -302,6 +405,28 @@ impl Importer {
     }
 }
 
+/// Reads a file of another system into records that are imported into the open project
+/// (command line and MCP: `import_into`): it never writes; the records are matched to the
+/// objects of the project by foreign key, then by key, and shown as a proposal before they
+/// are applied (`crate::interchange`).
+#[derive(Clone)]
+pub struct Merger {
+    pub name: String,
+    pub title: Text,
+    /// File extensions without the dot, in lower case.
+    pub extensions: Vec<String>,
+    pub params: Vec<Param>,
+    pub run: Arc<MergeFn>,
+}
+
+impl Merger {
+    /// Whether the merger reads files with this name.
+    pub fn reads(&self, file: &str) -> bool {
+        let extension = file.rsplit_once('.').map_or("", |(_, e)| e).to_lowercase();
+        self.extensions.contains(&extension)
+    }
+}
+
 /// A task for an AI assistant: the text of a request, written from the project and the
 /// parameters (editor: `/name` in the AI assistant, MCP: `prompts/get`, command line:
 /// `get_prompt`). The text is for the model and stays English; the model answers in
@@ -325,6 +450,8 @@ pub struct Registry {
     pub reports: Vec<Report>,
     pub exporters: Vec<Exporter>,
     pub importers: Vec<Importer>,
+    /// Imports into the open project.
+    pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
     pub prompts: Vec<Prompt>,
@@ -334,22 +461,34 @@ pub struct Registry {
 
 impl Registry {
     pub fn command(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: impl Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync + 'static) -> &mut Self {
-        self.commands.push(Command { name: name.into(), help: help.into(), params, effect: Effect::default(), run: Arc::new(run), ctx: None });
+        self.commands.push(Command { name: name.into(), help: help.into(), params, effect: Effect::default(), run: Arc::new(run), ctx: None, needs_project: true });
         self
     }
 
     /// Like [`Registry::command`] for a body that takes a [`Ctx`]: every change it makes is a
     /// typed op, so the step it makes in a history keeps the ids of what it creates, deletes
-    /// and moves.
-    pub fn command_ctx(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: fn(&mut Ctx, &Args) -> Result<Value, String>) -> &mut Self {
+    /// and moves. The body may capture (the simulation keeps the device models of its host).
+    pub fn command_ctx(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: impl Fn(&mut Ctx, &Args) -> Result<Value, String> + Send + Sync + 'static) -> &mut Self {
+        let run = Arc::new(run);
+        let plain = run.clone();
         self.commands.push(Command {
             name: name.into(),
             help: help.into(),
             params,
             effect: Effect::default(),
-            run: Arc::new(move |prj, args| run(&mut Ctx::new(prj), args)),
-            ctx: Some(Arc::new(run)),
+            run: Arc::new(move |prj, args| plain(&mut Ctx::new(prj), args)),
+            ctx: Some(run),
+            needs_project: true,
         });
+        self
+    }
+
+    /// Says that the command added last needs no project: it only reads shipped data. Its
+    /// effect must be [`Effect::Read`], or the plugin is refused when it is added.
+    pub fn without_project(&mut self) -> &mut Self {
+        if let Some(c) = self.commands.last_mut() {
+            c.needs_project = false;
+        }
         self
     }
 
@@ -362,7 +501,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None });
         self
     }
 
@@ -380,6 +519,16 @@ impl Registry {
     pub fn scope(&mut self, scope: Scope) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.scope = scope;
+        }
+        self
+    }
+
+    /// Makes the check added last local with `run` as its entry for some pages: a run on some
+    /// pages asks it about those pages only, in one call ([`Check::pages`]).
+    pub fn check_pages(&mut self, run: impl Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.scope = Scope::Local;
+            c.pages = Some(Arc::new(run));
         }
         self
     }
@@ -416,16 +565,25 @@ impl Registry {
     }
 
     /// An export with parameters, binary if `binary`.
-    pub fn exporter_with(
+    pub fn exporter_with<R: Into<Exported>>(
         &mut self,
         name: impl Into<String>,
         title: impl Into<Text>,
         extension: impl Into<String>,
         binary: bool,
         params: Vec<Param>,
-        run: impl Fn(&Project, &Analysis, &Args) -> Result<Export, String> + Send + Sync + 'static,
+        run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, run: Arc::new(run) });
+        let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, run: Arc::new(run) });
+        self
+    }
+
+    /// Declares the characters the target of the exporter added last accepts in names.
+    pub fn accepts(&mut self, charset: Charset) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.accepts = Some(charset);
+        }
         self
     }
 
@@ -484,13 +642,27 @@ impl Registry {
         self
     }
 
+    /// A reader of files whose records are imported into the open project ([`Merger`]).
+    pub fn merger(
+        &mut self,
+        name: impl Into<String>,
+        title: impl Into<Text>,
+        extensions: &[&str],
+        params: Vec<Param>,
+        run: impl Fn(&[u8], &Args) -> Result<crate::interchange::Incoming, String> + Send + Sync + 'static,
+    ) -> &mut Self {
+        let extensions = extensions.iter().map(|e| e.trim_start_matches('.').to_lowercase()).collect();
+        self.mergers.push(Merger { name: name.into(), title: title.into(), extensions, params, run: Arc::new(run) });
+        self
+    }
+
     /// Names of everything registered, with the kind (for the uniqueness check).
     pub fn names(&self) -> impl Iterator<Item = (&'static str, &str)> {
         let c = self.commands.iter().map(|x| ("command", x.name.as_str()));
         let k = self.checks.iter().map(|x| ("check", x.name.as_str()));
         let r = self.reports.iter().map(|x| ("report", x.name.as_str()));
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
-        let i = self.importers.iter().map(|x| ("importer", x.name.as_str()));
+        let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
         let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));

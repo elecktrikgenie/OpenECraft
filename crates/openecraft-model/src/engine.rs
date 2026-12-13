@@ -4,7 +4,9 @@
 //! hidden id, and sets the other fields of the project; [`diff`] finds the ops between two
 //! states. `Ctx` is what a command works on: its methods make typed ops.
 
+pub mod cow;
 pub mod ctx;
+pub mod journal;
 pub mod log;
 pub mod object;
 pub mod op;
@@ -16,9 +18,10 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
+pub use cow::CopyOnWrite;
 pub use ctx::{diff, diff_pages, project_ops, Ctx};
 pub use tables::table_ops;
-pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
+pub use object::{copy_objects, find, id_count, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
@@ -95,14 +98,23 @@ impl Engine {
         // Ops on what pages hold change the devices of those pages only: their tags before the ops (a tag an op took away
         // may lose its id in `working`) and after them are the rows compared. Other ops compare the device tables whole.
         let tags = pages.filter(|_| txn.ops.iter().all(op::on_page)).map(|pages| ctx::page_tags(&self.prj, pages));
+        // A comparison of the whole project costs as much as a copy; the pages-only one must not.
+        let snapshot = pages.is_none().then(|| self.prj.clone());
         self.run(&txn)?;
         let beyond = match pages {
             Some(pages) => ctx::diff_pages_with(&self.prj, working, pages, tags),
             None => diff(&self.prj, working),
         };
         let beyond: Vec<Op> = beyond.into_iter().map(Op::Typed).collect();
-        // `diff` checked its ops against the engine's own project, so they fit.
-        self.prj.apply_step(&beyond).expect("the ops of diff fit the project they were found on");
+        // `diff` checked its ops against the engine's own project, so they fit; a value that is not equal to itself (a NaN)
+        // makes them stale: the step is refused and the ops that ran are taken back.
+        if let Err(e) = self.prj.apply_step(&beyond) {
+            match snapshot {
+                Some(before) => self.prj = before,
+                None => _ = self.prj.apply_step(&txn.ops.iter().rev().map(Op::inverse).collect::<Vec<_>>()),
+            }
+            return Err(e);
+        }
         txn.ops.extend(beyond);
         Ok((!txn.ops.is_empty()).then(|| self.record(txn)))
     }
@@ -129,12 +141,29 @@ impl Engine {
     }
 
     /// Joins the newest undo step of `client` into the one before it, so that undo takes
-    /// both back at once (a group of changes, `History::begin_group`).
+    /// both back at once (a change that follows from the last one, `History::join_last`).
     pub fn join_last(&mut self, client: ClientId) {
         if let Some(stack) = self.undo.get_mut(&client).filter(|s| s.len() > 1) {
             let last = stack.pop().expect("two steps");
             stack.last_mut().expect("one step").ops.extend(last.ops);
         }
+    }
+
+    /// Names the newest undo step of `client` `command` (a batch of steps joined into one).
+    pub fn name_last(&mut self, client: ClientId, command: &str) {
+        if let Some(t) = self.undo.get_mut(&client).and_then(|s| s.last_mut()) {
+            t.command = command.into();
+        }
+    }
+
+    /// The redo steps of `client`, oldest first.
+    pub fn redo_stack(&self, client: ClientId) -> &[Txn] {
+        self.redo.get(&client).map_or(&[], Vec::as_slice)
+    }
+
+    /// Sets the redo steps of `client` (those [`Engine::redo_stack`] gave before a change that was taken back).
+    pub fn set_redo(&mut self, client: ClientId, steps: Vec<Txn>) {
+        self.redo.insert(client, steps);
     }
 
     pub fn undo_steps(&self, client: ClientId) -> usize {
@@ -151,6 +180,16 @@ impl Engine {
 
     pub fn can_redo(&self, client: ClientId) -> bool {
         self.redo.get(&client).is_some_and(|s| !s.is_empty())
+    }
+
+    /// The step [`Engine::undo`] of `client` takes back next.
+    pub fn next_undo(&self, client: ClientId) -> Option<&Txn> {
+        self.undo.get(&client).and_then(|s| s.last())
+    }
+
+    /// The step [`Engine::redo`] of `client` applies next.
+    pub fn next_redo(&self, client: ClientId) -> Option<&Txn> {
+        self.redo.get(&client).and_then(|s| s.last())
     }
 
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.
@@ -179,9 +218,10 @@ impl Engine {
 
     /// Changes the project by `f` and rewrites the steps of `client` the same way, so that
     /// undo and redo keep what `f` did (changes of other users of a shared project). The
-    /// other clients' steps are dropped: they cannot be undone across it. Logged as one
-    /// `Op::Rebase`.
-    pub fn rebase(&mut self, client: ClientId, origin: Origin, time_ms: u64, f: impl Fn(&Project) -> Project) {
+    /// other clients' steps are dropped: they cannot be undone across it, and so are the steps
+    /// `f` leaves without a change (an edit the server refused). Logged as one `Op::Rebase`.
+    /// Gives which undo and which redo steps of `client` stay, in the order of the stacks.
+    pub fn rebase(&mut self, client: ClientId, origin: Origin, time_ms: u64, f: impl Fn(&Project) -> Project) -> (Vec<bool>, Vec<bool>) {
         // The states before each undo step and after each redo step, newest first.
         let mut backwards = vec![self.prj.clone()];
         for t in self.undo.get(&client).into_iter().flatten().rev() {
@@ -210,10 +250,18 @@ impl Engine {
         steps(self.redo.get_mut(&client), &forwards, false);
         self.undo.retain(|c, _| *c == client);
         self.redo.retain(|c, _| *c == client);
+        let kept = |txns: Option<&mut Vec<Txn>>| {
+            let Some(txns) = txns else { return Vec::new() };
+            let stay: Vec<bool> = txns.iter().map(|t| !t.ops.is_empty()).collect();
+            txns.retain(|t| !t.ops.is_empty());
+            stay
+        };
+        let stays = (kept(self.undo.get_mut(&client)), kept(self.redo.get_mut(&client)));
         let after = backwards[0].clone();
         let patch = Patch::between(&self.prj, &after).unwrap_or_default();
         self.prj = after;
         self.log.push(Kind::Do, Txn::new(client, origin, "rebase", time_ms, vec![Op::Rebase(Box::new(patch))]));
+        stays
     }
 
     /// Replaces the project. No step can be undone across it: the stacks and the log start

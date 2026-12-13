@@ -3,6 +3,7 @@
 //! comment; IEC 61131-3 global variables; Siemens TIA Portal tag tables; Rockwell
 //! Studio 5000 tags). The hardware (stations, racks, buses) is in `plc_hw`.
 
+use crate::charset::{Changed, Charset, Names};
 use crate::model::*;
 use crate::netlist::{pin_designation, Netlist};
 use crate::symbols::Func;
@@ -301,36 +302,61 @@ pub fn readdress(prj: &mut Project, card: &str) -> usize {
     changed
 }
 
-/// Tag name for a PLC tool: letters, digits and underscores.
-fn tag_name(p: &Point) -> String {
-    let base = if !p.symbolic.trim().is_empty() {p.symbolic.clone()} else if p.function_text.trim().is_empty() { format!("{}_{}", p.card, p.address) } else { p.function_text.clone() };
-    let mut s: String = base.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-    while s.contains("__") {
-        s = s.replace("__", "_");
-    }
-    let s = s.trim_matches('_').to_string();
-    if s.starts_with(|c: char| c.is_ascii_digit()) {
-        format!("_{s}")
-    } else {
-        s
-    }
+/// The characters of PLC tag names: identifiers of IEC 61131-3 (letters, digits and
+/// single underscores, not starting with a digit), which every PLC tool takes.
+pub fn identifier() -> Charset {
+    Charset::iec_identifier()
 }
 
-/// PLC points with unique tag names.
+/// Tag names of Siemens TIA Portal: at most 128 characters.
+pub fn tia_charset() -> Charset {
+    identifier().with_max_len(128)
+}
+
+/// Tag names of Rockwell Studio 5000: at most 40 characters.
+pub fn rockwell_charset() -> Charset {
+    identifier().with_max_len(40)
+}
+
+/// Symbols of Siemens STEP 7 classic: at most 24 characters.
+pub fn step7_charset() -> Charset {
+    identifier().with_max_len(24)
+}
+
+/// Variables of Schneider Electric Control Expert: at most 32 characters.
+pub fn schneider_charset() -> Charset {
+    identifier().with_max_len(32)
+}
+
+/// PLC points with unique tag names: identifiers of IEC 61131-3.
 pub fn tags(prj: &Project, nl: &Netlist) -> Vec<(String, Point)> {
-    let mut used = HashSet::new();
+    tags_in(prj, nl, &identifier()).0
+}
+
+/// PLC points with unique tag names in the characters of a PLC tool, and the symbolic
+/// names it had to change. A point without a symbolic name is named after its function
+/// text, else its card and address; such a generated name is not listed.
+pub fn tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> (Vec<(String, Point)>, Vec<Changed>) {
+    let mut names = Names::new(charset.clone());
     let mut v = Vec::new();
     for p in points(prj, nl) {
         if p.direction.is_none() || p.address.is_empty() {continue;}
-        let mut name = tag_name(&p);
-        let mut i = 2;
-        while !used.insert(name.clone()) {
-            name = format!("{}_{i}", tag_name(&p));
-            i += 1;
-        }
+        let fallback = format!("{}_{}", p.card, p.address);
+        let name = if !p.symbolic.trim().is_empty() {
+            names.name(p.symbolic.trim(), &fallback, true)
+        } else if !p.function_text.trim().is_empty() {
+            names.name(&p.function_text, &fallback, false)
+        } else {
+            names.name(&fallback, &fallback, false)
+        };
         v.push((name, p));
     }
-    v
+    (v, names.into_changed())
+}
+
+/// The symbolic names an export in `charset` changes.
+pub fn changed_tags(prj: &Project, nl: &Netlist, charset: &Charset) -> Vec<Changed> {
+    tags_in(prj, nl, charset).1
 }
 
 /// Comment of a tag: card and function text.
@@ -340,8 +366,13 @@ pub fn tag_comment(p: &Point) -> String {
 
 /// Symbol table for PLC programming tools: `Name;Data Type;Logical Address;Comment`.
 pub fn symbol_table(prj: &Project, nl: &Netlist) -> String {
+    symbol_table_in(prj, nl, &identifier())
+}
+
+/// [`symbol_table`] with the tag names in `charset` (an export profile).
+pub fn symbol_table_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut out = String::from("Name;Data Type;Logical Address;Comment\n");
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let comment = tag_comment(&p).replace(';', ",");
         if let Some(ty) = &p.analog_type {
             out.push_str(&format!("{name};{ty};{};{comment}\n", iec_word(&p.address).unwrap_or_else(|| p.address.clone())));
@@ -355,8 +386,13 @@ pub fn symbol_table(prj: &Project, nl: &Netlist) -> String {
 /// IEC 61131-3 global variable list (CODESYS, TwinCAT, …): one `VAR_GLOBAL` block per
 /// address space with direct addresses (`%IX0.0`).
 pub fn global_variables(prj: &Project, nl: &Netlist) -> String {
+    global_variables_in(prj, nl, &identifier())
+}
+
+/// [`global_variables`] with the tag names in `charset` (an export profile).
+pub fn global_variables_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         if let Some(ty) = &p.analog_type {
             if !ty.is_empty() {
                 let at = iec_word(&p.address).map(|a| format!(" AT {a}")).unwrap_or_default();
@@ -402,9 +438,14 @@ pub fn absolute(prj: &Project, p: &Point) -> Option<(bool, u32, u32)> {
 /// name, path (tag table), data type, logical address (`%I0.0`), comment and the HMI
 /// flags.
 pub fn tia_tags(prj: &Project, nl: &Netlist) -> Vec<Vec<String>> {
+    tia_tags_in(prj, nl, &tia_charset())
+}
+
+/// [`tia_tags`] with the tag names in `charset` (an export profile).
+pub fn tia_tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> Vec<Vec<String>> {
     let header = ["Name", "Path", "Data Type", "Logical Address", "Comment", "Hmi Visible", "Hmi Accessible", "Hmi Writeable", "Typeobject ID", "Version ID"];
     let mut rows = vec![header.iter().map(|h| h.to_string()).collect::<Vec<_>>()];
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let (ty, addr) = match (&p.analog_type, absolute(prj, &p)) {
             (Some(ty), _) => match iec_word(&p.address) {
                 Some(addr) => (ty.clone(), addr),
@@ -447,9 +488,14 @@ fn channel(prj: &Project, p: &Point) -> Option<(bool, u32, u32)> {
 /// Rockwell Studio 5000 tag import (CSV): every point as an alias of its module
 /// channel (`Local:3:I.Data.5`; the slot from the card, otherwise 1).
 pub fn rockwell_tags(prj: &Project, nl: &Netlist) -> String {
+    rockwell_tags_in(prj, nl, &rockwell_charset())
+}
+
+/// [`rockwell_tags`] with the tag names in `charset` (an export profile).
+pub fn rockwell_tags_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let q = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
     let mut out = String::from("remark,\"CSV-Import-Export\"\nremark,\"Generated by OpenECraft\"\n0.3\nTYPE,SCOPE,NAME,DESCRIPTION,DATATYPE,SPECIFIER,ATTRIBUTES\n");
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let Some(a) = crate::plc_hw::parse_address(&p.address) else { continue };
         let specifier = if a.slot.is_some() {
             p.address.trim().trim_start_matches('%').to_string()
@@ -466,12 +512,17 @@ pub fn rockwell_tags(prj: &Project, nl: &Netlist) -> String {
 /// per point the quoted, blank padded fields symbol (24), address (12), data type (10)
 /// and comment (80).
 pub fn step7_sdf(prj: &Project, nl: &Netlist) -> String {
+    step7_sdf_in(prj, nl, &step7_charset())
+}
+
+/// [`step7_sdf`] with the tag names in `charset` (an export profile).
+pub fn step7_sdf_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let field = |s: &str, w: usize| {
         let t: String = s.replace('"', "'").chars().take(w).collect();
         format!("\"{t:<w$}\"")
     };
     let mut out = String::new();
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let Some((input, byte, bit)) = absolute(prj, &p) else { continue };
         let addr = format!("{:<4}{byte:>4}.{bit}", if input { "I" } else { "Q" });
         out.push_str(&[field(&name, 24), field(&addr, 12), field("BOOL", 10), field(&tag_comment(&p), 80)].join(","));
@@ -497,8 +548,13 @@ pub fn mitsubishi_comments(prj: &Project, nl: &Netlist) -> String {
 /// Beckhoff TwinCAT 3 global variable list (`.TcGVL`): the points as `AT %I*` /
 /// `AT %Q*` variables, linked to the terminals in the I/O configuration.
 pub fn twincat_gvl(prj: &Project, nl: &Netlist) -> String {
+    twincat_gvl_in(prj, nl, &identifier())
+}
+
+/// [`twincat_gvl`] with the tag names in `charset` (an export profile).
+pub fn twincat_gvl_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut decl = String::from("{attribute 'qualified_only'}\nVAR_GLOBAL\n");
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         if p.analog_type.is_none() && absolute(prj, &p).is_none() { continue; }
         let comment = tag_comment(&p).replace('\n', " ");
         let ty = p.analog_type.as_deref().unwrap_or("BOOL");
@@ -519,10 +575,15 @@ fn xml_attr(s: &str) -> String {
 /// Schneider Electric Control Expert (Unity Pro) variables (`.xsy`): `EBOOL` variables
 /// with the topological address `%I0.<slot>.<channel>` of their card.
 pub fn schneider_xsy(prj: &Project, nl: &Netlist) -> String {
+    schneider_xsy_in(prj, nl, &schneider_charset())
+}
+
+/// [`schneider_xsy`] with the tag names in `charset` (an export profile).
+pub fn schneider_xsy_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<VariablesExchangeFile>\n");
     out.push_str("<fileHeader company=\"OpenECraft\" product=\"OpenECraft\" content=\"Variable source file\" DTDVersion=\"41\"></fileHeader>\n");
     out.push_str(&format!("<contentHeader name=\"{}\" version=\"0.0.000\"></contentHeader>\n<dataBlock>\n", xml_attr(&prj.info.name)));
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let Some((input, slot, ch)) = channel(prj, &p) else { continue };
         out.push_str(&format!(
             "<variables name=\"{}\" typeName=\"EBOOL\" topologicalAddress=\"%{}0.{slot}.{ch}\"><comment>{}</comment></variables>\n",
@@ -541,8 +602,13 @@ pub fn schneider_xsy(prj: &Project, nl: &Netlist) -> String {
 /// (station), digital points are `BOOL` with `%IX` / `%QX`, analog ones their data type
 /// with the word address.
 pub fn plcnext_xml(prj: &Project, nl: &Netlist) -> String {
+    plcnext_xml_in(prj, nl, &identifier())
+}
+
+/// [`plcnext_xml`] with the tag names in `charset` (an export profile).
+pub fn plcnext_xml_in(prj: &Project, nl: &Netlist, charset: &Charset) -> String {
     let mut groups: BTreeMap<String, String> = BTreeMap::new();
-    for (name, p) in tags(prj, nl) {
+    for (name, p) in tags_in(prj, nl, charset).0 {
         let (ty, addr) = match &p.analog_type {
             Some(t) if t.is_empty() => continue,
             Some(t) => (plcopen_type(t), iec_word(&p.address)),

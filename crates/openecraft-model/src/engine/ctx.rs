@@ -10,7 +10,7 @@ use crate::model::{Page, Project};
 
 use super::stats;
 use super::object::{copy_objects, page_ops, page_props, Object, Place, TypedOp, PROJECT};
-use super::op::{changed_beside_objects, renamed, EngineError, FieldValue, Op};
+use super::op::{beside_ops, changed_beside_objects, renamed, EngineError, FieldValue, Op};
 use super::PropRef;
 use super::Value;
 
@@ -36,6 +36,8 @@ enum Saved {
         ids: Vec<u64>,
         saved: Vec<Page>,
         next_id: u64,
+        /// The counters, which a step on pages may move (tags given automatically).
+        numbering: crate::model::allocation::Numbering,
         count: usize,
         #[cfg(debug_assertions)]
         full: Box<Project>,
@@ -128,7 +130,10 @@ impl<'a> Ctx<'a> {
         };
         if let Some(saved) = saved {
             let result = f(self.prj);
-            return self.finish(saved, result);
+            let result = self.finish(saved, result);
+            // The values given automatically are marks of this step's ops now.
+            self.prj.numbering.given.clear();
+            return result;
         }
         stats::cloned_project();
         let mut after = self.prj.clone();
@@ -138,6 +143,7 @@ impl<'a> Ctx<'a> {
             return Err(openecraft_i18n::tr("The change gives objects ids that repeat").into());
         }
         *self.prj = after;
+        self.prj.numbering.given.clear();
         self.ops.extend(typed.into_iter().map(Op::Typed));
         Ok(result)
     }
@@ -154,6 +160,7 @@ impl<'a> Ctx<'a> {
             ids: pages.to_vec(),
             saved,
             next_id: self.prj.next_id,
+            numbering: self.prj.numbering.clone(),
             count: self.prj.pages.len(),
             #[cfg(debug_assertions)]
             full: Box::new(self.prj.clone()),
@@ -173,11 +180,11 @@ impl<'a> Ctx<'a> {
                 };
                 #[cfg(debug_assertions)]
                 debug_assert!(self.prj.pages == rest.pages, "a step beside the pages changed pages");
-                let typed = super::tables::table_ops(&rest, self.prj).into_iter().chain(changed_beside_objects(&rest, self.prj).into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
+                let typed = super::tables::table_ops(&rest, self.prj).into_iter().chain(beside_ops(changed_beside_objects(&rest, self.prj)));
                 self.ops.extend(typed.map(Op::Typed));
                 Ok(result)
             }
-            Saved::Pages { ids, saved, next_id, count, #[cfg(debug_assertions)] full } => {
+            Saved::Pages { ids, saved, next_id, numbering, count, #[cfg(debug_assertions)] full } => {
                 let restore = |ctx: &mut Self| {
                     for pg in &saved {
                         if let Some(slot) = ctx.prj.pages.iter_mut().find(|x| x.id == pg.id) {
@@ -185,6 +192,7 @@ impl<'a> Ctx<'a> {
                         }
                     }
                     ctx.prj.next_id = next_id;
+                    ctx.prj.numbering = numbering.clone();
                 };
                 let result = match result {
                     Ok(r) => r,
@@ -209,12 +217,13 @@ impl<'a> Ctx<'a> {
                         && self.prj.devices == full.devices
                         && self.prj.names == full.names
                         && self.prj.parts == full.parts
-                        && changed_beside_objects(&full, self.prj).iter().all(|c| c.field() == "next_id"),
-                    "a step changed more than the pages {ids:?} and the counter of ids"
+                        && changed_beside_objects(&full, self.prj).iter().all(|c| matches!(c.field(), "next_id" | "numbering")),
+                    "a step changed more than the pages {ids:?}, the counter of ids and the counters of values"
                 );
                 if self.prj.next_id != next_id {
                     ops.push(TypedOp::SetField { before: std::sync::Arc::new(FieldValue::next_id(next_id)), after: std::sync::Arc::new(FieldValue::next_id(self.prj.next_id)) });
                 }
+                ops.extend(super::tables::numbering_ops(&numbering, &self.prj.numbering));
                 self.ops.extend(ops.into_iter().map(Op::Typed));
                 Ok(result)
             }
@@ -255,7 +264,6 @@ impl<'a> Ctx<'a> {
 /// cannot express the objects (ids that repeat), their fields are set whole
 /// ([`TypedOp::is_whole_objects`]), which a typed command must not need.
 pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
-    let set = |c: super::op::Change| TypedOp::SetField { before: c.before, after: c.after };
     let mut ops = Vec::new();
     stats::compared(before.pages.len().min(after.pages.len()));
     if before.pages != after.pages || before.devices != after.devices || before.names != after.names || before.parts != after.parts {
@@ -277,7 +285,7 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
             whole
         });
     }
-    ops.extend(changed_beside_objects(before, after).into_iter().map(set));
+    ops.extend(beside_ops(changed_beside_objects(before, after)));
     ops
 }
 
@@ -311,11 +319,12 @@ pub(super) fn diff_pages_with(before: &Project, after: &Project, pages: &[u64], 
     debug_assert!(
         {
             let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), names: before.names.clone(), parts: before.parts.clone(), ..Project::default() };
-            ops.iter().all(|o| o.apply(&mut check).is_ok()) && check.pages == after.pages && check.devices == after.devices && check.names == after.names && check.parts == after.parts
+            // Ops that do not apply (a NaN is not equal to itself) are refused by the caller ([`super::Engine::apply_over_in`]).
+            !ops.iter().all(|o| o.apply(&mut check).is_ok()) || check.pages == after.pages && check.devices == after.devices && check.names == after.names && check.parts == after.parts
         },
         "a step changed pages or devices it did not name: {pages:?}"
     );
-    ops.extend(beside.into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
+    ops.extend(beside_ops(beside));
     ops
 }
 

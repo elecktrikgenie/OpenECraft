@@ -20,6 +20,9 @@ pub enum Purpose {
     Project,
     /// A project to open in a window of its own beside the open ones.
     ProjectInWindow,
+    /// A project dropped onto the window of a project (its number): it replaces that
+    /// project, whichever is in front when it has been read.
+    Dropped(u32),
     /// Import into the parts database.
     Parts,
     /// 2D / 3D model of a part.
@@ -36,6 +39,8 @@ pub enum Purpose {
     Forms,
     /// The project file of another program, opened by an importer.
     ImportProject,
+    /// A file of another system, such as a device list, to import into the open project.
+    ImportInto,
     /// A drawing (DXF, DWG) to import as a page.
     Drawing,
     /// The netlist of a board designed in KiCad, to add the board as a device.
@@ -52,6 +57,8 @@ pub enum Purpose {
     OutputTarget,
     /// PLC hardware configuration (AutomationML).
     Aml,
+    /// A year of weather (EPW) for the daylight of the rooms.
+    Weather,
     /// Device descriptions of PLC hardware (GSDML, ESI).
     DeviceDescription,
     /// Structure template (JSON) to apply to the project.
@@ -96,6 +103,8 @@ pub enum Purpose {
     Ribbon,
     /// Favorites of the Insert center (JSON) exported before.
     Favorites,
+    /// Saved workspaces (JSON) exported before, here or on another computer.
+    Workspaces,
 }
 
 /// What a drawing file is read for as a reference drawing.
@@ -114,7 +123,7 @@ impl FileKind for Purpose {
 
     fn filter(self) -> (&'static str, &'static [&'static str]) {
         match self {
-            Purpose::Project | Purpose::ProjectInWindow => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
+            Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
             Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
             Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, "json"]),
             Purpose::OutputTarget => (tr("OpenECraft project"), &[PROJECT_EXT, "json"]),
@@ -141,14 +150,17 @@ impl FileKind for Purpose {
             Purpose::Dictionary => ("CSV", &["csv", "txt"]),
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "epj", "*"]),
+            Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "*"]),
             Purpose::Drawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
             Purpose::Aml => ("AutomationML", &["aml", "xml"]),
+            Purpose::Weather => (tr("Weather file (EPW)"), &["epw"]),
             Purpose::Integration => (tr("Files of other systems (CSV, JSON, KiCad, FreeCAD)"), &["csv", "json", "txt", "net", "FCStd", "fcstd"]),
             Purpose::DeviceDescription => (tr("Device description (GSDML, ESI)"), &["xml"]),
             Purpose::Ribbon => (tr("Ribbon (JSON)"), &["json"]),
             Purpose::Favorites => (tr("Favorites (JSON)"), &["json"]),
+            Purpose::Workspaces => (tr("Workspaces (JSON)"), &["json"]),
         }
     }
 }
@@ -187,15 +199,38 @@ pub fn install_computer() {
     working_copy::install(computer, store);
 }
 
+/// Puts the settings levels of this computer in place (`openecraft_core::settings`): the
+/// files of the user, the workstation and the company the command line reads too. The
+/// browser has none: there a setting comes from the project or the program default.
+pub fn install_settings() {
+    for note in openecraft_client::places::install_settings() {
+        log::warn!("{note}");
+    }
+}
+
+/// Keeps a setting as the user's default for every project: the user's settings file.
+pub fn set_user_setting(key: &str, value: &str) -> Result<(), String> {
+    openecraft_client::places::set_setting_level(openecraft_core::settings::SettingLevel::User, key, value).map(|_| ())
+}
+
+/// `path` with the extension `ext` unless it ends in a project extension
+/// ([`openecraft_core::projects::with_ext`]): the save dialogs of Linux leave out the one
+/// of the filter when the user types a name without it.
+pub fn with_ext(path: &str, ext: &str) -> String {
+    openecraft_core::projects::with_ext(path, ext)
+}
+
 /// The path names the index file of a split project.
 pub fn is_split(path: &str) -> bool {
     folder::is_index(Path::new(path))
 }
 
 /// The project of a file the user opened: a project file or an archive (`true`)
-/// from its content, a split project from the folder of its index file.
+/// from its content, a split project from the folder of its index file. Only read (a
+/// comparison, a template, a subproject): a project folder is peeked at, its files are not
+/// remembered for a save and its open cache is not written.
 pub fn read_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bool), String> {
-    open_project(name, bytes).map(|o| (o.project, o.conversion, o.archive))
+    open_as(name, bytes, false).map(|o| (o.project, o.conversion, o.archive))
 }
 
 /// A project opened to edit ([`open_project`]).
@@ -213,11 +248,17 @@ pub struct Opened {
 /// Like [`read_project`], for the project to edit: with the files of a split
 /// project as they were read, for saving it.
 pub fn open_project(name: &str, bytes: &[u8]) -> Result<Opened, String> {
+    open_as(name, bytes, true)
+}
+
+/// [`open_project`] (`edit`: a project folder is loaded for its saves) or [`read_project`].
+fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
     if layout::is_manifest(Path::new(name)) {
         if !openecraft_ui::io::has_file_system() {
             return Err(tr("A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.").into());
         }
-        let loaded = ProjectFolderStore::open(Path::new(name))?.load()?;
+        let store = ProjectFolderStore::open(Path::new(name))?;
+        let loaded = if edit { store.load()? } else { store.peek()? };
         return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, changed: loaded.changed });
     }
     if !is_split(name) {
