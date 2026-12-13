@@ -307,6 +307,14 @@ fn keep_object_id(project: &mut Project, foreign: &str, object: u64) {
     }
 }
 
+/// A wire a cable definition line crosses, with the core it has and the point that names
+/// it (its index and the name).
+struct Crossed {
+    wire: u64,
+    core: String,
+    named: Option<(usize, String)>,
+}
+
 /// Gives the cores of a cable definition line the names the export has for them: a
 /// connection definition point where the line crosses a wire names its core by a number
 /// or a colour. A core without one, or with a name the cable has already, keeps a number.
@@ -321,32 +329,32 @@ fn name_cores(project: &mut Project, at: usize, line: &ema::CableLine, tag: &str
         })
     };
     let page = &project.pages[at];
-    let crossed: Vec<(u64, String, Option<(usize, String)>)> = cabledef::crossed_wires(page, line.a, line.b)
+    let crossed: Vec<Crossed> = cabledef::crossed_wires(page, line.a, line.b)
         .into_iter()
         .filter_map(|id| page.wires.iter().find(|w| w.id == id && w.cable == tag))
-        .map(|w| (w.id, w.core.clone(), cabledef::wire_crossing(w, line.a, line.b).and_then(|(t, _)| name_at(line.a + (line.b - line.a) * t))))
+        .map(|w| Crossed { wire: w.id, core: w.core.clone(), named: cabledef::wire_crossing(w, line.a, line.b).and_then(|(t, _)| name_at(line.a + (line.b - line.a) * t)) })
         .collect();
-    if crossed.iter().all(|(_, _, name)| name.is_none()) {
+    if crossed.iter().all(|c| c.named.is_none()) {
         return Vec::new();
     }
     let Some(cable) = project.cables.iter_mut().find(|c| c.tag == tag) else { return Vec::new() };
-    let mut list: Vec<String> = cable.core_list().into_iter().filter(|c| !crossed.iter().any(|(_, core, _)| core == c)).collect();
+    let mut list: Vec<String> = cable.core_list().into_iter().filter(|c| !crossed.iter().any(|x| x.core == *c)).collect();
     let mut given: BTreeMap<u64, String> = BTreeMap::new();
     let mut used = Vec::new();
-    for (id, _, name) in &crossed {
-        if let Some((point, name)) = name.as_ref().filter(|(_, n)| !list.contains(n) && !given.values().any(|g| g == n)) {
-            given.insert(*id, name.clone());
+    for c in &crossed {
+        if let Some((point, name)) = c.named.as_ref().filter(|(_, n)| !list.contains(n) && !given.values().any(|g| g == n)) {
+            given.insert(c.wire, name.clone());
             used.push(*point);
         }
     }
-    for (id, core, _) in &crossed {
-        if !given.contains_key(id) {
+    for Crossed { wire, core, .. } in &crossed {
+        if !given.contains_key(wire) {
             let free = |c: &String| !list.contains(c) && !given.values().any(|g| g == c);
             let number = std::iter::once(core.clone()).chain((1..).map(|n: usize| n.to_string())).find(|c| free(c)).unwrap_or_default();
-            given.insert(*id, number);
+            given.insert(*wire, number);
         }
     }
-    list.extend(crossed.iter().map(|(id, ..)| given[id].clone()));
+    list.extend(crossed.iter().map(|c| given[&c.wire].clone()));
     cable.cores = list.join(" ");
     for w in &mut project.pages[at].wires {
         if let Some(core) = given.remove(&w.id) {
