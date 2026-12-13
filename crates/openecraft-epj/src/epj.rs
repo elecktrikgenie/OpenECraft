@@ -154,6 +154,7 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
     let mut owners: BTreeMap<String, String> = BTreeMap::new();
     let mut clashes: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut undrawn = Vec::new();
     let mut warnings = BTreeSet::new();
     let (mut markers, mut placeholders, mut transfers, mut unresolved) = (0, 0, 0, 0);
     let mut imported = 0;
@@ -169,7 +170,7 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
         let key = structure_key(page);
         structured += usize::from(!key.is_empty());
         let after = project.pages.len().saturating_sub(1);
-        let at = insert_page(&mut project, after, v, &key, &mut owners, &mut clashes);
+        let at = insert_page(&mut project, after, v, &key, &mut owners, &mut clashes, &mut undrawn);
         let (page_name, taken) = page_name(page, &mut used);
         renamed += usize::from(taken);
         project.pages[at].name = page_name;
@@ -186,6 +187,13 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     if imported == 0 {
         return Err(tr("None of the schematic pages of the export could be read").into());
     }
+    // A placement the export draws no symbol for still names parts of its device, when the
+    // device is in the project through its other placements.
+    for (tag, key, parts) in undrawn {
+        if owners.get(&tag) == Some(&key) {
+            add_parts(&mut project, tag, parts);
+        }
+    }
     one_main_function(&mut project);
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
@@ -195,14 +203,16 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
 
 /// Inserts the drawing of a page after page `after`. Devices keep their tags on every
 /// page: the same tag on two pages is one device (a paste would number the second
-/// one anew), so the tags are set once the items are on the page.
-fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key: &str, owners: &mut BTreeMap<String, String>, clashes: &mut BTreeSet<(String, String)>) -> usize {
+/// one anew), so the tags are set once the items are on the page. The parts named by the
+/// placements nothing is drawn for go to `undrawn`, with the tag and the structure key.
+fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key: &str, owners: &mut BTreeMap<String, String>, clashes: &mut BTreeSet<(String, String)>, undrawn: &mut Vec<(String, String, Vec<PartRef>)>) -> usize {
     let mut page = macros::eplan_page(variant);
+    let devices: BTreeMap<&str, &ema::Device> = variant.devices.iter().map(|d| (d.symbol.key.as_str(), d)).collect();
     let mut tags = Vec::new();
     let mut parts = Vec::new();
     for symbol in &mut page.clip.symbols {
         tags.push(symbol.tag.clone());
-        parts.push(variant.devices.iter().find(|d| d.symbol.key == symbol.sym).map(|d| d.parts.clone()).unwrap_or_default());
+        parts.push(devices.get(symbol.sym.as_str()).map(|d| d.parts.clone()).unwrap_or_default());
         symbol.set_tag("");
     }
     let at = macros::insert_page(project, after, &page, &BTreeMap::new());
@@ -230,16 +240,23 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
             clashes.insert((key.to_string(), tag));
         }
     }
-    // The parts of a device's functions are the parts of the device, each part once.
+    for d in variant.devices.iter().filter(|d| !d.tag.is_empty() && !d.parts.is_empty() && d.symbol.prims.is_empty() && d.symbol.pins.is_empty()) {
+        undrawn.push((crate::structure::complete_at(page, d.position, &d.tag), key.to_string(), d.parts.clone()));
+    }
     for (tag, parts) in linked {
-        let device = project.devices.entry(tag).or_default();
-        for part in parts {
-            if !device.parts.iter().any(|p| p.number == part.number) {
-                device.parts.push(part);
-            }
-        }
+        add_parts(project, tag, parts);
     }
     at
+}
+
+/// The parts of a device's functions are the parts of the device, each part once.
+fn add_parts(project: &mut Project, tag: String, parts: Vec<PartRef>) {
+    let device = project.devices.entry(tag).or_default();
+    for part in parts {
+        if !device.parts.iter().any(|p| p.number == part.number) {
+            device.parts.push(part);
+        }
+    }
 }
 
 /// The first function placement of a device, in page order, is its main function; its
