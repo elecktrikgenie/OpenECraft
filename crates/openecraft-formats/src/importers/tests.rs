@@ -285,6 +285,8 @@ fn the_functions_of_the_terminal_category_are_terminals_of_their_strip() {
     assert!(matches!(lamp, Some(crate::symbols::Func::Main { .. })), "{lamp:?}");
     // The export names no order, jumpers, levels or spares of the strip.
     assert!(project.strips.is_empty());
+    assert!(imported.left_out.iter().any(|s| s.starts_with("2 terminals were imported; their order")), "{:?}", imported.left_out);
+    assert!(!import_export(EXPORT).unwrap().left_out.iter().any(|s| s.contains("terminals were imported")));
 }
 
 #[test]
