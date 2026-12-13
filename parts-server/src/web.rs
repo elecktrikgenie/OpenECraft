@@ -70,6 +70,10 @@ const TEXTS: &[&str] = &[
     tr_const!("Coil voltage"),
     tr_const!("Certificates"),
     tr_const!("Datasheet"),
+    tr_const!("Series"),
+    tr_const!("2D view"),
+    tr_const!("EPLAN macro"),
+    tr_const!("yes"),
     tr_const!("Links"),
     tr_const!("Kind"),
     tr_const!("Add link"),
@@ -326,7 +330,7 @@ pub fn web_texts(lang: Lang) -> WebTexts {
     for r in Role::ALL {
         texts.key("role", format!("{r:?}"), r.title());
     }
-    for c in [ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted] {
+    for c in [ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted, ChangeKind::Removed] {
         texts.key("change", format!("{c:?}"), c.title());
     }
     for k in SubmissionKind::ALL {

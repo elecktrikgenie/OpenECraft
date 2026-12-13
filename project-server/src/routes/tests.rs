@@ -120,6 +120,9 @@ async fn create_list_and_open() {
     let req = CreateRequest { name: "plant 1".into(), user: "ben".into(), project: Project::default() };
     let (status, text) = error(&app, "POST", "/api/v1/projects", &req).await;
     assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, "project 'Plant 1' already exists"));
+    // The answer names the kind: a taken name, where the status 409 is also that of a lock.
+    let answer: ApiError = serde_json::from_str(&call(&app, "POST", "/api/v1/projects", None, serde_json::to_string(&req).unwrap()).await.1).unwrap();
+    assert_eq!(answer.code.as_deref(), Some(openecraft_parts::api::error_codes::NAME_CONFLICT));
     let req = CreateRequest { name: "../x".into(), user: "ben".into(), project: Project::default() };
     assert_eq!(error(&app, "POST", "/api/v1/projects", &req).await.0, StatusCode::BAD_REQUEST);
     let req = CreateRequest { name: "x".into(), user: " ".into(), project: Project::default() };
@@ -433,6 +436,8 @@ async fn lock_errors_name_the_page_and_hide_other_sessions() {
     let _: Status = ok(&app, "POST", &format!("{path}/lock"), &lock(&anna.session)).await;
     let (status, text) = error(&app, "POST", &format!("{path}/lock"), &lock(&ben.session)).await;
     assert_eq!((status, text), (StatusCode::CONFLICT, format!("page {} is locked by anna", page.name)));
+    let answer: ApiError = serde_json::from_str(&call(&app, "POST", &format!("{path}/lock"), None, serde_json::to_string(&lock(&ben.session)).unwrap()).await.1).unwrap();
+    assert_eq!(answer.code.as_deref(), Some(openecraft_parts::api::error_codes::LOCKED));
     // The session of a lock is the key to it: only its owner sees it.
     let seen: Status = ok(&app, "POST", &format!("{path}/status"), &ben.session).await;
     assert_eq!(seen.locks.len(), 1);
@@ -1230,7 +1235,7 @@ async fn a_save_of_a_newer_format_is_refused() {
     let app = app(None);
     let anna = create(&app, "anna").await;
     let mut newer = anna.snapshot.project.clone();
-    newer.format = openecraft_core::model::FORMAT + 1;
+    newer.format = openecraft_core::model::NEWEST_FORMAT + 1;
     newer.pages[0].description = "Newer".into();
     let req = SaveRequest { session: anna.session.clone(), project: newer, ..Default::default() };
     let (status, text) = call(&app, "PUT", "/api/v1/projects/Plant%201", None, serde_json::to_string(&req).unwrap()).await;
@@ -1287,4 +1292,28 @@ async fn a_save_is_refused_before_its_body_is_sent() {
     assert!(large.starts_with("HTTP/1.1 413") && large.contains("the most the server takes"), "{large}");
     // A save the server takes is asked for.
     assert!(ask(TOKEN, 10).await.unwrap().starts_with("HTTP/1.1 100 Continue"));
+}
+
+#[tokio::test]
+async fn a_save_that_raises_the_file_format_waits_until_no_other_session_is_open() {
+    let app = app(None);
+    let anna = create(&app, "anna").await;
+    let ben = open(&app, "ben").await;
+    let path = "/api/v1/projects/Plant%201";
+    let _: Status = ok(&app, "POST", &format!("{path}/lock"), &LockRequest { session: anna.session.clone(), targets: vec![Target::Project] }).await;
+    let mut a = anna.snapshot.project.clone();
+    a.standards.libraries.entry("iec".into()).or_default().plot_frame.push(Default::default());
+    a.standards.order = vec!["iec".into()];
+    let req = SaveRequest { session: anna.session.clone(), project: a, base_revision: anna.snapshot.revision, ..Default::default() };
+    let (code, msg) = error(&app, "PUT", path, &req).await;
+    assert_eq!(code, StatusCode::CONFLICT);
+    assert!(msg.contains("file format") && msg.contains("1 other open sessions"), "{msg}");
+    let snap: Snapshot = ok(&app, "GET", path, &()).await;
+    assert!(snap.project.standards.libraries.is_empty() && snap.project.format == openecraft_core::model::FORMAT);
+    // Ben closes: the save goes through in the newer format.
+    let (code, _) = call(&app, "POST", &format!("{path}/close"), None, serde_json::to_string(&ben.session).unwrap()).await;
+    assert!(code.is_success());
+    let saved: Snapshot = ok(&app, "PUT", path, &req).await;
+    assert_eq!(saved.project.format, openecraft_core::model::STANDARDS_FORMAT);
+    assert!(!saved.project.standards.libraries.is_empty());
 }

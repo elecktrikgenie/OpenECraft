@@ -111,6 +111,7 @@ fn apply(db: &mut StoredDb, change: Change) {
     }
     db.parts.retain(|p| !change.deleted.contains(&p.number));
     let numbers: HashSet<String> = change.history.iter().map(|s| s.number.clone()).collect();
+    db.history.retain(|s| !change.purged.contains(&s.number));
     db.history.extend(change.history);
     if !change.history_limit.is_none() {
         trim(&mut db.history, Some(&numbers), change.history_limit);
@@ -180,11 +181,12 @@ impl Backend for JsonBackend {
     }
 
     fn candidates(&self, words: &[String], numbers: &[String], brief_parts: bool) -> io::Result<Vec<Part>> {
+        let numbers: std::collections::HashSet<&str> = numbers.iter().map(String::as_str).collect();
         Ok(self
             .db
             .parts
             .iter()
-            .filter(|p| numbers.is_empty() || numbers.contains(&p.number))
+            .filter(|p| numbers.is_empty() || numbers.contains(p.number.as_str()))
             .filter(|p| {
                 let text = super::search_text(p);
                 words.iter().all(|w| text.contains(w.as_str()))
@@ -193,13 +195,15 @@ impl Backend for JsonBackend {
             .collect())
     }
 
-    fn part(&self, number: &str) -> io::Result<Option<Part>> {
-        Ok(self.db.parts.iter().find(|p| p.number == number).cloned())
+    fn each_brief(&self, f: &mut dyn FnMut(Part, u8)) -> io::Result<()> {
+        for p in &self.db.parts {
+            f(brief(p), super::model_flags(p));
+        }
+        Ok(())
     }
 
-    fn each_part(&self, f: &mut dyn FnMut(&Part)) -> io::Result<()> {
-        self.db.parts.iter().for_each(f);
-        Ok(())
+    fn part(&self, number: &str) -> io::Result<Option<Part>> {
+        Ok(self.db.parts.iter().find(|p| p.number == number).cloned())
     }
 
     fn catalog_counts(&self) -> io::Result<HashMap<String, usize>> {

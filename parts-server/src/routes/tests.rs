@@ -568,7 +568,7 @@ async fn part_numbers_and_successors_are_checked() {
     assert_eq!(put("TEST-1", r#"{"manufacturer": "ACME"}"#).await.0, StatusCode::CREATED);
     // Only the case differs from an existing part.
     let (status, text) = put("test-1", r#"{"manufacturer": "ACME"}"#).await;
-    assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, r#"{"error":"part 'TEST-1' already exists"}"#));
+    assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, r#"{"error":"part 'TEST-1' already exists","code":"name_conflict"}"#));
     assert_eq!(put("TEST-1", r#"{"successor": "NOPE"}"#).await.0, StatusCode::BAD_REQUEST);
     assert_eq!(put("TEST-2", r#"{"manufacturer": "ACME"}"#).await.0, StatusCode::CREATED);
     assert_eq!(put("TEST-1", r#"{"successor": "TEST-2"}"#).await.0, StatusCode::OK);
@@ -1280,14 +1280,15 @@ async fn removal_submissions_are_approved_or_rejected() {
     assert_eq!(call(&app, "DELETE", &format!("/api/v1/submissions/{}", submission.id), Some(TOKEN), "").await.0, StatusCode::NO_CONTENT);
     assert_eq!(call(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC", None, "").await.0, StatusCode::OK);
 
-    // Approving deletes it; the history names the approving administrator.
+    // Approving removes it with its older versions.
     let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&reader), body).await;
     let submission: Submission = serde_json::from_str(&text).unwrap();
     assert_eq!(status, StatusCode::CREATED, "{text}");
     json::<Submission>(&app, "POST", &format!("/api/v1/submissions/{}/approval", submission.id), Some(TOKEN), "").await;
     assert_eq!(call(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC", None, "").await.0, StatusCode::NOT_FOUND);
-    let history: Vec<HistoryEntry> = json(&app, "GET", "/api/v1/parts/GEN.CT-9A-24DC/history", None, "").await;
-    assert_eq!((history[0].user.as_str(), history[0].change), (ADMIN, ChangeKind::Deleted));
+    for path in ["history", "history/1"] {
+        assert_eq!(call(&app, "GET", &format!("/api/v1/parts/GEN.CT-9A-24DC/{path}"), None, "").await.0, StatusCode::GONE, "{path}");
+    }
     // Once the part is gone the submission cannot be applied again.
     let again = r#"{"kind": "Removal", "number": "GEN.CT-9A-24DC", "reason": "gone"}"#;
     assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&reader), again).await.0, StatusCode::NOT_FOUND);

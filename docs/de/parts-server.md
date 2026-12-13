@@ -146,6 +146,16 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   den Zugriffseinstellungen, `PUT /api/v1/dashboard/settings`); die Startoption
   `--dashboard true|false`, `OPENECRAFT_DASHBOARD` oder `dashboard` in der
   Konfigurationsdatei legen es fest.
+- Suchindex: Suchen, Listen, das Dashboard und das Zubehör eines Artikels werden aus
+  den auf das Gesuchte reduzierten Artikeln beantwortet, die im Speicher bleiben (etwa
+  1,5 bis 2 kB je Artikel: rund 0,5 bis 0,7 GB für 350.000 Artikel, wenige MB für die
+  mitgelieferten Kataloge) und beim Start aufgebaut werden. Auf einem Rechner mit wenig
+  Speicher baut die Startoption `--search-index false`, `OPENECRAFT_SEARCH_INDEX` oder
+  `search_index` in der Konfigurationsdatei ihn für jede solche Anfrage auf und verwirft
+  ihn danach: wenig Speicher im Ruhezustand, aber jede Suche liest alle Artikel. Der
+  Index belegt Arbeitsspeicher, solange der Server läuft: bei der Größe eines Containers
+  oder eines kleinen Rechners einplanen. Eine Suche ohne Filter braucht während sie
+  läuft mehr, weil sie die technischen Merkmale aller Artikel zum Zählen hält.
 - Exporte tragen die Version des Servers, damit eine spätere Version sie beim Import
   umwandeln kann: `GET /export.json` ist ein Objekt mit `export` (`format`,
   `format_version`, `server`, `server_version`, `revision`, `exported`) und `parts`
@@ -189,7 +199,11 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
 - Suche (`POST /search`): Text (jedes Wort muss vorkommen), Hauptgruppe, Gruppe,
   Untergruppe, Hersteller, Katalog, Lebenszyklus und technische Daten (Spannung, Strom,
   Leistung und die Zeilen `Name: value` der technischen Daten), sortiert und
-  seitenweise, mit Facetten, die die passenden Artikel je Wert zählen.
+  seitenweise, mit Facetten, die die passenden Artikel je Wert zählen (höchstens 150
+  Werte je Facette, die häufigsten). Die technischen Daten bieten zusätzlich *Series* (die
+  Produktreihe aus der Typnummer, `3RT2015-1BB41` → `3RT20`, wo der Artikel keine eigene Zeile *Series* hat) sowie *3D model*,
+  *2D view*, *Datasheet* und *EPLAN macro* (`yes` für die Artikel, die eines haben);
+  Werte ohne Inhalt (`-`, `?`, Dateipfade) entfallen.
 - Webseite: `http://<server>:8090/` – Dashboard, Suche mit Facetten, Artikeldetails mit
   Dateien, Links zu Seiten und Dateien des Herstellers (Produktseite, Handbücher, EDZ,
   3D-Modelle, …) und Verlauf, Kataloge mit den Download-Seiten des Herstellers, Anmeldung und Favoriten, auf Englisch, Deutsch,
@@ -212,7 +226,10 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   und einen Grund. Ein Administrator gibt die Vorschläge in *Verwaltung › Vorschläge*
   frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer hinzu, der ihn
   vorgeschlagen hat (sein Verlauf nennt diesen Benutzer), die Freigabe einer
-  Entfernungsanfrage entfernt den Artikel (sein Verlauf nennt den freigebenden Administrator). Der Server speichert, wer einen Artikel
+  Entfernungsanfrage entfernt den Artikel mit seinen älteren Versionen und Dateien: Der Server
+  behält, wer ihn wann und warum entfernt hat, und beantwortet seinen Verlauf mit `410`. Wie
+  Beiträge von Inhalten geregelt sind, steht in der Entscheidung
+  [0.10 der Roadmap](../roadmap/decisions.md#d-0-10). Der Server speichert, wer einen Artikel
   vorgeschlagen oder seine Entfernung verlangt hat. (`POST /submissions`,
   `GET /submissions`, `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`.)
 - Verwaltung auf der Webseite (*Verwaltung*, Administratoren und Benutzern gezeigt, die

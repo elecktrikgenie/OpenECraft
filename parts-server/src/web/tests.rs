@@ -42,7 +42,7 @@ fn names_and_titles_are_in_the_catalog() {
     names.extend(openecraft_parts::LinkKind::ALL.map(|k| k.title()));
     names.extend(Sort::ALL.map(|s| s.title()));
     names.extend(Role::ALL.map(|r| r.title()));
-    names.extend([ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted].map(|c| c.title()));
+    names.extend([ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted, ChangeKind::Removed].map(|c| c.title()));
     names.extend(openecraft_parts::FnKind::ALL.map(|f| f.title()));
     names.extend(openecraft_parts::AccessoryMount::ALL.map(|m| m.title()));
     names.extend([UpdateKind::Changed, UpdateKind::PhaseOut, UpdateKind::Discontinued, UpdateKind::Removed].map(|u| u.title()));
