@@ -78,6 +78,32 @@ from. Boxes are copied, pasted and saved in macros with their devices; the check
 devices inside a box whose tag has another value for an aspect the box sets.
 Commands `add_structure_box`, `update_structure_box`, `list_structure_boxes`.
 
+**Regions** do the same with an outline of any shape: a polygon of at least three
+corners that does not cross itself. A device whose main function lies inside takes the
+aspects the region gives, as in a structure box; regions and boxes nest by their
+geometry, the innermost wins (of two of the same size the region; of two regions the one
+added first, of two boxes the one added later), and moving a device into or out of a
+region renames it in the same undo step. A region also gives property values: a user
+property of devices, functions, terminals or PLC points that allows a value per object
+and is defined with `inherit_from_region` takes, for an object without a value of its own, the
+value of the innermost region around it that has one (the properties show *From a region
+that contains it*); these values are not stored on the objects but follow from where
+they lie. Regions are copied, pasted and saved in macros and page templates with their
+devices. A region has a type, the `kind` given to `add_region` (`structure_box` by
+default); for now the type only groups regions for the overlap check, and every type
+gives structure identifiers like a structure box. The check *Structure identifiers*
+reports outlines that are no region (fewer than three or more than 1000 corners, a
+corner that is no number or lies more than 1000000 mm from the origin, no area, edges
+that cross, touch or run over each other); regions that overlap without one lying inside
+the other while they are of one type, give one aspect or give a value of one property;
+regions that overlap a structure box so while both set one aspect; devices on the common
+edge of two regions that give them different values; and devices inside a region whose
+tag has another value for an aspect the region gives. Regions are drawn with a dash-dot
+outline; they cannot be clicked yet, a selection window across their outline selects
+them, and drawing them in the editor follows. A project with regions is written in file
+format 10. Commands `add_region`, `update_region`, `delete_region`, `list_regions`,
+`get_regions_at`.
+
 **Aspects and levels.** Besides function and location, pages and structure boxes can
 carry a functional assignment (`==`), an installation site (`++`), another aspect
 (`#`) and a higher-level product (`-`), in the order of a tag
@@ -166,6 +192,24 @@ PLC inputs and outputs refer to the main function of their card, the PLC box or 
 box with the same tag (`/2.1`), and that main function lists them, as a main function
 lists its contacts; points without such a box refer to nothing.
 
+A main function lists its auxiliary contacts, and its contact image shows them, in the
+order of the device definition: first the contacts the function templates of its parts
+define, in their order, then the others by connection point designation, numeric ones
+first (`13` before `43`), then the others (fewer characters first: `A1` before `11a`),
+then those without; equal ones in schematic order. *Show only the first cross reference
+to each representation type* makes a contact name only the first of several main
+functions of its device, and a main function only its first device box, instead of the
+list. A function placed outside the plot frame is named by its page alone (`/3`); the
+references at it still show page and column of the functions inside. *Cross
+references* in *Property placement* of a function and in the *Device* tab of a device
+switches the references: *Automatic* as drawn so far, *Never* none, *Always* also
+those that a function of the same device right beside it shows already; a function
+without a value of its own takes its device's (the properties
+`function.xref_display` and `device.xref_display`, which also take a value of the
+function definition or the project). *Never* also leaves out the contact image of a main
+function and the cross reference of an interruption point. Commands:
+`set_cross_references --first_only`, `set_properties`.
+
 Coils and thermal overload relays draw their contact image below the symbol, right of
 its connection points, so that it stays clear of the conductors of all poles. *Contact
 image of coils and overload relays* switches it off; *Also for other devices with
@@ -213,7 +257,7 @@ Command: `place_interruption_texts`.
 The texts can stand upright, as on drawings where the points at the ends of vertical
 conductors are lettered along the conductor. *Turn along a vertical conductor* in the
 properties does that for a vertical point (the box is off for horizontal points, whose
-texts already run along the conductor): the name and the cross reference in one line left
+texts already run along the conductor): the name and the cross reference in one line right
 of the conductor, reading from bottom to top and running back from the connection point.
 Turning puts the side on automatic and drops the texts placed by hand; choosing another
 side afterwards takes the turn back. A text placed by hand has an angle of its own in
@@ -253,7 +297,11 @@ wires stays where it is. With *Route the connections of moved items anew*
 (*Connections › Wire crossings…*, off by default) such a wire is routed again
 together with the corners after it, up to the next connection point, junction or
 branch, on the way of the least weight: its length in grid steps, 1.2 per bend and
-1.5 per wire crossed; a connection without such a way is squared as before.
+1.5 per wire crossed; a connection without such a way is squared as before. *List a
+warning per line instead of reconnecting moved devices* in the same dialog shows the
+level its value comes from; *Reset to level above* removes the project's value and *Use
+as my default* writes it to the settings file of the user, which every project without a
+value of its own takes.
 
 A moved wire stays connected too: its end at a connection point of a symbol that
 stays gets a new leg from that point (a jog instead where the leg would touch another
@@ -268,18 +316,44 @@ disconnect one end, select the wire and drag the square handle at that end: only
 end moves, it connects to what it is dropped on and the wire stays square. Commands:
 `move_items` (`keep_connections`), `move_wire_end`.
 
-Editing aids: *Edit › Object snap* has six toggles (endpoint, midpoint, intersection, centre, perpendicular, tangent) and shows a marker at the snapped point; perpendicular and tangent start from the last point; grid sizes 1, 2, 4, 8 and 16 mm (View);
+Editing aids: *Edit › Object snap* has six toggles (endpoint, midpoint, intersection, centre, perpendicular, tangent) and shows a marker at the snapped point; perpendicular and tangent start from the last point; grid sizes 1, 2, 4, 8 and 16 mm (View), which a schematic, overview or graphics page keeps as its own with *Keep on this page* or the *Grid* row of the page properties (`set_page --grid`); on such a page the *Grid size* menu changes the page's size, an edit that *Undo* takes back and that a released page refuses;
 connection points and wire ends off that grid (imported drawings, device boxes of any
 size) add invisible grid lines through them, so the pointer snaps to them where they
 are nearer than the grid, wires can start at such points and things can be connected
 to such wires; a symbol being placed or moved snaps from its own connection points
 (and a moved wire from its ends), so they land on such lines and auto-connect joins
 them; a
-coordinate field in the tool bar (`x y` absolute or `@dx dy` relative to the last
-point, `@length<angle` in degrees, Enter acts like a click of the current tool); *Home › Align* (edges or
+coordinate field in the status bar (`x y` from the base point or `@dx dy` relative to the last
+point, `@length<angle` in degrees, Enter acts like a click of the current tool, Enter on the empty field ends the shape); *Home › Align* (edges or
 centres), *Distribute* (evenly, horizontally or vertically), *Move selection by…*
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
+*Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
+shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`).
+
+**Coordinates** (*Edit › Coordinates*): *Enter coordinates…* (F8) opens a small
+window while a placing or drawing tool, or *Set base point*, waits for a point on the page
+worked in: `x y` and `length<angle` start from the base point, `@dx dy` and
+`@length<angle` from the last point and `!x y` from the page origin (always mm, also while
+the status bar counts in grid units; degrees counter-clockwise). A space, a comma or a
+semicolon separates x and y, so decimals take a point: `12.5 7.5`. Every point typed acts
+like a click, and the window stays open while the tool waits for the next one. Enter on
+its empty field ends a wire, polyline or polygon; Esc first cancels picking the base point
+or the wire or shape drawn, as on the page, and closes the window only when nothing is
+left to cancel. The window closes when the tool ends, after a base point typed with the
+Select tool and when another document is worked in. *Set base point* (on while it waits;
+choosing a tool or another document ends it) takes the next click or typed point as the
+base point of the page pane, marked on the page by a circled cross (a typed `x y` starts
+from the base point shown before, as the status bar counted; `!x y` is a page point). A
+page pane has one base point: setting it on another page moves it there, and a second
+page pane has its own. The status bar then shows the position of the cursor on that page
+relative to it, marked Δ, until *Reset base point*. *Coordinates in grid units* counts
+the coordinates of the status bar in steps of the grid, marked with × and the grid size.
+*Increment* is the step of the arrow keys that move the selection: the grid size unless
+another step is chosen. Base point, increment and grid units belong to the editor, like
+zoom, and are not saved in the project; opening or creating a project forgets the base
+point. F8 and the window work for a page in the main window and are off while the page
+worked in is in a window of its own; there, use the coordinate field of the status bar.
 
 ## Texts
 
@@ -299,7 +373,8 @@ MCP: `add_text`, `update_text`.
 
 ## Schematic graphics
 
-Lines, rectangles, circles, ellipses, arcs, polylines and
+Lines, rectangles, circles, ellipses, arcs, sectors (*Insert › Graphics › Sector*:
+centre, start point and end point, closed by the two radii), polylines and
 polygons (width, colour, dashed, filled), dimensions (aligned / horizontal / vertical,
 scale, unit), PNG / JPEG images (also in the PDF and SVG export). **Layers**
 (navigator › Layers): visible, locked, printed, colour, line type, line weight, text height,
@@ -314,16 +389,21 @@ A selected item shows **grips** that change its size or shape while dragged, on 
 grid: the corners and edge middles of rectangles, ellipses, structure boxes and device
 boxes, the corners of images (the aspect ratio is kept), the ends and corner points of
 lines, polylines, polygons and dimensions, four points on a circle for its radius and
-both ends of an arc. A round **turning handle** above a selected shape, image or text
+both ends of an arc or a sector. A round **turning handle** above a selected shape, image or text
 turns it about its middle, in steps of 15° (1° with Alt held) with the angle shown
 beside the pointer; rectangles, ellipses and images keep the angle (*Rotation* in their
 properties) and their grips follow it, the other shapes turn their points. The
 properties of a shape show its size: width and height of
-rectangles and ellipses, the length of lines and the radius of circles can be typed,
+rectangles and ellipses, the length of lines and the radius of circles, arcs and sectors can be typed,
 the size and outline length of the others is shown. The **scale** of a page (page
 properties, `set_page scale`, 1 : 50 is 50) is the real length per millimetre on the
 page: sizes of shapes are shown in it and new dimensions measure in it, for simple
 equipment layouts and floor plans drawn to scale.
+
+Command line / MCP: `add_shape` draws a line, rectangle, circle, ellipse, arc, sector,
+polyline or polygon with its points, line type (solid or dashed), line width, colour,
+fill and layer and returns its id; `update_shape` changes its points and pen. A shape
+draws dash-dot on a layer of that line type.
 
 ## Wire crossings and T-connections
 
@@ -335,7 +415,9 @@ dot, so that it never looks like a crossing. *Connections › Wire crossings…*
 both with a preview; the setting is saved with the project and in settings schemes
 and applies to the canvas and the PDF, SVG and DXF export alike. Command line / MCP:
 `wire_settings` (`jump`: none, arc, bridge, gap; `jump_wire`: vertical, horizontal;
-`tee`: dot, large_dot, none; `reroute`).
+`tee`: dot, large_dot, none; `reroute`; `source_by`: placement, tag_order). The same
+dialog sets which end of a connection is its source ([Source and
+target](connections.md#source-and-target)).
 
 A wire that ends on the connection point of a device belongs to that point: a wire
 running across the point is not connected there (no T-connection, no dot) unless a
@@ -364,14 +446,22 @@ turns and mirrors with the symbol and never moves the connection point. Command:
 `place_pin_label`. The designation of a symbol with a single connection point (such as a
 device connection point) is dragged freely and keeps its alignment.
 
+A symbol of your own can name the side each designation is tried on first: select a
+connection point in the symbol editor and choose *Designation side*. Give the upper
+connection points of a four-pole breaker the same side, and 1, 3, 5 and 7 stay in one
+row where something would push one of them aside otherwise. The side turns and mirrors
+with every placed symbol; texts or wires in the way still move a designation, and a side
+chosen on a placed symbol comes first. Command: `set_pin_designation_side`.
+
 Placed automatically, the tag block sits left of a vertical symbol and above a
 horizontal one. Where it would run into a neighbouring symbol there, it goes on the
 other side, above or below, whichever is first clear of symbols and wires with all its
 lines, the cross references included. The tag of
 a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
-of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
-placed by hand stays where it is.
+of a row of terminals and the plug tag of a row of plug pins and sockets; so are the
+cross references the first one shows too (a main contact beside an auxiliary contact
+keeps its own). A tag block placed by hand stays where it is.
 
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property
@@ -461,6 +551,30 @@ direct on line" --values '{"POWER_KW": 7.5}'`, `new_project --edit`,
 `save_project_template`, `delete_project_template` and the commands `get_template`,
 `set_template`, `set_template_parameter`, `set_template_formula`,
 `remove_template_parameter` and `set_page --condition`.
+
+**Creating, opening and copying projects:** a project started from a template asks for
+its name, creator and date, filled with the template's creator (otherwise the user's
+name) and today; left blank, the name is *New project* (or the one a template with
+parameters computes), the creator the template's own and the date today; the templates
+used lately come first. A project file or folder dropped onto a window replaces the
+project of that window. In the browser only files can be dropped (a folder opens with
+*File › Open*), and *Save* downloads a dropped project again instead of writing the file
+back. On Linux dropping needs X11 or XWayland until the window library supports it under
+Wayland: start the program with `WAYLAND_DISPLAY` unset (`env -u WAYLAND_DISPLAY
+openecraft`), the Flatpak with `flatpak run --nosocket=wayland --socket=x11 io.github.nilres.OpenECraft`; *File › Open* works everywhere. The recent
+projects of *File › Open* and the start page show the day each was last opened and how
+it is stored (project folder, project file, split project, archive); the star pins one
+to the top of the list. *File › Copy project…* saves a copy under another name with what
+it is to hold: the entire project, the entire project without reports, the header data
+only (properties, settings, forms, symbols and parts, one empty page) or the header data
+and interactive pages (no report pages, drilling patterns or model views). A copy that
+leaves pages out of a subproject is no subproject any more. The copy of a project folder
+keeps its models (and, of the entire project, its history). The project database copies
+the selected projects into a folder the same way; command line: `copy_project`. A
+project name may hold any character; a file named after it gets `_` in place of the
+characters file systems refuse and of `;` (`\ / : * ? " < > | ;`), and the command line
+refuses a name given to a copy's file that holds one, with a list of them. Nothing is
+written over.
 
 ## Storage
 

@@ -5,9 +5,9 @@ use crate::vault::{Origin, Reply, Use};
 use egui::RichText;
 use openecraft_api::params::text;
 use openecraft_client::vault::{item_records, Entry, FileVersion};
-use openecraft_integration::integration::{self, CONNECTORS};
+use openecraft_integration::integration::CONNECTORS;
 use openecraft_i18n::{tr, tr_fmt};
-use openecraft_ui::part_editor::{self as pe, ModelKind};
+use openecraft_ui::part_editor::ModelKind;
 use serde_json::Map;
 pub(crate) use openecraft_panes::app::vault_ui::*;
 
@@ -47,12 +47,17 @@ impl App {
         match using {
             Use::Project => match openecraft_core::archive::read_project(&bytes) {
                 Ok((prj, conv)) => {
-                    // Saving goes back to the vault (Check in project), not to a local file.
-                    self.replace_project(prj, None);
                     let folder = if file.parent_folder_id.is_empty() { self.vault.folder() } else { file.parent_folder_id.clone() };
-                    self.vault.origin = Some(Origin { folder, name: file.name.clone() });
-                    let note = conv.message().unwrap_or_else(|| tr_fmt!("Opened {} from Vault (version {})", file.name, file.version_number()));
-                    self.notify(ctx, note);
+                    let origin = Origin { folder, name: file.name.clone() };
+                    let note = tr_fmt!("Opened {} from Vault (version {})", file.name, file.version_number());
+                    let open = Box::new(move |app: &mut App, _: &egui::Context| {
+                        // Saving goes back to the vault (Check in project), not to a local file.
+                        app.replace_project(prj, None);
+                        app.vault.origin = Some(origin);
+                    });
+                    // Earlier versions stay in the vault.
+                    let up = super::files::Upgrade { name: file.name.clone(), conv, keep: super::files::Keep::Stays, question: String::new(), note: Some(note), handle: None, open, decline: |_| {} };
+                    self.ask_upgrade(ctx, up);
                 }
                 Err(e) => self.notify_error(ctx, e),
             },
@@ -60,11 +65,7 @@ impl App {
             Use::Model => {
                 let number = self.vault_ui.model_part.clone();
                 let kind = if file.name.to_lowercase().ends_with(".svg") { ModelKind::Front2d } else { ModelKind::Mesh3d };
-                let part = self.session.prj.legacy_mut().parts.iter_mut().chain(self.parts_db.parts.iter_mut()).find(|p| p.number == number);
-                let msg = match part {
-                    Some(part) => pe::apply_model(part, kind, &file.name, &bytes).unwrap_or_else(|e| tr_fmt!("Model import failed: {}", e)),
-                    None => tr_fmt!("Model import failed: {}", tr_fmt!("part {} not found", number)),
-                };
+                let msg = import_part_model(&mut self.session, &mut self.parts_db, &number, kind, &file.name, &bytes).unwrap_or_else(|e| tr_fmt!("Model import failed: {}", e));
                 self.notify(ctx, msg);
             }
             Use::Drawing => self.import_drawing(ctx, &loaded(Purpose::Drawing)),
@@ -278,11 +279,11 @@ impl App {
     }
 
     /// File name in the vault for `what`.
-    fn vault_name_for(&self, what: &What) -> String {
+    pub(super) fn vault_name_for(&self, what: &What) -> String {
         match what {
             What::Project => self.vault.origin.as_ref().map(|o| o.name.clone()).unwrap_or_else(|| self.suggested_name(PROJECT_EXT)),
             What::Export(name) => self.plugins.exporter(name).map(|e| self.suggested_name(&e.extension)).unwrap_or_default(),
-            What::Connector(i) => CONNECTORS.get(*i).map(|c| self.suggested_name(c.extension).replacen('.', &format!("_{}.", c.id), 1)).unwrap_or_default(),
+            What::Connector(i) => CONNECTORS.get(*i).map(|c| c.file_name(&openecraft_core::projects::file_stem(&self.session.prj.info.name))).unwrap_or_default(),
         }
     }
 
@@ -351,8 +352,10 @@ impl App {
             What::Connector(i) => {
                 let c = CONNECTORS.get(*i).ok_or_else(|| tr_fmt!("Unknown connector: {}", i))?;
                 let today = self.today();
-                self.session.analysis_now(&self.plugins);
-                Ok(integration::export(self.session.prj.legacy_mut(), &self.session.analysis, c, &today).into_bytes())
+                match crate::app::integration_ui::integration_step(&mut self.session, &self.plugins, crate::app::integration_ui::Step::Export(c, today))? {
+                    crate::app::integration_ui::Done::Text(text) => Ok(text.into_bytes()),
+                    _ => Err("the export gave no file".to_string()),
+                }
             }
         }
     }
@@ -402,3 +405,6 @@ impl App {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

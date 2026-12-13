@@ -49,14 +49,12 @@ impl Verification {
 /// they are on (only these can be repaired).
 fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     let mut v = Vec::new();
-    let mut on_pages = 0;
     for (pi, pg) in prj.pages.iter().enumerate() {
         v.push((pg.id, Some(pi)));
-        v.extend(crate::options::item_ids(pg).into_iter().map(|id| (id, Some(pi))));
-        on_pages += 1 + crate::options::item_ids(pg).len();
+        // The drawn ids through `with_graphics`: a reader of the whole project.
+        v.extend(pg.with_graphics(|g| crate::options::item_ids_with(pg, g)).into_iter().map(|id| (id, Some(pi))));
     }
-    // `object_ids` lists the pages and their items first, in the same order.
-    v.extend(prj.object_ids().into_iter().skip(on_pages).map(|id| (id, None)));
+    v.extend(prj.ids_off_pages().into_iter().map(|id| (id, None)));
     v
 }
 
@@ -112,13 +110,8 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         push(Severity::Error, tr("The next free id is already in use").into(), None, true);
     }
 
-    // Pages.
-    let mut names = BTreeMap::new();
+    // Pages (a name used more than once: the check `page_numbers`).
     for (pi, pg) in prj.pages.iter().enumerate() {
-        let full = crate::structure::page_full_name(pg);
-        if names.insert(full.clone(), pi).is_some() {
-            push(Severity::Warning, tr_fmt!("Page name {} is used more than once: cross references are ambiguous", full), Some((pi, 0)), false);
-        }
         if let Some(e) = pg.kind.enclosure() {
             if !prj.layout.enclosures.iter().any(|x| x.id == e) {
                 push(Severity::Error, tr_fmt!("Page {} shows an enclosure that no longer exists", pg.name), Some((pi, 0)), false);
@@ -130,7 +123,7 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
             }
         }
         for id in crate::model::structure_refs::missing_rows(pg) {
-            push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page or of a structure box names row {}, which the file lacks: set it again", pg.name, id), Some((pi, 0)), false);
+            push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again", pg.name, id), Some((pi, 0)), false);
         }
     }
     // Parked pages of model options are written like the pages: they can name a lost row too.
@@ -139,7 +132,7 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         _ => None,
     }) {
         for id in crate::model::structure_refs::missing_rows(pg) {
-            push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page or of a structure box names row {}, which the file lacks: set it again", pg.name, id), None, false);
+            push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again", pg.name, id), None, false);
         }
     }
     for id in crate::model::structure_refs::missing_block_rows(prj) {
@@ -236,7 +229,7 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     let mut done = Vec::new();
     // Duplicate ids get new ones.
     prj.fix_next_id();
-    let mut seen: BTreeSet<u64> = ids(prj).into_iter().filter(|(_, pi)| pi.is_none()).map(|(id, _)| id).collect();
+    let mut seen: BTreeSet<u64> = prj.ids_off_pages().into_iter().collect();
     let mut renumbered = 0;
     let client = prj.client;
     for pi in 0..prj.pages.len() {
@@ -252,10 +245,7 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
         let mut next = prj.next_id.max(prj.id_floor.0);
         let pg = &mut prj.pages[pi];
         fresh(&mut pg.id, &mut next);
-        macro_rules! renumber {
-            ($($list:ident),*) => { $(for x in &mut pg.$list { fresh(&mut x.id, &mut next); })* };
-        }
-        renumber!(symbols, wires, texts, shapes, dimensions, images, conn_defs, cable_defs, junctions, structure_boxes);
+        crate::options::item_ids_mut(pg, |id| fresh(id, &mut next));
         prj.next_id = next;
     }
     if renumbered > 0 {

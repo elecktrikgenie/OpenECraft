@@ -235,11 +235,14 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
 }
 
 /// Creates a symbol instance for a page with sensible defaults (tag in the structure
-/// in effect at `pos`, numbering, ...).
+/// in effect at `pos`, numbering, ...). A new device gets its tag from the counters
+/// (`Project::allocate_device_tag`): by the project's tag format, which may name the
+/// page, column and row of `pos`.
 pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> SymbolInst {
     let structure = crate::structure::scope(&prj.pages[page], pos).structure();
     let letter = crate::letter_codes::letter(prj, def);
     let letter = letter.as_str();
+    let new_tag = |prj: &mut Project| prj.allocate_device_tag(Some((page, pos)), &structure, letter);
     let mut s = SymbolInst {
         id: prj.new_id(),
         pos,
@@ -252,10 +255,10 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         s.size = Some(def.bounds.max - def.bounds.min);
     }
     match def.func {
-        Func::Main { .. } => s.set_tag(prj.next_tag(&structure, letter)),
-        Func::Overview | Func::Auxiliary => s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter))),
+        Func::Main { .. } => s.set_tag(new_tag(prj)),
+        Func::Overview | Func::Auxiliary => s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| new_tag(prj))),
         Func::Aux(kind) => {
-            s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+            s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| new_tag(prj)));
             if def.auto_number {
                 s.pins = next_contact_pins(prj, &s.tag, kind, None);
             }
@@ -268,23 +271,23 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             }
         }
         Func::Plug(kind) => {
-            s.set_tag(ctx.last_plug.clone().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+            s.set_tag(ctx.last_plug.clone().unwrap_or_else(|| new_tag(prj)));
             s.label = next_plug_pin(prj, &s.tag, kind);
         }
         Func::Plc => {
             if let Some(c) = &def.plc_channel {
                 let previous = prj.latest_imported_card(&c.family, ctx.plc_article.as_deref())
                     .filter(|tag| !prj.channel_placed(tag, &c.family, c.input, c.index));
-                s.set_tag(ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned)
-                    .unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                let found = ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned);
+                s.set_tag(found.unwrap_or_else(|| new_tag(prj)));
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, c.analog.is_some());
                 s.label = c.address_for(prj, &s.tag);
                 s.function_text = c.function_text.clone();
             } else if !def.plc_channels.is_empty() {
-                s.set_tag(prj.next_tag(&structure,letter));
+                s.set_tag(new_tag(prj));
                 s.label.clear();
             } else {
-                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| new_tag(prj)));
                 let analog = def.analog_input();
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, analog.is_some());
                 s.label = next_plc_address(prj, def, &s.tag);
@@ -293,7 +296,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         Func::Connection => {
             s.set_tag(crate::device_boxes::tag_at(prj, page, pos)
                 .or_else(|| ctx.last_main.get(def.letter).cloned())
-                .unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                .unwrap_or_else(|| new_tag(prj)));
             if s.pins.len() == 1 {
                 s.pins[0] = crate::device_boxes::designation_at(prj, page, pos, &s.tag);
             }
@@ -328,13 +331,14 @@ pub fn item_bounds(symbols: &Symbols, page: &Page, id: u64) -> Option<R> {
     if let Some(t) = page.texts.iter().find(|t| t.id == id) {
         return Some(text_bounds(t));
     }
-    if let Some(s) = page.shapes.iter().find(|s| s.id == id) {
+    let g = page.graphics();
+    if let Some(s) = g.shapes().iter().find(|s| s.id == id) {
         return Some(crate::graphics::shape_bounds(s));
     }
-    if let Some(d) = page.dimensions.iter().find(|d| d.id == id) {
+    if let Some(d) = g.dimensions().iter().find(|d| d.id == id) {
         return Some(crate::graphics::dim_bounds(d));
     }
-    if let Some(i) = page.images.iter().find(|i| i.id == id) {
+    if let Some(i) = g.images().iter().find(|i| i.id == id) {
         return Some(crate::graphics::image_bounds(i));
     }
     if let Some(c) = page.conn_defs.iter().find(|c| c.id == id) {
@@ -346,23 +350,42 @@ pub fn item_bounds(symbols: &Symbols, page: &Page, id: u64) -> Option<R> {
     if let Some(b) = page.structure_boxes.iter().find(|b| b.id == id) {
         return Some(b.rect());
     }
+    if let Some(r) = page.regions.iter().find(|r| r.id == id) {
+        return Some(r.bounds());
+    }
     page.cable_defs.iter().find(|c| c.id == id).map(|c| R::from_points(c.a, c.b))
 }
 
 pub fn all_ids(page: &Page) -> Vec<u64> {
+    let g = page.graphics();
     page.symbols
         .iter()
         .map(|s| s.id)
         .chain(page.wires.iter().map(|w| w.id))
         .chain(page.texts.iter().map(|t| t.id))
-        .chain(page.shapes.iter().map(|s| s.id))
-        .chain(page.dimensions.iter().map(|s| s.id))
-        .chain(page.images.iter().map(|s| s.id))
+        .chain(g.shapes().iter().map(|s| s.id))
+        .chain(g.dimensions().iter().map(|s| s.id))
+        .chain(g.images().iter().map(|s| s.id))
         .chain(page.conn_defs.iter().map(|s| s.id))
         .chain(page.cable_defs.iter().map(|s| s.id))
         .chain(page.junctions.iter().map(|s| s.id))
         .chain(page.structure_boxes.iter().map(|s| s.id))
+        .chain(page.regions.iter().map(|s| s.id))
         .collect()
+}
+
+/// Whether the selection holds a drawn item (shape, dimension, image), so that edits of
+/// symbols, wires and texts alone never take the drawn fields for writing. Decided by the
+/// ids of the drawn items alone: an id a drawn item shares with an engineering item (before
+/// Verify › Repair) still counts.
+fn selects_drawn(page: &Page, sel: &BTreeSet<u64>) -> bool {
+    if sel.is_empty() || !page.has_graphics() {
+        return false;
+    }
+    let g = page.graphics();
+    g.shapes().iter().any(|s| sel.contains(&s.id))
+        || g.dimensions().iter().any(|d| sel.contains(&d.id))
+        || g.images().iter().any(|i| sel.contains(&i.id))
 }
 
 /// Applies `f` to the points of the selected items other than symbols and wires.
@@ -370,18 +393,20 @@ fn map_items(page: &mut Page, sel: &BTreeSet<u64>, f: impl Fn(P) -> P) {
     for t in page.texts.iter_mut().filter(|t| sel.contains(&t.id)) {
         t.pos = f(t.pos);
     }
-    for s in page.shapes.iter_mut().filter(|s| sel.contains(&s.id)) {
-        crate::graphics::map_shape(s, &f);
-    }
-    for d in page.dimensions.iter_mut().filter(|d| sel.contains(&d.id)) {
-        d.a = f(d.a);
-        d.b = f(d.b);
-    }
-    for i in page.images.iter_mut().filter(|i| sel.contains(&i.id)) {
-        let (a, b) = (f(i.a), f(i.b));
-        let r = R::from_points(a, b);
-        i.a = r.min;
-        i.b = r.max;
+    if selects_drawn(page, sel) {
+        for s in page.graphics_mut().shapes_mut().iter_mut().filter(|s| sel.contains(&s.id)) {
+            crate::graphics::map_shape(s, &f);
+        }
+        for d in page.graphics_mut().dimensions_mut().iter_mut().filter(|d| sel.contains(&d.id)) {
+            d.a = f(d.a);
+            d.b = f(d.b);
+        }
+        for i in page.graphics_mut().images_mut().iter_mut().filter(|i| sel.contains(&i.id)) {
+            let (a, b) = (f(i.a), f(i.b));
+            let r = R::from_points(a, b);
+            i.a = r.min;
+            i.b = r.max;
+        }
     }
     for c in page.conn_defs.iter_mut().filter(|c| sel.contains(&c.id)) {
         c.pos = f(c.pos);
@@ -397,6 +422,9 @@ fn map_items(page: &mut Page, sel: &BTreeSet<u64>, f: impl Fn(P) -> P) {
         let r = R::from_points(f(b.a), f(b.b));
         b.a = r.min;
         b.b = r.max;
+    }
+    for r in page.regions.iter_mut().filter(|r| sel.contains(&r.id)) {
+        r.polygon.iter_mut().for_each(|q| *q = f(*q));
     }
 }
 
@@ -489,6 +517,7 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     s.pins.truncate(new.pins.len());
     s.pins.extend(new.pins.iter().skip(s.pins.len()).map(|pin| pin.label.to_string()));
     s.pin_placements.truncate(new.pins.len());
+    s.pin_ends.retain(|pin, _| *pin < new.pins.len());
     s.plc_bindings.retain(|index, _| *index < new.plc_channels.len());
     if new.func != Func::Terminal {
         s.level = None;
@@ -619,10 +648,14 @@ pub fn rotate(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>) {
         j.turn();
     }
     // Images keep their size and turn: their middle goes round.
-    let images: Vec<(u64, P, P)> = page.images.iter().filter(|i| sel.contains(&i.id)).map(|i| (i.id, i.a, i.b)).collect();
+    let images: Vec<(u64, P, P)> = if selects_drawn(page, sel) {
+        page.graphics().images().iter().filter(|i| sel.contains(&i.id)).map(|i| (i.id, i.a, i.b)).collect()
+    } else {
+        Vec::new()
+    };
     map_items(page, sel, rot);
     for (id, a, b) in images {
-        if let Some(i) = page.images.iter_mut().find(|i| i.id == id) {
+        if let Some(i) = page.graphics_mut().images_mut().iter_mut().find(|i| i.id == id) {
             let half = (b - a) * 0.5;
             let mid = rot(a + half);
             (i.a, i.b) = (mid - half, mid + half);
@@ -659,16 +692,40 @@ pub fn mirror(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>) {
 }
 
 pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
+    let drawn = selects_drawn(page, sel);
     page.symbols.retain(|s| !sel.contains(&s.id));
     page.wires.retain(|w| !sel.contains(&w.id));
     page.texts.retain(|t| !sel.contains(&t.id));
-    page.shapes.retain(|s| !sel.contains(&s.id));
-    page.dimensions.retain(|s| !sel.contains(&s.id));
-    page.images.retain(|s| !sel.contains(&s.id));
+    if drawn {
+        page.graphics_mut().shapes_mut().retain(|s| !sel.contains(&s.id));
+        page.graphics_mut().dimensions_mut().retain(|s| !sel.contains(&s.id));
+        page.graphics_mut().images_mut().retain(|s| !sel.contains(&s.id));
+    }
     page.conn_defs.retain(|s| !sel.contains(&s.id));
     page.cable_defs.retain(|s| !sel.contains(&s.id));
     page.junctions.retain(|s| !sel.contains(&s.id));
     page.structure_boxes.retain(|s| !sel.contains(&s.id));
+    page.regions.retain(|s| !sel.contains(&s.id));
+}
+
+/// Brings the placements `sel` (symbols, texts, pictures, shapes, dimensions) to the front
+/// of the others of their kind (`front`) or sends them to the back: items are drawn in the
+/// order of their list. Returns how many moved.
+pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
+    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, sel: &BTreeSet<u64>, front: bool) -> usize {
+        let before: Vec<u64> = items.iter().map(&id).collect();
+        let (picked, rest): (Vec<T>, Vec<T>) = std::mem::take(items).into_iter().partition(|t| sel.contains(&id(t)));
+        *items = if front { rest.into_iter().chain(picked).collect() } else { picked.into_iter().chain(rest).collect() };
+        // The selected items that changed their place.
+        before.iter().zip(items.iter()).filter(|(was, t)| sel.contains(&id(t)) && **was != id(t)).count()
+    }
+    let mut n = order(&mut page.symbols, |s| s.id, sel, front) + order(&mut page.texts, |t| t.id, sel, front);
+    if selects_drawn(page, sel) {
+        n += order(page.graphics_mut().shapes_mut(), |s| s.id, sel, front);
+        n += order(page.graphics_mut().dimensions_mut(), |s| s.id, sel, front);
+        n += order(page.graphics_mut().images_mut(), |s| s.id, sel, front);
+    }
+    n
 }
 
 /// Removes zero length wires and merges exact duplicates.
@@ -699,11 +756,12 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
     let here = crate::structure::Dt::of_page(page);
     let in_page_structure = |s: &SymbolInst| {
         let mut s = s.clone();
-        if !s.tag.is_empty() && !page.structure_boxes.is_empty() {
+        if !s.tag.is_empty() && crate::structure::has_givers(page) {
             s.set_tag(here.complete(&crate::structure::relative_at(page, s.pos, &s.tag)));
         }
         s
     };
+    let drawn = selects_drawn(page, sel);
     Clip {
         magic: CLIP_MAGIC.into(),
         anchor: None,
@@ -725,15 +783,25 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
         plc_stations: Vec::new(),
         wires: page.wires.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         texts: page.texts.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
-        shapes: page.shapes.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
-        dimensions: page.dimensions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
-        images: page.images.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
+        shapes: if drawn { page.graphics().shapes().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
+        dimensions: if drawn { page.graphics().dimensions().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
+        images: if drawn { page.graphics().images().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
         conn_defs: page.conn_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         cable_defs: page.cable_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         symbol_cache: Default::default(),
         junctions: page.junctions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         structure_boxes: page.structure_boxes.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
+        regions: page.regions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
     }
+}
+
+/// [`copy`] of the items `sel` of page `page_i` with the project data they need where
+/// they are pasted: their devices with the parts, the parts, cables, symbol definitions
+/// and strip, plug and PLC data ([`Clip::include_project_data`]).
+pub fn copy_with_data(prj: &Project, page_i: usize, sel: &BTreeSet<u64>) -> Clip {
+    let mut clip = copy(&prj.pages[page_i], sel);
+    clip.include_project_data(prj);
+    clip
 }
 
 /// How far [`paste`] moves the items of `clip` for the point `at`: the top left corner
@@ -746,6 +814,11 @@ fn paste_devices(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target
     let mapped=|tag:&str| {let full=target.complete(&source.relative(tag));rename.get(&full).cloned().unwrap_or(full)};
     for (tag,device) in &clip.devices {
         let mut device=device.clone();
+        // A device that gets a new tag is a device of its own only with its main
+        // function: a lone contact of it brings no parts.
+        let full=target.complete(&source.relative(tag));
+        let main=|s:&SymbolInst| s.tag==*tag && clip.symbol(prj,&s.sym).is_some_and(|d|matches!(d.func,Func::Main{..}|Func::Plug(_)));
+        if rename.get(&full).is_some_and(|n|*n!=full) && !clip.symbols.iter().any(main) {device.parts.clear();}
         if let Some(owner)=device.values.get_mut("device.material_owner") {
             *owner=if clip.devices.contains_key(owner.as_str()) || clip.symbols.iter().any(|s|s.tag==*owner) {mapped(owner)} else {String::new()};
         }
@@ -775,6 +848,12 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
     for cable in &clip.cables {
         if cable.tag.is_empty() || cable_tags.contains_key(&cable.tag) {continue}
         let tag=target.complete(&source.relative(&cable.tag));
+        // The cable the clip was cut from: nothing uses it any more, the wires go back to it.
+        if prj.cables.iter().any(|c|c==cable && c.tag==tag) && !cable_in_use(prj,&tag) {
+            reserved.insert(tag.clone());
+            cable_tags.insert(cable.tag.clone(),tag);
+            continue;
+        }
         let new_tag=if existing.contains(&tag) {
             let dt=crate::structure::Dt::parse(&tag);
             let letter=crate::structure::letters_of(&dt.name).unwrap_or_else(||"W".into());
@@ -786,6 +865,27 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
         prj.cables.push(incoming);
     }
     cable_tags
+}
+
+/// Whether an item of a page refers to cable `tag`.
+fn cable_in_use(prj:&Project,tag:&str)->bool {
+    prj.pages.iter().any(|pg| pg.wires.iter().any(|w|w.cable==tag) || pg.conn_defs.iter().any(|x|x.cable==tag)
+        || pg.cable_defs.iter().any(|x|x.cable==tag) || pg.symbols.iter().any(|s|s.tag==tag || s.values.get("function.cable").is_some_and(|c|c==tag)))
+}
+
+/// Tags of the clip's devices that the target holds unchanged with no function placed, or
+/// with its contacts placed but not the main function the clip holds: the clip was cut
+/// from there, and the paste moves the device back instead of copying it.
+fn cut_devices(prj:&Project,clip:&Clip,source:&crate::structure::Dt,target:&crate::structure::Dt)->BTreeSet<String> {
+    let symbols=||prj.pages.iter().flat_map(|pg|pg.symbols.iter());
+    let placed:BTreeSet<&str>=symbols().map(|s|s.tag.as_str()).collect();
+    let placed_main:BTreeSet<&str>=symbols().filter(|s|prj.symbol(&s.sym).is_some_and(|d|matches!(d.func,Func::Main{..}))).map(|s|s.tag.as_str()).collect();
+    let clip_main:BTreeSet<String>=clip.symbols.iter().filter(|s|clip.symbol(prj,&s.sym).is_some_and(|d|matches!(d.func,Func::Main{..})))
+        .map(|s|target.complete(&source.relative(&s.tag))).collect();
+    clip.devices.iter().map(|(tag,device)|(target.complete(&source.relative(tag)),device))
+        .filter(|(tag,device)|(!placed.contains(tag.as_str()) || (clip_main.contains(tag) && !placed_main.contains(tag.as_str())))
+            && prj.devices.get(tag).is_some_and(|d|d.parts==device.parts && d.description==device.description))
+        .map(|(tag,_)|tag).collect()
 }
 
 fn paste_symbol_definitions<'a>(prj:&mut Project,clip:&'a Clip)->HashMap<&'a str,String> {
@@ -961,11 +1061,27 @@ fn paste_strip_plug_and_plc_data(prj: &mut Project, clip: &Clip, pasted: &Relabe
 /// Points on a PLC card the target has take its next free addresses; a new card is
 /// added with its data and station.
 pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u64> {
+    paste_mapped(prj, page_i, clip, at).items
+}
+
+/// What [`paste_mapped`] added: the new items, their ids by the ids of the clip, and the device,
+/// plug and cable tags the target used already, in the structure of the target page,
+/// with the tags the copies got.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Pasted {
+    /// The new items.
+    pub items: BTreeSet<u64>,
+    pub ids: BTreeMap<u64, u64>,
+    pub renamed: Vec<(String, String)>,
+}
+
+/// [`paste`], telling which item became which and which tags changed.
+pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pasted {
     let source = clip.structure();
     let target = crate::structure::Dt::of_page(&prj.pages[page_i]);
     let b = clip.bounds();
     if !b.is_valid() {
-        return BTreeSet::new();
+        return Pasted::default();
     }
     let library_keys = paste_symbol_definitions(prj,clip);
     for part in &clip.parts {
@@ -976,8 +1092,9 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
         }
     }
     let d = paste_offset(clip, at);
-    let existing: BTreeSet<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from))
+    let mut existing: BTreeSet<String> = prj.all_tags().into_iter().chain(prj.unplaced_tags().map(String::from))
         .chain(prj.cables.iter().map(|c|c.tag.clone())).chain(prj.harnesses.iter().map(|h|h.tag.clone())).collect();
+    for tag in cut_devices(prj,clip,&source,&target) {existing.remove(&tag);}
     let mut reserved:BTreeSet<_>=clip.symbols.iter().map(|s|s.tag.as_str()).chain(clip.devices.keys().map(String::as_str))
         .chain(clip.cables.iter().map(|c|c.tag.as_str()))
         .filter(|tag|!tag.is_empty()).map(|tag|target.complete(&source.relative(tag))).collect();
@@ -987,15 +1104,25 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
     let own_device = |s: &&SymbolInst| s.box_role.is_device() && prj.symbol(&s.sym).is_some_and(|d| matches!(d.func, Func::Main { .. }));
     let copied: BTreeSet<&str> = clip.symbols.iter().filter(own_device).map(|s| s.tag.as_str()).collect();
     let continuing: BTreeSet<String> = clip.symbols.iter().filter(|s| !s.box_role.is_device() && !copied.contains(s.tag.as_str())).map(|s| target.complete(&source.relative(&s.tag))).collect();
-    let mut new_ids = BTreeSet::new();
+    // The new ids by the ids of the clip (those of a clip from elsewhere may repeat).
+    let mut new_ids: Vec<(u64, u64)> = Vec::new();
     // Structure boxes first: the symbols take the structure of the place they land.
     for x in &clip.structure_boxes {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.a = x.a + d;
         x.b = x.b + d;
-        new_ids.insert(x.id);
+        new_ids.push((old, x.id));
         prj.pages[page_i].structure_boxes.push(x);
+    }
+    for x in &clip.regions {
+        let mut x = x.clone();
+        let old = x.id;
+        x.id = prj.new_id();
+        x.polygon.iter_mut().for_each(|q| *q = *q + d);
+        new_ids.push((old, x.id));
+        prj.pages[page_i].regions.push(x);
     }
     let mut symbols_out = Vec::new();
     let mut terminal_numbers = PastedTerminals::default();
@@ -1010,6 +1137,7 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
         if let Some(key) = library_keys.get(base) {
             s.sym = crate::symlib::scaled_key(key, factor);
         }
+        let old = s.id;
         s.id = prj.new_id();
         s.pos = s.pos + d;
         if let Some(cable)=s.values.get_mut("function.cable") {
@@ -1060,25 +1188,28 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
                 pasted.labels.entry((clip_tag, clip_label)).or_insert_with(|| s.label.clone());
             }
         }
-        new_ids.insert(s.id);
+        new_ids.push((old, s.id));
         // Push immediately so the next `next_tag` / numbering sees it.
         prj.pages[page_i].symbols.push(s.clone());
         symbols_out.push(s.id);
     }
     paste_devices(prj,clip,&source,&target,&rename);
     let mapped=|tag:&str| {let full=target.complete(&source.relative(tag));rename.get(&full).cloned().unwrap_or(full)};
-    paste_strip_plug_and_plc_data(prj, clip, &pasted, mapped, &existing, &new_ids);
+    paste_strip_plug_and_plc_data(prj, clip, &pasted, mapped, &existing, &new_ids.iter().map(|(_, id)| *id).collect());
     into_structure_boxes(prj, page_i, &symbols_out);
     paste_drawing_items(prj, page_i, clip, d, &cable_tags, &mut new_ids);
     prj.sync_device_ids();
-    new_ids
+    let mut renamed: Vec<(String, String)> = rename.into_iter().filter(|(from, to)| from != to).collect();
+    renamed.sort();
+    Pasted { items: new_ids.iter().map(|(_, id)| *id).collect(), ids: new_ids.into_iter().collect(), renamed }
 }
 
 /// Pastes the wires, texts, graphics and connection and cable definitions of the clip,
 /// moved by `d`, with the cable tags they got.
-fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cable_tags: &HashMap<String, String>, new_ids: &mut BTreeSet<u64>) {
+fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cable_tags: &HashMap<String, String>, new_ids: &mut Vec<(u64, u64)>) {
     for w in &clip.wires {
         let mut w = w.clone();
+        let old = w.id;
         w.id = prj.new_id();
         w.a = w.a + d;
         w.b = w.b + d;
@@ -1086,83 +1217,90 @@ fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cabl
         w.number_fixed = false;
         if let Some(tag)=cable_tags.get(&w.cable) {w.set_cable(tag.clone());}
         else {w.set_cable("");w.core.clear();}
-        new_ids.insert(w.id);
+        new_ids.push((old, w.id));
         prj.pages[page_i].wires.push(w);
     }
     for t in &clip.texts {
         let mut t = t.clone();
+        let old = t.id;
         t.id = prj.new_id();
         t.pos = t.pos + d;
-        new_ids.insert(t.id);
+        new_ids.push((old, t.id));
         prj.pages[page_i].texts.push(t);
     }
     for s in &clip.shapes {
         let mut s = s.clone();
+        let old = s.id;
         s.id = prj.new_id();
         crate::graphics::map_shape(&mut s, |q| q + d);
-        new_ids.insert(s.id);
-        prj.pages[page_i].shapes.push(s);
+        new_ids.push((old, s.id));
+        prj.pages[page_i].graphics_mut().shapes_mut().push(s);
     }
     for x in &clip.dimensions {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.a = x.a + d;
         x.b = x.b + d;
-        new_ids.insert(x.id);
-        prj.pages[page_i].dimensions.push(x);
+        new_ids.push((old, x.id));
+        prj.pages[page_i].graphics_mut().dimensions_mut().push(x);
     }
     for x in &clip.images {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.a = x.a + d;
         x.b = x.b + d;
-        new_ids.insert(x.id);
-        prj.pages[page_i].images.push(x);
+        new_ids.push((old, x.id));
+        prj.pages[page_i].graphics_mut().images_mut().push(x);
     }
     // Only cable references backed by a portable definition may be retained.
     for x in &clip.conn_defs {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.pos = x.pos + d;
         x.number.clear();
         if let Some(tag)=cable_tags.get(&x.cable) {x.set_cable(tag.clone());}
         else {x.set_cable("");x.core.clear();}
-        new_ids.insert(x.id);
+        new_ids.push((old, x.id));
         prj.pages[page_i].conn_defs.push(x);
     }
     for x in &clip.cable_defs {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.a = x.a + d;
         x.b = x.b + d;
         x.set_cable(cable_tags.get(&x.cable).cloned().unwrap_or_default());
-        new_ids.insert(x.id);
+        new_ids.push((old, x.id));
         prj.pages[page_i].cable_defs.push(x);
     }
     for x in &clip.junctions {
         let mut x = x.clone();
+        let old = x.id;
         x.id = prj.new_id();
         x.pos = x.pos + d;
-        new_ids.insert(x.id);
+        new_ids.push((old, x.id));
         prj.pages[page_i].junctions.push(x);
     }
 }
 
-/// Pasted devices whose main function lies in a structure box take the aspects the
-/// box sets in place of the page's (a used tag gets the next free number there).
+/// Pasted devices whose main function lies in a structure box or region take the aspects
+/// it sets in place of the page's (a used tag gets the next free number there).
 fn into_structure_boxes(prj: &mut Project, page_i: usize, pasted: &[u64]) {
     let page = &prj.pages[page_i];
-    if page.structure_boxes.is_empty() {
+    if !crate::structure::has_givers(page) {
         return;
     }
     let (here, symbols) = (crate::structure::Dt::of_page(page), prj.symbol_table());
     let mut moves = Vec::new();
     for s in page.symbols.iter().filter(|s| pasted.contains(&s.id) && !s.tag.is_empty()) {
         let Some(def) = symbols.get(&s.sym).filter(|d| matches!(d.func, Func::Main { .. })) else { continue };
-        let mut dt = crate::structure::Dt::parse(&s.tag);
+        let (mut dt, at) = (crate::structure::Dt::parse(&s.tag), crate::structure::Here::at(page, s.pos));
         for a in crate::structure::Aspect::ALL {
-            if let Some(b) = crate::structure::box_for(page, s.pos, a).filter(|_| dt.get(a) == here.get(a)) {
-                *dt.get_mut(a) = b.structure.get(a).to_string();
+            if let Some((_, given)) = at.giver_of(a).filter(|_| dt.get(a) == here.get(a)) {
+                *dt.get_mut(a) = given.to_string();
             }
         }
         if dt.tag() != s.tag && !moves.iter().any(|(from, _, _): &(String, _, _)| *from == s.tag) {
@@ -1321,7 +1459,7 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
 /// letter codes) in `structure`. Returns its tag.
 pub fn add_cable(prj: &mut Project, structure: &str) -> String {
     let letter = crate::letter_codes::letter_for(prj, Some("cable"), "W");
-    let tag = prj.next_tag(structure, &letter);
+    let tag = prj.allocate_tag(structure, &letter);
     let id = prj.new_id();
     prj.cables.push(Cable { id, tag: tag.clone(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
     tag
@@ -1337,6 +1475,33 @@ pub fn new_cable_problem(prj: &Project, tag: &str) -> Option<String> {
         return Some(tr_fmt!("Cable {} already exists", tag));
     }
     prj.all_tags().iter().any(|t| t == tag).then(|| tr_fmt!("Device {} already exists", tag))
+}
+
+/// Why a new terminal strip cannot get the tag `tag` (None: it can): an invalid tag, or
+/// one of a device, strip, cable or harness that exists.
+pub fn new_strip_problem(prj: &Project, tag: &str) -> Option<String> {
+    let tag = tag.trim();
+    if let Err(problem) = check_tag(tag) {
+        return Some(problem);
+    }
+    let used = crate::structure::device_tags(prj).contains(tag) || prj.unplaced_tags().any(|t| t == tag);
+    used.then(|| tr_fmt!("Device {} already exists", tag))
+}
+
+/// The tag the next new terminal strip is offered: the letters of the project's scheme.
+pub fn next_strip_tag(prj: &Project) -> String {
+    prj.next_tag("", &crate::letter_codes::letter_for(prj, Some("terminal"), "X"))
+}
+
+/// A new terminal strip without terminals; spare terminals are added to it and
+/// terminals placed with its tag. Returns the tag.
+pub fn add_strip(prj: &mut Project, tag: &str) -> Result<String, String> {
+    if let Some(problem) = new_strip_problem(prj, tag) {
+        return Err(problem);
+    }
+    let tag = tag.trim().to_string();
+    prj.strips.entry(tag.clone()).or_default();
+    Ok(tag)
 }
 
 /// Moves cable references after renaming the inventory entry.
@@ -1690,7 +1855,7 @@ pub fn add_document_page(prj: &mut Project, after: usize, name: &str, bytes: &[u
     let at = add_page(prj, PageKind::Document, after + 1);
     let doc = crate::document::Document::new(name, bytes);
     prj.pages[at].description = name.rsplit_once('.').map(|(n, _)| n).unwrap_or(name).to_string();
-    prj.pages[at].document = Some(doc);
+    *prj.pages[at].graphics_mut().document_mut() = Some(doc);
     at
 }
 
@@ -1770,3 +1935,6 @@ impl ClipExt for Clip {
         (c.magic == CLIP_MAGIC).then_some(c)
     }
 }
+
+#[cfg(test)]
+mod tests;

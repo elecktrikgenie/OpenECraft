@@ -5,6 +5,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_core::model::Project;
 use openecraft_core::parts::{self, Part, PartFilter, PartsDb};
+use openecraft_core::store::parts_index::Narrowing;
 use egui::{vec2, RichText};
 use openecraft_ui::client::{FileUse, Reply, ServerClient};
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
@@ -47,6 +48,14 @@ pub enum DropSource {
     Catalog,
     /// Neither: downloaded from the parts server into the parts database first.
     Server,
+}
+
+/// The parts of `list` the tree filters: those of the project through its search index.
+fn tree_parts<'a>(source: Source, index: Option<&Narrowing>, text: &str, list: &'a [Part]) -> Vec<&'a Part> {
+    match (source, index) {
+        (Source::Project, Some(index)) => index.filter_text(text, list),
+        _ => list.iter().collect(),
+    }
 }
 
 /// Where a dropped part comes from (project parts, parts database, example catalog,
@@ -125,6 +134,11 @@ impl Default for PartsUi {
 }
 
 impl PartsUi {
+    /// Asks for a model of the part `number` of `source`: [`PartsUi::assign_model`] puts the model read next into it.
+    pub fn ask_model(&mut self, source: Source, number: String) {
+        self.model_target = Some((source, number));
+    }
+
     /// Puts a model read from the file `name` (see [`pe::read_model`]) into the part it
     /// was requested for.
     pub fn assign_model(&mut self, name: &str, model: pe::Model, db: &mut PartsDb, prj: &mut Project) -> Result<String, String> {
@@ -272,6 +286,11 @@ impl PartsUi {
         }
     }
 
+    /// The parts of the project are filtered by a text: the search index of the parts helps.
+    pub fn filters_project_text(&self) -> bool {
+        self.source == Source::Project && !self.filter.text.is_empty()
+    }
+
     /// Opens the management window with a part selected.
     pub fn show_part(&mut self, number: &str, in_project: bool) {
         self.open = true;
@@ -285,7 +304,9 @@ impl PartsUi {
         self.sel_part = None;
     }
 
-    pub fn manager(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project) -> Vec<PartsAction> {
+    /// `index`: the search index of the project's parts, which the filter text of the
+    /// project's parts goes through.
+    pub fn manager(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project, index: Option<&Narrowing>) -> Vec<PartsAction> {
         let mut actions = Vec::new();
         ui.scope(|ui| {
             // ---------------------------------------------------------- toolbar
@@ -405,11 +426,11 @@ impl PartsUi {
             let h = ui.available_height();
             ui.horizontal_top(|ui| {
                 ui.allocate_ui_with_layout(vec2(300.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
-                    let refs: Vec<&Part> = list.iter().collect();
-                    pe::part_filter(ui, "mgr", &refs, &mut self.filter);
+                    let source = self.source;
+                    let shown = pe::part_filter_narrowed(ui, "mgr", &list.iter().collect::<Vec<_>>(), &mut self.filter, |text| tree_parts(source, index, text, list));
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
                         // Parts are dragged from here onto a schematic page.
-                        pe::part_tree_with(ui, "mgr", &refs, &self.filter, &mut self.selected, true);
+                        pe::part_tree_with(ui, "mgr", &shown, &self.filter, &mut self.selected, true);
                     });
                 });
                 ui.separator();
@@ -420,7 +441,7 @@ impl PartsUi {
                             let duplicate = list.iter().filter(|p| p.number == list[i].number).count() > 1;
                             let before = list[i].number.clone();
                             if let Some(kind) = pe::part_editor(ui, &mut list[i], &mut self.editor, &numbers, duplicate) {
-                                self.model_target = Some((self.source, list[i].number.clone()));
+                                self.ask_model(self.source, list[i].number.clone());
                                 actions.push(PartsAction::ImportModel(kind));
                             }
                             if list[i].number != before {
@@ -442,9 +463,14 @@ impl PartsUi {
         actions
     }
 
-    /// Part selection dialog for a device. Adds the chosen part to the device.
-    pub fn selector(&mut self, ctx: &egui::Context, db: &PartsDb, prj: &mut Project) {
-        let Some(req) = &self.select else { return };
+    /// Whether the part selection of [`PartsUi::selector`] is open: closed, it draws and changes nothing.
+    pub fn selector_open(&self) -> bool {
+        self.select.is_some()
+    }
+
+    /// Part selection dialog for a device. Gives the device's tag and the part chosen to add to it.
+    pub fn selector(&mut self, ctx: &egui::Context, db: &PartsDb, prj: &Project) -> Option<(String, String)> {
+        let req = self.select.as_ref()?;
         let tag = req.tag.clone();
         let mut open = true;
         let mut chosen: Option<String> = None;
@@ -460,7 +486,10 @@ impl PartsUi {
         // The list takes the room left between the rows above and below it: sized from the
         // available height, the window grew by those rows every frame up to the screen.
         let window = egui::Window::new(tr_fmt!("Part selection – {}", tag)).id(egui::Id::unique(SELECTOR));
-        window.open(&mut open).default_size([760.0, 480.0]).collapsible(false).show(ctx, |ui| {
+        // Bounded like the floating panes, so that its title bar and close button stay on screen.
+        let screen = ctx.content_rect();
+        let max = vec2(screen.width() * 0.95, screen.height() * 0.9);
+        window.open(&mut open).default_size([760.0, 480.0]).max_size(max).constrain(true).collapsible(false).show(ctx, |ui| {
             egui::Panel::top("sel_options").show(ui, |ui| {
                 ui.checkbox(&mut self.sel_matching, tr("Device selection"))
                     .on_hover_text(tr("Only parts whose function template provides the device's main function"));
@@ -502,13 +531,10 @@ impl PartsUi {
                 });
             });
         });
-        if let Some(number) = chosen {
-            parts::add_to_device(prj, db, &tag, &number, 1);
+        if !open || chosen.is_some() {
             self.select = None;
         }
-        if !open {
-            self.select = None;
-        }
+        chosen.map(|number| (tag, number))
     }
 }
 

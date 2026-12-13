@@ -24,10 +24,12 @@ pub enum Cmd {
     SaveAs,
     SaveAsSplit,
     SaveAsProjectTemplate,
+    CopyProject,
     ShareLink,
     CloseProject,
     CheckInVault,
     ImportProject,
+    ImportInto,
     ImportDrawing,
     InsertRefDrawing,
     ReloadRefDrawings,
@@ -42,6 +44,7 @@ pub enum Cmd {
     PrintAll,
     PrintPage,
     ProjectProperties,
+    ProjectMaintenance,
     NewProjectId,
     Settings,
     Quit,
@@ -50,6 +53,7 @@ pub enum Cmd {
     Copy,
     Paste,
     MultipleCopy,
+    CopyToProject,
     NewSchematicPage,
     NewPage,
     NewSubPage,
@@ -61,6 +65,9 @@ pub enum Cmd {
     MovePageUp,
     MovePageDown,
     DeletePage,
+    DuplicatePage,
+    CopyPages,
+    PastePages,
     SavePageAsTemplate,
     Undo,
     Redo,
@@ -68,6 +75,8 @@ pub enum Cmd {
     DeleteCompletely,
     Rotate,
     Mirror,
+    BringToFront,
+    SendToBack,
     Align,
     Distribute,
     AlignCoreLabels,
@@ -101,6 +110,7 @@ pub enum Cmd {
     CircleTool,
     EllipseTool,
     ArcTool,
+    SectorTool,
     PolylineTool,
     PolygonTool,
     InsertImage,
@@ -119,6 +129,11 @@ pub enum Cmd {
     SnapPerpendicular,
     SnapTangent,
     SnapCentre,
+    EnterCoordinates,
+    SetBasePoint,
+    ResetBasePoint,
+    Increment,
+    GridUnits,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -136,6 +151,8 @@ pub enum Cmd {
     ZoomActual,
     ZoomIn,
     ZoomOut,
+    ViewBack,
+    ViewForward,
     PreviousPage,
     NextPage,
     NextPane,
@@ -165,8 +182,12 @@ pub enum Cmd {
     WorkspaceReview,
     WorkspacePreplanning,
     WorkspaceSimulation,
+    WorkspaceLighting,
     SavedWorkspaces,
     SaveWorkspace,
+    ManageWorkspaces,
+    ImportWorkspaces,
+    ExportWorkspaces,
     ResetLayout,
     View3dInWindow,
     PageInWindow,
@@ -182,16 +203,20 @@ pub enum Cmd {
     FullScreen,
     Theme,
     UiScale,
+    TextContrast,
     Language,
     MinimizeRibbon,
     // Devices, connections, project data, tools, master data
     DeviceNumbering,
+    DeviceTags,
     WireNumbering,
     UpdateReportBlocks,
     PdfInLanguage,
     CheckSettings,
+    CheckAgain,
     CrossReferences,
     WireCrossings,
+    ExchangeConnectionEnds,
     Marking,
     Shortcuts,
     CustomizeRibbon,
@@ -213,7 +238,9 @@ pub enum Cmd {
     FindPane,
     CableEditor,
     Potentials,
+    ConnectionClasses,
     TerminalStrips,
+    NewTerminalStrip,
     Plugs,
     PlcOverview,
     PlcHardware,
@@ -251,6 +278,9 @@ pub enum Cmd {
     SimulationPane,
     SimulationTiming,
     SimulationPlc,
+    LightingPane,
+    LightingResults,
+    LightingYear,
     Help,
     Tutorial,
     About,
@@ -267,6 +297,7 @@ pub enum Cmd {
     LayoutProperties,
     WiringChecklist,
     WiringWorkbench,
+    LightingView,
     // Layout space (panel layout)
     NewEnclosure,
     NewRoom,
@@ -343,6 +374,29 @@ pub enum Cmd {
     SimulationReset,
     SimulationSpeed,
     SimulationExport,
+    // Lighting
+    LightingCalculate,
+    LightingArrange,
+    LightingFurniture,
+    LightingTaskArea,
+    LightingObserver,
+    LightingEscapeRoute,
+    LightingEmergency,
+    LightingDaylight,
+    LightingWithDaylight,
+    LightingMoment,
+    LightingMomentSet,
+    LightingBlinds,
+    LightingAutonomy,
+    LightingSunHours,
+    LightingWeather,
+    LightingLevel,
+    LightingFit,
+    Lighting3d,
+    LightingColours,
+    LightingIsolines,
+    LightingValues,
+    LightingGlare,
 }
 
 /// Commands that need no open project: after File › Close project and at the start only
@@ -364,10 +418,14 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::CommandLine,
     Cmd::Theme,
     Cmd::UiScale,
+    Cmd::TextContrast,
     Cmd::Language,
     Cmd::MinimizeRibbon,
     Cmd::Shortcuts,
     Cmd::CustomizeRibbon,
+    Cmd::ManageWorkspaces,
+    Cmd::ImportWorkspaces,
+    Cmd::ExportWorkspaces,
     Cmd::ProjectManagement,
     Cmd::PartsManagement,
     Cmd::DataPortal,
@@ -407,6 +465,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Delete
             | Cmd::Rotate
             | Cmd::Mirror
+            | Cmd::BringToFront
+            | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
             | Cmd::Align
@@ -434,6 +494,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::CircleTool
             | Cmd::EllipseTool
             | Cmd::ArcTool
+            | Cmd::SectorTool
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
@@ -548,6 +609,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("A folder with one small file per page, device and part instead of one project file, for version control such as git")),
     d(C::SaveAsProjectTemplate, "save_as_project_template", tr_const!("Save as project template…"), I::Template)
         .tip(tr_const!("Saves the project without revisions, baselines, review and wiring marks as a template for new projects, in the templates folder beside the bundled ones")),
+    d(C::CopyProject, "copy_project", tr_const!("Copy project…"), I::Copy)
+        .tip(tr_const!("Saves a copy of the project under another name: the whole project, without reports, the header data only or the header data with the interactive pages")),
     d(C::ShareLink, "share_link", tr_const!("Copy share link"), I::Copy)
         .tip(tr_const!("Copies an address of the web editor that holds the whole project: whoever opens it sees the project in the browser, without a server or an account")),
     d(C::CloseProject, "close_project", tr_const!("Close project"), I::Close).keys("Ctrl+Shift+F4")
@@ -557,6 +620,8 @@ pub static ALL: &[Def] = &[
     d(C::CheckInVault, "check_in_vault", tr_const!("Check in to Vault"), I::Upload),
     d(C::ImportProject, "import_project", tr_const!("Import project of another program…"), I::Download)
         .tip(tr_const!("Opens the project file of another program, such as Elektroplanung (.epr), as a new project")),
+    d(C::ImportInto, "import_into", tr_const!("Import into open project"), I::Download).tool(ToolPane::ImportPreview)
+        .tip(tr_const!("Reads a file of another system, such as a device list, and shows what it would add and change in the open project before anything is imported")),
     d(C::ImportDrawing, "import_drawing", tr_const!("Import DXF / DWG as page…"), I::Download)
         .tip(tr_const!("An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)")),
     d(C::InsertRefDrawing, "insert_ref_drawing", tr_const!("Reference drawing…"), I::Layer)
@@ -576,6 +641,8 @@ pub static ALL: &[Def] = &[
     d(C::PrintAll, "print_all", tr_const!("Print all pages…"), I::Print).keys("Ctrl+P").tip(tr_const!("Opens the pages for printing in the browser with its print dialog")),
     d(C::PrintPage, "print_page", tr_const!("Print current page…"), I::Print),
     d(C::ProjectProperties, "project_properties", tr_const!("Project properties…"), I::Info),
+    d(C::ProjectMaintenance, "project_maintenance", tr_const!("Project maintenance…"), I::Settings)
+        .tip(tr_const!("Removes what the project no longer uses and the accepted check messages no finding matches any more")),
     d(C::NewProjectId, "new_project_id", tr_const!("New project ID"), I::Info)
         .tip(tr_const!("Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own")),
     d(C::Settings, "settings", tr_const!("Settings…"), I::Settings).tip(tr_const!("Project and user settings in one dialog")),
@@ -585,7 +652,9 @@ pub static ALL: &[Def] = &[
     d(C::Copy, "copy", tr_const!("Copy"), I::Copy),
     d(C::Paste, "paste", tr_const!("Paste"), I::Paste).tip(tr_const!("Copy / cut / paste (devices get new tags)")),
     d(C::MultipleCopy, "multiple_copy", tr_const!("Multiple copy…"), I::MultiCopy),
-    d(C::NewSchematicPage, "new_schematic_page", tr_const!("New schematic page"), I::FileNew),
+    d(C::CopyToProject, "copy_to_project", tr_const!("Copy to project"), I::Copy).menu()
+        .tip(tr_const!("Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)")),
+    d(C::NewSchematicPage, "new_schematic_page", tr_const!("New schematic page"), I::SchematicPage),
     d(C::NewPage, "new_page", tr_const!("New page"), I::FileNew).menu().tip(tr_const!("Cover sheet, overview, graphics, report, mounting layout or a page template")),
     d(C::NewSubPage, "new_sub_page", tr_const!("New sub-page"), I::FileNew)
         .tip(tr_const!("A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering")),
@@ -599,6 +668,11 @@ pub static ALL: &[Def] = &[
     d(C::MovePageUp, "move_page_up", tr_const!("Move page up"), I::ChevronUp),
     d(C::MovePageDown, "move_page_down", tr_const!("Move page down"), I::ChevronDown),
     d(C::DeletePage, "delete_page", tr_const!("Delete page"), I::Delete),
+    d(C::DuplicatePage, "duplicate_page", tr_const!("Duplicate page"), I::Copy)
+        .tip(tr_const!("Copies the selected pages of the page list after them: the copies get free page names and their devices new tags (Ctrl+click and Shift+click select several pages)")),
+    d(C::CopyPages, "copy_pages", tr_const!("Copy pages"), I::Copy).tip(tr_const!("Copies the selected pages of the page list (Ctrl+C there)")),
+    d(C::PastePages, "paste_pages", tr_const!("Paste pages"), I::Paste)
+        .tip(tr_const!("Inserts the copied pages after the current page (Ctrl+V in the page list): the copies get free page names and their devices new tags")),
     d(C::SavePageAsTemplate, "save_page_as_template", tr_const!("Save page as template…"), I::Template),
     d(C::Undo, "undo", tr_const!("Undo"), I::Undo).keys("Ctrl+Z"),
     d(C::Redo, "redo", tr_const!("Redo"), I::Redo).keys("Ctrl+Y|Ctrl+Shift+Z"),
@@ -608,6 +682,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),
     d(C::AlignCoreLabels, "align_core_labels", tr_const!("Align core labels…"), I::Align),
@@ -653,6 +731,7 @@ pub static ALL: &[Def] = &[
     d(C::CircleTool, "circle_tool", tr_const!("Circle"), I::Circle),
     d(C::EllipseTool, "ellipse_tool", tr_const!("Ellipse"), I::Ellipse),
     d(C::ArcTool, "arc_tool", tr_const!("Arc"), I::Arc),
+    d(C::SectorTool, "sector_tool", tr_const!("Sector"), I::Sector).tip(tr_const!("Pie of a circle: centre, start point and end point")),
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
@@ -675,6 +754,15 @@ pub static ALL: &[Def] = &[
     d(C::SnapPerpendicular, "snap_perpendicular", tr_const!("Perpendicular"), I::SnapPerpendicular).toggle().tip(tr_const!("Snap to the point where a line from the last point meets a wire or line at a right angle")),
     d(C::SnapTangent, "snap_tangent", tr_const!("Tangent"), I::SnapTangent).toggle().tip(tr_const!("Snap to the point where a line from the last point touches a circle or arc")),
     d(C::SnapCentre, "snap_centre", tr_const!("Centre point"), I::SnapCentre).toggle().tip(tr_const!("Snap to the centre of circles, arcs and ellipses")),
+    d(C::EnterCoordinates, "enter_coordinates", tr_const!("Enter coordinates…"), I::Keyboard)
+        .keys("F8")
+        .tip(tr_const!("While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click")),
+    d(C::SetBasePoint, "set_base_point", tr_const!("Set base point"), I::Pin)
+        .toggle()
+        .tip(tr_const!("The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point")),
+    d(C::ResetBasePoint, "reset_base_point", tr_const!("Reset base point"), I::Home).tip(tr_const!("The coordinates start from the page origin again")),
+    d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection: the grid size or a step of its own")),
+    d(C::GridUnits, "grid_units", tr_const!("Coordinates in grid units"), I::Grid).toggle().tip(tr_const!("The status bar counts the coordinates in steps of the grid instead of mm")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -699,6 +787,10 @@ pub static ALL: &[Def] = &[
     d(C::ZoomActual, "zoom_actual", tr_const!("Zoom 100 %"), I::Scale).tip(tr_const!("Real size on a 96 dpi screen")),
     d(C::ZoomIn, "zoom_in", tr_const!("Zoom in"), I::ZoomIn),
     d(C::ZoomOut, "zoom_out", tr_const!("Zoom out"), I::ZoomOut),
+    d(C::ViewBack, "view_back", tr_const!("View back"), I::ChevronLeft)
+        .keys("Alt+Left")
+        .tip(tr_const!("Goes back to the view before: the page and the zoom shown before a fit, a jump to another page or item, or zooming and panning")),
+    d(C::ViewForward, "view_forward", tr_const!("View forward"), I::ChevronRight).keys("Alt+Right").tip(tr_const!("Goes forward to the view left by View back")),
     d(C::PreviousPage, "previous_page", tr_const!("Previous page"), I::Previous).keys("PageUp"),
     d(C::NextPage, "next_page", tr_const!("Next page"), I::Next).keys("PageDown"),
     d(C::NextPane, "next_pane", tr_const!("Next pane"), I::Panes).keys("F6"),
@@ -740,9 +832,17 @@ pub static ALL: &[Def] = &[
     d(C::WorkspaceSimulation, "workspace_simulation", tr_const!("Simulation"), I::Simulation)
         .toggle()
         .tip(tr_const!("Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays")),
-    d(C::SavedWorkspaces, "saved_workspaces", tr_const!("Workspaces"), I::Workspace).menu(),
-    d(C::SaveWorkspace, "save_workspace", tr_const!("Save workspace…"), I::Save)
+    d(C::WorkspaceLighting, "workspace_lighting", tr_const!("Lighting"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map")),
+    d(C::SavedWorkspaces, "workspace_open", tr_const!("Workspaces"), I::Workspace).menu(),
+    d(C::SaveWorkspace, "workspace_save", tr_const!("Save workspace…"), I::Save)
         .tip(tr_const!("Saves the workspace, the arrangement of the panels and the open windows")),
+    d(C::ManageWorkspaces, "workspace_manage", tr_const!("Manage workspaces…"), I::Settings)
+        .tip(tr_const!("Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place")),
+    d(C::ImportWorkspaces, "workspace_import", tr_const!("Import workspaces…"), I::Download)
+        .tip(tr_const!("Adds the workspaces of a file exported on this or another computer; a name in use gets a number")),
+    d(C::ExportWorkspaces, "workspace_export", tr_const!("Export workspaces…"), I::Upload).tip(tr_const!("Writes the saved workspaces to a file for another computer")),
     d(C::ResetLayout, "reset_layout", tr_const!("Reset pane layout"), I::Panes).tip(tr_const!("Puts the panes of this workspace back at their default places and closes its floating panes")),
     d(C::View3dInWindow, "view_3d_in_window", tr_const!("3D view in new window"), I::Float)
         .tip(tr_const!("Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize")),
@@ -768,19 +868,27 @@ pub static ALL: &[Def] = &[
     d(C::FullScreen, "full_screen", tr_const!("Full screen"), I::FullScreen).keys("F11").tip(tr_const!("Shows the window in use full screen; F11 again ends it")),
     d(C::Theme, "theme", tr_const!("Theme"), I::Theme).menu(),
     d(C::UiScale, "ui_scale", tr_const!("UI scale"), I::Scale).menu(),
+    d(C::TextContrast, "text_contrast", tr_const!("Text contrast"), I::Theme)
+        .menu()
+        .tip(tr_const!("Makes the text of the user interface lighter in the dark theme and darker in the light theme")),
     d(C::Language, "language", tr_const!("Language"), I::Language).menu(),
     d(C::MinimizeRibbon, "minimize_ribbon", tr_const!("Minimize the ribbon"), I::ChevronUp).keys("Ctrl+F1"),
     // ---------------------------------------------------------------- engineering
     d(C::DeviceNumbering, "device_numbering", tr_const!("Device numbering…"), I::Numbering)
         .tip(tr_const!("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)")),
+    d(C::DeviceTags, "device_tags", tr_const!("Device tags…"), I::Numbering)
+        .tip(tr_const!("How new devices get their tags: by a format with the page, column and row where they are placed, or by identifying letters and a counter")),
     d(C::WireNumbering, "wire_numbering", tr_const!("Wire numbering…"), I::Numbering),
     d(C::UpdateReportBlocks, "update_report_blocks", tr_const!("Update report blocks"), I::Report),
     d(C::PdfInLanguage, "pdf_in_language", tr_const!("Export as PDF in language"), I::Languages).menu(),
     d(C::CheckSettings, "check_settings", tr_const!("Check settings…"), I::Settings).tip(tr_const!("Check settings: checks, message levels, accepted messages")),
+    d(C::CheckAgain, "check_again", tr_const!("Check again"), I::Check).tip(tr_const!("Check the project as it is now")),
     d(C::CrossReferences, "cross_references", tr_const!("Cross references…"), I::CrossRef)
         .tip(tr_const!("Format of cross references, structure of the target page, interruption points, contact images")),
     d(C::WireCrossings, "wire_crossings", tr_const!("Wire crossings…"), I::Wire)
-        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew")),
+        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew")),
+    d(C::ExchangeConnectionEnds, "exchange_source_target", tr_const!("Exchange source and target"), I::Mirror)
+        .tip(tr_const!("Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points")),
     d(C::Marking, "marking", tr_const!("Marking…"), I::Marking),
     d(C::Shortcuts, "shortcuts", tr_const!("Keyboard shortcuts…"), I::Keyboard),
     d(C::CustomizeRibbon, "customize_ribbon", tr_const!("Customize the ribbon…"), I::Settings),
@@ -807,7 +915,11 @@ pub static ALL: &[Def] = &[
     d(C::FindPane, "find_results", tr_const!("Find results"), I::Find).tool(ToolPane::Find),
     d(C::CableEditor, "cables", tr_const!("Cables"), I::Cable).tool(ToolPane::Cables),
     d(C::Potentials, "potentials", tr_const!("Potentials"), I::Potential).tool(ToolPane::Potentials),
+    d(C::ConnectionClasses, "connection_classes", tr_const!("Connection classes"), I::Wire)
+        .tool(ToolPane::ConnectionClasses)
+        .tip(tr_const!("Colour, cross-section and wire type that wires take by class, without joining their nets")),
     d(C::TerminalStrips, "terminal_strips", tr_const!("Terminal strips"), I::Terminal).tool(ToolPane::TerminalStrips),
+    d(C::NewTerminalStrip, "new_terminal_strip", tr_const!("New terminal strip…"), I::Terminal).tip(tr_const!("A terminal strip without terminals: add spare terminals to it, or place terminals with its tag")),
     d(C::Plugs, "plugs", tr_const!("Plugs"), I::Plug).tool(ToolPane::Plugs),
     d(C::PlcOverview, "plc_overview", tr_const!("PLC overview"), I::Plc).tool(ToolPane::PlcOverview),
     d(C::PlcHardware, "plc_hardware", tr_const!("PLC hardware and bus topology"), I::Plc)
@@ -905,6 +1017,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutProperties, "layout_properties", tr_const!("Layout properties"), I::Properties).pane(Pane::LayoutProperties),
     d(C::WiringChecklist, "wiring_checklist", tr_const!("Checklist"), I::Wiring).pane(Pane::WiringChecklist),
     d(C::WiringWorkbench, "wiring_workbench", tr_const!("Workbench"), I::Cube).pane(Pane::WiringWorkbench),
+    d(C::LightingView, "lighting_view", tr_const!("Lighting view"), I::Lighting)
+        .pane(Pane::LightingView)
+        .tip(tr_const!("The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here")),
     // ---------------------------------------------------------------- layout space
     d(C::NewEnclosure, "new_enclosure", tr_const!("New enclosure"), I::Enclosure),
     d(C::NewRoom, "new_room", tr_const!("New room"), I::Wall).tip(tr_const!("A room in which cabinets stand; rails, cable ducts and wall-mounted devices go on its walls and ceiling")),
@@ -1070,6 +1185,66 @@ pub static ALL: &[Def] = &[
     d(C::SimulationSpeed, "simulation_speed", tr_const!("Simulation speed"), I::Clock)
         .menu()
         .tip(tr_const!("How fast the time of the simulation runs: slower to watch relays and timers")),
+    // ---------------------------------------------------------------- lighting
+    d(C::LightingPane, "lighting_pane", tr_const!("Lighting data"), I::Properties)
+        .tool(ToolPane::Lighting)
+        .tip(tr_const!("The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire")),
+    d(C::LightingResults, "lighting_results", tr_const!("Lighting results"), I::Table)
+        .tool(ToolPane::LightingResults)
+        .tip(tr_const!("The rooms with the illuminance and uniformity asked for and reached; a click shows the room")),
+    d(C::LightingYear, "lighting_year", tr_const!("Daylight over the year"), I::Report)
+        .tool(ToolPane::LightingYear)
+        .tip(tr_const!("The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked")),
+    d(C::LightingCalculate, "lighting_calculate", tr_const!("Calculate"), I::Play)
+        .toggle()
+        .tip(tr_const!("The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out")),
+    d(C::LightingArrange, "lighting_arrange", tr_const!("Arrange"), I::Grid)
+        .tip(tr_const!("Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance")),
+    d(C::LightingFurniture, "lighting_furniture", tr_const!("Furniture"), I::DeviceBox)
+        .menu()
+        .tip(tr_const!("Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it")),
+    d(C::LightingTaskArea, "lighting_task_area", tr_const!("Task area"), I::Rect)
+        .tip(tr_const!("Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use")),
+    d(C::LightingObserver, "lighting_observer", tr_const!("Observer"), I::Eye)
+        .tip(tr_const!("Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats")),
+    d(C::LightingEscapeRoute, "lighting_escape_route", tr_const!("Escape route"), I::Route)
+        .tip(tr_const!("Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line")),
+    d(C::LightingEmergency, "lighting_emergency", tr_const!("Emergency"), I::Warning)
+        .toggle()
+        .tip(tr_const!("Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own")),
+    d(C::LightingDaylight, "lighting_daylight", tr_const!("Daylight factor"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows")),
+    d(C::LightingWithDaylight, "lighting_with_daylight", tr_const!("With daylight"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky")),
+    d(C::LightingMoment, "lighting_moment", tr_const!("At a moment"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls")),
+    d(C::LightingMomentSet, "lighting_moment_set", tr_const!("Moment"), I::Clock)
+        .menu()
+        .tip(tr_const!("The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then")),
+    d(C::LightingBlinds, "lighting_blinds", tr_const!("Blinds"), I::Planes)
+        .menu()
+        .tip(tr_const!("Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them")),
+    d(C::LightingAutonomy, "lighting_autonomy", tr_const!("Daylight autonomy"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance")),
+    d(C::LightingSunHours, "lighting_sun_hours", tr_const!("Hours of sun"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised")),
+    d(C::LightingWeather, "lighting_weather", tr_const!("Weather"), I::Database)
+        .menu()
+        .tip(tr_const!("The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again")),
+    d(C::LightingLevel, "lighting_level", tr_const!("Level"), I::Building).menu().tip(tr_const!("The level whose rooms the lighting view shows, or all levels beside each other")),
+    d(C::LightingFit, "lighting_fit", tr_const!("Fit level"), I::Fit).tip(tr_const!("Shows all rooms of the level in the lighting view")),
+    d(C::Lighting3d, "lighting_3d", tr_const!("3D"), I::Cube).toggle().tip(tr_const!("Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours")),
+    d(C::LightingColours, "lighting_colours", tr_const!("Colours"), I::Heat).toggle().tip(tr_const!("Shows the illuminance on the working plane as bands of colour")),
+    d(C::LightingIsolines, "lighting_isolines", tr_const!("Isolines"), I::Layer).toggle().tip(tr_const!("Shows the lines of equal illuminance between the bands")),
+    d(C::LightingValues, "lighting_values", tr_const!("Values"), I::Numbering).toggle().tip(tr_const!("Shows the illuminance at the points of the calculation, lx")),
+    d(C::LightingGlare, "lighting_glare", tr_const!("Glare"), I::Dots)
+        .toggle()
+        .tip(tr_const!("Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most")),
     d(C::SimulationExport, "simulation_export", tr_const!("Export"), I::Download)
         .menu()
         .tip(tr_const!("Saves the pages in the simulated state, the timing diagram or the recorded values")),
@@ -1129,7 +1304,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
 /// Menu commands whose menu stays open while it is used (its tabs, filters and
 /// fields are clicked); it closes when a choice is made or on a click outside it.
 pub fn stays_open(cmd: Cmd) -> bool {
-    matches!(cmd, Cmd::LayoutInstallation | Cmd::LayoutEarthing)
+    matches!(cmd, Cmd::LayoutInstallation | Cmd::LayoutEarthing | Cmd::LightingMomentSet)
 }
 
 /// The definition of a command.
@@ -1137,8 +1312,12 @@ pub fn def(cmd: Cmd) -> &'static Def {
     ALL.iter().find(|d| d.cmd == cmd).expect("every command has a definition")
 }
 
+/// Ids commands had before, which stored shortcuts and ribbon customisations may still
+/// name.
+const FORMER_IDS: &[(&str, Cmd)] = &[("saved_workspaces", Cmd::SavedWorkspaces), ("save_workspace", Cmd::SaveWorkspace)];
+
 pub fn by_id(id: &str) -> Option<&'static Def> {
-    ALL.iter().find(|d| d.id == id)
+    ALL.iter().find(|d| d.id == id).or_else(|| FORMER_IDS.iter().find(|(f, _)| *f == id).map(|(_, c)| def(*c)))
 }
 
 /// The command that shows a pane.

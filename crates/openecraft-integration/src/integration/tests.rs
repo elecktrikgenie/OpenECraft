@@ -85,7 +85,8 @@ fn pdm_links_belong_to_the_page_id() {
     assert!(p.changes.is_empty() && p.unmatched == ["1"], "{p:?}");
     assert_eq!(prj.file_format(), crate::model::FORMAT, "older versions would lose the links");
     // Links of deleted pages are not kept.
-    prj.pages.remove(1);
+    prj.pages.remove(1);
+
     export(&mut prj, &an, c, "");
     assert!(prj.integration.page_links.is_empty());
 }
@@ -107,6 +108,34 @@ fn imports_find_pages_moved_since_the_export() {
 }
 
 #[test]
+fn imports_find_renamed_pages_by_their_document_number() {
+    let mut prj = shared_names();
+    let an = Analysis::build(&prj);
+    let c = connector("pdm").unwrap();
+    // No export before: the PDM system gives =A2/1 its number.
+    let first = r#"{"documents": [{"document": "=A2/1", "document_number": "DOC-A2"}]}"#;
+    let p = import(&prj, &an, c, first, &BTreeMap::new()).unwrap();
+    apply(&mut prj, &an, c, &p.changes, false, "");
+    let a2 = prj.pages[1].id;
+    assert_eq!(prj.foreign_keys.object("pdm", "DOC-A2"), Some(a2), "the number is remembered");
+    // Renamed since; the PDM system still names the old page but its number.
+    prj.pages[1].function = "A3".into();
+    let an = Analysis::build(&prj);
+    let later = r#"{"documents": [{"document": "=A2/1", "document_number": "DOC-A2", "state": "Released"}]}"#;
+    let p = import(&prj, &an, c, later, &BTreeMap::new()).unwrap();
+    assert!(p.unmatched.is_empty(), "{p:?}");
+    assert_eq!(p.changes.iter().map(|ch| (ch.key.as_str(), ch.new.as_str())).collect::<Vec<_>>(), [("=A3/1", "Released")]);
+    // As rows of a proposal: one row per page, unknown documents as rows that match nothing.
+    let unknown = r#"{"documents": [{"document": "=A2/1", "document_number": "DOC-A2", "state": "Released"}, {"document": "=A9/1", "state": "Released"}]}"#;
+    let rows = proposal(c, &import(&prj, &an, c, unknown, &BTreeMap::new()).unwrap()).rows;
+    assert_eq!(rows.iter().map(|r| (r.kind, r.key.as_str(), r.action, r.changes.len())).collect::<Vec<_>>(), [(Kind::Document, "=A3/1", Action::Change, 1), (Kind::Document, "=A9/1", Action::Ambiguous, 0)]);
+    // An export remembers the numbers of all pages too.
+    prj.integration.page_link_mut(&prj.pages[2].clone(), &prj.pages.clone()).number = "DOC-5".into();
+    export(&mut prj, &an, c, "");
+    assert_eq!(prj.foreign_keys.object("pdm", "DOC-5"), Some(prj.pages[2].id));
+}
+
+#[test]
 fn links_of_older_files_belong_to_the_one_page_with_their_name() {
     let mut v: Value = serde_json::from_str(&shared_names().to_json()).unwrap();
     v["integration"]["documents"] = serde_json::json!({
@@ -117,7 +146,8 @@ fn links_of_older_files_belong_to_the_one_page_with_their_name() {
     let text = v.to_string();
     let mut prj = Project::from_json(&text).unwrap();
     // Opening the file changes nothing: the one page named 5 shows its link.
-    assert!(prj.integration.page_links.is_empty() && prj.integration.documents.len() == 3);
+    assert!(prj.integration.page_links.is_empty() && prj.integration.documents.len() == 3);
+
     let an = Analysis::build(&prj);
     let c = connector("pdm").unwrap();
     assert_eq!(current(&prj, &an, Target::Document, "5", Field::DocumentNumber).as_deref(), Some("DOC-5"));
@@ -218,4 +248,10 @@ fn integration_data_survives_saving() {
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.integration, prj.integration);
     assert!(Project::default().integration.is_empty());
+}
+
+#[test]
+fn a_connector_names_its_file_after_the_project_with_its_dots() {
+    let erp = CONNECTORS.iter().find(|c| c.id == "erp").unwrap();
+    assert_eq!(erp.file_name("Plant 1.2"), "Plant 1.2_erp.csv");
 }

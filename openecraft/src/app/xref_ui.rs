@@ -7,7 +7,8 @@ pub(crate) use openecraft_panes::app::xref_ui::*;
 
 impl App {
     pub(super) fn xref_body(&mut self, ui: &mut egui::Ui) {
-        let x = &mut self.session.prj.legacy_mut().xref;
+        let mut edited = self.session.prj.xref.clone();
+        let x = &mut edited;
         ui.scope(|ui| {
             egui::Grid::new("xref").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Prefix"));
@@ -22,6 +23,8 @@ impl App {
             });
             let sample = format!("{}3{}4{}", x.prefix, x.separator, if x.row { format!("{}B", x.separator) } else { String::new() });
             ui.label(RichText::new(tr_fmt!("Example: {}", sample)).monospace());
+            ui.checkbox(&mut x.first_only, tr("Show only the first cross reference to each representation type"))
+                .on_hover_text(tr("The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed"));
             ui.separator();
             ui.label(RichText::new(tr("Structure of the target page")).strong());
             for s in [XrefStructure::Different, XrefStructure::Always, XrefStructure::Never] {
@@ -87,5 +90,11 @@ impl App {
                 ui.label(RichText::new(tr("Drag the contact image of a selected symbol to place it by hand.")).small());
             });
         });
+        if let Err(e) = open_xref(&mut self.session, edited) {
+            self.notify_error(ui.ctx(), e);
+        }
     }
 }
+
+#[cfg(test)]
+mod tests;

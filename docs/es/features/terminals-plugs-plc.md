@@ -63,7 +63,7 @@ designación se trata como uno entre dos bornes de la regleta. **Tipos
 de puente**: puentes enchufables (dato técnico `Jumper`), puentes de silleta
 (`Saddle jumper`) y puentes de cable (cualquier nivel, sin artículo); los puentes
 enchufables y los de silleta deben quedarse en un mismo nivel. Comandos:
-`list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
 `move_terminal`, `renumber_strip`, `renumber_jumpers`.
 
 **Plano de bornes: cableado, barras, colores.** Junto a todos los dispositivos de su
@@ -100,6 +100,11 @@ no dice nada de sus bornes (hace falta un borne con más puntos de conexión, un
 una puntera doble). El símbolo *Borna con cuatro puntos de conexión* tiene dos bornes a
 cada lado: un conductor en cada uno, el plano de bornas nombra los dos conductores de un
 lado.
+
+Las **designaciones de los puntos de conexión** de una borna (p. ej. `a` / `b`, `a` … `d` en
+la borna con cuatro puntos de conexión) se introducen en *Propiedades › Puntos de conexión*
+y se dibujan en los extremos de sus conductores, colocadas como las de otros símbolos; en
+los informes, el número de borna sigue siendo la designación (#796).
 
 ## Conectores
 
@@ -165,7 +170,10 @@ conductores distinto del número de pines del conector IDC.
 las regletas de bornes con sus bornes en el orden del carril (niveles de los bloques de
 varios niveles) y las reservas, los conectores con sus pines y destinos y los pines no
 usados de los artículos de conector; un clic muestra uno colocado, las reservas y los
-pines no usados se arrastran a la página.
+pines no usados se arrastran a la página. El botón junto a *Regletas de bornes* (o
+**Nueva regleta de bornes…** en Dispositivos › Bornes y en la lista de regletas de la
+ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
+menú de una regleta añade uno al final, listo para arrastrarlo a la página.
 
 ## Navegador de PLC
 
@@ -196,7 +204,11 @@ TwinCAT 3** (TcGVL, `AT %I*` / `AT %Q*`), variables para **Schneider Control Exp
 (XSY, `EBOOL` con direcciones topológicas), variables para **Phoenix Contact PLCnext Engineer**
 (PLCopen XML, `%IX` / `%QX`), comentarios de dispositivo para **Mitsubishi
 GX Works** (CSV, `X` / `Y` en octal) y variables globales IEC 61131-3 (CODESYS); se
-notifican las direcciones usadas en varias tarjetas.
+notifican las direcciones usadas en varias tarjetas. Cada exportación escribe los nombres de
+las variables en los caracteres y la longitud que acepta su herramienta (`ä` como `ae`, un
+espacio como `_`; como máximo 24 caracteres para STEP 7, 32 para Control Expert, 40 para
+Studio 5000, 128 para TIA Portal), los mantiene únicos y lista tras la exportación cada nombre
+simbólico que cambió.
 
 ## Marcado
 

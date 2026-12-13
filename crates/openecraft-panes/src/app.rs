@@ -56,6 +56,7 @@ pub mod xref_ui;
 pub mod ref_drawings_ui;
 pub mod wires_ui;
 pub mod compare_ui;
+pub mod import_preview_ui;
 pub mod engineering;
 pub mod field_ui;
 pub mod form_layout_ui;
@@ -66,6 +67,7 @@ pub mod installation_ui;
 pub mod harness_ui;
 pub mod integration_ui;
 pub mod languages_ui;
+pub mod lighting_ui;
 pub mod config_ui;
 pub mod templates_ui;
 pub mod wizard_ui;
@@ -80,6 +82,7 @@ pub mod pages_ui;
 pub mod page_dnd;
 pub mod sections_ui;
 pub mod potentials_ui;
+pub mod connection_classes_ui;
 pub mod projects_ui;
 pub mod properties_ui;
 pub mod structure_ui;
@@ -114,6 +117,8 @@ pub const SERVER_PROJECT_KEY: &str = "project_server_project";
 pub struct ShellState {
     pub ribbon_minimized: bool,
     pub ui_scale: f32,
+    /// Strength of the text of the user interface (0 the colours of egui, 1 the strongest).
+    pub text_contrast: f32,
     pub tablet: bool,
     /// Tablet mode for this session only (`--wiring`, `#wiring`), not stored.
     #[serde(skip)]
@@ -134,6 +139,9 @@ pub struct ShellState {
     pub placement: crate::dock::Placement,
     /// The pages of the second pages (number, page id).
     pub page_views: Vec<(u32, u64)>,
+    /// The id of the page shown when the editor ended (0: none), shown again at the start
+    /// with the setting `project.reopen_last_page` on.
+    pub last_page: u64,
     /// Placement and floating panes of the other workspaces.
     pub sides: crate::dock::Sides,
     /// Windows of their own with panes (current workspace).
@@ -185,6 +193,10 @@ pub struct ShellState {
     pub startup: crate::startup::Startup,
     /// Reopen last project, the default of earlier versions, became File › Start.
     pub startup_migrated: bool,
+    /// The user picked a choice of Settings › On startup: it wins over a workstation or
+    /// company value of `project.reopen_last_project`, also the start page. Stores of
+    /// earlier versions have none; there a choice other than the start page counts as made.
+    pub startup_chosen: bool,
     /// The version that was started last (What's new shows what came since).
     pub seen_version: String,
     /// Automatic saving of shared projects to the project server.
@@ -196,6 +208,7 @@ impl Default for ShellState {
         ShellState {
             ribbon_minimized: false,
             ui_scale: 1.0,
+            text_contrast: 0.0,
             tablet: false,
             tablet_once: false,
             dirty: false,
@@ -206,6 +219,7 @@ impl Default for ShellState {
             docks: Vec::new(),
             placement: crate::dock::Placement::default(),
             page_views: Vec::new(),
+            last_page: 0,
             sides: crate::dock::Sides::default(),
             windows: crate::pane_windows::PaneWindows::default(),
             hidden: crate::dock::Hidden::default(),
@@ -229,6 +243,7 @@ impl Default for ShellState {
             wheel_source_policy_migrated: false,
             startup: crate::startup::Startup::default(),
             startup_migrated: false,
+            startup_chosen: false,
             seen_version: String::new(),
             server_autosave: crate::server_save::Settings::default(),
         }
@@ -303,11 +318,17 @@ pub enum Deferred {
 pub enum Replace {
     /// A command that replaces the project (New, Open, demo, example, template file).
     Cmd(Cmd),
-    /// A project at hand (built-in template, project database), with the messages about
-    /// it, shown once it is open.
-    Project(Box<Project>, Option<String>, Vec<Message>),
+    /// A project at hand (built-in template, wizard, link) and its file.
+    Project(Box<Project>, Option<String>),
+    /// A project started from a template and the name of the template, which counts as
+    /// used lately once the project is replaced.
+    Template(Box<Project>, String),
     /// A project file to load (recent list, file given at the start).
     Path(String),
+    /// A project file or folder dropped onto a window: the number of the project it
+    /// replaces (of the window it landed on), the file to open (on the desktop the one
+    /// found in a dropped folder) and the dropped file (read in the browser).
+    Dropped(u32, String, egui::DroppedFileHandle),
     /// A project of the project server.
     Shared(String),
     /// The copy of a project of the project server (`Remote::draft`), created and opened.
@@ -342,12 +363,142 @@ pub struct ImportForm {
 /// removed or renamed keeping their ids; an edit still open is committed first. When `f` fails or the ops do not fit
 /// nothing changes and the error is given.
 pub fn edit_copy(session: &mut Session, command: &str, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
-    session.edit_typed(openecraft_core::engine::Origin::Editor, command, |prj| {
+    edit_copy_as(session, openecraft_core::engine::Origin::Editor, command, f)
+}
+
+/// Changes the open project by `f` as one undo step named `command` ([`edit_copy`]) and gives what `f` gave. When `f`
+/// fails nothing changes and no step is made.
+pub fn edit_step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
+    let mut out = None;
+    edit_copy(session, command, |prj| {
+        out = Some(f(prj)?);
+        Ok(())
+    })?;
+    Ok(out.expect("the change ran"))
+}
+
+/// Like [`edit_copy`] for a change made by `origin` (an AI agent: `Origin::Mcp`).
+pub fn edit_copy_as(session: &mut Session, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
+    session.edit_typed(origin, command, |prj| {
         let mut next = prj.clone();
         f(&mut next)?;
         next.follow_library_ids(prj);
         Ok(openecraft_core::engine::diff(prj, &next))
     })
+}
+
+/// Changes a copy of the project by `f` and keeps the ops of the difference open: they become
+/// one undo step when the gesture ends, every call of the same gesture adding to them. What
+/// `f` refuses changes nothing.
+pub fn open_copy(session: &mut Session, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
+    let mut next = Project::clone(&session.prj);
+    f(&mut next)?;
+    open_changes(session, &next)
+}
+
+/// The difference of `next`, a changed copy of the project, as ops that stay open (see [`open_copy`]): for a view that
+/// draws on the copy while it reads the rest of the session.
+pub fn open_changes(session: &mut Session, next: &Project) -> Result<(), String> {
+    let mut ops = openecraft_core::engine::diff(&session.prj, next);
+    // A value that is not a number is never `==` to itself: an op that changes nothing by value (NaN for NaN) is dropped,
+    // so that a project holding one is not changed, nor refused, every frame.
+    ops.retain(|op| serde_json::to_value(op).ok() != serde_json::to_value(op.inverse()).ok());
+    if ops.is_empty() {
+        return Ok(());
+    }
+    session.apply_ops(ops.into_iter().map(openecraft_core::engine::Op::Typed).collect()).map_err(|e| e.to_string())
+}
+
+/// Whether the user may have changed something in this frame: input came (a key, the pointer moved or is down, a file
+/// is dragged or dropped). A frame without it, a repaint, changes nothing.
+pub fn frame_may_edit(ctx: &egui::Context) -> bool {
+    ctx.input(|i| !i.events.is_empty() || i.pointer.any_down() || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty())
+}
+
+/// [`frame_may_edit`] for a view drawn in `rect`: the pointer is over it or was pressed in it (also in the frame that
+/// releases it, wherever the drag ends), a key goes to a widget of it or a file is dragged. Moving the pointer over
+/// another view, or clicking there, changes nothing in this one. While a popup is open (a menu, a context menu, a combo
+/// box) any input counts: it is drawn beyond the view's rectangle, and a click on one of its entries may edit the view.
+pub fn view_may_edit(ctx: &egui::Context, rect: egui::Rect) -> bool {
+    let focused = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)).is_some_and(|r| rect.intersects(r.rect));
+    // Read before the view draws: the popup an entry was clicked in this frame still counts as open.
+    let popup = egui::Popup::is_any_open(ctx);
+    // Where the last press began: the frame that releases the button no longer knows it.
+    let pressed_at = egui::Id::unique("view_may_edit_press");
+    if let Some(origin) = ctx.input(|i| i.pointer.press_origin()) {
+        ctx.data_mut(|d| d.insert_temp(pressed_at, origin));
+    }
+    let pressed = ctx.data(|d| d.get_temp::<egui::Pos2>(pressed_at));
+    ctx.input(|i| {
+        let at = |p: Option<egui::Pos2>| p.is_some_and(|p| rect.contains(p));
+        let keys = i.events.iter().any(|e| matches!(e, egui::Event::Key { .. } | egui::Event::Text(_) | egui::Event::Paste(_) | egui::Event::Copy | egui::Event::Cut));
+        let pointer = at(i.pointer.latest_pos()) && (!i.events.is_empty() || i.pointer.any_down());
+        let released = i.pointer.any_released() && at(pressed);
+        let in_popup = popup && (!i.events.is_empty() || i.pointer.any_down());
+        pointer || at(i.pointer.press_origin()) || released || in_popup || (keys && focused) || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty()
+    })
+}
+
+/// A copy of the project for the views that write through `&mut Project` (panel layout, parts management), kept while
+/// the project's generation (`Prj::generation`) stays: it is cloned again only when the project changed.
+/// A view that may edit in this frame makes what it changed on the copy an open edit ([`open_changes`]); the others
+/// compare nothing. The generation is exact, so a copy is never compared once the project changed: no old data is written.
+#[derive(Default)]
+pub struct ViewCopy {
+    /// The generation of the project the copy is.
+    generation: Option<u64>,
+    prj: Project,
+}
+
+impl ViewCopy {
+    /// The copy to draw on, the project as it is now.
+    pub fn get(&mut self, session: &Session) -> &mut Project {
+        let generation = session.prj.generation();
+        if self.generation != Some(generation) {
+            openecraft_core::engine::stats::cloned_project();
+            self.prj = Project::clone(&session.prj);
+            self.generation = Some(generation);
+        }
+        &mut self.prj
+    }
+
+    /// After drawing on [`ViewCopy::get`]: what the view changed, when it `may_edit`, as an open edit. The copy is then
+    /// the project again; a refused edit changes nothing and the next frame takes a fresh copy.
+    pub fn finish(&mut self, session: &mut Session, may_edit: bool) -> Result<(), String> {
+        if !may_edit || self.generation != Some(session.prj.generation()) {
+            return Ok(());
+        }
+        let done = open_changes(session, &self.prj);
+        self.generation = done.is_ok().then(|| session.prj.generation());
+        done
+    }
+}
+
+/// Why a click on a row that no longer holds what the pane showed does nothing.
+pub fn stale_list() -> &'static str {
+    tr("The list changed since it was shown; nothing was changed.")
+}
+
+/// Shows the refusal kept under `key` (see [`keep_refusal`]) on top of a pane.
+pub fn show_refusal(ui: &mut egui::Ui, key: &str) {
+    if let Some(error) = ui.data(|d| d.get_temp::<String>(egui::Id::unique(key))) {
+        ui.colored_label(crate::style::error(), error);
+    }
+}
+
+/// Keeps the refusal `error` of this frame under `key` for the next frames. It stays until the user does something
+/// new (`acted`: a click ran or typing was applied), so an idle repaint does not erase it.
+pub fn keep_refusal(ctx: &egui::Context, key: &str, error: Option<String>, acted: bool) {
+    let id = egui::Id::unique(key);
+    match error {
+        Some(e) => {
+            ctx.data_mut(|d| d.insert_temp(id, e));
+        }
+        None if acted => {
+            ctx.data_mut(|d| d.remove_temp::<String>(id));
+        }
+        None => {}
+    }
 }
 
 /// A count as a whole sentence of the catalog: `one` for 1, `many` (with the number)

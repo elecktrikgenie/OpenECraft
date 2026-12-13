@@ -23,10 +23,9 @@ fn every_command_has_a_place_in_the_shell() {
             missing.push(d.id);
         }
     }
-    // Commands only reachable by key, from the page tabs or from the page's right-click
-    // menu are listed here on purpose.
-    let by_key_or_menu_only = ["previous_page_tab", "edit_symbol"];
-    missing.retain(|id| !by_key_or_menu_only.contains(id));
+    // Commands only reachable by key or from the page tabs are listed here on purpose.
+    let by_key_only = ["previous_page_tab"];
+    missing.retain(|id| !by_key_only.contains(id));
     assert!(missing.is_empty(), "commands without a place in the ribbon, the backstage or View › Panes: {missing:?}");
 }
 
@@ -143,4 +142,15 @@ fn without_a_project_only_files_settings_and_help_run() {
     assert!(pane_needs_project(Pane::Tool(ToolPane::Cables)));
     assert!(!pane_needs_project(Pane::Tool(ToolPane::Help)));
     assert!(!pane_needs_project(Pane::Tool(ToolPane::ProjectServer)));
+}
+
+#[test]
+fn former_ids_still_name_their_command() {
+    assert_eq!(by_id("save_workspace").map(|d| d.cmd), Some(Cmd::SaveWorkspace));
+    assert_eq!(by_id("saved_workspaces").map(|d| d.cmd), Some(Cmd::SavedWorkspaces));
+    assert_eq!(def(Cmd::SaveWorkspace).id, "workspace_save");
+    assert_eq!(def(Cmd::SavedWorkspaces).id, "workspace_open");
+    for (former, _) in FORMER_IDS {
+        assert!(ALL.iter().all(|d| d.id != *former), "{former} is the id of a command");
+    }
 }

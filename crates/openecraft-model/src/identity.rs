@@ -18,15 +18,24 @@ impl Project {
             ids.push(pg.id);
             ids.extend(crate::options::item_ids(pg));
         }
+        ids.extend(self.ids_off_pages());
+        ids
+    }
+
+    /// The ids of [`Self::object_ids`] after those of the pages and their items.
+    pub fn ids_off_pages(&self) -> Vec<u64> {
+        let mut ids = Vec::new();
         for e in &self.layout.enclosures {
             ids.push(e.id);
             ids.extend(e.items.iter().map(|i| i.id));
             ids.extend(e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)));
             ids.extend(e.planes.iter().map(|p| p.id));
+            ids.extend(e.obstructions.iter().map(|o| o.id).chain(e.task_areas.iter().map(|t| t.id)).chain(e.observers.iter().map(|o| o.id)));
         }
         for b in &self.layout.buildings {
             ids.push(b.id);
             ids.extend(b.levels.iter().map(|l| l.id).chain(b.shafts.iter().map(|s| s.id)));
+            ids.extend(b.levels.iter().flat_map(|l| l.escape_routes.iter().map(|r| r.id)));
         }
         ids.extend(self.layout.site_links.iter().map(|l| l.id));
         ids.extend(self.cables.iter().map(|c| c.id));
@@ -107,8 +116,9 @@ impl Project {
 
     /// The keys of the library items by kind, as the library files of a project folder
     /// name them (`storage::library`): one item of a kind per key. A report form is keyed by
-    /// its report; the plot style table and the dictionary are one item each, keyed `project`.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 16] {
+    /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
+    /// labeling scheme by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 17] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -130,6 +140,7 @@ impl Project {
             ("rule_set", names(&self.electrical.rule_sets, |r| &r.name)),
             ("plot_style_table", self.plot_table.iter().map(|_| "project").collect()),
             ("dictionary", (!self.languages.dictionary.is_empty()).then_some("project").into_iter().collect()),
+            ("labeling_scheme", names(&self.marking.schemes, |s| &s.name)),
         ]
     }
 
