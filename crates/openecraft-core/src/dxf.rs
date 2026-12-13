@@ -420,6 +420,12 @@ impl Draw for DxfDraw {
         self.entity("SEQEND", ink, false);
     }
 
+    fn fan(&mut self, c: P, pts: &[P], ink: Ink) {
+        for w in pts.windows(2) {
+            self.poly(&[c, w[0], w[1]], true, 0.0, ink, true);
+        }
+    }
+
     fn circle(&mut self, c: P, r: f32, _width: f32, ink: Ink, _fill: bool) {
         self.entity("CIRCLE", ink, false);
         self.pt(10, c);
@@ -474,7 +480,7 @@ pub fn pages_dxf_with(prj: &Project, an: &Analysis, pages: &[usize], blocks: boo
 /// on the layers of the project, the reference drawings with `with_reference`. The
 /// other trade takes it into its drawing as an external reference at the origin.
 pub fn page_dxf_in_reference(prj: &Project, an: &Analysis, page: usize, id: u64, with_reference: bool, blocks: bool) -> Result<String, String> {
-    let r = prj.pages.get(page).and_then(|pg| pg.ref_drawings.iter().find(|r| r.id == id)).ok_or_else(|| openecraft_i18n::tr("No such reference drawing on the page").to_string())?;
+    let r = prj.pages.get(page).and_then(|pg| pg.graphics().ref_drawings().iter().find(|r| r.id == id)).ok_or_else(|| openecraft_i18n::tr("No such reference drawing on the page").to_string())?;
     let back = Affine::of(r).inverse().ok_or_else(|| openecraft_i18n::tr("The reference drawing has no scale").to_string())?;
     let mut layers: Vec<(String, u8)> = LAYERS.iter().map(|(n, c)| (n.to_string(), *c)).collect();
     let mut attrs = HashMap::new();

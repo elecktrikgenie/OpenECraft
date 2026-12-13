@@ -912,12 +912,16 @@ fn with_data(out: &mut Project, src: &Project) {
         sections,
         parts,
         import_sources,
+        foreign_keys,
         devices,
         layout,
         cables,
         wire_numbering,
+        device_tags,
+        numbering,
         potentials,
         wire_defaults,
+        connection_classes,
         wire_colors,
         wire_settings,
         strips,
@@ -953,6 +957,7 @@ fn with_data(out: &mut Project, src: &Project) {
         model_options,
         integration,
         check_settings,
+        protection,
         simulation,
         xref,
         mounting_marks,
@@ -963,6 +968,7 @@ fn with_data(out: &mut Project, src: &Project) {
         names,
         stored_names: _,
         library_ids,
+        standards,
         property_rows,
         extra,
         next_id: _,
@@ -974,12 +980,17 @@ fn with_data(out: &mut Project, src: &Project) {
     out.sections = sections.clone();
     out.parts = parts.clone();
     out.import_sources = import_sources.clone();
+    out.foreign_keys = foreign_keys.clone();
     out.devices = devices.clone();
     out.layout = layout.clone();
     out.cables = cables.clone();
     out.wire_numbering = wire_numbering.clone();
+    out.device_tags = device_tags.clone();
+    // Counters only go on: a value one side gave is never given again by the other.
+    out.numbering.merge(numbering);
     out.potentials = potentials.clone();
     out.wire_defaults = wire_defaults.clone();
+    out.connection_classes = connection_classes.clone();
     out.wire_colors = *wire_colors;
     out.wire_settings = wire_settings.clone();
     out.strips = strips.clone();
@@ -1016,9 +1027,11 @@ fn with_data(out: &mut Project, src: &Project) {
     out.clients = clients.clone();
     out.names = names.clone();
     out.library_ids = library_ids.clone();
+    out.standards = standards.clone();
     out.property_rows = property_rows.clone();
     out.extra = extra.clone();
     out.check_settings = check_settings.clone();
+    out.protection = protection.clone();
     out.simulation = simulation.clone();
     out.xref = xref.clone();
     out.mounting_marks = mounting_marks.clone();
@@ -1026,7 +1039,8 @@ fn with_data(out: &mut Project, src: &Project) {
 }
 
 /// Project-wide data equal (all but page contents, review and `next_id`; the page
-/// list counts). The review needs no lock, its records are merged one by one.
+/// list counts); a cable length or a frame measure that is not a number equals itself.
+/// The review needs no lock, its records are merged one by one.
 fn same_data(a: &Project, b: &Project) -> bool {
     let Project {
         info,
@@ -1034,12 +1048,17 @@ fn same_data(a: &Project, b: &Project) -> bool {
         sections,
         parts,
         import_sources,
+        foreign_keys,
         devices,
         layout,
         cables,
         wire_numbering,
+        device_tags,
+        // Counters need no lock: they are merged (`with_data`).
+        numbering: _,
         potentials,
         wire_defaults,
+        connection_classes,
         wire_colors,
         wire_settings,
         strips,
@@ -1075,6 +1094,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         format: _,
         integration,
         check_settings,
+        protection,
         simulation,
         xref,
         mounting_marks,
@@ -1085,6 +1105,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         names: _,
         stored_names: _,
         library_ids: _,
+        standards,
         property_rows: _,
         extra,
         next_id: _,
@@ -1097,12 +1118,15 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *sections == b.sections
         && *parts == b.parts
         && *import_sources == b.import_sources
+        && *foreign_keys == b.foreign_keys
         && *devices == b.devices
         && *layout == b.layout
-        && *cables == b.cables
+        && crate::model::Cable::same_list(cables, &b.cables)
         && *wire_numbering == b.wire_numbering
+        && *device_tags == b.device_tags
         && *potentials == b.potentials
         && *wire_defaults == b.wire_defaults
+        && *connection_classes == b.connection_classes
         && *wire_colors == b.wire_colors
         && *wire_settings == b.wire_settings
         && *strips == b.strips
@@ -1112,7 +1136,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *revisions == b.revisions
         && *harnesses == b.harnesses
         && *symbols == b.symbols
-        && *forms == b.forms
+        && forms.same(&b.forms)
         && *report_blocks == b.report_blocks
         && *configuration == b.configuration
         && *template == b.template
@@ -1138,7 +1162,9 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *integration == b.integration
         && *clients == b.clients
         && *extra == b.extra
+        && *standards == b.standards
         && *check_settings == b.check_settings
+        && *protection == b.protection
         && *simulation == b.simulation
         && *xref == b.xref
         && *mounting_marks == b.mounting_marks

@@ -47,14 +47,18 @@ fn dropped_parts_come_from_the_project_the_database_the_catalog_or_the_server() 
 
 #[test]
 fn part_selection_keeps_its_size() {
-    let (mut prj, db) = (demo_project(), PartsDb { parts: parts::default_catalog() });
+    let (prj, db) = (demo_project(), PartsDb { parts: parts::default_catalog() });
     let mut parts_ui = PartsUi::default();
     parts_ui.select_for("-K1");
     let ctx = egui::Context::default();
     let mut heights = Vec::new();
     for _ in 0..40 {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1600., 1200.))), ..Default::default() };
-        ctx.run_ui(input, |ui| parts_ui.selector(&ui.ctx().clone(), &db, &mut prj)).textures_delta.clear();
+        ctx.run_ui(input, |ui| {
+            parts_ui.selector(&ui.ctx().clone(), &db, &prj);
+        })
+        .textures_delta
+        .clear();
         heights.push(ctx.memory(|m| m.area_rect(egui::Id::unique(SELECTOR))).expect("window shown").height());
     }
     // It grew by its rows above and below the list every frame, up to the screen.
@@ -68,8 +72,61 @@ fn project_parts_wait_for_a_project() {
     let mut db = PartsDb::default();
     let mut ui = PartsUi { source: Source::Project, no_project: true, ..Default::default() };
     ctx.run_ui(egui::RawInput::default(), |root| {
-        ui.manager(root, &mut db, &mut prj);
+        ui.manager(root, &mut db, &mut prj, None);
     })
     .drop_without_applying_deltas();
     assert!(ui.source == Source::Database, "the project parts tab is greyed out");
+}
+
+#[test]
+fn the_project_tree_filters_through_the_search_index_of_the_parts() {
+    use openecraft_core::store::parts_index::{self, Entry, PartsIndex};
+    let list: Vec<Part> = ["ACME.K1", "ACME.K2", "ACME.New"].iter().map(|n| Part { number: n.to_string(), description: format!("{n} contactor"), ..Default::default() }).collect();
+    let mut index = PartsIndex::default();
+    for p in &list[..2] {
+        index.files.insert(p.number.clone(), Entry { number: p.number.clone(), text: parts_index::text(p), ..Default::default() });
+    }
+    // An entry whose part differs in memory counts as unknown.
+    let mut edited = list.clone();
+    edited[1].description = "K1 too".into();
+    let narrowing = index.narrowing(&list);
+    let numbers = |parts: Vec<&Part>| parts.into_iter().map(|p| p.number.clone()).collect::<Vec<_>>();
+    // The part the index does not know stays; the other is left out by its text.
+    assert_eq!(numbers(tree_parts(Source::Project, Some(&narrowing), "k1", &list)), ["ACME.K1", "ACME.New"]);
+    assert_eq!(numbers(tree_parts(Source::Database, Some(&narrowing), "k1", &list)).len(), 3);
+    assert_eq!(numbers(tree_parts(Source::Project, None, "k1", &list)).len(), 3);
+    assert_eq!(numbers(tree_parts(Source::Project, Some(&index.narrowing(&edited)), "k1", &edited)), ["ACME.K1", "ACME.K2", "ACME.New"]);
+    // Only a text filter of the project's parts asks for the index.
+    let mut ui = PartsUi { source: Source::Project, ..Default::default() };
+    assert!(!ui.filters_project_text());
+    ui.filter.text = "k1".into();
+    assert!(ui.filters_project_text());
+    ui.source = Source::Database;
+    assert!(!ui.filters_project_text());
+}
+
+#[test]
+fn part_selection_stays_on_a_small_screen() {
+    // A part with very long values on a small screen: the window stays inside it, so
+    // that its title bar and close button can be reached (#774).
+    let long = "Contactor, 3 main contacts, 1 auxiliary contact, coil 24 V DC, screw terminals, AC-3".repeat(4);
+    let part = Part { number: "SIE.3RT2015".into(), description: long.clone(), mounting: long.clone(), accessories: vec![long], ..Default::default() };
+    let (prj, db) = (demo_project(), PartsDb { parts: vec![part] });
+    let mut parts_ui = PartsUi::default();
+    parts_ui.select_for("-K1");
+    parts_ui.sel_matching = false;
+    parts_ui.sel_part = Some("SIE.3RT2015".into());
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(700., 450.));
+    let ctx = egui::Context::default();
+    let mut rect = egui::Rect::NOTHING;
+    for _ in 0..10 {
+        let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+        ctx.run_ui(input, |ui| {
+            parts_ui.selector(&ui.ctx().clone(), &db, &prj);
+        })
+        .textures_delta
+        .clear();
+        rect = ctx.memory(|m| m.area_rect(egui::Id::unique(SELECTOR))).expect("window shown");
+    }
+    assert!(screen.expand(0.5).contains_rect(rect) && rect.width() <= screen.width() * 0.95 + 1.0, "{rect:?} on {screen:?}");
 }

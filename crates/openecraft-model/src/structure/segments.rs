@@ -64,8 +64,8 @@ fn add_page(needed: &mut Needed, pg: &Page) {
             add(needed, a, id);
         }
     }
-    for b in &pg.structure_boxes {
-        add_dt(needed, &b.structure);
+    for dt in pg.area_structures() {
+        add_dt(needed, dt);
     }
 }
 
@@ -200,6 +200,7 @@ impl Structures {
             && self.page_aspects == other.page_aspects
             && self.page_tree == other.page_tree
             && self.page_numbers == other.page_numbers
+            && self.page_separator == other.page_separator
             && defined(self, other) == defined(other, self)
     }
 

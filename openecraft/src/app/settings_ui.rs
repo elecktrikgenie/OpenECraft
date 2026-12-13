@@ -21,6 +21,10 @@ impl App {
         let mut open = !esc;
         self.settings.node = self.settings.node.shown(!self.closed);
         window.open(&mut open).fixed_size(size).show(ctx, |ui| {
+            let nodes: Vec<Node> = if self.closed { Node::USER.to_vec() } else { Node::PROJECT.iter().chain(Node::USER.iter()).copied().collect() };
+            if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Settings) {
+                self.settings.node = openecraft_ui::tabs::cycle(&nodes, self.settings.node, back);
+            }
             egui::Panel::left("settings_tree").resizable(true).default_size(200.0).show(ui, |ui| {
                 ui.label(RichText::new(tr("Project")).strong());
                 for n in Node::PROJECT {
@@ -42,6 +46,7 @@ impl App {
                 ui.separator();
                 egui::ScrollArea::vertical().id_salt("settings_body").auto_shrink([false, false]).show(ui, |ui| match self.settings.node {
                     Node::WireNumbering => self.wire_numbering_body(ui),
+                    Node::DeviceTags => self.device_tags_body(ui),
                     Node::CrossReferences => self.xref_body(ui),
                     Node::Wires => self.wires_body(ui),
                     Node::Checks => self.check_settings_body(ui),
@@ -78,16 +83,24 @@ impl App {
         use openecraft_core::properties::AcceptProperties;
         ui.strong(tr("Property definitions of inserted macros"));
         let mut accept = self.session.prj.accept_properties_from_macros;
-        for a in AcceptProperties::ALL {
-            let title = match a {
-                AcceptProperties::Ask => tr("Ask"),
-                AcceptProperties::Always => tr("Take over"),
-                AcceptProperties::Never => tr("Do not take over"),
-            };
-            ui.radio_value(&mut accept, a, title);
+        let on = accept_properties_on(&self.plugins);
+        ui.add_enabled_ui(on, |ui| {
+            for a in AcceptProperties::ALL {
+                let title = match a {
+                    AcceptProperties::Ask => tr("Ask"),
+                    AcceptProperties::Always => tr("Take over"),
+                    AcceptProperties::Never => tr("Do not take over"),
+                };
+                ui.radio_value(&mut accept, a, title);
+            }
+        });
+        if !on {
+            ui.weak(management_off());
         }
         if accept != self.session.prj.accept_properties_from_macros {
-            self.session.edit(openecraft_core::engine::Origin::Editor, "set_accept_properties_from_macros", |prj| prj.accept_properties_from_macros = accept);
+            if let Err(e) = set_accept_properties(&mut self.session, &self.plugins, accept) {
+                self.notify_error(&ui.ctx().clone(), e);
+            }
         }
         ui.separator();
         ui.weak(tr("These settings are edited in their panes:"));
@@ -128,11 +141,20 @@ impl App {
     /// What opens when the editor starts: the start page, the last project, the project
     /// server or a chosen local file or server project.
     fn startup_settings(&mut self, ui: &mut egui::Ui) {
-        use crate::startup::{ServerProject, Startup, Target, MODES};
+        use crate::startup::{Mode, ServerProject, Startup, Target, MODES};
+        use openecraft_core::settings;
         let local = FileIo::can_save_in_place();
         ui.weak(tr("A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking."));
         ui.add_space(4.0);
-        let mode = self.shell.startup.mode();
+        // The user's value, the user's choice here, then the workstation and the company
+        // (roadmap F01.1, `startup::Reopen`).
+        let reopen = crate::startup::Reopen::installed();
+        let mode = crate::startup::effective(&self.shell.startup, self.shell.startup_chosen, &reopen).mode();
+        // The level whose value decides is shown under the choice it makes: reopening, or the
+        // start page in place of a stored *Reopen last project*.
+        let deciding = reopen.deciding(&self.shell.startup, self.shell.startup_chosen);
+        let switched_off = deciding.filter(|(on, _)| !on && self.shell.startup.mode() == Mode::ReopenLast).map(|(_, level)| level);
+        let files = openecraft_ui::io::has_file_system();
         for (m, title, tip) in MODES {
             if ui.radio(mode == m, tr(title)).clicked() {
                 // A specific project starts as the open one.
@@ -141,9 +163,31 @@ impl App {
                     (None, Some(f)) if local => Target::File(f.clone()),
                     _ => Target::Server(ServerProject { url: self.remote.url.clone(), name: String::new() }),
                 };
+                let (before, chosen) = (self.shell.startup.clone(), self.shell.startup_chosen);
                 self.shell.startup.set_mode(m, target);
+                // A choice made here wins over the workstation and the company from now on.
+                self.shell.startup_chosen = true;
+                // The user level is written only when whether the last project reopens changes.
+                if let Some(value) = reopen.user_value(&before, chosen, &self.shell.startup).filter(|_| files) {
+                    if let Err(e) = crate::io::set_user_setting(settings::REOPEN_PROJECT, value) {
+                        self.notify_error(ui.ctx(), e);
+                    }
+                }
             }
-            ui.indent(("startup_tip", title), |ui| ui.weak(tr(tip)));
+            ui.indent(("startup_tip", title), |ui| {
+                ui.weak(tr(tip));
+                if m == Mode::ReopenLast && mode == m {
+                    self.reopen_page_row(ui, deciding.map(|(_, level)| level), files);
+                } else if mode == m {
+                    if let Some(level) = switched_off {
+                        ui.weak(origin_text(level));
+                    }
+                }
+            });
+        }
+        // The controls of a specific project only while that is what the start does.
+        if crate::startup::effective(&self.shell.startup, self.shell.startup_chosen, &crate::startup::Reopen::installed()).mode() != Mode::Project {
+            return;
         }
         let Startup::Project(target) = &mut self.shell.startup else { return };
         ui.separator();
@@ -164,9 +208,9 @@ impl App {
                     ui.add(egui::TextEdit::singleline(path).desired_width(360.0));
                     let r = ui.add_enabled(!self.recent.is_empty(), egui::Button::new(tr("Recent projects")));
                     egui::Popup::menu(&r).show(|ui| {
-                        for p in &self.recent {
-                            if ui.button(p.as_str()).clicked() {
-                                *path = p.clone();
+                        for r in &self.recent {
+                            if ui.button(r.path.as_str()).clicked() {
+                                *path = r.path.clone();
                             }
                         }
                     });
@@ -204,6 +248,30 @@ impl App {
         }
     }
 
+    /// Under *Reopen last project*: the level the choice comes from and whether the last
+    /// page is shown too, kept as the user's setting (desktop: the browser has no levels).
+    fn reopen_page_row(&mut self, ui: &mut egui::Ui, level: Option<openecraft_core::settings::SettingLevel>, files: bool) {
+        use openecraft_core::settings;
+        if let Some(level) = level {
+            ui.weak(origin_text(level));
+        }
+        if !files {
+            return;
+        }
+        let (mut on, page_level) = match settings::outer(settings::REOPEN_PAGE) {
+            Some((v, l)) => (v == "true", l),
+            None => (false, settings::SettingLevel::Default),
+        };
+        ui.horizontal(|ui| {
+            if ui.checkbox(&mut on, tr("Show the page that was open last in the reopened project")).changed() {
+                if let Err(e) = crate::io::set_user_setting(settings::REOPEN_PAGE, if on { "true" } else { "false" }) {
+                    self.notify_error(ui.ctx(), e);
+                }
+            }
+            ui.weak(origin_text(page_level));
+        });
+    }
+
     fn appearance_settings(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         egui::Grid::new("appearance").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| {
@@ -216,6 +284,9 @@ impl App {
                     ui.selectable_value(&mut self.shell.ui_scale, s, format!("{:.0} %", s * 100.0));
                 }
             });
+            ui.end_row();
+            ui.label(tr("Text contrast"));
+            ui.horizontal(|ui| self.cmd_menu(ui, Cmd::TextContrast));
             ui.end_row();
             ui.label(tr("Tablet mode"));
             let mut tablet = self.shell.tablet();
@@ -689,6 +760,54 @@ impl App {
             Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
         }
     }
+}
+
+/// What a click in a [`App::setting_row`] asks for.
+enum SettingClick {
+    Set(bool),
+    Reset,
+    MyDefault(String),
+}
+
+impl App {
+    /// A yes / no setting of the project (`openecraft_core::settings`): its checkbox, the
+    /// level its value comes from, and buttons to fall back to the level above and to keep
+    /// the value as the user's default for every project. A change is a command of the
+    /// registry, one undo step.
+    pub(super) fn setting_row(&mut self, ui: &mut egui::Ui, key: &str, text: &str) {
+        use openecraft_core::settings::{self, SettingLevel};
+        let (value, level) = settings::resolve(&self.session.prj, key);
+        let mut on = value == "true";
+        let mut click = None;
+        ui.horizontal(|ui| {
+            if ui.checkbox(&mut on, text).changed() {
+                click = Some(SettingClick::Set(on));
+            }
+            ui.weak(origin_text(level));
+        });
+        ui.horizontal(|ui| {
+            if ui.add_enabled(level == SettingLevel::Project, egui::Button::new(tr("Reset to level above"))).clicked() {
+                click = Some(SettingClick::Reset);
+            }
+            if openecraft_ui::io::has_file_system() && ui.button(tr("Use as my default")).on_hover_text(tr("Every project without a value of its own takes this one")).clicked() {
+                click = Some(SettingClick::MyDefault(if on { "true" } else { "false" }.into()));
+            }
+        });
+        let done = match click {
+            None => return,
+            Some(SettingClick::Set(v)) => super::plugins_ui::run_named(&mut self.session, &self.plugins, "set_setting", serde_json::json!({ "key": key, "value": v.to_string() })).map(|_| ()),
+            Some(SettingClick::Reset) => super::plugins_ui::run_named(&mut self.session, &self.plugins, "reset_setting", serde_json::json!({ "key": key })).map(|_| ()),
+            Some(SettingClick::MyDefault(v)) => crate::io::set_user_setting(key, &v),
+        };
+        if let Err(e) = done {
+            self.notify_error(ui.ctx(), e);
+        }
+    }
+}
+
+/// The level a setting's value comes from, as a [`App::setting_row`] names it.
+pub(super) fn origin_text(level: openecraft_core::settings::SettingLevel) -> String {
+    tr_fmt!("From: {}", tr(level.title()))
 }
 
 #[cfg(test)]

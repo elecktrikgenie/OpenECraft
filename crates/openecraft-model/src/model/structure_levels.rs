@@ -21,6 +21,18 @@ pub enum Held {
     Pattern,
 }
 
+/// The identifier of `aspect` of a page.
+pub fn page_aspect(page: &Page, aspect: Aspect) -> &str {
+    match aspect {
+        Aspect::Assignment => &page.assignment,
+        Aspect::Function => &page.function,
+        Aspect::Installation => &page.installation,
+        Aspect::Location => &page.location,
+        Aspect::Other => &page.other,
+        Aspect::Product => &page.product,
+    }
+}
+
 /// The field of a page that holds `aspect`.
 pub fn page_aspect_mut(page: &mut Page, aspect: Aspect) -> &mut String {
     match aspect {
@@ -63,9 +75,9 @@ fn visit_page(pg: &mut Page, f: &mut dyn FnMut(Held, Aspect, &mut String)) {
     for a in Aspect::ALL {
         f(Held::Level, a, page_aspect_mut(pg, a));
     }
-    for b in &mut pg.structure_boxes {
+    for dt in pg.area_structures_mut() {
         for a in Aspect::ALL {
-            f(Held::Level, a, b.structure.get_mut(a));
+            f(Held::Level, a, dt.get_mut(a));
         }
     }
 }

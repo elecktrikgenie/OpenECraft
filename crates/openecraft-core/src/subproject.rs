@@ -30,10 +30,13 @@ pub fn select_pages(prj: &Project, names: &[String], structure: &str) -> Result<
     Ok(ids)
 }
 
-fn tags_of(pages: &[Page]) -> BTreeSet<String> {
+/// The device and cable tags of pages (also those of the cables named on connection
+/// and cable definitions only).
+pub(crate) fn tags_of(pages: &[Page]) -> BTreeSet<String> {
     let mut tags: BTreeSet<String> = pages.iter().flat_map(|p| p.symbols.iter()).filter(|s| !s.tag.is_empty()).map(|s| s.tag.clone()).collect();
     tags.extend(pages.iter().flat_map(|p| p.wires.iter()).filter(|w| !w.cable.is_empty()).map(|w| w.cable.clone()));
-    tags.extend(pages.iter().flat_map(|p| p.cable_defs.iter()).map(|c| c.cable.clone()));
+    tags.extend(pages.iter().flat_map(|p| p.cable_defs.iter()).filter(|c| !c.cable.is_empty()).map(|c| c.cable.clone()));
+    tags.extend(pages.iter().flat_map(|p| p.conn_defs.iter()).filter(|c| !c.cable.is_empty()).map(|c| c.cable.clone()));
     tags
 }
 
@@ -179,10 +182,7 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
             }
         };
         fresh(&mut pg.id, prj);
-        macro_rules! renumber {
-            ($($list:ident),*) => { $(for x in &mut pg.$list { fresh(&mut x.id, prj); })* };
-        }
-        renumber!(symbols, wires, texts, shapes, dimensions, images, conn_defs, cable_defs, junctions, structure_boxes);
+        crate::options::item_ids_mut(pg, |id| fresh(id, prj));
     }
     let pages_inserted = pages.len();
     // The property values of the replaced pages go with them; those of the inserted ones
@@ -231,9 +231,10 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
             None => prj.parts.push(p.clone()),
         }
     }
+    // The symbols first: the function definitions are checked against them.
+    crate::symlib::merge(&mut prj.symbols, crate::symlib::SymbolLibrary { symbols: sub.symbols.to_vec() });
     crate::properties::merge_library(prj, sub.property_db.clone());
     take_rows(prj, sub, &inserted_objects, &moved);
-    crate::symlib::merge(&mut prj.symbols, crate::symlib::SymbolLibrary { symbols: sub.symbols.to_vec() });
 
     // Option assignments of the inserted pages.
     let ids: BTreeSet<u64> = prj.pages.iter().skip(at).take(pages_inserted).flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();

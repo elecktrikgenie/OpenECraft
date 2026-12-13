@@ -367,12 +367,13 @@ impl Remote {
     }
 
     /// Takes back the local changes of `targets` (the server's version); they are kept.
-    /// Returns the kept targets as text.
-    pub fn revert(&mut self, prj: &mut Project, targets: &[Target], reason: KeptReason, time: String) -> Vec<String> {
+    /// The server refused them: they leave the project and its undo and redo steps
+    /// ([`Session::sync`]), so undo does not make them again. Returns the kept targets as text.
+    pub fn revert(&mut self, session: &mut Session, targets: &[Target], reason: KeptReason, time: String) -> Vec<String> {
         let Some(sh) = &self.shared else { return Vec::new() };
-        let (base, after) = (sh.base.clone(), sh.revert(prj, targets));
-        let before = std::mem::replace(prj, after);
-        self.keep(&base, &before, prj, reason, time).iter().map(|t| Remote::describe(&before, *t)).collect()
+        let (base, before) = (sh.base.clone(), session.prj.clone());
+        session.sync(|p| sh.revert(p, targets));
+        self.keep(&base, &before, &session.prj, reason, time).iter().map(|t| Remote::describe(&before, *t)).collect()
     }
 
     /// Takes a newer state of the server (`sent`: the save it answers); undo steps
@@ -406,7 +407,7 @@ impl Remote {
         let base = sh.base.clone();
         let (lost, apply) = sh.update_keeping(snapshot, &relock);
         let before = session.prj.clone();
-        session.history.rebase(session.prj.legacy_mut(), apply);
+        session.sync(apply);
         if !relock.is_empty() {
             self.lock(relock);
         }
@@ -442,7 +443,7 @@ impl Remote {
         self.access = None;
         let (shared, apply) = old.reopen(opened, &session.prj);
         let before = session.prj.clone();
-        session.history.rebase(session.prj.legacy_mut(), apply);
+        session.sync(apply);
         self.shared = Some(shared);
         let kept = self.keep(&old.base, &before, &session.prj, KeptReason::Changed, time);
         self.unconfirmed = None;
