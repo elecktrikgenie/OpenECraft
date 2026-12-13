@@ -200,7 +200,8 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
     one_main_function(&mut project);
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
-    left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
+    let terminals = project.symbols.iter().filter(|d| d.func == crate::symbols::Func::Terminal).count();
+    left_out.extend(summary(&Summary { pages: &pages, imported, parts: parts_added, linked, terminals, renamed, scaled, guessed, structured, clashes: clashes.len(), wires, warnings: warnings.len(), markers, placeholders, transfers, unresolved }));
     Ok(Import { project, left_out })
 }
 
@@ -520,6 +521,7 @@ struct Summary<'a> {
     imported: usize,
     parts: usize,
     linked: usize,
+    terminals: usize,
     renamed: usize,
     scaled: usize,
     guessed: usize,
@@ -582,6 +584,9 @@ fn summary(s: &Summary) -> Vec<String> {
     }
     if s.linked > 0 {
         out.push(tr_fmt!("{} devices were linked to their parts", s.linked));
+    }
+    if s.terminals > 0 {
+        out.push(tr_fmt!("{} terminals were imported; their order on the strip comes from their designations, as the strip data of the export was not read", s.terminals));
     }
     out.push(tr("Cables, potentials and the panel layout of the export were not imported yet").into());
     out
