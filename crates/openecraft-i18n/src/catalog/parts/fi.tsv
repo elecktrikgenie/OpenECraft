@@ -14,6 +14,8 @@ A project names who changed it last.	Projekti kertoo, kuka muutti sitä viimeksi
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rooli on joukko oikeuksia. Myönnöt antavat käyttäjälle tai ryhmälle roolin projekteihin (* ja ? jokerimerkkeinä, * kaikille); estävä myöntö poistaa roolin oikeudet riippumatta muista myönnöistä.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rooli on joukko oikeuksia. Myönnöt antavat käyttäjälle tai ryhmälle roolin valmistajan osiin (* ja ? jokerimerkkeinä, * kaikille); estävä myöntö poistaa roolin oikeudet riippumatta muista myönnöistä.
 A user name must not be empty or contain blanks	Käyttäjänimi ei saa olla tyhjä eikä sisältää välilyöntejä
+A workspace named {} exists already	Työtila nimeltä {} on jo olemassa
+A workspace needs a name	Työtila tarvitsee nimen
 Accept any certificate (test installations only)	Hyväksy mikä tahansa varmenne (vain testiasennukset)
 Access rights	Käyttöoikeudet
 Access settings saved	Käyttöoikeusasetukset tallennettu
@@ -75,7 +77,6 @@ Central lubrication power units	Keskusvoitelukoneikot
 Centrifugal pumps	Keskipakopumput
 Centrifuge	Sentrifugi
 Certificate	Sertifikaatti
-Changed	Muutettu
 Changed last	Viimeksi muutetut
 Changes allowed	Muutokset sallittu
 Check control valve	Takaiskuventtiili
@@ -126,7 +127,6 @@ DC-DC converter	DC/DC-muunnin
 Dashboard	Koontinäyttö
 Data recorder	Mittausarvojen piirturi
 Database backup	Tietokannan varmuuskopio
-Datasheet	Tietolehti
 Defined roles	Määritetyt roolit
 Delete catalog {} from the server?	Poistetaanko luettelo {} palvelimelta?
 Delete catalog {}?	Poistetaanko luettelo {}?
@@ -319,10 +319,12 @@ No grants: users have the rights of their role	Ei myöntöjä: käyttäjillä on
 No groups	Ei ryhmiä
 No open sessions	Ei avoimia istuntoja
 No projects found	Projekteja ei löytynyt
+No settings file for the level {}	Tasolle {} ei ole asetustiedostoa
 No users	Ei käyttäjiä
 Nobody works on a project	Kukaan ei työskentele minkään projektin parissa
 Non-return valves	Takaiskuventtiilit
 None (only grants)	Ei mitään (vain myönnöt)
+Not a workspace file: {}	Ei työtilatiedosto: {}
 Not mounted	Ei asennettu
 Not saved	Ei tallennettu
 Nothing to save	Ei tallennettavaa
@@ -606,7 +608,9 @@ Transporter	Siirtolaite
 Undefined	Määrittelemätön
 Under the part (base)	Osan alla (alusta)
 Unexpected Data Portal response	Odottamaton Data Portal -vastaus
+Unknown conflict rule: {} (refuse or rename)	Tuntematon ristiriitasääntö: {} (refuse tai rename)
 Unknown format	Tuntematon muoto
+Unknown workspace template: {} ({})	Tuntematon työtilan malli: {} ({})
 Uploading {} to Vault ({} %)…	Ladataan {} Vaultiin ({} %)…
 Uploading {} to Vault…	Ladataan {} Vaultiin…
 User account	Käyttäjätili

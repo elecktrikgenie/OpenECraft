@@ -58,12 +58,13 @@ Rules:
   | --- | --- | --- |
   | 1 | Own | The object's own value |
   | 2 | Device | The device the object belongs to |
-  | 3 | Region | The containing region, innermost first, only for properties that opt in (*Inherit from region*); placed by the user on this page, so it comes before symbol and part; not built yet |
+  | 3 | Region | The containing region, innermost first, only for properties that opt in (*Inherit from region*); placed by the user on this page, so it comes before symbol and part (`model::region`, roadmap 2.37) |
   | 4 | Symbol | The symbol's value |
   | 5 | Part | The part's value |
   | 6 | Page | The page's value |
   | 7 | Project | The project's value |
-  | 8 | Default | The definition's default |
+  | 8 | Outer | Settings only ([storage.md](storage.md#settings-and-maintenance)): the user's, the workstation's, then the company's value |
+  | 9 | Default | The definition's default: the program default of a setting |
 
 - **Short names.** A short name such as `rated_voltage` is found among the properties of the object's kind; the full
   name is needed only where two namespaces use the same short name.

@@ -61,20 +61,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
 ];
 
-fn level_code(l: Level) -> &'static str {
-    match l {
-        Level::Error => "error",
-        Level::Warning => "warning",
-        Level::Info => "info",
-        Level::Off => "off",
-    }
-}
-
 fn show(prj: &Project, _: &Args) -> Result<Value, String> {
     let s = &prj.check_settings;
     Ok(json!({
         "disabled": s.disabled,
-        "levels": s.levels.iter().map(|(code, l)| (code.clone(), json!(level_code(*l)))).collect::<serde_json::Map<_, _>>(),
+        "levels": s.levels.iter().map(|(code, l)| (code.clone(), json!(l.key()))).collect::<serde_json::Map<_, _>>(),
         "accepted": s.accepted.iter().map(|a| json!({ "fingerprint": a.id, "message": a.message, "note": a.note, "user": a.user, "date": a.date })).collect::<Vec<_>>(),
     }))
 }
@@ -83,7 +74,7 @@ fn set_check(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim().to_string();
         if !crate::is_snake_case(&name) {
-            return Err(tr_fmt!("Unknown check: {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown check: {}", name)));
         }
         let builtin = super::check_names().contains(&name);
         let d = &mut prj.check_settings.disabled;
@@ -120,7 +111,7 @@ fn set_level(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "info" => Some(Level::Info),
             "off" => Some(Level::Off),
             "default" | "" => None,
-            other => return Err(tr_fmt!("Unknown level: {}", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown level: {}", other))),
         };
         match level {
             Some(l) => prj.check_settings.levels.insert(code, l),

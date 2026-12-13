@@ -164,6 +164,20 @@ fn apply_over_adds_the_fixups_as_typed_ops() {
 }
 
 #[test]
+fn apply_over_refuses_a_working_copy_with_a_value_that_is_not_equal_to_itself() {
+    // What `Session::edit_typed` does with the copy a tool made: the ops of its diff, then `apply_over`.
+    let before = project();
+    let mut working = before.clone();
+    working.parts.push(openecraft_core::model::Part { number: "X".into(), price: f32::NAN, ..Default::default() });
+    let ops = diff(&before, &working).into_iter().map(Op::Typed).collect();
+    let txn = Txn::new(ClientId::default(), Origin::Cli, "import", 0, ops);
+    let mut e = Engine::new(before.clone());
+    assert!(e.apply_over(txn, &working).is_err(), "refused, not a panic");
+    assert_eq!(*e.project(), before, "the ops that ran are taken back");
+    assert!(e.log().entries().is_empty());
+}
+
+#[test]
 fn set_create_and_delete_apply_to_the_project_and_record_ops() {
     let mut prj = project();
     let (page, other) = (prj.pages[0].id, prj.pages[1].id);
@@ -398,4 +412,31 @@ fn a_swap_through_ctx_apply_binds_every_symbol_and_a_rollback_restores_the_bindi
     ctx.rollback();
     assert!(prj.refs_agree().0);
     assert_eq!(tags(&prj), tags(&before));
+}
+
+#[test]
+fn foreign_keys_changed_by_an_edit_become_key_ops() {
+    let mut prj = project();
+    let (a, b) = (prj.pages[0].id, prj.pages[1].id);
+    prj.foreign_keys.put("eplan", "P1", Some(a));
+    prj.foreign_keys.put("eplan", "P2", Some(b));
+    let before = prj.clone();
+    let mut ctx = Ctx::new(&mut prj);
+    // The two keys change hands and a key of another system is added, in one step.
+    ctx.edit(|p| {
+        p.foreign_keys.put("eplan", "P1", Some(b));
+        p.foreign_keys.put("eplan", "P2", Some(a));
+        p.foreign_keys.put("erp", "4711", Some(a));
+        Ok(())
+    })
+    .unwrap();
+    let ops: Vec<TypedOp> = ctx.into_ops().into_iter().map(|o| match o {
+        Op::Typed(t) => t,
+        o => panic!("{o:?}"),
+    }).collect();
+    assert!(ops.iter().all(|o| matches!(o, TypedOp::ForeignKey { .. })), "{ops:?}");
+    assert_eq!(apply_all(&before, &ops).foreign_keys, prj.foreign_keys);
+    let mut back = prj.clone();
+    ops.iter().rev().for_each(|o| o.inverse().apply(&mut back).unwrap());
+    assert_eq!(back, before);
 }

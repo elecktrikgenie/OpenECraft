@@ -7,10 +7,11 @@
 //!
 //! For every request the program is started in its folder, gets one JSON object on
 //! stdin and answers with one JSON object on stdout (protocol: `docs/plugins.md`).
-//! `{"error": "…"}` is an error. Not available in the browser (no processes).
+//! `{"error": "…"}` is an error, `{"error": "…", "code": "not_found"}` one of a kind
+//! ([`crate::ErrorKind`]). Not available in the browser (no processes).
 
 use crate::params::{Param, Text};
-use crate::{Effect, Export, Imported, LetterScheme, Registry, Table};
+use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
 use crate::{Info, Plugin, API_VERSION};
 use openecraft_core::model::Project;
 use openecraft_core::report_queries::Area;
@@ -53,6 +54,8 @@ struct Description {
     reports: Vec<ReportDesc>,
     exporters: Vec<ExporterDesc>,
     importers: Vec<ImporterDesc>,
+    /// Imports into the open project: answered by `merge`.
+    mergers: Vec<ImporterDesc>,
     /// Data only: the codes of the object classes, no requests.
     letter_schemes: Vec<LetterScheme>,
     prompts: Vec<PromptDesc>,
@@ -131,6 +134,14 @@ struct CommandDesc {
     params: Vec<Param>,
     #[serde(default)]
     effect: Effect,
+    /// `false` for a command that reads no project (only data of its own): it runs before a
+    /// project is open.
+    #[serde(default = "yes")]
+    needs_project: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Deserialize)]
@@ -141,6 +152,10 @@ struct CheckDesc {
     /// `local` or `global` (default): see `openecraft_core::ext::Scope`.
     #[serde(default)]
     scope: openecraft_core::ext::Scope,
+    /// The plugin answers a `check` request with `pages` (their indices) with the issues on those
+    /// pages only: a run on some pages asks it about those, in one request (the check is local then).
+    #[serde(default)]
+    pages: bool,
     /// The parts of the project the check reads, as those of a report ([`ReportDesc::reads`]).
     #[serde(default)]
     reads: Vec<String>,
@@ -160,6 +175,10 @@ struct ExporterDesc {
     extension: String,
     #[serde(default)]
     params: Vec<Param>,
+    /// The characters the target accepts in names; the plugin maps the rest and
+    /// lists what it changed under `changed` of its answer.
+    #[serde(default)]
+    accepts: Option<Charset>,
 }
 
 #[derive(Deserialize)]
@@ -191,7 +210,7 @@ impl External {
         let text = std::fs::read_to_string(&path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
         let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         if m.api > API_VERSION {
-            return Err(tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api));
+            return Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api)));
         }
         if m.run.is_empty() {
             return Err(tr_fmt!("{}: the program to run is missing", path.display()));
@@ -257,7 +276,7 @@ fn process(dir: PathBuf, run: Vec<String>, timeout: Duration) -> Transport {
                 None => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs()));
+                    return Err(crate::coded(crate::ErrorKind::Cancelled, tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs())));
                 }
             }
         };
@@ -308,15 +327,20 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "function_cable_references",
     "cable_property_blocks",
     "placed_wire_labels",
+    "wire_cross_section_labels",
     "explicit_panel_rotations",
     "function_cross_references",
     "plot_frame_artwork",
     "title_block_images",
     "form_customization",
     "simulation_scenarios",
+    "library_standards",
+    "connection_source_target",
+    "plot_frame_numbering",
 ];
 
-/// Sends a request; `{"error": …}` becomes an error. Every request names the
+/// Sends a request; `{"error": …}` becomes an error, of the kind its optional `code` names
+/// (`not_found`, `locked`, …; another or none: `failed`). Every request names the
 /// language the host generates its texts in.
 fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["api"] = API_VERSION.into();
@@ -324,7 +348,11 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["lang"] = openecraft_i18n::lang().code().into();
     let answer = transport(&request)?;
     match answer.get("error") {
-        Some(e) => Err(e.as_str().map(String::from).unwrap_or_else(|| e.to_string())),
+        Some(e) => {
+            let message = e.as_str().map(String::from).unwrap_or_else(|| e.to_string());
+            let kind = answer.get("code").and_then(Value::as_str).map(crate::ErrorKind::from_code).unwrap_or_default();
+            Err(crate::coded(kind, message))
+        }
         None => Ok(answer),
     }
 }
@@ -383,11 +411,7 @@ struct IssueDesc {
 /// An issue of the plugin; `page` alone points at the page (item 0), a page the
 /// project does not have at nothing.
 fn issue(d: IssueDesc, pages: usize) -> Issue {
-    let severity = match d.severity.as_str() {
-        "error" => Severity::Error,
-        "info" => Severity::Info,
-        _ => Severity::Warning,
-    };
+    let severity = Severity::from_key(&d.severity).unwrap_or(Severity::Warning);
     let target = d.page.filter(|p| *p < pages).map(|p| (p, d.item.unwrap_or(0)));
     Issue::plain(severity, d.message, target)
 }
@@ -401,19 +425,34 @@ impl Plugin for External {
         let desc: Description = decode(ask(&self.transport, json!({ "method": "describe" }))?)?;
         for c in desc.commands {
             let (t, name) = (self.transport.clone(), c.name.clone());
-            reg.command(c.name.clone(), text(c.help, &c.name), c.params, move |prj, args| {
-                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project_value(prj) }))?;
+            reg.command_ctx(c.name.clone(), text(c.help, &c.name), c.params, move |ctx, args| {
+                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project_value(ctx.project()) }))?;
                 if let Some(changed) = answer.get_mut("project").map(Value::take) {
-                    *prj = answered_project(prj, &changed.to_string())?;
+                    // The project the plugin answers is the typed ops of what differs (set whole where old files repeat ids).
+                    crate::host::edit_copy(ctx, |p| {
+                        *p = answered_project(p, &changed.to_string())?;
+                        Ok(())
+                    })?;
                 }
                 Ok(answer.get_mut("result").map(Value::take).unwrap_or(Value::Null))
             })
             .effect(c.effect);
+            if !c.needs_project {
+                reg.without_project();
+            }
         }
         for c in desc.checks {
             let (t, name) = (self.transport.clone(), c.name.clone());
             reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
                 .scope(c.scope);
+            if c.pages {
+                let (t, name) = (self.transport.clone(), c.name.clone());
+                reg.check_pages(move |prj, _, pages| {
+                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj), "pages": pages }))?, prj.pages.len())?;
+                    // Only what lies on the pages asked about.
+                    Ok(found.into_iter().filter(|i| i.target.is_some_and(|t| pages.contains(&t.0))).collect())
+                });
+            }
             // Declared reads: the plugin gets the project with only those areas, and the issues are kept while they stay.
             if let Some(areas) = project_areas(&c.reads) {
                 let (t, name, declared) = (self.transport.clone(), c.name.clone(), areas.clone());
@@ -440,8 +479,16 @@ impl Plugin for External {
             let (t, name) = (self.transport.clone(), e.name.clone());
             reg.exporter_with(e.name.clone(), text(e.title, &e.name), e.extension, false, e.params, move |prj, _, args| {
                 let answer = ask(&t, json!({ "method": "export", "name": name, "params": args.0, "project": project_value(prj) }))?;
-                answer.get("content").and_then(Value::as_str).map(|s| Export::Text(s.to_string())).ok_or_else(|| tr_fmt!("Invalid answer of the plugin: {}", "content"))
+                let content = answer.get("content").and_then(Value::as_str).map(|s| Export::Text(s.to_string())).ok_or_else(|| tr_fmt!("Invalid answer of the plugin: {}", "content"))?;
+                let changed = match answer.get("changed") {
+                    None | Some(Value::Null) => Vec::new(),
+                    Some(v) => serde_json::from_value(v.clone()).map_err(|_| tr_fmt!("Invalid answer of the plugin: {}", "changed"))?,
+                };
+                Ok(Exported { content, changed })
             });
+            if let Some(charset) = e.accepts {
+                reg.accepts(charset);
+            }
         }
         for i in desc.importers {
             let (t, name) = (self.transport.clone(), i.name.clone());
@@ -471,6 +518,14 @@ impl Plugin for External {
                     Ok(a.notes)
                 });
             }
+        }
+        for m in desc.mergers {
+            let (t, name) = (self.transport.clone(), m.name.clone());
+            let extensions: Vec<&str> = m.extensions.iter().map(String::as_str).collect();
+            reg.merger(m.name.clone(), text(m.title, &m.name), &extensions, m.params, move |bytes, args| {
+                let data = openecraft_core::document::base64_encode(bytes);
+                decode(ask(&t, json!({ "method": "merge", "name": name, "params": args.0, "data": data }))?)
+            });
         }
         for s in desc.letter_schemes {
             reg.letter_scheme(s);

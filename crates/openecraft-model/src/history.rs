@@ -1,7 +1,8 @@
-//! Undo / redo of a project edited in place: every committed change of the project
-//! (from the canvas, the property panel, dialogs, ...) becomes one undo step. A thin
-//! wrapper over the [`Engine`]: `track` finds what changed by comparison and applies it
-//! as one transaction of typed ops (`engine::diff`, `docs/roadmap/plans/2-3-operations.md`).
+//! Undo / redo of a project: every committed change of the project (from the canvas, the
+//! property panel, dialogs, commands, ...) is one undo step of typed ops. A thin wrapper over the
+//! [`Engine`]: a front end applies its ops to its working project and hands them to
+//! [`History::track_ops`], which makes them one transaction with the derived state the fixups
+//! wrote beside them (`docs/roadmap/plans/2-3-operations.md`).
 
 use crate::changes::ChangeSet;
 use crate::engine::{ClientId, Engine, Log, Op, Origin, Txn};
@@ -10,6 +11,12 @@ use crate::model::Project;
 pub const MAX_STEPS: usize = 200;
 /// Revisions whose change sets are kept (`History::changes_since`).
 const MAX_CHANGES: usize = 512;
+
+/// The redo steps before a batch ([`History::batch_mark`]).
+pub struct BatchMark {
+    redo: Vec<Txn>,
+    ids: Vec<u64>,
+}
 
 pub struct History {
     /// Owns the committed project, the steps and the log.
@@ -31,9 +38,6 @@ pub struct History {
     pub origin: Origin,
     /// The core has no clock on wasm: the front end sets the time of the next steps.
     pub time_ms: u64,
-    /// Changes are grouped ([`History::begin_group`]): `Some(true)` once the group
-    /// has its undo step.
-    group: Option<bool>,
     /// The working project holds nothing but the next ops beyond the committed one, apart from
     /// the fields beside its objects ([`History::set_known`]).
     known: bool,
@@ -53,30 +57,8 @@ impl History {
             client: ClientId::default(),
             origin: Origin::default(),
             time_ms: 0,
-            group: None,
             known: false,
         }
-    }
-
-    /// Call once per frame. `can_commit` is false while the user is still dragging
-    /// or typing, so that a whole gesture becomes one undo step.
-    /// Returns whether a change was committed.
-    pub fn track(&mut self, prj: &Project, can_commit: bool) -> bool {
-        self.track_as(prj, can_commit, "")
-    }
-
-    /// Like [`History::track`], naming the command that made the step in the log.
-    pub fn track_as(&mut self, prj: &Project, can_commit: bool, command: &str) -> bool {
-        if !can_commit {
-            return false;
-        }
-        let ops: Vec<Op> = crate::engine::diff(self.engine.project(), prj).into_iter().map(Op::Typed).collect();
-        if ops.is_empty() {
-            return false;
-        }
-        let txn = Txn::new(self.client, self.origin, command, self.time_ms, ops);
-        let done = self.engine.apply(txn).is_ok();
-        self.stepped(done)
     }
 
     /// The commands whose steps must not set the pages, device rows or parts whole (see [`Engine::with_typed`]).
@@ -91,11 +73,17 @@ impl History {
     /// After [`History::set_known`] the project is not compared whole: only the pages the ops
     /// name (and the fields beside the objects) are, so the cost is in proportion to the step.
     pub fn track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> bool {
+        self.try_track_ops(prj, ops, command).unwrap_or(false)
+    }
+
+    /// [`History::track_ops`] that tells a step that does not fit (its ops are stale for the committed
+    /// project) from one that changes nothing (`Ok(false)`).
+    pub fn try_track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> Result<bool, crate::engine::EngineError> {
         let known = std::mem::take(&mut self.known);
         let pages = known.then(|| ChangeSet::of_ops_in(&ops, prj).only_pages()).flatten();
         let txn = Txn::new(self.client, self.origin, command, self.time_ms, ops);
-        let done = matches!(self.engine.apply_over_in(txn, prj, pages.as_deref()), Ok(Some(_)));
-        self.stepped(done)
+        let done = self.engine.apply_over_in(txn, prj, pages.as_deref())?.is_some();
+        Ok(self.stepped(done))
     }
 
     /// Tells that the project handed to the next [`History::track_ops`] was not written to since the
@@ -110,18 +98,6 @@ impl History {
     fn stepped(&mut self, done: bool) -> bool {
         if !done {
             return false;
-        }
-        if self.group == Some(true) {
-            // A later change of the group: its undo step stays the one before the group.
-            self.engine.join_last(self.client);
-            self.state = self.new_state();
-            self.redo.clear();
-            self.rev += 1;
-            self.record();
-            return true;
-        }
-        if self.group.is_some() {
-            self.group = Some(true);
         }
         let state = self.new_state();
         self.undo.push(std::mem::replace(&mut self.state, state));
@@ -166,7 +142,7 @@ impl History {
         }
     }
 
-    /// The inputs changed since revision `rev` (by `track`, undo, redo and rebase): none when
+    /// The inputs changed since revision `rev` (by `track_ops`, undo, redo and rebase): none when
     /// `rev` is the current one, everything when the history no longer holds that far back.
     pub fn changes_since(&self, rev: u64) -> ChangeSet {
         if rev >= self.rev {
@@ -180,40 +156,50 @@ impl History {
         set
     }
 
-    /// The changes committed until [`History::end_group`] become one undo step (the
-    /// requests of an AI assistant with many tool calls each).
-    pub fn begin_group(&mut self) {
-        self.group = Some(false);
+    /// Joins the newest undo step into the one before it, so that undo takes both back at once: a change that follows
+    /// from the last one and was made a typed step of its own (pages of report blocks that follow a command). Nothing to
+    /// join without two steps.
+    pub fn join_last(&mut self) {
+        if self.engine.undo_steps(self.client) > 1 {
+            self.engine.join_last(self.client);
+            // The state between the two steps is one no undo reaches any more.
+            self.undo.pop();
+        }
     }
 
-    pub fn end_group(&mut self) {
-        self.group = None;
+    /// Where a batch starts: the redo steps it would drop ([`History::take_back_batch`] brings them back).
+    pub fn batch_mark(&self) -> BatchMark {
+        BatchMark { redo: self.engine.redo_stack(self.client).to_vec(), ids: self.redo.clone() }
     }
 
-    pub fn in_group(&self) -> bool {
-        self.group.is_some()
-    }
-
-    /// Makes `prj` part of the committed state without an undo step of its own: changes
-    /// that follow from the last one (pages of report blocks that follow the project),
-    /// so that undo takes both back at once. A new state (it is not the one saved).
-    pub fn amend(&mut self, prj: &Project) {
-        let ops: Vec<Op> = crate::engine::diff(self.engine.project(), prj).into_iter().map(Op::Typed).collect();
-        let joins = self.engine.undo_steps(self.client) > 0;
-        let txn = Txn::new(self.client, self.origin, "amend", self.time_ms, ops);
-        if !matches!(self.engine.apply(txn), Ok(Some(_))) {
+    /// [`History::join_last`] for the steps of a batch: what both changed is also kept as one revision, so that a
+    /// batch of many steps keeps what it changed ([`History::changes_since`]) and not everything. The revision is the
+    /// one of the batch's first step, which follows the revision before the batch (no one reads one in between).
+    pub fn join_batch(&mut self) {
+        if self.engine.undo_steps(self.client) < 2 {
             return;
         }
-        if !joins {
-            // Nothing to join: the change is the first step.
-            self.stepped(true);
-            return;
+        self.join_last();
+        if let [.., (_, before), (_, last)] = self.changes.as_mut_slice() {
+            before.extend(last);
+            self.changes.pop();
         }
-        self.engine.join_last(self.client);
-        self.state = self.new_state();
-        self.redo.clear();
-        self.rev += 1;
-        self.record();
+    }
+
+    /// Names the newest undo step `command` (the steps of a batch joined into one).
+    pub fn name_last(&mut self, command: &str) {
+        self.engine.name_last(self.client, command);
+    }
+
+    /// Takes the joined step of a batch back for good: undone without the checks of [`History::undo`] (it is a step
+    /// just made, which they let pass), the redo steps as they were at `mark`. Gives whether there was one.
+    pub fn take_back_batch(&mut self, prj: &mut Project, mark: BatchMark) -> bool {
+        if !self.step_back(prj) {
+            return false;
+        }
+        self.engine.set_redo(self.client, mark.redo);
+        self.redo = mark.ids;
+        true
     }
 
     fn new_state(&mut self) -> u64 {
@@ -237,9 +223,22 @@ impl History {
     }
 
     /// Applies `f` to the project and all undo / redo steps (changes of other users
-    /// of a shared project, which undo must not take back).
+    /// of a shared project, which undo must not take back); steps left without a change are dropped.
     pub fn rebase(&mut self, prj: &mut Project, f: impl Fn(&Project) -> Project) {
-        self.engine.rebase(self.client, self.origin, self.time_ms, &f);
+        let (undo, redo) = self.engine.rebase(self.client, self.origin, self.time_ms, &f);
+        // The ids run parallel to the engine's stacks, aligned at their newest ends.
+        let keep = |ids: &mut Vec<u64>, stay: &[bool]| {
+            let n = ids.len();
+            let mut i = 0;
+            ids.retain(|_| {
+                // How far from the newest end this id is, and the step as far from the end of `stay`.
+                let back = n - 1 - i;
+                i += 1;
+                stay.len().checked_sub(back + 1).is_none_or(|j| stay[j])
+            });
+        };
+        keep(&mut self.undo, &undo);
+        keep(&mut self.redo, &redo);
         // Every state changes: none of them is a state seen before.
         let mut next = self.next_state;
         for id in self.undo.iter_mut().chain(self.redo.iter_mut()) {
@@ -261,6 +260,16 @@ impl History {
         self.engine.can_redo(self.client)
     }
 
+    /// The step [`History::undo`] takes back next: who made it and with which command.
+    pub fn next_undo(&self) -> Option<&Txn> {
+        self.engine.next_undo(self.client)
+    }
+
+    /// The step [`History::redo`] applies next.
+    pub fn next_redo(&self) -> Option<&Txn> {
+        self.engine.next_redo(self.client)
+    }
+
     /// Steps that can be undone (the undo list of the quick access row).
     pub fn undo_steps(&self) -> usize {
         self.engine.undo_steps(self.client)
@@ -270,29 +279,55 @@ impl History {
         self.engine.redo_steps(self.client)
     }
 
-    pub fn undo(&mut self, prj: &mut Project) {
-        // Fails only when the engine's project was changed behind its back: nothing to undo then.
-        if let Ok(Some(_)) = self.engine.undo(self.client, self.time_ms) {
-            if self.group.is_some() {
-                self.group = Some(false);
-            }
-            if let Some(id) = self.undo.pop() {
-                self.redo.push(std::mem::replace(&mut self.state, id));
-            }
-            self.restore(prj);
+    /// Takes the last step back; gives the reason when that would change a protected object or device
+    /// (roadmap 2.36), and then the project stays as it was.
+    pub fn undo(&mut self, prj: &mut Project) -> Option<String> {
+        let before = self.protected_before();
+        if !self.step_back(prj) {
+            return None;
         }
+        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        if reason.is_some() {
+            self.step_forward(prj);
+        }
+        reason
     }
 
-    pub fn redo(&mut self, prj: &mut Project) {
-        if let Ok(Some(_)) = self.engine.redo(self.client, self.time_ms) {
-            if self.group.is_some() {
-                self.group = Some(false);
-            }
-            if let Some(id) = self.redo.pop() {
-                self.undo.push(std::mem::replace(&mut self.state, id));
-            }
-            self.restore(prj);
+    /// Does the last undone step again; gives the reason when that would change a protected object or device.
+    pub fn redo(&mut self, prj: &mut Project) -> Option<String> {
+        let before = self.protected_before();
+        if !self.step_forward(prj) {
+            return None;
         }
+        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        if reason.is_some() {
+            self.step_back(prj);
+        }
+        reason
+    }
+
+    fn step_back(&mut self, prj: &mut Project) -> bool {
+        // Fails only when the engine's project was changed behind its back: nothing to undo then.
+        let Ok(Some(_)) = self.engine.undo(self.client, self.time_ms) else { return false };
+        if let Some(id) = self.undo.pop() {
+            self.redo.push(std::mem::replace(&mut self.state, id));
+        }
+        self.restore(prj);
+        true
+    }
+
+    fn step_forward(&mut self, prj: &mut Project) -> bool {
+        let Ok(Some(_)) = self.engine.redo(self.client, self.time_ms) else { return false };
+        if let Some(id) = self.redo.pop() {
+            self.undo.push(std::mem::replace(&mut self.state, id));
+        }
+        self.restore(prj);
+        true
+    }
+
+    /// The committed project when it protects something (a copy only then): what undo and redo are held to.
+    fn protected_before(&self) -> Option<Project> {
+        (!self.engine.project().protection.is_empty()).then(|| self.engine.project().clone())
     }
 
     /// Drops what was changed in `prj` since the last commit, as an undo does: `prj` back to the

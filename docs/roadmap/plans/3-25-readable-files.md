@@ -259,8 +259,8 @@ system.
 **PR 1 (M). Canonical writer.** `storage::canonical` replaces `line` for every split file; the `skip_serializing_if`
 audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest (split files only: `.oec` keeps every value);
 whole numbers without `.0`. `LAYOUT` 3 (3.28 took 2 for the client files), folder layout 5; layouts 1 and 2 still
-read, and the first save or commit after reading them writes every file. IDs written as `"client.counter"` strings and
-the change of the tracking hashes from SHA-256 to BLAKE3 moved to a later PR: each needs another raise of `LAYOUT`. Tests: same bytes after a second save, a default object writes only its keys, every example
+read, and the first save or commit after reading them writes every file. IDs written as `"client.counter"` strings moved to a later PR:
+it needs another raise of `LAYOUT`. The tracking hashes move from SHA-256 to BLAKE3 in [plan 3.27](3-27-open-cache.md) PR 1, without a raise: they are not in the project files (the names of embedded files stay SHA-256). Tests: same bytes after a second save, a default object writes only its keys, every example
 project round-trips, a one-symbol move is a one-line diff.
 
 **PR 2 (M). Engineering and graphics apart.** The reader list of every `Page` field (above), the split in `split` and
@@ -297,6 +297,16 @@ in the catalog (decided 2026-12-03):
 - `show_file` prints a file with every ID followed by its name; `find_device` finds a full tag's file and line.
 - A pre-commit hook (`openecraft-cli check --staged`, optionally `fmt`) that the editor installs when git is set up
   for a project ([3.29](../phase-3-project-file.md#3-29)) refuses a commit with broken files.
+- **Result (PR 7, second slice):** the check is the tool `check_files` (the name `check` runs the
+  engineering checks of a project), its logic `storage::file_check` in `openecraft-core`. It reads the files
+  themselves with the line of every value, so it also names what keeps a project from opening; only the IDs used
+  twice come from the project read from the files (`Project::object_ids`, as the verification counts them). The
+  references it follows are those whose target the files hold by ID: the section of a page and the enclosure or building level of its kind, the
+  structure rows of pages, report blocks, pre-planning and device names, the parent of a section, the panel items,
+  enclosures and building levels of the panel layout, the pages of the index, the records of the order files and
+  the page of a graphics file; baselines and revisions, copies of the project as it was, are left out, and a reference
+  into a file that does not parse is not followed. The parts and symbols of a project folder's library are only parsed. Schemas
+  (3.21) and the hook (3.29) are not part of it.
 
 **Conversion.** Every PR that raises `LAYOUT` reads the layout before it and writes the new one with the next save;
 the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder instead of reading it half. `.oec` and

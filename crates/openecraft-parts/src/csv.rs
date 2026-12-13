@@ -167,7 +167,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let mut parts = Vec::new();
     for r in data {
         let get = |i: usize| idx[i].and_then(|c| r.get(c)).map(|s| s.trim().to_string()).unwrap_or_default();
-        let num = |i: usize| get(i).replace(',', ".").parse::<f32>().unwrap_or(0.0);
+        let num = |i: usize| get(i).replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite()).unwrap_or(0.0);
         let int = |i: usize, d: u32| get(i).parse::<u32>().unwrap_or(d);
         let number = get(0);
         if number.is_empty() {
@@ -220,6 +220,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             // 2D / 3D models are only exchanged as JSON.
             model_2d: None,
             model_3d: None,
+            photometry: None,
             connection_points: points_from_text(&get(29)),
             catalog: get(30),
             lifecycle: crate::portal::lifecycle_from_key(&get(31)).unwrap_or_default(),

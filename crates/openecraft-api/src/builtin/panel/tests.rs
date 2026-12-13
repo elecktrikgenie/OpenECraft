@@ -346,6 +346,16 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     c.step("add_mounting_plane", json!({ "enclosure": "+CAB2", "name": "Chain plane", "width": 200, "height": 200, "distance": 50 }));
     c.step("set_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane", "distance": 80 }));
     c.step("remove_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane" }));
+    let reads = [
+        ("get_panel_points", json!({ "enclosure": "+CAB1" })),
+        ("list_enclosures", json!({})),
+        ("enclosure_weight", json!({})),
+        ("list_compartments", json!({ "enclosure": "+CAB1" })),
+        ("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })),
+        ("list_panel_macros", json!({})),
+        ("list_mounting_planes", json!({})),
+    ];
+    c.reads(CTX_COMMANDS, &reads);
     c.covers(CTX_COMMANDS);
 }
 
@@ -431,4 +441,52 @@ fn the_form_of_separation_is_set_and_the_compartments_are_listed() {
     assert!(run(&mut s, "set_enclosure", json!({ "enclosure": "+C1", "separation": "5" })).is_err());
     let cleared = run(&mut s, "set_enclosure", json!({ "enclosure": "+C1", "separation": "" })).unwrap();
     assert_eq!(cleared["separation"], Value::Null);
+}
+
+#[test]
+fn the_panel_reads_answer_as_before_and_a_failing_one_changes_nothing() {
+    use crate::builtin::step_testing::{attempt, refused, setup};
+    let (p, prj) = setup();
+    let read = |name: &str, args| attempt(&p, &prj, name, args).0.unwrap();
+    let enclosures = read("list_enclosures", json!({}));
+    assert_eq!(enclosures.as_array().unwrap().len(), prj.layout.enclosures.len());
+    let one = read("list_enclosures", json!({ "enclosure": "+CAB1" }));
+    assert_eq!((one.as_array().unwrap().len(), one[0]["name"].as_str()), (1, Some("+CAB1")));
+    let points = read("get_panel_points", json!({ "enclosure": "+CAB1" }));
+    let items = prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().items.len();
+    assert_eq!(points.as_array().unwrap().len(), items);
+    assert!(read("list_compartments", json!({ "enclosure": "+CAB1" }))[0]["compartments"].is_array());
+    let macros = read("list_panel_macros", json!({}));
+    assert!(macros.as_array().unwrap().iter().any(|m| m["name"] == "Cable entry 5 x M25" && m["built_in"] == true));
+    assert!(read("list_mounting_planes", json!({})).is_array());
+    assert!(read("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })).is_array());
+    // A failing read changes nothing and makes no step.
+    for name in ["list_enclosures", "get_panel_points", "list_compartments", "list_mounting_planes"] {
+        assert!(refused(&p, &prj, name, json!({ "enclosure": "+NONE" })).contains("+NONE"), "{name}");
+    }
+    assert!(refused(&p, &prj, "fitting_places", json!({ "enclosure": "+NONE", "part": "GEN.GLAND-M25" })).contains("+NONE"));
+    assert!(refused(&p, &prj, "fitting_places", json!({ "enclosure": "+CAB1", "part": "NO.SUCH.PART" })).contains("NO.SUCH.PART"));
+}
+
+#[test]
+fn enclosure_weight_gives_the_figure_of_the_analysis_and_changes_nothing() {
+    let mut s = demo();
+    let prj = s.project_mut().unwrap();
+    prj.parts.push(openecraft_core::parts::Part { number: "WEIGHED".into(), weight: 3.25, ..Default::default() });
+    let e = &mut prj.layout.enclosures[0];
+    let name = e.name.clone();
+    e.items.push(PanelItem { id: 900_001, kind: panel::ItemKind::Accessory, part: "WEIGHED".into(), w: 50.0, h: 50.0, ..Default::default() });
+    e.items.push(PanelItem { id: 900_002, kind: panel::ItemKind::Device, tag: "-NOPART".into(), w: 50.0, h: 50.0, ..Default::default() });
+    let expected = openecraft_core::analysis::Analysis::build(s.project().unwrap()).weights[0].clone();
+    let kg = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
+    let before = s.project().unwrap().to_json();
+
+    let read = run(&mut s, "enclosure_weight", json!({ "enclosure": name })).unwrap();
+    assert_eq!(read[0]["unit"], "kg");
+    assert_eq!(read[0]["total"], kg(expected.total()));
+    assert!(expected.total() >= 3.25, "{} kg", expected.total());
+    assert!(read[0]["without_part"].as_array().unwrap().contains(&json!("-NOPART")), "{}", read[0]);
+    assert_eq!(s.project().unwrap().to_json(), before, "reading changes nothing");
+    let unknown = run(&mut s, "enclosure_weight", json!({ "enclosure": "+NONE" })).unwrap_err();
+    assert_eq!(crate::kind_of(&unknown), crate::ErrorKind::NotFound);
 }

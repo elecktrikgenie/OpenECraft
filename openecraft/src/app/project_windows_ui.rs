@@ -3,11 +3,21 @@ use super::pane_windows_ui::viewport_id;
 use crate::projects::MAIN;
 pub(crate) use openecraft_panes::app::project_windows_ui::*;
 
+/// The mouse is down or a field has the focus in the viewport being drawn. egui keeps
+/// a field's focus when the window loses the system's focus: it counts only meanwhile.
+/// The chat field of the AI assistant edits no project: it keeps the focus while the
+/// assistant works, whose `undo` would otherwise wait for it.
+pub(super) fn viewport_busy(ctx: &egui::Context) -> bool {
+    let field = ctx.memory(|m| m.focused()).is_some_and(|id| id != super::assistant_ui::chat_input());
+    ctx.input(|i| i.pointer.any_down()) || (ctx.input(|i| i.viewport().focused != Some(false)) && field)
+}
+
 impl App {
     /// Whether an edit may be in progress (mouse down, text field focused, drag): the
     /// device index follows every frame and nothing is committed.
     pub(super) fn input_busy(&self, ctx: &egui::Context) -> bool {
-        ctx.input(|i| i.pointer.any_down()) || ctx.memory(|m| m.focused().is_some()) || self.editor.busy() || self.panel_ui.busy() || self.symed.busy() || self.forms_ui.busy()
+        // The windows of panes are drawn before the commit (`update` hands the refresh the previous frame's).
+        viewport_busy(ctx) || self.windows_busy || self.editor.busy() || self.panel_ui.busy() || self.symed.busy() || self.forms_ui.busy()
     }
 
     /// Makes the project `project` the one in `session` and `editor`; what was there is
@@ -19,10 +29,15 @@ impl App {
         let Some(p) = self.parked.iter_mut().find(|p| p.project == project) else { return };
         std::mem::swap(&mut self.session, &mut p.session);
         std::mem::swap(&mut self.editor, &mut p.editor);
+        std::mem::swap(&mut self.review_ui, &mut p.review_ui);
         p.project = std::mem::replace(&mut self.current, project);
+        self.lighting.follow_project();
         // Keys and gestures are settings of the user, not of a project: they go along.
         self.editor.shortcuts = p.editor.shortcuts.clone();
         self.editor.gestures = p.editor.gestures.clone();
+        // What the Review pane lists and the markup the tools draw are the user's choices too.
+        let (shown, parked) = (&mut self.review_ui, &p.review_ui);
+        (shown.all_pages, shown.show_done, shown.pen, shown.markup_text) = (parked.all_pages, parked.show_done, parked.pen, parked.markup_text.clone());
     }
 
     /// Runs `f` with the main project in `session`: the project server and the vault
@@ -112,7 +127,7 @@ impl App {
         editor.gestures = self.editor.gestures.clone();
         editor.fit_pending = true;
         let n = self.projects.add();
-        self.parked.push(Parked { project: n, session, editor });
+        self.parked.push(Parked { project: n, session, editor, review_ui: Default::default() });
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }
@@ -124,7 +139,7 @@ impl App {
         if open {
             self.io.open(ctx, Purpose::ProjectInWindow);
         } else {
-            self.open_project_window(Project::new_default(), None);
+            self.open_project_window(Project::new_with_id(), None);
         }
     }
 
@@ -140,6 +155,8 @@ impl App {
         self.activate(want);
         let busy = self.input_busy(&ctx);
         self.checks_beside(&ctx);
+        // The worker of the page checks the project in front only.
+        self.session.check_elsewhere(false);
         self.session.refresh(&self.plugins, busy);
         if let Some(progress) = self.session.opening() {
             ui.spinner();

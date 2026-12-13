@@ -319,3 +319,9 @@ fn the_properties_of_a_project_export_record_give_a_part() {
     no_number.remove("P22001");
     assert!(from_project_properties(&no_number).is_none());
 }
+
+#[test]
+fn eplan_numbers_that_are_not_finite_are_read_as_zero() {
+    assert_eq!(num(Some("45,5")), 45.5);
+    assert_eq!([num(Some("NaN")), num(Some("inf")), num(Some("-infinity")), num(None)], [0.0; 4]);
+}

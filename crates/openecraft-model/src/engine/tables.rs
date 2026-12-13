@@ -4,6 +4,8 @@
 
 use std::collections::BTreeSet;
 
+use crate::model::allocation::Numbering;
+use crate::model::foreign_keys::ForeignKeys;
 use crate::model::name_table::NameTable;
 use crate::model::{ByDevice, DeviceData, Project};
 use openecraft_parts::Part;
@@ -54,6 +56,60 @@ pub(super) fn rename_device(devices: &mut ByDevice<DeviceData>, ids: &mut NameTa
         devices.set_id(after, id);
     }
     Ok(())
+}
+
+/// Sets the key `foreign` of `system` (see [`TypedOp::ForeignKey`]); it must be `before` now.
+pub(super) fn set_foreign_key(keys: &mut ForeignKeys, system: &str, foreign: &str, before: Option<u64>, after: Option<u64>) -> Result<(), EngineError> {
+    if keys.object(system, foreign) != before || before == after {
+        return Err(EngineError::Stale(format!("foreign key {foreign} of {system}")));
+    }
+    if let Some(id) = after {
+        if let Some(other) = keys.foreign(system, id) {
+            return Err(EngineError::Invalid(format!("object {id} has the foreign key {other} of {system} already")));
+        }
+    }
+    keys.put(system, foreign, after);
+    Ok(())
+}
+
+/// The ops that turn the counters `before` into `after`: an [`TypedOp::Allocate`] for every value `after` gave
+/// automatically beyond those of `before` (their marks), then one that sets each counter still apart.
+pub(super) fn numbering_ops(before: &Numbering, after: &Numbering) -> Vec<TypedOp> {
+    let given = after.given.strip_prefix(before.given.as_slice()).unwrap_or_default();
+    let mut now = before.clone();
+    let mut ops = Vec::new();
+    let mut set = |now: &mut Numbering, group: &str, scope: &str, value: &str, next: Option<u64>| {
+        let was = now.counter(group, scope);
+        now.set_counter(group, scope, next);
+        ops.push(TypedOp::Allocate { group: group.into(), scope: scope.into(), value: value.into(), before: was, after: next });
+    };
+    for g in given {
+        let next = g.next.or_else(|| now.counter(&g.group, &g.scope));
+        set(&mut now, &g.group, &g.scope, &g.value, next);
+    }
+    let keys: BTreeSet<(&String, &String)> = [&now, after].iter().flat_map(|n| n.counters.iter().flat_map(|(g, c)| c.keys().map(move |s| (g, s)))).collect();
+    let apart: Vec<(String, String)> = keys.into_iter().filter(|(g, s)| now.counter(g, s) != after.counter(g, s)).map(|(g, s)| (g.clone(), s.clone())).collect();
+    for (g, s) in apart {
+        set(&mut now, &g, &s, "", after.counter(&g, &s));
+    }
+    ops
+}
+
+/// The ops that turn the foreign keys `before` into `after`: first every key taken away
+/// (a moved key too), then every key set, so that keys can change hands in one step.
+pub(super) fn foreign_key_ops(before: &ForeignKeys, after: &ForeignKeys) -> Vec<TypedOp> {
+    let (mut away, mut new) = (Vec::new(), Vec::new());
+    before.changed(after, |system, foreign, b, a| {
+        let op = |before, after| TypedOp::ForeignKey { system: system.into(), foreign: foreign.into(), before, after };
+        if b.is_some() {
+            away.push(op(b, None));
+        }
+        if a.is_some() {
+            new.push(op(None, a));
+        }
+    });
+    away.extend(new);
+    away
 }
 
 /// Inserts (`before` is `None`), removes (`after` is `None`) or replaces the part at `at`.
