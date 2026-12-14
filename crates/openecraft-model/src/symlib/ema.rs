@@ -66,6 +66,12 @@ pub struct CableLine {
     pub a: P,
     pub b: P,
     pub cable: String,
+    /// The parts the cable names ([`part_refs`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<PartRef>,
+    /// Cross-section of its cores (`P20043`) as the export writes it, empty when it names none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub cross_section: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -449,7 +455,8 @@ impl Reader<'_> {
             self.marker(el, f, "cable definition line");
             return;
         }
-        self.result.cable_lines.push(CableLine { object: el.attribute("A1").unwrap_or("").into(), a, b, cable: designation_of(el) });
+        let cross_section = el.child("P11").and_then(|p| p.attribute("P20043")).unwrap_or("").trim().to_string();
+        self.result.cable_lines.push(CableLine { object: el.attribute("A1").unwrap_or("").into(), a, b, cable: designation_of(el), parts: part_refs(el), cross_section });
     }
 
     fn marker(&mut self, el: &Element, f: Frame, kind: &str) {

@@ -33,6 +33,8 @@
 //! | `O17/P11` | `P20030` | the designation a terminal has on its strip: the label of its symbol; the terminals of a strip stay ordered by it |
 //! | `O17/P150` | `P20013`, `P20014` | letter code and counter of the designation of the function's device (`P144` likewise) |
 //! | `O17` | `A1261`, `A1262` 4; `S31x5` `A531`, `A532` | cable definition line: a SPECIAL/4 function with a line across wires; it becomes a cable definition and the wires it crosses the cores of its cable, which its `P150` names; the cable takes the structure texts of the box its line lies in, as a device does |
+//! | `O117/S99x5` | `A1381` 4; `P11` `P21000_1` | a core of a cable part: its number or colour; a cable gets the cores of its part that no wire uses as spare ones |
+//! | `O17/P11` | `P20043` | cross-section of the cores of a cable definition line; its first part (`P20100_1`) is the part of the cable |
 //! | `O59/P11` | `P31004` | connection definition point where a cable definition line crosses a wire: the number or colour of the core |
 //! | `O4`, `O17` | `A1` | the object ID in EPLAN: a page, a placement and a cable definition line keep it as a foreign key of the system `eplan` |
 //! | `O17/P11` | `P20100_1`, `P20101_1` … | the parts the function names: the part number and the count of each (`_2`, `_3` … the further ones); a device gets the parts of all its functions |
@@ -93,6 +95,8 @@ struct Export {
     name: String,
     /// The parts of the project (`O117` records), one per part number.
     parts: Vec<Part>,
+    /// The cores of the cables among the parts, by part number.
+    cores: BTreeMap<String, Vec<String>>,
     pages: Vec<ExportPage>,
     left_out: LeftOut,
     /// What could not be read besides pages, for the user.
@@ -201,12 +205,13 @@ fn read(bytes: &[u8]) -> Result<Export, String> {
     if pages.is_empty() {
         return Err(tr("None of the schematic pages of the export could be read").into());
     }
-    Ok(Export { name: name.trim().to_string(), parts: parts(text), pages, left_out, notes })
+    let (parts, cores) = parts(text);
+    Ok(Export { name: name.trim().to_string(), parts, cores, pages, left_out, notes })
 }
 
 /// Makes a project of an [`Export`].
 fn apply(export: Export) -> Import {
-    let Export { name, parts, pages, left_out: not_read, notes: mut left_out } = export;
+    let Export { name, parts, cores: part_cores, pages, left_out: not_read, notes: mut left_out } = export;
     let mut project = Project::default();
     project.pages.clear();
     project.info.name = name;
@@ -238,7 +243,7 @@ fn apply(export: Export) -> Import {
         project.pages[at].name = page_name;
         project.pages[at].frame = frame_of(&mut project, d.sheet);
         let ids: BTreeSet<u64> = crate::ops::all_ids(&project.pages[at]).into_iter().collect();
-        let added = routing::apply_autoconnect_to(&mut project, at, &ids, Some(&ids));
+        let added = connect(&mut project, at, &ids);
         // Autoconnect does not connect across the break points the export places.
         let breaks: Vec<crate::geom::P> = v.connection_markers.iter().filter(|m| m.kind == ema::BREAK_POINT).map(|m| m.position).collect();
         let before = project.pages[at].wires.len();
@@ -263,6 +268,7 @@ fn apply(export: Export) -> Import {
                 let plan = cabledef::plan(&project, at, line.a, line.b, &tag);
                 add_cores(&mut project, &tag, plan.missing.len());
             }
+            let known = project.cables.len();
             let id = cabledef::add(&mut project, at, line.a, line.b, &tag);
             // The crossed wires already belong to another cable, so no cable is created
             // for the line: no definition stays behind.
@@ -272,6 +278,8 @@ fn apply(export: Export) -> Import {
                 continue;
             };
             naming.extend(name_cores(&mut project, at, line, &cable, &v.connection_markers));
+            let new = project.cables.len() > known;
+            take_cable_data(&mut project, &cable, line, new);
             cables.insert(cable);
             keep_object_id(&mut project, &line.object, id);
         }
@@ -288,6 +296,7 @@ fn apply(export: Export) -> Import {
             add_parts(&mut project, tag, parts);
         }
     }
+    add_spare_cores(&mut project, &part_cores);
     one_main_function(&mut project);
     project.sync_device_ids();
     let linked = project.devices.values().filter(|d| !d.parts.is_empty()).count();
@@ -304,6 +313,52 @@ fn apply(export: Export) -> Import {
 fn keep_object_id(project: &mut Project, foreign: &str, object: u64) {
     if !foreign.is_empty() {
         project.foreign_keys.put(SYSTEM, foreign, Some(object));
+    }
+}
+
+/// Draws the automatic connections of a page. EPLAN's run through a box to the connection
+/// points on its outline and inside it, so the symbols without connection points are no
+/// obstacles here.
+fn connect(project: &mut Project, at: usize, ids: &BTreeSet<u64>) -> Vec<u64> {
+    let all = std::mem::take(&mut project.pages[at].symbols);
+    project.pages[at].symbols = all.iter().filter(|s| project.symbol(&s.sym).is_none_or(|d| !d.pins.is_empty())).cloned().collect();
+    let added = routing::apply_autoconnect_to(project, at, ids, Some(ids));
+    project.pages[at].symbols = all;
+    added
+}
+
+/// Adds the cores of its part that no wire uses to a cable, after the ones in use; only
+/// where the part knows every core in use, as a number would stand for one of them.
+fn add_spare_cores(project: &mut Project, part_cores: &BTreeMap<String, Vec<String>>) {
+    for cable in &mut project.cables {
+        let Some(names) = part_cores.get(&cable.part) else { continue };
+        let mut list = cable.core_list();
+        if list.iter().all(|c| names.contains(c)) {
+            for name in names {
+                if !list.contains(name) {
+                    list.push(name.clone());
+                }
+            }
+            cable.cores = list.join(" ");
+        }
+    }
+}
+
+/// Takes the part and the cross-section the export gives a cable. A cable made for the
+/// line (`new`) gets no cross-section when the export names none.
+fn take_cable_data(project: &mut Project, tag: &str, line: &ema::CableLine, new: bool) {
+    let part = line.parts.first().map(|p| p.number.clone()).unwrap_or_default();
+    let kind = project.parts.iter().find(|p| p.number == part).map(|p| p.type_number.clone()).unwrap_or_default();
+    let Some(cable) = project.cables.iter_mut().find(|c| c.tag == tag) else { return };
+    if cable.part.is_empty() && !part.is_empty() {
+        (cable.part, cable.cable_type) = (part, kind);
+    }
+    if new {
+        cable.cross_section.clear();
+    }
+    if cable.cross_section.is_empty() && !line.cross_section.is_empty() {
+        let number = line.cross_section.replace(',', ".").parse::<f32>().is_ok();
+        cable.cross_section = if number { format!("{} mm²", line.cross_section) } else { line.cross_section.clone() };
     }
 }
 
@@ -569,9 +624,11 @@ fn forms(text: &str) -> BTreeMap<String, (f32, f32)> {
 
 /// The parts the project uses (`O117` records): the attributes of each record's first
 /// `P11` child by number and its `S99x5` function templates, read into a part. Two
-/// records of the same part number give one part.
-fn parts(text: &str) -> Vec<Part> {
+/// records of the same part number give one part. Also the cores of the cables among them
+/// ([`cores_of`]) by part number.
+fn parts(text: &str) -> (Vec<Part>, BTreeMap<String, Vec<String>>) {
     let mut out: Vec<Part> = Vec::new();
+    let mut cores = BTreeMap::new();
     let mut numbers = BTreeSet::new();
     let mut at = 0;
     while let Some(start) = text[at..].find("<O117 ").map(|i| at + i) {
@@ -587,6 +644,10 @@ fn parts(text: &str) -> Vec<Part> {
                 let templates = function_templates_from_export(&el);
                 if let Some(part) = from_project_properties(&props, &templates) {
                     if numbers.insert(part.number.clone()) {
+                        let names = cores_of(&el);
+                        if !names.is_empty() {
+                            cores.insert(part.number.clone(), names);
+                        }
                         out.push(part);
                     }
                 }
@@ -594,7 +655,18 @@ fn parts(text: &str) -> Vec<Part> {
         }
         at = end;
     }
-    out
+    (out, cores)
+}
+
+/// The cores of a cable part: the numbers or colours of its function templates of the
+/// connection category (`A1381` 4), without blanks, as a core has none.
+fn cores_of(part: &Element) -> Vec<String> {
+    part.all("S99x5")
+        .filter(|t| t.attribute("A1381").is_some_and(|c| c.trim() == "4"))
+        .filter_map(|t| t.child("P11")?.attribute("P21000_1"))
+        .map(|name| name.split_whitespace().collect::<String>())
+        .filter(|name| !name.is_empty())
+        .collect()
 }
 
 /// The text between the root tag and the first record that is not a table of the

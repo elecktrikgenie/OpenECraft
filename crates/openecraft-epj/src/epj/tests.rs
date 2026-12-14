@@ -86,7 +86,8 @@ fn the_parts_of_the_export_records_are_read() {
  <O117 A1=\"117/908\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22007=\"ACME\"/><S99x5 A1381=\"200\" A1382=\"1\" A1383=\"1\"><P11 P20030=\"X1\" P21000_1=\"13\" P21000_2=\"14\"/></S99x5></O117>\n\
  <O117 A1=\"117/909\"><P11 P22001=\"ACME.RELAY-1\" P22007=\"OTHER\"/></O117>\n\
 </EplanPxfRoot>";
-    let parts = parts(text);
+    let (parts, cores) = parts(text);
+    assert!(cores.is_empty());
     // Two records of the same part number give one part, the first of them.
     assert_eq!(parts.len(), 2);
     assert_eq!((parts[0].number.as_str(), parts[0].manufacturer.as_str()), ("ACME.RELAY-1", "ACME"));
@@ -262,6 +263,62 @@ fn the_points_on_a_cable_definition_line_name_its_cores() {
     // A name the cable has already, and a point beside the crossing, name no core.
     let twice = [core_point(1, "100/180", "BN"), core_point(2, "200/180", "BN"), core_point(3, "300/170", "BU")].concat();
     assert_eq!(cores(&twice), ("BN 2 3".into(), vec!["BN".into(), "2".into(), "3".into()], true));
+}
+
+#[test]
+fn the_wires_reach_the_connection_points_on_and_in_a_box() {
+    // A box of -K1 with a connection point on its upper edge, one inside it and a lamp of
+    // its own device above them; the cable line crosses the wire between lamp and box.
+    let point = |n: u32, at: &str, name: &str| format!("  <O17 A1=\"17/{n}\" A1261=\"0\" A1262=\"17\" A1263=\"0\" A185=\"{name}\"><S61x183 A1061=\"1\"/><P150 P20013=\"K\" P20014=\"1\"/><S40x1201 A762=\"{at}\"/></O17>\n");
+    let lamp = |n: u32, at: &str| format!("  <O17 A1=\"17/{n}\" A1261=\"1\" A1262=\"20\" A1263=\"0\" A185=\"1;2\"><P150 P20013=\"H\" P20014=\"{n}\"/><S40x1201 A762=\"{at}\"/></O17>\n");
+    let body = [
+        "  <O17 A1=\"17/20\" A1261=\"0\" A1262=\"0\" A1263=\"0\"><P150 P20013=\"K\" P20014=\"1\"/><S40x1201 A762=\"88/150\"/><S89x5 A1651=\"0/-40\" A1652=\"60/0\"/></O17>\n".to_string(),
+        lamp(1, "100/200"),
+        point(21, "100/146", "L1"),
+        lamp(2, "120/200"),
+        point(22, "120/126", "L2"),
+        format!("  <O17 A1=\"17/9\" A1261=\"0\" A1262=\"4\" A1263=\"0\"><P150 P20013=\"W\" P20014=\"1\"/>{LINE}</O17>\n"),
+        core_point(1, "100/180", "BN"),
+        core_point(2, "120/180", "WH"),
+    ]
+    .concat();
+    let project = import(cable_export(&cable_page(1, "1 1:1", &body)).as_bytes()).unwrap().project;
+    let page = &project.pages[0];
+    // Points of the sheet, 297 mm high: the lamps end at y 97, the points at 147 and 167.
+    let mut wires: Vec<_> = page.wires.iter().map(|w| (w.a.x, w.a.y.min(w.b.y), w.a.y.max(w.b.y), w.core.as_str())).collect();
+    wires.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(wires, [(100., 97., 147., "BN"), (120., 97., 167., "WH")]);
+    // The box is still on the page, in its place among the symbols.
+    assert_eq!(page.symbols.iter().filter(|s| s.tag == "-K1").count(), 3);
+}
+
+#[test]
+fn a_cable_takes_its_part_and_cross_section_from_the_export() {
+    let cable = |p11: &str| {
+        let parts = "<O117 A1=\"117/1\"><P11 P22001=\"ACME.CABLE-1\" P22002=\"FLEX 4x0.34\" P22007=\"ACME\"/></O117>\n";
+        let page = cable_page(1, "1 1:1", &cable_lamps("H", &[100.], LINE).replace("<P150 P20013=\"W\"", &format!("{p11}<P150 P20013=\"W\"")));
+        let c = import(cable_export(&format!("{page}{parts}")).as_bytes()).unwrap().project.cables.remove(0);
+        (c.part, c.cable_type, c.cross_section)
+    };
+    let named = |part: &str, kind: &str, size: &str| (part.to_string(), kind.to_string(), size.to_string());
+    assert_eq!(cable("<P11 P20043=\"0.34\" P20100_1=\"ACME.CABLE-1\"/>"), named("ACME.CABLE-1", "FLEX 4x0.34", "0.34 mm²"));
+    assert_eq!(cable("<P11 P20043=\"AWG 22\" P20100_1=\"ACME.OTHER\"/>"), named("ACME.OTHER", "", "AWG 22"));
+    // The export names neither: the cable does not get the values of a new one.
+    assert_eq!(cable(""), named("", "", ""));
+}
+
+#[test]
+fn a_cable_has_the_spare_cores_of_its_part() {
+    let core = |name: &str| format!("<S99x5 A1381=\"4\" A1382=\"1\" A1383=\"4\"><P11 P20030=\"0.34\" P21000_1=\"{name}\"/></S99x5>");
+    let part = format!("<O117 A1=\"117/1\"><P11 P22001=\"ACME.CABLE-1\"/><S99x5 A1381=\"400\" A1382=\"1\" A1383=\"1\"><P11/></S99x5>{}</O117>\n", ["BN", "WH", "BU", "GN YE"].map(core).concat());
+    let cores = |points: &str| {
+        let lamps = cable_lamps("H", &[100., 200.], r#"<S31x5 A531="60/180" A532="240/180"/>"#).replace("<P150 P20013=\"W\"", "<P11 P20100_1=\"ACME.CABLE-1\"/><P150 P20013=\"W\"");
+        let text = cable_export(&format!("{}{part}", cable_page(1, "1 1:1", &format!("{lamps}{points}"))));
+        import(text.as_bytes()).unwrap().project.cables.remove(0).cores
+    };
+    assert_eq!(cores(&[core_point(1, "100/180", "BU"), core_point(2, "200/180", "BN")].concat()), "BU BN WH GNYE");
+    // The export does not say which core of the part the second wire is.
+    assert_eq!(cores(&core_point(1, "100/180", "BU")), "BU 2");
 }
 
 #[test]
