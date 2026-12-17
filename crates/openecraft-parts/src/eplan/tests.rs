@@ -359,6 +359,18 @@ fn an_export_record_and_the_parts_xml_give_the_same_function_templates() {
 }
 
 #[test]
+fn every_field_of_a_project_export_record_is_read() {
+    let asked = std::cell::RefCell::new(std::collections::BTreeSet::new());
+    let get = |name: &str| -> Option<&'static str> {
+        asked.borrow_mut().insert(name.to_string());
+        (name == "P_ARTICLE_PARTNR").then_some("ACME.RELAY-1")
+    };
+    assert!(part_from(&get, Vec::new()).is_some());
+    let unread: Vec<&str> = PROJECT_FIELDS.iter().map(|(name, _)| *name).filter(|name| !asked.borrow().contains(*name)).collect();
+    assert!(unread.is_empty(), "{unread:?}");
+}
+
+#[test]
 fn eplan_numbers_that_are_not_finite_are_read_as_zero() {
     assert_eq!(num(Some("45,5")), 45.5);
     assert_eq!([num(Some("NaN")), num(Some("inf")), num(Some("-infinity")), num(None)], [0.0; 4]);
