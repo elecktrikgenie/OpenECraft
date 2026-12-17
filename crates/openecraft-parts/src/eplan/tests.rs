@@ -355,7 +355,21 @@ fn an_export_record_and_the_parts_xml_give_the_same_function_templates() {
     assert_eq!(from_export.functions, from_xml.functions);
     assert_eq!(from_export.functions.len(), 1);
     let f = &from_export.functions[0];
-    assert_eq!((f.kind, f.pins.as_str(), f.description.as_str()), (FnKind::Generic, "X1.1\n2", "A1\nA2"));
+    assert_eq!((f.kind, f.pins.as_str(), f.description.as_str()), (FnKind::Generic, "X1.1 X1.2", "A1\nA2"));
+    // Every connection point carries the plug, not only the first.
+    assert_eq!(f.pin_list(), ["X1.1", "X1.2"]);
+}
+
+#[test]
+fn every_field_of_a_project_export_record_is_read() {
+    let asked = std::cell::RefCell::new(std::collections::BTreeSet::new());
+    let get = |name: &str| -> Option<&'static str> {
+        asked.borrow_mut().insert(name.to_string());
+        (name == "P_ARTICLE_PARTNR").then_some("ACME.RELAY-1")
+    };
+    assert!(part_from(&get, Vec::new()).is_some());
+    let unread: Vec<&str> = PROJECT_FIELDS.iter().map(|(name, _)| *name).filter(|name| !asked.borrow().contains(*name)).collect();
+    assert!(unread.is_empty(), "{unread:?}");
 }
 
 #[test]
