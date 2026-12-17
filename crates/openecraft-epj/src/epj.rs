@@ -222,7 +222,9 @@ fn apply(export: Export) -> Import {
     let (mut renamed, mut scaled, mut guessed, mut structured, mut wires) = (0, 0, 0, 0, 0);
     // The cables of the export by their tags (one cable can be drawn on several pages).
     let mut cables: BTreeSet<String> = BTreeSet::new();
-    let mut cores = 0;
+    // The connection definition points that name a core, by page and index.
+    let mut naming: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let mut unnamed = Vec::new();
     let mut owners: BTreeMap<String, String> = BTreeMap::new();
     let mut clashes: BTreeSet<(String, String)> = BTreeSet::new();
     let mut undrawn = Vec::new();
@@ -251,45 +253,23 @@ fn apply(export: Export) -> Import {
         project.pages[at].wires.retain(|w| !added.contains(&w.id) || !breaks.iter().any(|q| touches(w.a, w.b, *q)));
         wires += added.len() - (before - project.pages[at].wires.len());
         // A cable definition line becomes a cable: the wires it crosses are its cores.
-        let mut naming = BTreeSet::new();
-        for line in &v.cable_lines {
-            // The cable has the structure texts of the box its line lies in, as a device
-            // has; the same designation under another structure is another cable.
-            let mid = (line.a + line.b) * 0.5;
-            let tag = if line.cable.is_empty() { String::new() } else { crate::structure::complete_at(&project.pages[at], mid, &line.cable) };
-            // A cable the export names twice under another structure is a second cable
-            // the import cannot tell apart: the first keeps the tag, this line is left out.
-            if !tag.is_empty() && *owners.entry(tag.clone()).or_insert_with(|| key.to_string()) != key {
-                clashes.insert((key.to_string(), tag));
-                continue;
-            }
-            // A cable drawn on a further page is the cable of the first one, whose cores
-            // are already numbered: the line gets as many cores as it has wires left.
-            if !tag.is_empty() && project.cable(&tag).is_some() {
-                let plan = cabledef::plan(&project, at, line.a, line.b, &tag);
-                add_cores(&mut project, &tag, plan.missing.len());
-            }
-            let known = project.cables.len();
-            let id = cabledef::add(&mut project, at, line.a, line.b, &tag);
-            // The crossed wires already belong to another cable, so no cable is created
-            // for the line: no definition stays behind.
-            let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).filter(|d| project.cable(&d.cable).is_some()).map(|d| d.cable.clone());
-            let Some(cable) = named else {
-                project.pages[at].cable_defs.retain(|d| d.id != id);
-                continue;
-            };
-            naming.extend(name_cores(&mut project, at, line, &cable, &v.connection_markers));
-            let new = project.cables.len() > known;
-            take_cable_data(&mut project, &cable, line, new);
-            cables.insert(cable);
-            keep_object_id(&mut project, &line.object, id);
+        for line in v.cable_lines.iter().filter(|l| !l.cable.is_empty()) {
+            let used = add_cable_line(&mut project, at, line, key, v, &mut owners, &mut clashes, &mut cables);
+            naming.extend(used.into_iter().map(|i| (at, i)));
         }
-        // The points that name cores are used, so they are no markers left out.
-        markers -= naming.len();
-        cores += project.pages[at].wires.iter().filter(|w| !w.cable.is_empty()).count();
+        unnamed.extend(v.cable_lines.iter().filter(|l| l.cable.is_empty()).map(|l| (at, l, d)));
         let page = project.pages[at].id;
         keep_object_id(&mut project, &d.object, page);
     }
+    // A cable the export does not designate gets the next free tag, so it comes after the
+    // others: one of them could have that tag on a later page and would be the same cable.
+    for (at, line, d) in unnamed {
+        let used = add_cable_line(&mut project, at, line, &d.structure, &d.variant, &mut owners, &mut clashes, &mut cables);
+        naming.extend(used.into_iter().map(|i| (at, i)));
+    }
+    // The points that name cores are used, so they are no markers left out.
+    markers -= naming.len();
+    let cores = project.pages.iter().flat_map(|p| &p.wires).filter(|w| !w.cable.is_empty()).count();
     // A placement the export draws no symbol for still names parts of its device, when the
     // device is in the project through its other placements.
     for (tag, key, parts) in undrawn {
@@ -328,6 +308,46 @@ fn connect(project: &mut Project, at: usize, ids: &BTreeSet<u64>) -> Vec<u64> {
     added
 }
 
+/// Draws a cable definition line on page `at`: the wires it crosses become cores of its
+/// cable. Returns the connection definition points that name one, by their index.
+#[allow(clippy::too_many_arguments)]
+fn add_cable_line(project: &mut Project, at: usize, line: &ema::CableLine, key: &str, v: &ema::Variant, owners: &mut BTreeMap<String, String>, clashes: &mut BTreeSet<(String, String)>, cables: &mut BTreeSet<String>) -> Vec<usize> {
+    // The cable has the structure texts of the box its line lies in, as a device has; the
+    // same designation under another structure is another cable.
+    let mid = (line.a + line.b) * 0.5;
+    let tag = if line.cable.is_empty() { String::new() } else { crate::structure::complete_at(&project.pages[at], mid, &line.cable) };
+    // A cable the export names twice under another structure is a second cable the import
+    // cannot tell apart: the first keeps the tag, this line is left out.
+    if !tag.is_empty() && *owners.entry(tag.clone()).or_insert_with(|| key.to_string()) != key {
+        clashes.insert((key.to_string(), tag));
+        return Vec::new();
+    }
+    // A cable drawn on a further page is the cable of the first one, whose cores are
+    // already numbered: the line gets as many cores as it has wires left. Where another
+    // cable has one of its wires it gets none of them, so no core is added either.
+    if !tag.is_empty() && project.cable(&tag).is_some() {
+        let plan = cabledef::plan(project, at, line.a, line.b, &tag);
+        if plan.conflicts.is_empty() {
+            add_cores(project, &tag, plan.missing.len());
+        }
+    }
+    let known = project.cables.len();
+    let id = cabledef::add(project, at, line.a, line.b, &tag);
+    // The crossed wires already belong to another cable, so no cable is created for the
+    // line: no definition stays behind.
+    let named = project.pages[at].cable_defs.iter().find(|d| d.id == id).filter(|d| project.cable(&d.cable).is_some()).map(|d| d.cable.clone());
+    let Some(cable) = named else {
+        project.pages[at].cable_defs.retain(|d| d.id != id);
+        return Vec::new();
+    };
+    let used = name_cores(project, at, line, &cable, &v.connection_markers);
+    let new = project.cables.len() > known;
+    take_cable_data(project, &cable, line, new);
+    cables.insert(cable);
+    keep_object_id(project, &line.object, id);
+    used
+}
+
 /// Adds the cores of its part that no wire uses to a cable, after the ones in use; only
 /// where the part knows every core in use, as a number would stand for one of them.
 fn add_spare_cores(project: &mut Project, part_cores: &BTreeMap<String, Vec<String>>) {
@@ -345,18 +365,24 @@ fn add_spare_cores(project: &mut Project, part_cores: &BTreeMap<String, Vec<Stri
     }
 }
 
-/// Takes the part and the cross-section the export gives a cable. A cable made for the
-/// line (`new`) gets no cross-section when the export names none.
+/// Takes the part and the cross-section the export gives a cable, the part as the command
+/// `apply_cable_part` does it. A cable made for the line (`new`) gets no cross-section when
+/// the export names none.
 fn take_cable_data(project: &mut Project, tag: &str, line: &ema::CableLine, new: bool) {
-    let part = line.parts.first().map(|p| p.number.clone()).unwrap_or_default();
-    let kind = project.parts.iter().find(|p| p.number == part).map(|p| p.type_number.clone()).unwrap_or_default();
-    let Some(cable) = project.cables.iter_mut().find(|c| c.tag == tag) else { return };
-    if cable.part.is_empty() && !part.is_empty() {
-        (cable.part, cable.cable_type) = (part, kind);
-    }
+    let Some(index) = project.cables.iter().position(|c| c.tag == tag) else { return };
     if new {
-        cable.cross_section.clear();
+        project.cables[index].cross_section.clear();
     }
+    if let Some(named) = line.parts.first().filter(|_| project.cables[index].part.is_empty()) {
+        let known = project.parts.iter().find(|p| p.number == named.number).cloned();
+        match known {
+            Some(part) => {
+                crate::ops::apply_project_cable_part(project, index, &part);
+            }
+            None => project.cables[index].part = named.number.clone(),
+        }
+    }
+    let cable = &mut project.cables[index];
     if cable.cross_section.is_empty() && !line.cross_section.is_empty() {
         let number = line.cross_section.replace(',', ".").parse::<f32>().is_ok();
         cable.cross_section = if number { format!("{} mm²", line.cross_section) } else { line.cross_section.clone() };

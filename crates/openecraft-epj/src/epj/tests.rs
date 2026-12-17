@@ -371,6 +371,32 @@ fn a_cable_drawn_on_two_pages_keeps_its_cores_and_is_counted_once() {
 }
 
 #[test]
+fn a_cable_without_a_designation_is_not_the_one_named_on_a_later_page() {
+    // The line of the first page names no cable, the one of the second page names -W1.
+    let unnamed = cable_lamps("H", &[100.], LINE).replace("<P150 P20013=\"W\" P20014=\"1\"/>", "");
+    let pages = format!("{}{}", cable_page(1, "1 1:1", &unnamed), cable_page(2, "1 1:2", &cable_lamps("H", &[100.], LINE)));
+    let project = import(cable_export(&pages).as_bytes()).unwrap().project;
+    assert_eq!(project.cables.len(), 2);
+    let cable_of = |page: usize| project.pages[page].cable_defs[0].cable.as_str();
+    assert_eq!(cable_of(1), "-W1");
+    assert_ne!(cable_of(0), "-W1");
+    let cores: Vec<Vec<(&str, &str)>> = project.pages.iter().map(|p| p.wires.iter().map(|w| (w.cable.as_str(), w.core.as_str())).collect()).collect();
+    assert_eq!(cores, [[(cable_of(0), "1")], [("-W1", "1")]]);
+}
+
+#[test]
+fn a_line_across_the_wires_of_another_cable_adds_no_cores() {
+    // -W1 on the first page; on the second one its line crosses a wire -W2 has already and
+    // one that is free, so it gets neither.
+    let second = |n: u32, name: u32, line: &str| format!("  <O17 A1=\"17/{n}\" A1261=\"0\" A1262=\"4\" A1263=\"0\"><P150 P20013=\"W\" P20014=\"{name}\"/>{line}</O17>\n");
+    let body = cable_lamps("K", &[100., 200.], LINE).replace("<P150 P20013=\"W\" P20014=\"1\"/>", "<P150 P20013=\"W\" P20014=\"2\"/>") + &second(10, 1, r#"<S31x5 A531="60/170" A532="240/170"/>"#);
+    let pages = format!("{}{}", cable_page(1, "1 1:1", &cable_lamps("H", &[100.], LINE)), cable_page(2, "1 1:2", &body));
+    let project = import(cable_export(&pages).as_bytes()).unwrap().project;
+    let cores = |tag: &str| project.cable(tag).map(|c| c.cores.as_str());
+    assert_eq!((cores("-W1"), cores("-W2")), (Some("1"), Some("1")));
+}
+
+#[test]
 fn a_cable_keeps_the_structure_texts_of_the_box_its_line_lies_in() {
     let line = r#"<S31x5 A531="60/180" A532="240/180"/>"#;
     // A structure box of every page (the export does not link the page identifier to the
