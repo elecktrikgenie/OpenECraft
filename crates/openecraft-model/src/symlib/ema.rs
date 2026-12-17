@@ -536,7 +536,14 @@ impl Reader<'_> {
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
                 let result = self.object(el, frame, depth);
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
-                if let Some(label) = terminal(el) {
+                if index.is_some() {
+                    // A symbol of several functions (a window macro draws the functions of a
+                    // tag as one) is no single terminal.
+                    if member.symbol.func == crate::symbols::Func::Terminal {
+                        member.symbol.func = UserSymbol::default().func;
+                        member.symbol.default_label.clear();
+                    }
+                } else if let Some(label) = terminal(el) {
                     member.symbol.func = crate::symbols::Func::Terminal;
                     member.symbol.default_label = label;
                 }

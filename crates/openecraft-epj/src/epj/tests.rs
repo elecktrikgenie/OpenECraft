@@ -152,6 +152,8 @@ fn a_function_of_the_terminal_category_is_a_terminal_of_its_strip() {
     let kinds: Vec<_> = strip.iter().copied().map(func).collect();
     assert!(kinds.iter().all(|f| *f == Some(crate::symbols::Func::Terminal)), "{kinds:?}");
     assert_eq!(strip.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["1", "2"]);
+    // So their function definition is the one of a terminal.
+    assert!(strip.iter().all(|s| openecraft_core::functions::of_symbol(project, s).is_some_and(|d| d.key == "fn.terminal")));
     // A function of another category stays what it is.
     let relay = project.pages[0].symbols.iter().find(|s| s.tag == "-R1").unwrap();
     assert!(matches!(func(relay), Some(crate::symbols::Func::Main { .. })), "{:?}", func(relay));
