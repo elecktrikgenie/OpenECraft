@@ -127,7 +127,10 @@ fn function_template(el: &Element) -> Option<FunctionTemplate> {
     let description = attr(el, "connectiondescription").map(language_text).unwrap_or_default();
     let n = |name: &str| num(attr(el, name)) as u32;
     let kind = function_kind(n("functiondefcategory"), n("functiondefgroup"), n("functiondefid"), &description);
-    Some(FunctionTemplate { kind, pins: pin_name(attr(el, "terminalNr"), designation), description })
+    // Several connection points are one designation per line, all of the same plug.
+    let plug = attr(el, "terminalNr");
+    let pins: Vec<String> = designation.split_whitespace().map(|name| pin_name(plug, name)).collect();
+    Some(FunctionTemplate { kind, pins: pins.join(" "), description })
 }
 
 /// Cross-section in mm² of an AWG size (0 for 1/0, -1 for 2/0, …), rounded to 0.01 mm².

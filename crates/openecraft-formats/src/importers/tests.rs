@@ -224,7 +224,7 @@ fn the_parts_of_the_export_are_imported() {
     assert!(parts[0].functions.is_empty());
     let f = &parts[1].functions;
     assert_eq!(f.len(), 1);
-    assert_eq!((f[0].pins.as_str(), f[0].description.as_str()), ("X1.13\n14", "A1"));
+    assert_eq!((f[0].pins.as_str(), f[0].description.as_str()), ("X1.13 X1.14", "A1"));
     assert!(imported.left_out.iter().any(|s| s.starts_with("2 parts of the project")), "{:?}", imported.left_out);
 }
 

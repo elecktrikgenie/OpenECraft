@@ -109,7 +109,7 @@ fn the_parts_of_the_export_records_are_read() {
     assert_eq!((parts[1].number.as_str(), parts[1].manufacturer.as_str()), ("ACME.KONTAKTOR-1", "ACME"));
     let f = &parts[1].functions;
     assert_eq!(f.len(), 1);
-    assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13\n14", ""));
+    assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13 X1.14", ""));
 }
 
 #[test]
