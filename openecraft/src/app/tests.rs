@@ -819,8 +819,50 @@ fn the_links_made_on_opening_a_project_folder_are_written_to_it() {
     app.parts_db = db;
     app.replace_project(prj, Some(index.display().to_string()));
     app.session.commit(true);
+    // The operation journal's transactions reach the files with a fold.
+    app.session.fold_now();
     let stored = openecraft_core::store::ProjectFolderStore::open(&index).unwrap().load().unwrap().project;
     assert_eq!(stored.devices["-A3"].parts[0].number, "BEC.EL3174", "the folder holds the link");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A kept folder of the browser opened read only (another tab holds its lock) takes no edit on
+/// opening: its PLC parts are not linked, nothing is written to its folder and it opens saved.
+#[test]
+fn a_folder_another_tab_edits_is_opened_without_writing_it() {
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/Plant.oecproj");
+    let (prj, db) = with_unassigned_plc_part();
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+    let dir = manifest.parent().unwrap();
+    let before = openecraft_core::fsys::mirror::snapshot(&*fs, dir).unwrap();
+    let (mut app, ctx) = demo_app();
+    app.parts_db = db;
+    let project = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().without_copies().load().unwrap().project;
+    app.browser_opened(&ctx, crate::browser_projects::Opened { project, manifest: manifest.clone(), fs: fs.clone(), read_only: true, written: None });
+    app.session.commit(true);
+    assert!(app.view_only() && !app.session.saves_per_operation());
+    assert!(!app.session.dirty(), "nothing to save for a project only shown");
+    assert!(!app.session.can_undo(), "no step on opening");
+    assert!(openecraft_core::fsys::mirror::snapshot(&*fs, dir).unwrap() == before, "the folder of the other tab is not written");
+}
+
+#[test]
+fn an_edit_of_the_last_seconds_in_a_project_folder_asks_nothing_and_is_kept() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-{}-fold-ask", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let index = dir.join("plant").join("Plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&index, &openecraft_core::sample::demo_project()).unwrap();
+    let prj = openecraft_core::store::ProjectFolderStore::open(&index).unwrap().load().unwrap().project;
+    let (mut app, ctx) = demo_app();
+    app.replace_project(prj, Some(index.display().to_string()));
+    app.session.commit(true);
+    app.fold_projects();
+    app.session.edit(openecraft_core::engine::Origin::Editor, "rename", |p| p.info.name = "Just now".into());
+    app.request_replace(&ctx, Replace::Project(Box::new(Project::new_default()), None));
+    assert!(app.discard.pending().is_none());
+    let stored = openecraft_core::store::ProjectFolderStore::open(&index).unwrap().load().unwrap().project;
+    assert_eq!(stored.info.name, "Just now");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

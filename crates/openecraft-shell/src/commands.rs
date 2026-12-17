@@ -94,6 +94,7 @@ pub enum Cmd {
     ConnDefTool,
     CableDefTool,
     StructureBoxTool,
+    RegionTool,
     JunctionTool,
     CornerTool,
     CrossingTool,
@@ -111,6 +112,7 @@ pub enum Cmd {
     EllipseTool,
     ArcTool,
     SectorTool,
+    SplineTool,
     PolylineTool,
     PolygonTool,
     InsertImage,
@@ -134,6 +136,7 @@ pub enum Cmd {
     ResetBasePoint,
     Increment,
     GridUnits,
+    KeyboardCursor,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -267,7 +270,9 @@ pub enum Cmd {
     SymbolEditor,
     EditSymbol,
     Forms,
+    LibraryItems,
     ReportBlocks,
+    ReportDesigner,
     PartsManagement,
     DataPortal,
     ProjectServer,
@@ -483,6 +488,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::ConnDefTool
             | Cmd::CableDefTool
             | Cmd::StructureBoxTool
+            | Cmd::RegionTool
             | Cmd::JunctionTool
             | Cmd::CornerTool
             | Cmd::CrossingTool
@@ -497,6 +503,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::EllipseTool
             | Cmd::ArcTool
             | Cmd::SectorTool
+            | Cmd::SplineTool
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
@@ -711,6 +718,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Cable definition: draw a line across the wires that are cores of a cable")),
     d(C::StructureBoxTool, "structure_box", tr_const!("Structure box"), I::StructureBox)
         .tip(tr_const!("Structure box: draw a rectangle around an area whose devices take other function (=) or location (+) identifiers than the page")),
+    d(C::RegionTool, "region_tool", tr_const!("Region"), I::Region)
+        .tip(tr_const!("Region: draw an outline of any shape whose devices take its structure identifiers and property values")),
     d(C::JunctionTool, "t_junction", tr_const!("T-junction"), I::Junction)
         .tip(tr_const!("Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets")),
     d(C::CornerTool, "corner", tr_const!("Corner"), I::Corner)
@@ -734,6 +743,7 @@ pub static ALL: &[Def] = &[
     d(C::EllipseTool, "ellipse_tool", tr_const!("Ellipse"), I::Ellipse),
     d(C::ArcTool, "arc_tool", tr_const!("Arc"), I::Arc),
     d(C::SectorTool, "sector_tool", tr_const!("Sector"), I::Sector).tip(tr_const!("Pie of a circle: centre, start point and end point")),
+    d(C::SplineTool, "spline_tool", tr_const!("Spline"), I::Spline).tip(tr_const!("Smooth curve through the clicked points")),
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
@@ -763,8 +773,12 @@ pub static ALL: &[Def] = &[
         .toggle()
         .tip(tr_const!("The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point")),
     d(C::ResetBasePoint, "reset_base_point", tr_const!("Reset base point"), I::Home).tip(tr_const!("The coordinates start from the page origin again")),
-    d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection: the grid size or a step of its own")),
+    d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection or the keyboard cursor: the grid size or a step of its own")),
     d(C::GridUnits, "grid_units", tr_const!("Coordinates in grid units"), I::Grid).toggle().tip(tr_const!("The status bar counts the coordinates in steps of the grid instead of mm")),
+    d(C::KeyboardCursor, "keyboard_cursor", tr_const!("Keyboard cursor"), I::Select)
+        .toggle()
+        .keys("F9")
+        .tip(tr_const!("A cursor on the page for the keys: the arrow keys move it by the increment, Shift with an arrow jumps to the next insertion or connection point, Enter clicks there with the tool; the arrow keys also show it when nothing is selected, moving the mouse hides it")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -971,7 +985,11 @@ pub static ALL: &[Def] = &[
     d(C::EditSymbol, "edit_symbol", tr_const!("Edit symbol"), I::SymbolEditor)
         .tip(tr_const!("Edits the definition of the symbol the selection is placed with")),
     d(C::Forms, "forms", tr_const!("Forms and frames"), I::Forms).tool(ToolPane::Forms).tip(tr_const!("Title blocks, plot frames and page templates")),
+    d(C::LibraryItems, "library_items", tr_const!("Library items"), I::Clock)
+        .tool(ToolPane::LibraryItems)
+        .tip(tr_const!("The library items of the project with their hashes, changed dates and revisions")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
+    d(C::ReportDesigner, "report_designer", tr_const!("Report designer"), I::Table).tool(ToolPane::ReportDesigner).tip(tr_const!("Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview")),
     d(C::PartsManagement, "parts_management", tr_const!("Parts management"), I::Parts).tool(ToolPane::Parts),
     d(C::DataPortal, "data_portal", tr_const!("Data portal"), I::Database)
         .tool(ToolPane::DataPortal)

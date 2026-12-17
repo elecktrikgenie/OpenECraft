@@ -350,15 +350,17 @@ fn list_pages(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
-    let pg = &prj.pages[page_index(prj, a.req("page"))?];
+    let pi = page_index(prj, a.req("page"))?;
+    let pg = &prj.pages[pi];
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let numbers = openecraft_core::wirenum::wire_numbers(prj, &open, Some(pi));
     let mut v = page_json(pg);
     let symbols = prj.symbol_table();
     v["symbols"] = pg
         .symbols
         .iter()
         .map(|s| {
-            let mut v = symbol_json(&symbols, s);
+            let mut v = symbol_json(prj, &symbols, s);
             v["placed_properties"] = s.props.iter().map(|pp| json!({ "key": pp.key, "dx": pp.offset.x, "dy": pp.offset.y, "size": pp.size, "hidden": pp.text.hidden, "dock_to": pp.position.dock.as_ref().map(|d| d.to.as_str()) })).collect();
             v
         })
@@ -372,7 +374,7 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
                 "id": w.id,
                 "from": xy(w.a),
                 "to": xy(w.b),
-                "number": w.number,
+                "number": numbers.get(&w.id).cloned().unwrap_or_default(),
                 "color": w.color,
                 "cross_section": w.cross_section,
                 "class": w.class,
@@ -757,7 +759,7 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
             let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
             rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
                 "text":openecraft_core::references::text(&refs),
-                "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str())})).collect::<Vec<_>>() }));
+                "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str()),"id":(r.sym_id != 0).then_some(r.sym_id)})).collect::<Vec<_>>() }));
         }
     }
     Ok(rows.into())
