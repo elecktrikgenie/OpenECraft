@@ -127,7 +127,10 @@ fn function_template(el: &Element) -> Option<FunctionTemplate> {
     let description = attr(el, "connectiondescription").map(language_text).unwrap_or_default();
     let n = |name: &str| num(attr(el, name)) as u32;
     let kind = function_kind(n("functiondefcategory"), n("functiondefgroup"), n("functiondefid"), &description);
-    Some(FunctionTemplate { kind, pins: pin_name(attr(el, "terminalNr"), designation), description })
+    // Several connection points are one designation per line, all of the same plug.
+    let plug = attr(el, "terminalNr");
+    let pins: Vec<String> = designation.split_whitespace().map(|name| pin_name(plug, name)).collect();
+    Some(FunctionTemplate { kind, pins: pins.join(" "), description })
 }
 
 /// Cross-section in mm² of an AWG size (0 for 1/0, -1 for 2/0, …), rounded to 0.01 mm².
@@ -332,14 +335,12 @@ const PROJECT_FIELDS: &[(&str, &str)] = &[
     ("P_ARTICLE_MANUFACTURER", "P22007"),
     ("P_ARTICLE_SUPPLIER", "P22008"),
     ("P_ARTICLE_NOTE", "P22009"),
-    ("P_ARTICLE_MACRO", "P22010"),
     ("P_ARTICLE_HEIGHT", "P22012"),
     ("P_ARTICLE_WIDTH", "P22013"),
     ("P_ARTICLE_DEPTH", "P22014"),
     ("P_ARTICLE_PRODUCTSUBGROUP", "P22028"),
     ("P_ARTICLE_PRODUCTGROUP", "P22041"),
     ("P_ARTICLE_QUANTITYUNIT", "P22042"),
-    ("P_ARTICLE_PICTUREFILE", "P22045"),
     ("P_ARTICLE_WEIGHT", "P22046"),
     ("P_ARTICLE_CERTIFICATE", "P22048"),
     ("P_ARTICLE_PRODUCTTOPGROUP", "P22138"),

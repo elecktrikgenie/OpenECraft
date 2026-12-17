@@ -45,6 +45,7 @@ use crate::frame::{self, Paper, PlotFrame};
 use crate::geom::p;
 use crate::macros;
 use crate::model::Project;
+use crate::parts::{self, PartsDb};
 use crate::routing;
 use crate::symlib::ema::{self, definitions, Source, Which};
 use crate::symlib::UserSymbol;
@@ -293,7 +294,7 @@ fn apply(export: Export) -> Import {
     // device is in the project through its other placements.
     for (tag, key, parts) in undrawn {
         if owners.get(&tag) == Some(&key) {
-            add_parts(&mut project, tag, parts);
+            add_parts(&mut project, &tag, &parts);
         }
     }
     add_spare_cores(&mut project, &part_cores);
@@ -468,7 +469,7 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
         undrawn.push((crate::structure::complete_at(page, d.position, &d.tag), key.to_string(), d.parts.clone()));
     }
     for (tag, parts) in linked {
-        add_parts(project, tag, parts);
+        add_parts(project, &tag, &parts);
     }
     for (foreign, symbol) in objects {
         keep_object_id(project, foreign, symbol);
@@ -493,12 +494,15 @@ fn add_cores(project: &mut Project, tag: &str, n: usize) {
     cable.cores = cores.join(" ");
 }
 
-/// The parts of a device's functions are the parts of the device, each part once.
-fn add_parts(project: &mut Project, tag: String, parts: Vec<PartRef>) {
-    let device = project.devices.entry(tag).or_default();
-    for part in parts {
-        if !device.parts.iter().any(|p| p.number == part.number) {
-            device.parts.push(part);
+/// The parts of a device's functions are the parts of the device, each part once. They are
+/// assigned as the command `assign_part` does it; a part the export names without a record
+/// comes from the built-in catalog, if it has it.
+fn add_parts(project: &mut Project, tag: &str, named: &[PartRef]) {
+    // Empty: `add_to_device` falls back to the built-in catalog by itself.
+    let db = PartsDb { parts: Vec::new() };
+    for part in named {
+        if !project.devices.get(tag).is_some_and(|d| d.parts.iter().any(|p| p.number == part.number)) {
+            parts::add_to_device(project, &db, tag, &part.number, part.count);
         }
     }
 }

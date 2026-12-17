@@ -604,7 +604,14 @@ impl Reader<'_> {
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
                 let result = self.object(el, frame, depth);
                 std::mem::swap(&mut self.result.symbol, &mut member.symbol);
-                if let Some(label) = terminal(el) {
+                if index.is_some() {
+                    // A symbol of several functions (a window macro draws the functions of a
+                    // tag as one) is no single terminal.
+                    if member.symbol.func == crate::symbols::Func::Terminal {
+                        member.symbol.func = UserSymbol::default().func;
+                        member.symbol.default_label.clear();
+                    }
+                } else if let Some(label) = terminal(el) {
                     member.symbol.func = crate::symbols::Func::Terminal;
                     member.symbol.default_label = label;
                 }
@@ -969,9 +976,11 @@ pub fn restamp(symbol: &mut UserSymbol) {
 }
 
 fn revision(symbol: &UserSymbol) -> String {
-    // FNV-1a over the serialized definition, excluding the revision itself.
+    // FNV-1a over the serialized definition, excluding the revision itself and the place in
+    // the library, which is no edit of the symbol.
     let mut definition = symbol.clone();
     definition.ema_revision = None;
+    definition.sort_key.clear();
     let bytes = serde_json::to_vec(&definition).expect("serializable symbol definition");
     let hash = bytes.iter().fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x100000001b3));
     format!("v1-{hash:016x}")
@@ -1147,7 +1156,7 @@ pub fn install(symbols: &mut Vec<UserSymbol>, variants: &[Variant]) -> usize {
         }
         if let Some(old) = symbols.iter_mut().find(|s| s.key == symbol.key) {
             if refreshes(old, symbol) {
-                *old = symbol.clone();
+                old.replace_with(symbol.clone());
             }
             continue;
         }
@@ -1212,7 +1221,7 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
                 inst.pins = labels;
             }
         }
-        *old = new.clone();
+        old.replace_with(new.clone());
         if let Some(channel) = &new.plc_channel {
             let tags: BTreeSet<_> = project.pages.iter().flat_map(|p| &p.symbols).filter(|s| super::scale_of(&s.sym).0 == new.key).map(|s| s.tag.clone()).collect();
             for tag in tags {

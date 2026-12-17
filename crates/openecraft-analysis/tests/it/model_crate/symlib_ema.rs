@@ -143,6 +143,26 @@ fn install_changes_says_whether_install_would_change_the_definitions() {
 }
 
 #[test]
+fn a_symbol_moved_in_its_library_is_still_refreshed_and_keeps_its_place() {
+    let vs = decode(&two_channel_card()).unwrap();
+    let mut older: Vec<UserSymbol> = Vec::new();
+    install(&mut older, &vs);
+    older[0].name.push_str(" (older)");
+    restamp(&mut older[0]);
+    older[0].sort_key = "V".into();
+    let mut prj = openecraft_core::model::Project::new_default();
+    prj.symbols.extend(older.clone());
+    assert!(install_changes(&older, &vs), "a place is no edit");
+    install(&mut older, &vs);
+    import_project(&mut prj, &vs);
+    for list in [&older[..], &prj.symbols[..]] {
+        assert!(!list[0].name.ends_with("(older)"));
+        assert_eq!(list[0].sort_key, "V");
+    }
+    assert!(!install_changes(&older, &vs));
+}
+
+#[test]
 fn analog_pair_is_one_symbolic_channel_even_when_the_reference_comes_first() {
     use openecraft_core::{model::Project, netlist::Netlist, ops, plc};
     let source = r#"<EplanPxfRoot Name="Analog" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0">
@@ -389,6 +409,27 @@ fn a_function_of_the_terminal_category_carries_its_designation() {
     // Without the terminal category the function stays what it is and carries no label.
     assert_eq!(kinds.iter().filter(|(f, _)| *f == openecraft_core::symbols::Func::Terminal).count(), 1, "{kinds:?}");
     assert!(kinds.iter().any(|(f, l)| *f != openecraft_core::symbols::Func::Terminal && l.is_empty()), "{kinds:?}");
+    // The placed terminal has its number, the other device none.
+    let m = openecraft_core::macros::eplan_window(&list[0]).unwrap();
+    let label = |tag: &str| m.clip.symbols.iter().find(|s| s.tag == tag).map(|s| s.label.as_str());
+    assert_eq!((label("-A1"), label("-A2")), (Some("7"), Some("")));
+}
+
+#[test]
+fn the_terminals_of_a_strip_a_macro_draws_as_one_symbol_are_not_one_terminal() {
+    let text = MACRO
+        .replace(r#"<O17 A185="1" "#, r#"<O17 A1381="100" A185="1" "#)
+        .replace("<S61x183", "<P11 P20006=\"-X1\" P20030=\"1\"/><S61x183")
+        .replace(
+            r#"<O17 A185="9" A1261="0" A1262="999" A1263="1">"#,
+            r#"<O17 A1381="100" A185="2" A1261="0" A1262="13" A1263="0"><P11 P20006="-X1" P20030="2"/><S61x183 A1061="1"/><S40x1201 A762="88/84"/></O17><O17 A185="9" A1261="0" A1262="999" A1263="1"><P11 P20006="-A2"/>"#,
+        );
+    let list = decode(&text).unwrap();
+    assert_eq!(list[0].devices.len(), 2);
+    let strip = &list[0].devices.iter().find(|d| d.tag == "-X1").unwrap().symbol;
+    assert_ne!(strip.func, openecraft_core::symbols::Func::Terminal);
+    assert_eq!(strip.default_label, "");
+    assert_eq!(strip.pins.len(), 2);
 }
 
 #[test]

@@ -70,6 +70,20 @@ fn a_function_names_its_parts_with_their_counts() {
 }
 
 #[test]
+fn a_device_gets_each_part_once_and_the_data_of_a_catalog_part() {
+    let known = crate::parts::catalog()[0].number.clone();
+    let named = |number: &str, count| PartRef { number: number.into(), count, total: false };
+    let mut project = Project::default();
+    // Two functions of the device name the same part: its count is not added up.
+    add_parts(&mut project, "-K1", &[named("ACME.A-1", 2), named(&known, 1)]);
+    add_parts(&mut project, "-K1", &[named("ACME.A-1", 3)]);
+    assert_eq!(project.devices["-K1"].parts, [named("ACME.A-1", 2), named(&known, 1)]);
+    // A part the export names without a record comes from the built-in catalog.
+    assert!(project.parts.iter().any(|p| p.number == known));
+    assert!(!project.parts.iter().any(|p| p.number == "ACME.A-1"));
+}
+
+#[test]
 fn the_structure_of_a_page_is_the_numbers_before_its_page_number() {
     let page = |id: &str| xml::parse(&format!("<O4 A1101=\"{id}\"/>")).unwrap();
     assert_eq!(structure_key(&page("2 5:6")), "2 5");
@@ -96,7 +110,7 @@ fn the_parts_of_the_export_records_are_read() {
     assert_eq!((parts[1].number.as_str(), parts[1].manufacturer.as_str()), ("ACME.KONTAKTOR-1", "ACME"));
     let f = &parts[1].functions;
     assert_eq!(f.len(), 1);
-    assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13\n14", ""));
+    assert_eq!((f[0].kind, f[0].pins.as_str(), f[0].description.as_str()), (openecraft_parts::FnKind::Generic, "X1.13 X1.14", ""));
 }
 
 /// A small project export with a terminal strip: two functions of the terminal category
@@ -139,6 +153,8 @@ fn a_function_of_the_terminal_category_is_a_terminal_of_its_strip() {
     let kinds: Vec<_> = strip.iter().copied().map(func).collect();
     assert!(kinds.iter().all(|f| *f == Some(crate::symbols::Func::Terminal)), "{kinds:?}");
     assert_eq!(strip.iter().map(|s| s.label.as_str()).collect::<Vec<_>>(), ["1", "2"]);
+    // So their function definition is the one of a terminal.
+    assert!(strip.iter().all(|s| openecraft_core::functions::of_symbol(project, s).is_some_and(|d| d.key == "fn.terminal")));
     // A function of another category stays what it is.
     let relay = project.pages[0].symbols.iter().find(|s| s.tag == "-R1").unwrap();
     assert!(matches!(func(relay), Some(crate::symbols::Func::Main { .. })), "{:?}", func(relay));
