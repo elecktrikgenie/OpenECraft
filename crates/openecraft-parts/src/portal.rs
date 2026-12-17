@@ -964,7 +964,7 @@ pub fn lifecycle_from_key(key: &str) -> Option<Lifecycle> {
 /// What a submission proposes; approved by an administrator of the server.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SubmissionKind {
-    /// A new part, with the confirmation that its data is licence free.
+    /// A new part, which states the licence or source of its data ([`Part::licence`]).
     #[default]
     NewPart,
     /// The removal of an existing part (e.g. for licence reasons).
@@ -990,13 +990,14 @@ impl SubmissionKind {
 pub struct Submission {
     pub id: String,
     pub kind: SubmissionKind,
-    /// The proposed part (without models or attachments).
+    /// The proposed part (without models, pictures or attachments).
     pub part: Part,
     /// The number of the part a removal targets.
     pub number: String,
     /// Why a part should be removed.
     pub reason: String,
-    /// The submitter confirms that all input is licence free (new parts).
+    /// The submitter confirms that the data may be passed on under the stated licence
+    /// (new parts).
     pub licence_confirmed: bool,
     /// The user who submitted.
     pub user: String,

@@ -13,7 +13,7 @@ use openecraft_parts::accessory::{accessories_of, mains_of};
 use openecraft_parts::api::{Accessories, ExportInfo, HistoryRetention, Installed, PartQuery};
 use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult, Submission};
 use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Photometry, Shared};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io;
 use std::path::Path;
 
@@ -860,6 +860,14 @@ impl Store {
     /// Whether a part was removed on request and not added again since.
     pub fn removed(&self, number: &str) -> io::Result<bool> {
         Ok(self.backend.history(number)?.first().is_some_and(|s| s.entry.change == ChangeKind::Removed))
+    }
+
+    /// The manufacturers of the stored parts and catalogs as they are spelled, sorted.
+    pub fn manufacturers(&self) -> io::Result<Vec<String>> {
+        let mut names: BTreeSet<String> = self.with_slim(|parts| parts.iter().map(|p| p.manufacturer.clone()).collect())?;
+        names.extend(self.catalogs()?.into_iter().map(|c| c.manufacturer));
+        names.remove("");
+        Ok(names.into_iter().collect())
     }
 
     pub fn history(&self, number: &str) -> io::Result<Vec<HistoryEntry>> {

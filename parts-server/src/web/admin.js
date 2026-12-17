@@ -207,6 +207,13 @@ function userForm(u) {
 
 // Submissions: new parts and removals proposed by users, pending approval.
 
+/// All a suggested part says (the server keeps no other field), so that nothing is approved unseen.
+function suggestedPart(p) {
+  const value = (f, kind) => !p[f] ? "" : kind === "top_group" || kind === "lifecycle" ? esc(key(kind, p[f])) : esc(p[f]);
+  return rows(PART_FIELDS.flatMap(([, fields]) => fields.map(([f, label, kind]) => [label, value(f, kind)]))
+    .concat([["Functions", esc((p.functions || []).map(f => key("fn", f.kind) + (f.pins ? " " + f.pins : "")).join("\n"))]])) + rows(linkRows(p.links));
+}
+
 async function adminSubmissions() {
   let list;
   try { list = await api("/submissions"); }
@@ -217,7 +224,7 @@ async function adminSubmissions() {
   list.forEach((s, i) => {
     const isPart = s.kind === "NewPart";
     const number = isPart ? s.part.number : s.number;
-    html += "<tr><td>" + esc(key("submission", s.kind)) + '</td><td>' + (isPart ? partLink(number) : esc(number)) + "</td><td>" + esc(isPart ? s.part.description : s.reason) +
+    html += "<tr><td>" + esc(key("submission", s.kind)) + '</td><td>' + (isPart ? esc(number) : partLink(number)) + "</td><td>" + (isPart ? "<details><summary>" + esc(s.part.description) + "</summary>" + suggestedPart(s.part) + "</details>" : esc(s.reason)) +
       '</td><td class="hide-narrow">' + esc(s.user) + "</td><td>" + esc(dateTime(s.time)) +
       '</td><td class="actions"><button class="small primary" data-approve="' + i + '">' + esc(t("Approve")) + '</button><button class="small danger" data-reject="' + i + '">' + esc(t("Reject")) + "</button></td></tr>";
   });

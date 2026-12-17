@@ -261,7 +261,9 @@ const TEXTS: &[&str] = &[
     // Submissions: new parts and removals proposed by users (submit.js, admin.js)
     tr_const!("Suggest a new part"),
     tr_const!("Sign in to suggest a part or a removal"),
-    tr_const!("I confirm that all of the input is licence free"),
+    tr_const!("I confirm that the data may be passed on under the stated licence"),
+    tr_const!("Licence or source"),
+    tr_const!("Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0"),
     tr_const!("An administrator checks and approves the suggestion before the part is added"),
     tr_const!("Request removal"),
     tr_const!("Signed-in users may ask for a part to be removed; an administrator decides"),

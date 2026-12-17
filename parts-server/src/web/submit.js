@@ -1,8 +1,8 @@
 "use strict";
 /// Suggestions of new parts and removal requests (the `#submit` and `#remove=<number>`
 /// views): signed-in users propose, an administrator approves them in the
-/// administration. A new part needs the confirmation that its input is licence free,
-/// which the server checks again. Loaded after edit.js (PART_FIELDS, PART_HINTS,
+/// administration. A new part states the licence or source of its data; the server
+/// checks the part when it is sent and again when it is approved. Loaded after edit.js (PART_FIELDS, PART_HINTS,
 /// partInput, facetValues) and before portal.js, whose helpers it uses.
 
 async function submissionForm() {
@@ -24,12 +24,12 @@ async function submissionForm() {
     html += '<div class="box"><h3>' + esc(t(title)) + '</h3><div class="form">';
     for (const [f, label, kind] of fields) {
       const hint = PART_HINTS[f];
-      html += labelFor(label, partInput(f, kind, part, catalogs)) + "<div>" + partInput(f, kind, part, catalogs) + (hint ? '<div class="hint">' + esc(f === "tech_data" ? t(hint) : hint) + "</div>" : "") + "</div>";
+      html += labelFor(label, partInput(f, kind, part, catalogs)) + "<div>" + partInput(f, kind, part, catalogs) + (hint ? '<div class="hint">' + esc(hintText(f, hint)) + "</div>" : "") + "</div>";
     }
     html += "</div></div>";
   }
   html += "</div>";
-  html += '<label class="check" style="margin:10px 0"><input type="checkbox" id="sf-licence" required> ' + esc(t("I confirm that all of the input is licence free")) + "</label>" +
+  html += '<label class="check" style="margin:10px 0"><input type="checkbox" id="sf-licence" required> ' + esc(t("I confirm that the data may be passed on under the stated licence")) + "</label>" +
     '<p class="hint muted">' + esc(t("An administrator checks and approves the suggestion before the part is added")) + "</p>" +
     '<div class="buttons sticky"><button class="primary">' + esc(t("Submit")) + '</button><button type="button" id="sf-cancel">' + esc(t("Cancel")) + '</button><span id="sf-msg"></span></div></form>';
   html += '<form id="rf" class="box section" style="margin-top:18px"><h3>' + esc(t("Request removal")) + "</h3>" +
@@ -44,12 +44,13 @@ async function submissionForm() {
   const back = () => { view = "parts"; go(); };
   el("sf-back").onclick = e => { e.preventDefault(); back(); };
   el("sf-cancel").onclick = back;
-  el("sf-number").focus();
+  for (const f of ["description", "manufacturer", "licence"]) el("pf-" + f).required = true;
+  (submitNumber ? el("rf-reason") : el("sf-number")).focus();
   el("sf").onsubmit = async e => {
     e.preventDefault();
     const number = el("sf-number").value;
     if (!number.trim() || number.trim() !== number) { message("sf-msg", t("A part number must not be empty or start or end with blanks")); return; }
-    if (!el("sf-licence").checked) { message("sf-msg", t("I confirm that all of the input is licence free")); return; }
+    if (!el("sf-licence").checked) { message("sf-msg", t("I confirm that the data may be passed on under the stated licence")); return; }
     const next = Object.assign({}, part, { number });
     for (const [, fields] of PART_FIELDS) {
       for (const [f, , kind] of fields) {
@@ -65,9 +66,9 @@ async function submissionForm() {
       el("sf-number").value = "";
       el("sf-licence").checked = false;
     } catch (err) {
-      button.disabled = false;
       message("sf-msg", err.status === 409 ? tp("Part {} exists already", number) : err.message);
     }
+    button.disabled = false;
   };
   el("rf").onsubmit = async e => {
     e.preventDefault();
@@ -81,8 +82,8 @@ async function submissionForm() {
       message("rf-msg", t("The removal request was sent; an administrator will decide"), true);
       el("rf-reason").value = "";
     } catch (err) {
-      button.disabled = false;
       message("rf-msg", err.message);
     }
+    button.disabled = false;
   };
 }

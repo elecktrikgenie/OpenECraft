@@ -9,6 +9,7 @@ const PART_FIELDS = [
     ["description", "Description", "text"], ["manufacturer", "Manufacturer", "maker"], ["type_number", "Type number", "text"], ["order_number", "Order number", "text"],
     ["supplier", "Supplier", "text"], ["catalog", "Catalog", "catalog"], ["top_group", "Product top group", "top_group"], ["group", "Product group", "group"],
     ["subgroup", "Product subgroup", "subgroup"], ["identifier", "Identifier", "text"], ["lifecycle", "Lifecycle", "lifecycle"], ["successor", "Successor", "text"], ["note", "Note", "area"],
+    ["licence", "Licence or source", "text"],
   ]],
   ["Technical data", [
     ["voltage", "Voltage", "text"], ["current", "Current", "text"], ["power", "Power", "text"], ["tech_data", "Technical data", "area"],
@@ -21,7 +22,10 @@ const PART_FIELDS = [
     ["width", "Width", "number"], ["height", "Height", "number"], ["depth", "Depth", "number"], ["weight", "Weight", "number"], ["mounting", "Mounting", "text"],
   ]],
 ];
-const PART_HINTS = { tech_data: "One line per value, e.g. Coil voltage: 24 V DC", width: "mm", height: "mm", depth: "mm", weight: "kg", datasheet: "https://…" };
+const PART_HINTS = { tech_data: "One line per value, e.g. Coil voltage: 24 V DC", width: "mm", height: "mm", depth: "mm", weight: "kg", datasheet: "https://…",
+  licence: "Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0" };
+/// The hints that are sentences; the others are units and examples.
+const hintText = (f, hint) => f === "tech_data" || f === "licence" ? t(hint) : hint;
 
 /// One input of a part form: the field `f` of `PART_FIELDS` with its kind; `open`:
 /// the catalogs to offer (the part form only the ones the user may write, a
@@ -72,7 +76,7 @@ async function partForm(p) {
     html += '<div class="box"><h3>' + esc(t(title)) + '</h3><div class="form">';
     for (const [f, label, kind] of fields) {
       const hint = PART_HINTS[f];
-      html += labelFor(label, input(f, kind)) + "<div>" + input(f, kind) + (hint ? '<div class="hint">' + esc(f === "tech_data" ? t(hint) : hint) + "</div>" : "") + "</div>";
+      html += labelFor(label, input(f, kind)) + "<div>" + input(f, kind) + (hint ? '<div class="hint">' + esc(hintText(f, hint)) + "</div>" : "") + "</div>";
     }
     html += "</div></div>";
   }

@@ -202,10 +202,14 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   with `If-None-Match: *` answers `409`).
 - Suggestions on the web page: every signed-in user proposes new parts with *Suggest a
   new part* above the list and asks for the removal of a part with *Request removal* on
-  the part or on the suggestion form (`#submit`, `#remove=<number>`). A new part needs
-  the confirmation that all of its input is licence free, which the server checks again;
-  a removal needs the part and a reason. An administrator approves or rejects the
-  suggestions in *Administration › Submissions*: approving adds the part as the user who
+  the part or on the suggestion form (`#submit`, `#remove=<number>`). A new part states
+  the licence or source of its data, kept with the part and shown on its page, with the
+  confirmation that the data may be passed on under it. The server runs its checks when the part is
+  sent and again before it is approved: description, manufacturer and licence are filled in,
+  sizes, weight and price are plausible, voltage, current and power name their unit, the
+  manufacturer is spelled as in the other parts, the datasheet is a web address.
+  A removal needs the part and a reason. An administrator approves or rejects the
+  suggestions in *Administration › Submissions*, which shows all the data of a suggested part: approving adds the part as the user who
   suggested it (its history names that user), approving a removal removes the part with its older versions
   and files: the server keeps who removed it, when and why, and answers `410` for its history. How
   contributions of content are governed is decision

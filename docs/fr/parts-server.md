@@ -224,10 +224,15 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
 - Propositions sur la page web : chaque utilisateur connecté propose de nouveaux articles
   avec *Proposer un nouvel article* au-dessus de la liste et demande le retrait d'un
   article avec *Demander le retrait* sur l'article ou dans le formulaire de proposition
-  (`#submit`, `#remove=<numéro>`). Un nouvel article exige la confirmation que toutes les
-  données saisies sont libres de droits, ce que le serveur vérifie à nouveau ; un retrait
+  (`#submit`, `#remove=<numéro>`). Un nouvel article indique la licence ou la source de ses
+  données, conservée avec l'article et affichée sur sa page, avec la confirmation que les données
+  peuvent être transmises sous cette licence. Le serveur fait ses contrôles à l'envoi et de
+  nouveau avant l'approbation : la description, le fabricant et la licence sont remplis, les
+  dimensions, le poids et le prix sont plausibles, la tension, le courant et la puissance
+  nomment leur unité, le fabricant s'écrit comme dans les autres articles, la fiche technique
+  est une adresse web. Un retrait
   exige l'article et un motif. Un administrateur approuve ou refuse les propositions dans
-  *Administration › Propositions* : approuver ajoute l'article comme l'utilisateur qui
+  *Administration › Propositions*, qui montre toutes les données d'un article proposé : approuver ajoute l'article comme l'utilisateur qui
   l'a proposé (son historique nomme cet utilisateur), approuver une demande de retrait
   supprime l'article avec ses versions antérieures et ses fichiers : le serveur garde qui l'a
   retiré, quand et pourquoi, et répond `410` pour son historique. La gouvernance des

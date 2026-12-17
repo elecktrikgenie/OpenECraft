@@ -220,10 +220,15 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
 - Propuestas en la página web: cada usuario con sesión iniciada propone artículos nuevos
   con *Proponer un nuevo artículo* encima de la lista y pide la eliminación de un artículo
   con *Solicitar eliminación* en el artículo o en el formulario de propuestas (`#submit`,
-  `#remove=<número>`). Un artículo nuevo exige la confirmación de que todos los datos
-  introducidos están libres de derechos, que el servidor comprueba de nuevo; una
+  `#remove=<número>`). Un artículo nuevo indica la licencia o fuente de sus datos, que
+  se conserva con el artículo y se muestra en su página, con la confirmación de que los datos
+  pueden transmitirse bajo ella. El servidor hace sus comprobaciones al enviarlo y de nuevo
+  antes de aprobarlo: la descripción, el fabricante y la licencia están rellenados, las
+  dimensiones, el peso y el precio son plausibles, la tensión, la corriente y la potencia
+  nombran su unidad, el fabricante se escribe como en los demás artículos, la hoja de datos es
+  una dirección web. Una
   eliminación exige el artículo y un motivo. Un administrador aprueba o rechaza las
-  propuestas en *Administración › Propuestas*: aprobar añade el artículo como el usuario
+  propuestas en *Administración › Propuestas*, que muestra todos los datos de un artículo propuesto: aprobar añade el artículo como el usuario
   que lo propuso (su historial nombra a ese usuario), aprobar una solicitud de eliminación
   elimina el artículo con sus versiones anteriores y sus archivos: el servidor conserva quién lo
   eliminó, cuándo y por qué, y responde `410` para su historial. Cómo se gobiernan las

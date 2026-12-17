@@ -221,10 +221,14 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
 - Vorschläge auf der Webseite: jeder angemeldete Benutzer schlägt neue Artikel mit
   *Neuen Artikel vorschlagen* über der Liste vor und verlangt die Entfernung eines
   Artikels mit *Entfernen anfragen* am Artikel oder im Vorschlagsformular (`#submit`,
-  `#remove=<Nummer>`). Ein neuer Artikel braucht die Bestätigung, dass alle Eingaben
-  lizenzfrei sind, was der Server noch einmal prüft; eine Entfernung braucht den Artikel
-  und einen Grund. Ein Administrator gibt die Vorschläge in *Verwaltung › Vorschläge*
-  frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer hinzu, der ihn
+  `#remove=<Nummer>`). Ein neuer Artikel nennt die Lizenz oder Quelle seiner Daten, die
+  beim Artikel bleibt und auf seiner Seite steht, mit der Bestätigung, dass die Daten darunter
+  weitergegeben werden dürfen. Der Server führt seine Prüfungen beim Einreichen und noch einmal
+  vor der Freigabe aus: Beschreibung, Hersteller und Lizenz sind ausgefüllt, Maße, Gewicht und
+  Preis sind plausibel, Spannung, Strom und Leistung nennen ihre Einheit, der Hersteller ist
+  geschrieben wie bei den anderen Artikeln, das Datenblatt ist eine Webadresse. Eine Entfernung braucht den Artikel
+  und einen Grund. Ein Administrator gibt die Vorschläge in *Verwaltung › Vorschläge*,
+  wo alle Daten eines vorgeschlagenen Artikels stehen, frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer hinzu, der ihn
   vorgeschlagen hat (sein Verlauf nennt diesen Benutzer), die Freigabe einer
   Entfernungsanfrage entfernt den Artikel mit seinen älteren Versionen und Dateien: Der Server
   behält, wer ihn wann und warum entfernt hat, und beantwortet seinen Verlauf mit `410`. Wie

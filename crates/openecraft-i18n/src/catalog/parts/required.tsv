@@ -252,7 +252,7 @@ Housing accessories, external extension	Gehäusezubehör Außenanbau	Accessoires
 Housing accessories, internal extension	Gehäusezubehör Innenanbau	Accessoires boîtier, extension interne	Anexo interior de accesorios de carcasa
 Hydraulic motors	Hydromotoren	Moteurs hydrauliques	Motores hidráulicos
 Hydraulic tanks	Hydrauliktanks	Réservoirs hydrauliques	Depósitos hidráulicos
-I confirm that all of the input is licence free	Ich bestätige, dass alle Eingaben lizenzfrei sind	Je confirme que toutes les données saisies sont libres de droits	Confirmo que todos los datos introducidos están libres de derechos
+I confirm that the data may be passed on under the stated licence	Ich bestätige, dass die Daten unter der angegebenen Lizenz weitergegeben werden dürfen	Je confirme que les données peuvent être transmises sous la licence indiquée	Confirmo que los datos pueden transmitirse bajo la licencia indicada
 Images (PNG, JPEG, GIF, WebP, SVG)	Bilder (PNG, JPEG, GIF, WebP, SVG)	Images (PNG, JPEG, GIF, WebP, SVG)	Imágenes (PNG, JPEG, GIF, WebP, SVG)
 Import / export	Import / Export	Import / export	Importar / exportar
 Import parts	Artikel importieren	Importer des articles	Importar artículos
@@ -274,6 +274,7 @@ Last sign-in	Letzte Anmeldung	Dernière connexion	Último inicio de sesión
 Legend plate	Bezeichnungsschild	Porte-étiquette	Placa de identificación
 Level detector	Grenzwertgeber	Détecteur de niveau	Detector de nivel
 Level switches	Füllstandsschalter	Interrupteurs de niveau	Interruptor de nivel
+Licence or source	Lizenz oder Quelle	Licence ou source	Licencia o fuente
 Lifter	Heber	Préleveur	Elevador
 Light barrier	Lichtschranke	Barrière lumineuse	Protección fotoeléctrica
 Limit switch	Endschalter	Interrupteur de fin de course	Final de carrera
@@ -663,6 +664,7 @@ Voltage source and generator	Spannungsquelle und Generator	Source de tension et 
 Waiting accounts cannot sign in; approve or reject them in Users.	Wartende Konten können sich nicht anmelden; geben Sie sie unter Benutzer frei oder lehnen Sie sie ab.	Les comptes en attente ne peuvent pas se connecter ; approuvez-les ou refusez-les dans Utilisateurs.	Las cuentas pendientes no pueden iniciar sesión; apruébelas o rechácelas en Usuarios.
 Washer	Unterlegscheibe	Rondelle	Arandela
 Water traps	Wasserabscheider	Séparateurs d'eau	Colectores de agua
+Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0	Woher die Daten stammen und zu welchen Bedingungen, z. B. Datenblatt des Herstellers, CC BY 4.0	D'où viennent les données et à quelles conditions, p. ex. fiche technique du fabricant, CC BY 4.0	De dónde proceden los datos y en qué condiciones, p. ej. hoja de datos del fabricante, CC BY 4.0
 Wind deflector	Windleitblech	Déflecteur de vent	Deflector de viento
 Wiring material	Verdrahtungsmaterial	Matériel de câblage	Material de cableado
 Without a user: connects and binds with the service account. With a user: signs them in and shows their groups.	Ohne Benutzer: verbindet und bindet sich mit dem Dienstkonto. Mit Benutzer: meldet ihn an und zeigt seine Gruppen.	Sans utilisateur : se connecte et se lie avec le compte de service. Avec un utilisateur : le connecte et affiche ses groupes.	Sin usuario: se conecta y se vincula con la cuenta de servicio. Con un usuario: inicia su sesión y muestra sus grupos.

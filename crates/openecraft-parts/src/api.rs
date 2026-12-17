@@ -35,8 +35,8 @@
 //! | PUT / DELETE | `/api/v1/users/{name}` | [`UserUpdate`] (administrator) |
 //! | POST | `/api/v1/users/{name}/approval` | approves a registered user → [`User`] (administrator) |
 //! | GET | `/api/v1/submissions` | [`Submission`](crate::portal::Submission) list, newest first (administrator) |
-//! | POST | `/api/v1/submissions` | [`Submission`](crate::portal::Submission) JSON → the stored one (`201`): a new part (licence confirmation required) or a removal, pending approval (signed in) |
-//! | POST | `/api/v1/submissions/{id}/approval` | approves a submission → [`Submission`](crate::portal::Submission) (administrator) |
+//! | POST | `/api/v1/submissions` | [`Submission`](crate::portal::Submission) JSON → the stored one (`201`): a new part (checked by [`quality`](crate::quality), with its licence stated and confirmed) or a removal, pending approval (signed in) |
+//! | POST | `/api/v1/submissions/{id}/approval` | checks a submission again and approves it → [`Submission`](crate::portal::Submission) (administrator) |
 //! | DELETE | `/api/v1/submissions/{id}` | rejects a submission (administrator) |
 //! | DELETE | `/api/v1/users/{name}/sessions` | signs the user out everywhere (administrator) |
 //! | GET | `/api/v1/access` | [`Settings`](crate::access::Settings) of [`PartsRight`] (administrator) |

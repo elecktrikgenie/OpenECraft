@@ -26,7 +26,7 @@ use openecraft_parts::dashboard::Dashboard;
 use openecraft_parts::portal::{
     catalog_scope, content_type, scopes, AttachmentKind, Catalog, HistoryEntry, PartsRight, Role, SearchResult, Submission, SubmissionKind, User,
 };
-use openecraft_parts::{import, to_csv, Part};
+use openecraft_parts::{import, quality, to_csv, Part};
 use serde::Deserialize;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
@@ -456,7 +456,7 @@ fn check_part(part: &Part) -> Result<()> {
         ("catalog", &part.catalog),
         ("successor", &part.successor),
     ];
-    let long = [("description", &part.description), ("note", &part.note), ("technical data", &part.tech_data), ("certificates", &part.certificates), ("datasheet", &part.datasheet)];
+    let long = [("description", &part.description), ("note", &part.note), ("technical data", &part.tech_data), ("certificates", &part.certificates), ("datasheet", &part.datasheet), ("licence", &part.licence)];
     for (max, fields) in [(MAX_FIELD_LEN, &short[..]), (MAX_TEXT_LEN, &long[..])] {
         if let Some((name, _)) = fields.iter().find(|(_, v)| v.chars().count() > max) {
             return Err(bad(format!("the {name} of part '{}' is longer than {max} characters", part.number)));
@@ -677,6 +677,9 @@ async fn import_parts(State(state): State<AppState>, headers: HeaderMap, body: S
             // CSV, BMEcat and EPLAN XML carry no files: the stored ones stay.
             if p.attachments.is_empty() {
                 p.attachments = old.attachments;
+            }
+            if p.licence.is_empty() {
+                p.licence = old.licence;
             }
         }
         check_new_number(&store, &p.number)?;
@@ -1127,14 +1130,65 @@ async fn approve_user(State(state): State<AppState>, headers: HeaderMap, Path(na
     Ok(Json(account.user))
 }
 
-/// Models and files do not travel with a submission; they stay with the part the
-/// submitter changes directly.
-fn strip_models(part: &mut Part) {
-    part.model_2d = None;
-    part.model_3d = None;
-    part.connection_points.clear();
-    part.eplan_variants.clear();
-    part.attachments.clear();
+/// What a submission keeps of a part: the fields the administrator is shown. Models,
+/// pictures and files are added to the part later by a user who may change it.
+fn suggested(part: Part) -> Part {
+    Part {
+        number: part.number,
+        type_number: part.type_number,
+        order_number: part.order_number,
+        manufacturer: part.manufacturer,
+        supplier: part.supplier,
+        description: part.description,
+        note: part.note,
+        top_group: part.top_group,
+        group: part.group,
+        subgroup: part.subgroup,
+        identifier: part.identifier,
+        price: part.price,
+        currency: part.currency,
+        price_unit: part.price_unit,
+        quantity_unit: part.quantity_unit,
+        voltage: part.voltage,
+        current: part.current,
+        power: part.power,
+        tech_data: part.tech_data,
+        certificates: part.certificates,
+        datasheet: part.datasheet,
+        links: part.links,
+        width: part.width,
+        height: part.height,
+        depth: part.depth,
+        weight: part.weight,
+        mounting: part.mounting,
+        functions: part.functions,
+        catalog: part.catalog,
+        lifecycle: part.lifecycle,
+        successor: part.successor,
+        licence: part.licence,
+        ..Default::default()
+    }
+}
+
+/// Whether the suggested `part` can be added: when it is suggested and again when it is
+/// approved, as the parts of the server change in between.
+fn check_suggestion(store: &Store, part: &Part) -> Result<()> {
+    check_part(part)?;
+    if store.get(&part.number)?.is_some() {
+        return Err(AppError::new(StatusCode::CONFLICT, format!("part '{}' already exists", part.number)).code(error_codes::NAME_CONFLICT));
+    }
+    check_new_number(store, &part.number)?;
+    if part.successor == part.number {
+        return Err(bad("a part cannot be its own successor"));
+    }
+    if !part.successor.is_empty() && store.get(&part.successor)?.is_none() {
+        return Err(bad(format!("successor '{}' not found", part.successor)));
+    }
+    let problems = quality::problems(part, &store.manufacturers()?);
+    if !problems.is_empty() {
+        return Err(bad(format!("part '{}': {}", part.number, problems.join("; "))));
+    }
+    Ok(())
 }
 
 /// Submissions awaiting approval, newest first (administrator).
@@ -1162,26 +1216,15 @@ async fn add_submission(State(state): State<AppState>, headers: HeaderMap, Json(
     match submission.kind {
         SubmissionKind::NewPart => {
             if !submission.licence_confirmed {
-                return Err(bad("confirm that all input is licence free"));
+                return Err(bad("confirm that the data may be passed on under the stated licence"));
             }
-            let mut part = submission.part.clone();
-            strip_models(&mut part);
-            check_part(&part)?;
+            let part = suggested(std::mem::take(&mut submission.part));
+            check_suggestion(&store, &part)?;
             // Only the fields of a new part are kept.
             submission.number = part.number.clone();
             submission.reason.clear();
-            if store.get(&part.number)?.is_some() {
-                return Err(AppError::new(StatusCode::CONFLICT, format!("part '{}' already exists", part.number)));
-            }
-            if part.successor == part.number {
-                return Err(bad("a part cannot be its own successor"));
-            }
             if !part.catalog.trim().is_empty() && store.catalog(part.catalog.trim())?.is_none() {
                 return Err(bad(format!("catalog '{}' of part '{}' not found: create the catalog first", part.catalog.trim(), part.number)));
-            }
-            check_new_number(&store, &part.number)?;
-            if !part.successor.is_empty() && store.get(&part.successor)?.is_none() {
-                return Err(bad(format!("successor '{}' not found", part.successor)));
             }
             submission.part = part;
         }
@@ -1216,19 +1259,8 @@ async fn approve_submission(State(state): State<AppState>, headers: HeaderMap, P
     let submission = submission_of(&store, &id)?;
     match submission.kind {
         SubmissionKind::NewPart => {
-            let mut part = submission.part.clone();
-            strip_models(&mut part);
-            check_part(&part)?;
-            if store.get(&part.number)?.is_some() {
-                return Err(AppError::new(StatusCode::CONFLICT, format!("part '{}' already exists", part.number)));
-            }
-            check_new_number(&store, &part.number)?;
-            if part.successor == part.number {
-                return Err(bad("a part cannot be its own successor"));
-            }
-            if !part.successor.is_empty() && store.get(&part.successor)?.is_none() {
-                return Err(bad(format!("successor '{}' not found", part.successor)));
-            }
+            let part = submission.part.clone();
+            check_suggestion(&store, &part)?;
             check_catalog(&store, &admin, &access, &part, None)?;
             store.put_parts(&submission.user, vec![part])?;
         }
